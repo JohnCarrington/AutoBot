@@ -1,16 +1,25 @@
 # Phase 3: deployment and rollback procedure (structural coherence)
 
-**Not authorised.** This is the procedure for when the owner separately approves deployment, after the independent
-review. Nothing here has been carried out. Production stays on `695cfed`, with STP authorisation OFF and
-`STRUCTURAL_COHERENCE` absent (off).
+**Not authorised.** This is the procedure for when the owner separately approves deployment. The independent review
+is complete and accepted, and all implementation decisions are approved (28 Nov 2026, [DECISION_REGISTER.md](DECISION_REGISTER.md)).
+Nothing here has been carried out.
+
+**Deployment candidate.** The head of `structural-coherence` that carries this closure record. Its runtime code is
+identical to `f04bf22c87955cbfaa4ce70b32257c2c3371dc7e`; the commits after `f04bf22` are documentation only. The
+procedure was rechecked at closure and still applies: the candidate descends from `695cfed`, and no step changed.
+
+Production stays on `695cfed`, with STP authorisation OFF and `STRUCTURAL_COHERENCE` absent (off).
 
 ## 1. Preconditions
 
 1. The independent review of the Phase 3 implementation is complete, and any findings are fixed and re-reviewed.
+   **Met, 28 Nov 2026:** review of `f04bf22` accepted; V-1 and V-6 decided (Option A each).
 2. The Phase 2 Sunday-opening validation (Phase 2 deployment report §8, 29 Nov from 22:00 UTC) is complete, and the
-   Phase 2 session reports nothing outstanding.
+   Phase 2 session reports nothing outstanding. This includes the Monday rollover validation. **Not yet met.**
+2a. The owner has issued a separate deployment approval for Phase 3. **Not yet given.**
 3. On the reviewed commit, the full suite and the opt-in full replay (`STP_FULL_REPLAY=1`) are green. They are run
-   alone, never alongside another pytest in the shared checkout.
+   alone, never alongside another pytest in the shared checkout. **Met for `f04bf22`:** 3140 passed and 9 skipped;
+   opt-in 39 passed (`review_20261128/regression_after_review.txt`). Rerun on the candidate on the deployment day.
 4. The owner has chosen the deployment time. It must be outside an open trade's life, or the owner accepts the open
    trades. Weekend or after the 20:30 UK last entry is preferred. The deployment needs no IG call, and **no concurrent
    IG session is opened**.
@@ -26,7 +35,8 @@ review. Nothing here has been carried out. Production stays on `695cfed`, with S
    Verify the backup with `sha256sum -c`.
 2. **Rollback tag** on the live commit: `git -C /opt/autobot tag pre-structural-coherence-<YYYYMMDD> 695cfed`, then
    push the tag.
-3. **Code.** Fast-forward `/opt/autobot` to the reviewed commit on `structural-coherence`. That commit descends from
+3. **Code.** Fast-forward `/opt/autobot` to the deployment candidate on `structural-coherence`. Then confirm
+   `git diff --stat f04bf22 HEAD -- . ':!docs'` is empty. The candidate descends from
    `695cfed`, so `git merge --ff-only` is enough. Confirm with `git log -1`.
 4. **Switch.** Add one line to `/opt/autobot/.env`: `STRUCTURAL_COHERENCE=on` (D-10: off if left out). Do not change
    any other switch. In particular `STP_AUTHORISES_ENTRIES` stays `off`; re-activating it is a separate owner

@@ -1,6 +1,8 @@
 # Phase 3: traceability from every approved decision to implementation and test evidence
 
-Approved on 28 November 2026: D-1 to D-17 of `05_DECISION_REGISTER.md` at `1964fc2`. The test files are:
+Approved on 28 November 2026: D-1 to D-17 of `05_DECISION_REGISTER.md` at `1964fc2`. The implementation and
+review decisions D-18 to D-24 are in [DECISION_REGISTER.md](DECISION_REGISTER.md), all approved on 28 November 2026
+(traced at the end). The test files are:
 
 | Short name | File |
 |---|---|
@@ -31,6 +33,13 @@ The implementation is `structure/coherence.py` (SCA) and `trading/engine.py` (`T
 | D-15 | Implement WP-0…WP-5 and WP-7 (not WP-6) | This branch | This document; `IMPLEMENTATION_REPORT.md` |
 | D-16 (new R4) | Refuse-only; after the gate, before the safety rules; not in the bypass list | `_structure` returns a refusal or `None`; `sender.place` (safety, rule 11) still decides | TP TS-28 (48-case matrix), TP TS-18, FD D7, FS-09, FS-12, FS-24 |
 | D-17 (new R1) | Ended opportunities are never barriers; no fixed period; a held break only names S7 | Only WAITING / ACTIVE / BROKEN are judged. S7 comes from STP's journal (`HeldBreaks`, read only) and is naming only | T TS-08, TS-32, `test_held_breaks_reads_stps_journal…` |
+
+| D-18 (V-1, Option A) | Incomplete evidence (PD-5 or an unrecognised reason) never gives S5, or S6 from BROKEN | `CatchUp.incomplete`, the S5 `good` filter, the S6 condition in `assess` | T TS-22…TS-27; review technical tests (R2); REVIEW_FINDINGS §R2 |
+| D-19 (V-6, Option A) | Range's structural interaction evidence is its pierce candle | `strategies/range_trade/strategy.py` `rejection_candle` | Review functional tests on the real Range watcher (R4); REVIEW_FINDINGS §R4 |
+| D-20 (R1) | An unverifiable agreeing break at or past the entry is S4(d) | `assess`, agreeing branch (`unverified_break`) | `test_structural_coherence_review_20261128.py`; `failing_first_R1_R3_62bbe5d.txt` |
+| D-21 (R3) | A broken agreeing opportunity never pairs for S5 | `assess`, S5 pairing (`not cu.zone_break`) | same files |
+| D-22 (R2, R4, R5) | Findings and evidence accepted | — | REVIEW_FINDINGS.md, R5_comparison.md, R5_runs.txt; opt-in `test_structural_coherence_engine_replay_20261128.py` |
+| D-23, D-24 | Deviations V-2 to V-5 and V-7; items accepted earlier with no change | No change | IMPLEMENTATION_REPORT §5, §4.4 |
 
 ## Brief §4 requirements
 

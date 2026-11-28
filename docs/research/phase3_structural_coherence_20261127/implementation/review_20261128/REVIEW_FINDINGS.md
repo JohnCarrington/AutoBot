@@ -153,3 +153,13 @@ Results on the corrected tree (`regression_after_review.txt`):
 - **Opt-in `STP_FULL_REPLAY=1`:** 39 passed. These are Phase 2's 33, unchanged, and the 6 R5 real-engine cases (gate
   off and on): switch-off identity with 695cfed, the layer order, and journal equality up to the first refusal.
 - **Historical replay:** unchanged (above).
+
+## Owner's decision (28 Nov 2026)
+
+The review is accepted:
+- the R1 and R3 corrections are accepted;
+- **V-1: Option A**, keep the incomplete-evidence restriction;
+- **V-6: Option A**, keep the pierce candle;
+- the R2, R4 and R5 findings and evidence are accepted.
+
+Recorded as D-18 to D-22 in [../DECISION_REGISTER.md](../DECISION_REGISTER.md). Neither decision needs a code change.

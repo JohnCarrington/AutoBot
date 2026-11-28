@@ -1,16 +1,21 @@
 # Phase 3 implementation report: common structural coherence
 
-**Status: implementation complete, awaiting independent review. Not deployed. Deployment is not authorised.**
+**Status: implementation complete, independent review accepted, all implementation decisions approved (owner, 28 Nov
+2026). Phase 3 development is closed. Not deployed. Deployment is not authorised.**
+
+Deployment candidate: runtime code of `f04bf22c87955cbfaa4ce70b32257c2c3371dc7e`. Later commits on the branch are
+documentation only. See §11.
 
 | | |
 |---|---|
 | Branch | `structural-coherence`, from the deployed Phase 2 commit `695cfed5bca6414df8dd92adfe8cb4153514cd27` |
 | Worktree | `/home/autobot/worktrees/autobot-structural-coherence` |
 | Design | Research pack revision 2: branch `research/phase3-structural-coherence-20261127` at `1964fc2` |
-| Approval | Owner, 28 Nov 2026: D-1 to D-17; WP-0 to WP-5 and WP-7; WP-6 (room to level) excluded, as D-7 decides |
+| Approval | Owner, 28 Nov 2026: D-1 to D-17; WP-0 to WP-5 and WP-7; WP-6 (room to level) excluded, as D-7 decides. Review of `f04bf22` accepted and D-18 to D-24 approved, same day ([DECISION_REGISTER.md](DECISION_REGISTER.md)) |
 | Production | Untouched: `/opt/autobot` stays on `695cfed`, STP authorisation OFF, no restart, no `.env` change |
 
 Related documents in this folder:
+- [DECISION_REGISTER.md](DECISION_REGISTER.md): the implementation and review decisions and their approval (closed).
 - [TRACEABILITY.md](TRACEABILITY.md): every decision traced to its implementation and test evidence.
 - [DEPLOYMENT_AND_ROLLBACK.md](DEPLOYMENT_AND_ROLLBACK.md): the deployment and rollback procedure.
 - `replay/`: the historical replay scripts and outputs.
@@ -147,6 +152,8 @@ Profit is not the acceptance criterion. These are recorded results of actual tra
 
 ## 5. Deviations from the approved design and specification
 
+All seven are approved (owner, 28 Nov 2026): V-1 as D-18 Option A, V-6 as D-19 Option A, the rest as D-23.
+
 | # | Item | Why | Effect |
 |---|---|---|---|
 | V-1 | S6 from a BROKEN opportunity, and S5, are also withheld when STP's catch-up reports **incomplete** evidence (PD-5 missing candle, or an unrecognised reason). The design required only `unreconciled()` to be empty for those two | D-14's title ("never resolved on unreconciled **or incomplete** evidence") and the approval's instruction that unrecognised reasons must never count as resolution | Stricter only. It can refuse only while a 5-minute candle is missing after the tracker's last step (normally under a second), marked *unverifiable* |
@@ -187,6 +194,8 @@ The full suite was not run with STRUCTURAL_COHERENCE on by default. The existing
 - The 27 Nov 16:05 slow grind SELL release (§4.4.1) is the designed behaviour (fresh confirmation). Its outcome is unknown.
 - Deployment needs the owner's separate approval after this review, and after the Phase 2 Sunday-open validation.
 
+*Resolved 28 Nov 2026: the review is accepted; see §11. O-5 stays a separate owner decision.*
+
 ## 10. Independent review of 62bbe5d (28 Nov 2026), items R1–R5
 
 Findings, corrections and evidence: [review_20261128/REVIEW_FINDINGS.md](review_20261128/REVIEW_FINDINGS.md).
@@ -203,3 +212,28 @@ Findings, corrections and evidence: [review_20261128/REVIEW_FINDINGS.md](review_
   This is also an opt-in test.
 - **Historical replay repeated.** No idea changes state. The same 11 losers are prevented, all 25 winners preserved,
   and no winner prevented.
+
+## 11. Approval and closure (owner, 28 Nov 2026)
+
+- The independent review of `f04bf22c87955cbfaa4ce70b32257c2c3371dc7e` is accepted, including the R1 and R3
+  corrections and the R2, R4 and R5 findings and evidence.
+- **V-1: Option A.** The incomplete-evidence restriction is retained (D-18).
+- **V-6: Option A.** The pierce candle remains the Range strategy's structural interaction evidence (D-19).
+- All Phase 3 implementation decisions are approved ([DECISION_REGISTER.md](DECISION_REGISTER.md)). Phase 3
+  development is closed.
+
+Confirmed at closure:
+
+| Check | Result |
+|---|---|
+| No further implementation changes required | Both approved options are the behaviour already committed in `f04bf22`, so no code changes |
+| Runtime code unchanged from `f04bf22` | `git diff --stat f04bf22 HEAD` lists only files under `docs/research/phase3_structural_coherence_20261127/` |
+| Deployment and rollback procedure valid | `695cfed` is an ancestor of the candidate, so `--ff-only` applies. R-1 is tested by the switch-off digests (R5); R-2 needs only the tag. See [DEPLOYMENT_AND_ROLLBACK.md](DEPLOYMENT_AND_ROLLBACK.md) |
+| `STRUCTURAL_COHERENCE` defaults to OFF | `config/switches.py` `OPTIONAL["STRUCTURAL_COHERENCE"] = "off"`; `.env.example` has `off` |
+| Production | `/opt/autobot` HEAD `695cfed`; `.env` `STP_AUTHORISES_ENTRIES=off`, no `STRUCTURAL_COHERENCE` line; `autobot-prices` not restarted by this work (running since 28 Nov 14:30:13 UTC, the Phase 2 deployment) |
+
+Deployment waits for:
+1. the Phase 2 Sunday-opening and Monday-rollover validation;
+2. the owner's separate deployment approval.
+
+Phase 4 and Phase 5 are not started.
