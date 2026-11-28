@@ -1,0 +1,32 @@
+1440140]: 2026-11-28 14:30:13 GMT INFO    autobot.dashboard: Dashboard data service listening on 127.0.0.1:8766 (nginx is the way in).
+1440138]: 2026-11-28 14:30:13 GMT INFO    autobot.prices.service: AutoBot price service starting for GBPUSD (CS.D.GBPUSD.TODAY.IP).
+1440138]: 2026-11-28 14:30:13 GMT INFO    autobot.prices: [GBPUSD] Compressed 4 candle file(s) older than 30 days.
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:20 GMT to Sun 01 Nov 21:25 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:35 GMT to Sun 01 Nov 21:40 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:15 GMT to Sun 08 Nov 21:20 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:35 GMT to Sun 08 Nov 21:40 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Sun 08 Nov 21:45 GMT to Sun 08 Nov 21:55 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 15 Nov 21:05 GMT to Sun 15 Nov 21:10 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Sun 15 Nov 21:20 GMT to Sun 15 Nov 21:30 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Sun 15 Nov 21:40 GMT to Sun 15 Nov 21:55 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:05 GMT to Sun 22 Nov 21:10 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:25 GMT to Sun 22 Nov 21:30 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Sun 22 Nov 21:45 GMT to Sun 22 Nov 21:55 GMT (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 1d candles during market hours: 1 candle(s) missing from Sun 05 Apr 00:00 BST to Mon 06 Apr 00:00 BST (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 1d candles during market hours: 1 candle(s) missing from Fri 19 Jun 00:00 BST to Fri 19 Jun 22:00 BST (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] GAP in 1d candles during market hours: 1 candle(s) missing from Sun 19 Jul 00:00 BST to Mon 20 Jul 00:00 BST (already recorded).
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] Store check at start-up: 10195 candle(s) checked (5m 7232, 1h 1956, 4h 155, 1d 641, 1w 211); 0 problem(s); 0 new gap(s); 14 gap(s) already recorded.
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] Newest 5-minute candle in the store: Fri 27 Nov 21:55 GMT to Fri 27 Nov 22:00 GMT, finished 16 hour(s) 30 minute(s) ago.
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.prices: [GBPUSD] No gap since the last stored candle.
+1440138]: 2026-11-28 14:30:14 GMT INFO    autobot.levels: Levels updated: 59 levels in 26 groups (17 lined up).
+1440138]: 2026-11-28 14:30:25 GMT WARNING autobot.analyser: [GBPUSD] The week's replay differs from the live record in 4 state change(s) at or before 2026-11-27T21:45:00Z (a rule changed?); not added to state_changes.jsonl, written to /opt/autobot/data/analyser/GBPUSD/replay_differences_2026-11-28.jsonl.
+1440138]: 2026-11-28 14:30:25 GMT INFO    autobot.analyser: [GBPUSD] Market states replayed from the week's open (1448 candles): emerging trend (down) since 2026-11-27 21:45 UTC; 166 state change(s) this week, recorded in /opt/autobot/data/analyser/GBPUSD/state_changes.jsonl.
+1440138]: 2026-11-28 14:30:25 GMT INFO    autobot.ig: Logged in to IG (version 2 login). Active account at login: ****. Streaming address received.
+1440138]: 2026-11-28 14:30:25 GMT INFO    autobot.ig: Using account **** (already active). IG's default account was not changed.
+1440138]: 2026-11-28 14:30:25 GMT INFO    autobot.orders: Order record: funds
+1440138]: 2026-11-28 14:30:25 GMT INFO    autobot.orders: Order record: ready
+1440138]: 2026-11-28 14:31:05 GMT INFO    autobot.trading: Trading ON: 0 open trade(s) taken over; the strategies are up to 2026-11-28 14:30 UTC.
+1440138]: 2026-11-28 14:31:06 GMT INFO    autobot.ig.stream: Price stream connected (CONNECTED:WS-STREAMING).
+1440138]: 2026-11-28 14:31:06 GMT INFO    autobot.news: Economic calendar fetched: 1550 releases from 2026-11-21 to 2026-12-12; 3902 kept on disk.
+1440138]: 2026-11-28 14:31:06 GMT INFO    autobot.ig.stream: Subscribed to CHART:CS.D.GBPUSD.TODAY.IP:TICK.
+1440138]: 2026-11-28 14:31:06 GMT INFO    autobot.ig.stream: Subscribed to CHART:CS.D.GBPUSD.TODAY.IP:5MINUTE.

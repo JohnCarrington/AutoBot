@@ -1,0 +1,114 @@
+{
+ "request": {
+  "from_utc": "2026-11-27T16:00:00Z",
+  "to_utc": "2026-11-28T13:30:00Z",
+  "deal_ids": []
+ },
+ "asked_utc": "2026-11-28T13:02:36Z",
+ "activity": [
+  {
+   "date": "2026-11-27T16:20:11",
+   "epic": "CS.D.GBPUSD.TODAY.IP",
+   "period": "DFB",
+   "dealId": "DIAAAAYYENM8XBT",
+   "channel": "SYSTEM",
+   "type": "POSITION",
+   "status": "ACCEPTED",
+   "description": "Position/s closed: YEFXYAAE",
+   "details": {
+    "dealReference": "2ECVTAP1M8EWX81D4",
+    "actions": [
+     {
+      "actionType": "POSITION_CLOSED",
+      "affectedDealId": "DIAAAAYYEFXYAAE"
+     }
+    ],
+    "marketName": "GBP/USD",
+    "goodTillDate": null,
+    "currency": "GBP",
+    "size": 10,
+    "direction": "BUY",
+    "level": 13097.7,
+    "stopLevel": 13118.7,
+    "stopDistance": 12,
+    "guaranteedStop": false,
+    "trailingStopDistance": null,
+    "trailingStep": null,
+    "limitLevel": 13006.7,
+    "limitDistance": 100
+   }
+  },
+  {
+   "date": "2026-11-27T16:20:09",
+   "epic": "CS.D.GBPUSD.TODAY.IP",
+   "period": "DFB",
+   "dealId": "DIAAAAYYEM6QVAS",
+   "channel": "SYSTEM",
+   "type": "POSITION",
+   "status": "ACCEPTED",
+   "description": "Position/s closed: YEKA48AV",
+   "details": {
+    "dealReference": "2ECVTAP1M8EWX5KW2",
+    "actions": [
+     {
+      "actionType": "POSITION_CLOSED",
+      "affectedDealId": "DIAAAAYYEKA48AV"
+     }
+    ],
+    "marketName": "GBP/USD",
+    "goodTillDate": null,
+    "currency": "GBP",
+    "size": 10,
+    "direction": "BUY",
+    "level": 13097.7,
+    "stopLevel": 13117,
+    "stopDistance": 15,
+    "guaranteedStop": false,
+    "trailingStopDistance": null,
+    "trailingStep": null,
+    "limitLevel": 13082,
+    "limitDistance": 20
+   }
+  }
+ ],
+ "transactions": [
+  {
+   "date": "2026-11-27",
+   "dateUtc": "2026-11-27T16:20:11",
+   "openDateUtc": "2026-11-27T15:11:17",
+   "instrumentName": "GBP/USD",
+   "period": "DFB",
+   "profitAndLoss": "\u00a390.00",
+   "transactionType": "DEAL",
+   "reference": "DIAAAAYYENM8XBT",
+   "openLevel": "13106.7",
+   "closeLevel": "13097.7",
+   "size": "-10",
+   "currency": "\u00a3",
+   "cashTransaction": false
+  },
+  {
+   "date": "2026-11-27",
+   "dateUtc": "2026-11-27T16:20:09",
+   "openDateUtc": "2026-11-27T15:47:11",
+   "instrumentName": "GBP/USD",
+   "period": "DFB",
+   "profitAndLoss": "\u00a343.00",
+   "transactionType": "DEAL",
+   "reference": "DIAAAAYYEM6QVAS",
+   "openLevel": "13102",
+   "closeLevel": "13097.7",
+   "size": "-10",
+   "currency": "\u00a3",
+   "cashTransaction": false
+  }
+ ],
+ "open_positions": [],
+ "funds": {
+  "balance": 96879.61,
+  "available": 96879.61,
+  "profitLoss": 0.0,
+  "deposit": 0.0
+ },
+ "finished_utc": "2026-11-28T13:02:36Z"
+}
