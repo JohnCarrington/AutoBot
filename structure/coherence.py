@@ -380,7 +380,10 @@ def assess(settings: Any, store: Any, idea: Any, state: dict | None, now: dateti
                 if reversal and x["reached"]:
                     pairs = [a for a in live if a["trade"] == want and a["status"] in UNBROKEN
                              and overlaps(info[a["id"]]["zone"], z) and info[a["id"]]["reached"]]
-                    good = [a for a in pairs if not info[a["id"]]["unrec"] and not info[a["id"]]["cu"].incomplete]
+                    # review R3: an agreeing opportunity STP's own D-20 has broken against the trade (a pending break
+                    # the catch-up reports) is no longer a live agreeing place and never resolves an opposing barrier
+                    good = [a for a in pairs if not info[a["id"]]["unrec"] and not info[a["id"]]["cu"].incomplete
+                            and not info[a["id"]]["cu"].zone_break]
                     if pairs and not blocked and good:
                         f.state, f.form, f.pair = S5, None, good[0]["id"]
                         f.why = (f"contested zone: the strategy's own rejection candle reached this opposing zone and "
@@ -395,9 +398,17 @@ def assess(settings: Any, store: Any, idea: Any, state: dict | None, now: dateti
                 f.state, f.why = S3, "a live opposing zone within NEAR ahead of the entry"
         else:
             broken_against = status == "BROKEN" or (status in UNBROKEN and cu.complete_break)
+            # review R1 (D-14): zone-break evidence against the trade that cannot be verified (a PD-5 missing candle
+            # or an unrecognised reason came with it) is an unverifiable conflict, never alignment; missing data
+            # without any zone-break evidence changes nothing
+            unverified_break = status in UNBROKEN and bool(cu.zone_break) and not cu.complete_break
             if broken_against and pos in (AT, PAST):
                 f.state, f.form = S4, "c"
                 f.why = "STP has broken this agreeing zone against the trade (live break window)"
+            elif unverified_break and pos in (AT, PAST):
+                f.state, f.form, f.unverifiable = S4, "d", cu.incomplete
+                f.why = ("an hourly close beyond this agreeing zone's break, against the trade, after the tracker's "
+                         "last re-plan, on evidence that cannot be verified (data gap)")
             elif status in UNBROKEN and pos == AT:
                 f.state, f.why = S1, "the entry is at this live agreeing zone"
         findings.append(f)

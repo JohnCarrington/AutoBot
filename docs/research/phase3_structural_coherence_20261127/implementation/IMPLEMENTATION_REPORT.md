@@ -186,3 +186,20 @@ The full suite was not run with STRUCTURAL_COHERENCE on by default. The existing
 - O-5 / D-16: while STP authorisation is off, Phase 2's STP duplicate protection does not apply to ungated ideas. The SCA adds none.
 - The 27 Nov 16:05 slow grind SELL release (§4.4.1) is the designed behaviour (fresh confirmation). Its outcome is unknown.
 - Deployment needs the owner's separate approval after this review, and after the Phase 2 Sunday-open validation.
+
+## 10. Independent review of 62bbe5d (28 Nov 2026), items R1–R5
+
+Findings, corrections and evidence: [review_20261128/REVIEW_FINDINGS.md](review_20261128/REVIEW_FINDINGS.md).
+
+- **R1 (defect, corrected).** Zone-break evidence against the trade on an agreeing opportunity, when it is not on
+  complete data, is now S4(d) *unverifiable* when the entry is at or past the zone. It was S1 before. Missing data alone
+  changes nothing.
+- **R3 (defect, corrected).** An agreeing opportunity whose catch-up reports a zone break is never an S5 pair member.
+- **R2 and R4.** Investigated; no change. The options for V-1 and V-6 await the owner's decision.
+- **R5.** Real-engine replays over 22–27 Nov:
+  - switch off: byte-identical to 695cfed, with the gate off and on;
+  - switch on: the check is in every admission path in its place and bypasses nothing.
+
+  This is also an opt-in test.
+- **Historical replay repeated.** No idea changes state. The same 11 losers are prevented, all 25 winners preserved,
+  and no winner prevented.

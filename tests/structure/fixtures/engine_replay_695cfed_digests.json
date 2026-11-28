@@ -1,0 +1,22 @@
+{
+ "base_gateoff": {
+  "decisions": "1e36f0d19bbd4d9913e034ce3cfa73f220997cbba1efa6f1a483e14ba1671216",
+  "orders": "6d27a044b427a5b301bd1143f5a6d35c98bfed1583a9f83db458c0184e5c84b9",
+  "trades": "de024f2f97c2cc6d261687b92ce2634d067445c54d4bb9a38d21255a53d9d41a",
+  "lines": {
+   "decisions": 1403,
+   "trades": 109,
+   "orders": 315
+  }
+ },
+ "base_gateon": {
+  "decisions": "1e696a7198dcecd96460bd8057e856e77f9a303447be415ef261b4267346e7da",
+  "orders": "00161325e508c4ea30d3614ad973538aef49f37cb7166187bb032f09a1be1377",
+  "trades": "1d49e9f858258d9f50fe8df2c53ce33063631595e4163db544226ab6d09cedf1",
+  "lines": {
+   "decisions": 2325,
+   "trades": 82,
+   "orders": 352
+  }
+ }
+}

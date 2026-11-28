@@ -1,0 +1,10 @@
+tree: 62bbe5d1f2dbab7e00821734945489bb697bb129 + working changes (structure/coherence.py, review tests)
+== full suite
+tests/test_stp_structural_zone_horizon_20261120.py ..                    [100%]
+
+================= 3140 passed, 9 skipped in 966.83s (0:16:06) ==================
+== opt-in STP_FULL_REPLAY=1
+tests/functional/test_structural_coherence_engine_replay_20261128.py ... [ 92%]
+...                                                                      [100%]
+
+======================= 39 passed in 2318.08s (0:38:38) ========================

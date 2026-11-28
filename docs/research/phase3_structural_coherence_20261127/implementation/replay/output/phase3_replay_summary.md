@@ -1,4 +1,4 @@
-# Phase 3 historical replay, 18-27 Nov 2026 (generated 2026-11-28T15:51:53Z)
+# Phase 3 historical replay, 18-27 Nov 2026 (generated 2026-11-28T17:15:55Z)
 
 STP replay on the recovered store: 710 tracker runs; events to 27 Nov 18:30 sha256 `af32943b5c1a79aaff29fd9e871b81769eea41e02c90964e54f63838a95c3652`; re-plan times computed: 59.
 
@@ -143,5 +143,5 @@ Unverifiable S4: 0.
 7 idea(s). Any of them would still need every later rule to pass at its own time.
 
 
-Run time 0:01:55.816701.
+Run time 0:02:14.062182.
 

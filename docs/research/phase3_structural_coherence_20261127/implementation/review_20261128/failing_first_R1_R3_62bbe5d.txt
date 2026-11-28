@@ -1,0 +1,38 @@
+62bbe5d Phase 3 implementation: common structural coherence assessment for all ten strategies (owner's approval of 28 November 2026, D-1 to D-17; WP-0 to WP-5 and WP-7; WP-6 excluded; nothing deployed)
+E       AssertionError: assert (['opened'] == ['structure: watch and wait']
+tests/functional/test_structural_coherence_review_functional_20261128.py:80: AssertionError
+E       AssertionError: assert (['opened'] == ['structure: watch and wait']
+tests/functional/test_structural_coherence_review_functional_20261128.py:80: AssertionError
+E       AssertionError: assert {'AB261127140...alse, stp={})} == {}
+tests/functional/test_structural_coherence_review_functional_20261128.py:104: AssertionError
+E       AssertionError: assert ('S5' == 'S5'
+tests/functional/test_structural_coherence_review_functional_20261128.py:121: AssertionError
+E       AssertionError: assert (False)
+tests/technical/test_structural_coherence_review_20261128.py:55: AssertionError
+E       AssertionError: assert (False)
+tests/technical/test_structural_coherence_review_20261128.py:55: AssertionError
+E       AssertionError: assert (False)
+tests/technical/test_structural_coherence_review_20261128.py:55: AssertionError
+E       AssertionError: assert (False)
+tests/technical/test_structural_coherence_review_20261128.py:68: AssertionError
+E       AssertionError: assert ('S5' == 'S4'
+tests/technical/test_structural_coherence_review_20261128.py:107: AssertionError
+E       AssertionError: assert ('S5' == 'S4'
+tests/technical/test_structural_coherence_review_20261128.py:107: AssertionError
+E       AssertionError: ('13091.0', 'S5 confirmed rejection')
+tests/technical/test_structural_coherence_review_20261128.py:105: AssertionError
+E       AssertionError: assert (('S5', 'permit') == ('S5', 'permit')
+tests/technical/test_structural_coherence_review_20261128.py:126: AssertionError
+FAILED tests/functional/test_structural_coherence_review_functional_20261128.py::test_R1_a_buy_at_an_agreeing_zone_with_an_unverifiable_break_against_it_waits[missing candle]
+FAILED tests/functional/test_structural_coherence_review_functional_20261128.py::test_R1_a_buy_at_an_agreeing_zone_with_an_unverifiable_break_against_it_waits[unrecognised reason]
+FAILED tests/functional/test_structural_coherence_review_functional_20261128.py::test_R3_a_contested_reversal_paired_only_with_a_just_broken_agreeing_zone_waits[False]
+FAILED tests/functional/test_structural_coherence_review_functional_20261128.py::test_R3_with_a_healthy_overlapping_agreeing_zone_the_contested_reversal_still_opens
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R1_an_agreeing_zone_break_on_a_missing_candle_is_an_unverifiable_conflict_not_alignment[13095.0-AT]
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R1_an_agreeing_zone_break_on_a_missing_candle_is_an_unverifiable_conflict_not_alignment[13104.0-AT]
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R1_an_agreeing_zone_break_on_a_missing_candle_is_an_unverifiable_conflict_not_alignment[13107.0-PAST]
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R1_an_agreeing_zone_break_with_an_unrecognised_reason_is_an_unverifiable_conflict
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R3_an_agreeing_opportunity_broken_by_a_complete_pending_break_never_resolves_an_opposing_barrier[13095.0-AT]
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R3_an_agreeing_opportunity_broken_by_a_complete_pending_break_never_resolves_an_opposing_barrier[13107.0-PAST]
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R3_an_agreeing_opportunity_broken_by_a_complete_pending_break_never_resolves_an_opposing_barrier[13091.0-NEAR_AHEAD]
+FAILED tests/technical/test_structural_coherence_review_20261128.py::test_R3_with_several_opportunities_only_an_unbroken_directly_overlapping_agreeing_one_resolves
+======================== 12 failed, 12 passed in 0.98s =========================
