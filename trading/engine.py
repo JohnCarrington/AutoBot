@@ -61,6 +61,7 @@ from prices.model import Candle
 from strategies.common import SESSION_STRATEGIES, most_trail_candles, opens_at_next_candle
 from strategies import entry_filters
 from stp.gate import gated as stp_gated
+from structure.coherence import switched_on as structural_on
 from strategies.replay import StrategyRunner
 from trade_manager.manager import Bar, Rejection, TradeManager, plan
 
@@ -359,12 +360,62 @@ class Trading:
             return r
         if v.checked:
             idea.steps.append("entry filters: " + "; ".join(v.checked))
+        # STRUCTURAL_COHERENCE (Phase 3; owner's approval of 28 November 2026, D-1 to D-17; structure/coherence.py):
+        # every strategy, once, here, after the entry filters; refuse-only (D-16): a permit continues to every later
+        # layer, which still decides; a refusal is Watch & Wait: nothing is queued, a later trade needs a fresh idea
+        if structural_on(self.s):
+            r = self._structure(idea)
+            if r is not None:
+                return r
         day = day_directions(self.s, self.store, idea.time, self.calendar, td)     # the day's directions (safety rule 9)
         r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=day,
                               recovery=recovery_of(idea, td))
         self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
                            reference=r.reference, reasons=r.reasons, level=r.level)
         return r
+
+    def _structure(self, idea: Any) -> Any:
+        """The structural coherence assessment of one idea (structure/coherence.py): None to continue, or the refusal.
+        STP is read from the gate's own source while STP_AUTHORISES_ENTRIES is on, else from its file (read only); the
+        strategies' levels are never changed by this (runner.stp stays as it is)."""
+        from structure import coherence as sca
+        now = self.now()
+        src = getattr(self.runner, "stp", None)
+        if src is None:
+            if getattr(self, "structure_source", None) is None:
+                from stp.source import FileSource
+                self.structure_source = FileSource(self.s)
+            src = self.structure_source
+        if getattr(self, "_held_breaks", None) is None:
+            self._held_breaks = sca.HeldBreaks(self.s)
+        partial, tick = (None, None) if self.replay else (self.partial, self._last_tick)
+        try:
+            state = src.state_at(now)
+        except Exception as e:                              # noqa: BLE001  (an unreadable file: no STP verdict)
+            log.warning("Structural coherence: STP's file could not be read: %s", e)
+            state = None
+        try:
+            held = self._held_breaks.at(now)
+        except Exception:                                   # noqa: BLE001  (S7 is naming only)
+            held = []
+        opposite = [{"strategy": t.strategy, "direction": t.direction, "opened_utc": _iso_utc(t.opened_at)}
+                    for t in self.sender.open_trades() if t.direction != idea.direction]
+        a = sca.assess(self.s, self.store, idea, state, now, partial, tick, held=held, opposite_open=opposite)
+        idea.context = dict(idea.context) | {"structure": {"state": a.state, "verdict": a.verdict,
+                                                           "unverifiable": a.unverifiable}}
+        rec = a.record()
+        base = dict(strategy=idea.strategy, direction=idea.direction, idea_time=idea.time, entry_price=idea.entry_price)
+        if a.refused:
+            self.book.decision(sca.REFUSED, now, **base, **rec)
+            log.info("%s %s at %s refused by structural coherence (Watch & Wait): %s", idea.strategy, idea.direction,
+                     idea.entry_price, a.why)
+            r = Result(False, sca.RESULT, reasons=[a.why])
+            self.book.decision("order", now, strategy=idea.strategy, direction=idea.direction, result=r.what,
+                               reference=r.reference, reasons=r.reasons, level=r.level)
+            return r
+        self.book.decision(sca.UNKNOWN_KIND if a.state == sca.UNKNOWN else sca.ASSESSED, now, **base, **rec)
+        idea.steps.append(a.step())
+        return None
 
     def _unbooked_recoveries(self) -> None:
         """After a restart (review R2): every adopted trade in the order journal that the records do not have yet is
@@ -474,6 +525,8 @@ class Trading:
                "take_profit_pips": mt.take_profit_pips, "take_profit_price": mt.fill + sign * mt.take_profit_pips * ppp,
                "take_profit_kind": take_profit_kind(self.s, idea, mt.take_profit_pips, td),
                "reason": one_line(idea), "level": level_note(idea), "steps": list(idea.steps)}
+        if (idea.context or {}).get("structure"):           # STRUCTURAL_COHERENCE: the SCA's state (not admission: R4)
+            rec["structure"] = dict(idea.context["structure"])
         self.meta[r.reference] = rec
         self.book.opened(rec)
         if self.trading_on:
@@ -607,7 +660,8 @@ class Trading:
         s = self.book.write_daily(day)
         from datetime import timedelta as td_
         week = self.book.summary(day - td_(days=day.weekday()), day)
-        self.alerts.info(daily_text(self.s.market.pair, day, s, week, self.book.paper), html=True)
+        st = self.book.structure_counts(day, day) if structural_on(self.s) else None
+        self.alerts.info(daily_text(self.s.market.pair, day, s, week, self.book.paper, st), html=True)
         Path(marker).parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(json.dumps({"day": day.isoformat()}) + "\n")
 
@@ -716,7 +770,8 @@ class Trading:
                            "stop_pips": str(t.stop_pips), "take_profit_pips": str(t.take_profit_pips),
                            "live_pips": None if live is None else str(live.quantize(Decimal("0.1"))),
                            "best_pips": None if t.best is None else str(t.best), "decision": t.decision,
-                           "half_closed": t.half_done, "reason": rec.get("reason", "")})
+                           "half_closed": t.half_done, "reason": rec.get("reason", ""),
+                           "structure": rec.get("structure")})
         today = self.book.today(now)
         return {"generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "pair": self.s.market.pair,
                 "trading_on": self.trading_on, "paused": self._paused(),
@@ -731,7 +786,21 @@ class Trading:
                 "trend_day": self.trend_watch.status(now) if self._trend_on() else None,
                 "today": {"trades": today.trades, "wins": today.wins, "losses": today.losses,
                           "pips": str(today.pips), "gbp": str(today.gbp)},
-                "warnings": warnings}
+                "warnings": warnings,
+                "structure": self._structure_status(now)}
+
+    def _structure_status(self, now: datetime) -> dict:
+        """STRUCTURAL_COHERENCE for the dashboard (Phase 3, WP-4): whether it is on and today's decisions, read from the
+        journal only when it has grown."""
+        if not structural_on(self.s):
+            return {"switched_on": False}
+        f = self.book.decisions_file
+        size = f.stat().st_size if f.exists() else 0
+        day = now.astimezone(self.book.uk).date()
+        cache = getattr(self, "_structure_seen", None)
+        if cache is None or cache[0] != day or cache[1] != size:
+            self._structure_seen = (day, size, self.book.structure_counts(day, day))
+        return {"switched_on": True, "today": self._structure_seen[2]}
 
     def write_status(self, now: datetime, force: bool = False) -> None:
         import json

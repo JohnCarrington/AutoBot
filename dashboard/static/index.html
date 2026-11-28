@@ -388,6 +388,7 @@
 
     <div class="section-title">Strategies allowed now</div>
     <div class="chips" id="allowed"></div>
+    <div class="trade-meta" id="structure" hidden></div>
 
     <div class="section-title" style="padding-top:16px">Open trades</div>
     <div class="trades" id="trades"></div>
@@ -493,7 +494,8 @@ async function load() {
     const mid = el("div");
     mid.appendChild(el("div", "trade-name", x.strategy));
     mid.appendChild(el("div", "trade-meta", uk(x.opened_utc) + " · " + x.open_price + " · stop " + x.stop_pips + " · tp " +
-                                            x.take_profit_pips + " · " + x.decision + (x.half_closed ? " · half closed" : "")));
+                                            x.take_profit_pips + " · " + x.decision + (x.half_closed ? " · half closed" : "") +
+                                            structureNote(x.structure)));
     row.appendChild(mid);
     const right = el("div");
     right.appendChild(el("div", "trade-pips " + tone(x.live_pips), pips(x.live_pips)));
@@ -502,10 +504,34 @@ async function load() {
     box.appendChild(row);
   });
   $("notrades").hidden = (s.open_trades || []).length > 0;
+  renderStructure(s.structure);
   const w = s.warnings || []; $("warnings").hidden = !w.length; const wl = $("warnlist"); wl.textContent = "";
   w.forEach(x => wl.appendChild(el("li", "", x)));
   $("updated").textContent = s.generated_utc ? "status " + uk(s.generated_utc) : "";
   renderPlanner(s.planner);
+}
+
+// STRUCTURAL_COHERENCE (Phase 3, WP-4): the structural state is shown apart from the trade's admission; "structure
+// unknown" (STP unavailable) is never shown as neutral, and a refusal on a data gap is marked unverifiable
+const STRUCTURE_NAMES = {S1: "aligned", S2: "neutral", S3: "approaching opposing", S4: "within unresolved opposing",
+                         S5: "confirmed rejection", S6: "confirmed breakout", S7: "confirmed continuation",
+                         UNKNOWN: "structure unknown"};
+function structureLabel(x) {
+  if (!x || !x.state) return "";
+  if (x.state === "UNKNOWN") return "structure unknown";
+  return "structure " + x.state + " " + (STRUCTURE_NAMES[x.state] || "") + (x.unverifiable ? " · unverifiable" : "");
+}
+function structureNote(x) { const l = structureLabel(x); return l ? " · " + l : ""; }
+function renderStructure(st) {
+  const box = $("structure");
+  if (!st || !st.switched_on) { box.hidden = true; box.textContent = ""; return; }
+  const d = st.today || {}; const ww = d.watch_and_wait || {};
+  const n = Object.values(ww).reduce((a, b) => a + b, 0);
+  let text = "Structural coherence on · today: " + n + " watch and wait" +
+             (n ? " (" + Object.keys(ww).sort().map(k => k + " " + ww[k]).join(", ") + ")" : "");
+  if (d.unverifiable) text += " · " + d.unverifiable + " unverifiable (data gap)";
+  text += " · structure unknown " + (d.unknown || 0);
+  box.textContent = text; box.hidden = false;
 }
 
 function renderPlanner(p) {
@@ -871,6 +897,7 @@ async function loadHistory() {
     const name = el('div', 'trade-name', x.strategy);
     if (x.paper) name.appendChild(el('span', 'chip paper', 'paper'));
     if (x.closed_by === 'owner') name.appendChild(el('span', 'chip owner', 'closed by you · not counted'));
+    if (x.structure) name.appendChild(el('span', 'chip owner', structureLabel(x.structure)));
     mid.appendChild(name);
     mid.appendChild(el('div', 'trade-meta', ukDay(x.opened_utc) + ' → ' + ukDay(x.closed_utc) + ' · ' + x.open_price + ' → ' +
                                             x.close_price + ' · ' + x.how_closed + (x.half_closed ? ' · half closed first' : '')));

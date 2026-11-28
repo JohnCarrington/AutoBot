@@ -1,0 +1,15 @@
+..............                                                           [ 91%]
+tests/technical/test_structural_coherence_paths.py ..................... [ 92%]
+........................................................................ [ 94%]
+.................                                                        [ 95%]
+tests/technical/test_structural_coherence_reporting.py ....              [ 95%]
+tests/technical/test_test_order.py .............................         [ 96%]
+tests/technical/test_trade_manager.py .................................. [ 97%]
+...................                                                      [ 98%]
+tests/technical/test_trading.py ...................................      [ 99%]
+tests/technical/test_trail_17_november.py ..                             [ 99%]
+tests/technical/test_trend_day.py ...............                        [ 99%]
+tests/technical/test_trend_ends_in_consolidation.py .......              [ 99%]
+tests/test_stp_structural_zone_horizon_20261120.py ..                    [100%]
+
+================= 3116 passed, 3 skipped in 969.62s (0:16:09) ==================

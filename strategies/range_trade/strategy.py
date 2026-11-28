@@ -30,7 +30,10 @@ def from_rejection(watcher: Any, events: list, version: str, strategy: str) -> l
         if st.size and st.size.get("body_ratio") is not None:
             steps.append(f"recorded, not used: reversal/piercing candle body {st.size['body_ratio']:.2f}x, "
                          f"high-low {st.size.get('range_ratio') or 0:.2f}x")
-        out.append(Candidate(strategy, SELL if e.direction == "sell" else BUY, e.time, e.price, steps, {}))
+        # its rejection candle, the setup's pierce candle (Phase 3 WP-2, D-13: a context field only, read by the
+        # structural coherence assessment; no rule here uses it)
+        out.append(Candidate(strategy, SELL if e.direction == "sell" else BUY, e.time, e.price, steps,
+                             {"rejection_candle": st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")}))
     return out
 
 

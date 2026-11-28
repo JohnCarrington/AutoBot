@@ -128,7 +128,8 @@ class Dashboard:
     # ---- the trading history (the bot's own trade records) -----------------------------------------------------
 
     HISTORY_FIELDS = ("reference", "strategy", "direction", "opened_utc", "closed_utc", "open_price", "close_price",
-                      "pips", "gbp", "result", "how_closed", "close_reason", "best_pips", "minutes_open", "market_state")
+                      "pips", "gbp", "result", "how_closed", "close_reason", "best_pips", "minutes_open", "market_state",
+                      "structure")
 
     def _closed_trades(self, paper: bool) -> list[dict]:
         base = Path(self.s.records.folder) / self.s.market.pair

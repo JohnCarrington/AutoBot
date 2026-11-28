@@ -1,0 +1,21 @@
+>       assert results(S) == ["structure: watch and wait"] and e.sender.trades == {}
+E       AssertionError: assert (['opened'] == ['structure: watch and wait']
+>       assert results(S) == ["structure: watch and wait"] * 2 and e.sender.trades == {}
+E       AssertionError: assert (['opened', 'opened'] == ['structure: ...tch and wait']
+>       assert results(S) == ["structure: watch and wait"]
+E       AssertionError: assert ['opened'] == ['structure: watch and wait']
+>       assert results(S) == ["structure: watch and wait"] and results(S2) == ["structure: watch and wait"]
+E       AssertionError: assert (['opened'] == ['structure: watch and wait']
+>       assert results(S) == ["structure: watch and wait"]
+E       AssertionError: assert ['opened'] == ['structure: watch and wait']
+        assert results(S) == ["opened"]
+>       assert results(S) == ["structure: watch and wait"] and e.sender.used_signals() == {}
+E       AssertionError: assert (['opened'] == ['structure: watch and wait']
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D1_a_buy_inside_a_live_sell_zone_is_refused
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D2_a_continuation_past_an_active_opposing_zone_without_a_D20_break_is_refused
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D3_a_trade_against_a_live_break_of_its_own_zone_is_refused
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D4_R2_a_resolution_of_one_opportunity_never_clears_another
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D5_R3_no_resolution_from_unreconciled_evidence
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D6_R5_unavailable_structure_is_recorded_as_unknown_never_as_neutral
+FAILED tests/functional/test_structural_coherence_defects_20261128.py::test_D7_R4_a_refusal_consumes_no_duplicate_key_and_a_fresh_confirmation_is_eligible
+========================= 7 failed, 4 passed in 2.37s ==========================

@@ -55,6 +55,11 @@
   STP_AUTHORISES_ENTRIES      on or off (OFF if left out; OD-03/OD-29): the hourly bounce, 5m bounce and level reversal
                               trade only at a live STP opportunity in their direction (stp/authorise.py); refuses every
                               gated idea unless STP_OPPORTUNITIES and STP_BIDIRECTIONAL are also on
+  STRUCTURAL_COHERENCE        on or off (OFF if left out; Phase 3, owner's approval of 28 November 2026, D-1 to D-17):
+                              every strategy's idea, after the entry filters, is refused (Watch & Wait) while its entry
+                              is at, inside or through an opposing STP opportunity STP still holds unresolved; every
+                              other structural state permits and the later rules still decide; STP unavailable:
+                              permitted as "structure unknown" (structure/coherence.py)
   EMA_PULLBACK_TRADING_HOURS  on or off (off if left out; owner, 21 November 2026): new EMA pullback trades only
                               within the trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL (UK clock), as the other
                               strategies, and every open EMA pullback trade closed at hours.close_all_trades_at (20:30)
@@ -172,6 +177,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
+    "STRUCTURAL_COHERENCE": ("structural_coherence", _on_off),
     "ONE_SIGNAL_ONE_TRADE": ("one_signal_one_trade", _on_off),
     "PULLBACK_ENTRY": ("pullback_entry", _on_off),
     "EMA_PULLBACK_TRADING_HOURS": ("ema_pullback_trading_hours", _on_off),
@@ -232,7 +238,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "TREND_ENDS_IN_CONSOLIDATION": "on",
                             # the STP strategy integration (owner, 24 November 2026, OD-29): all OFF until the
                             # owner's separate activation approval
-                            "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off"}
+                            "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off",
+                            # the structural coherence assessment (Phase 3; owner's approval of 28 November 2026,
+                            # D-10): OFF if left out; switched on in .env only at a separately approved deployment
+                            "STRUCTURAL_COHERENCE": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

@@ -159,9 +159,39 @@ class Book:
         d = now.astimezone(self.uk).date()
         return self.summary(d, d)
 
+    def structure_counts(self, first: date, last: date) -> dict | None:
+        """STRUCTURAL_COHERENCE (Phase 3, WP-4): the structural coherence assessment's decisions from UK day `first` to
+        `last`: Watch & Wait refusals by strategy, with the unverifiable ones (a data gap) and "structure unknown"
+        (STP unavailable, permitted) counted apart, and the permits by state. None when it made none."""
+        if not self.decisions_file.exists():
+            return None
+        out: dict = {"watch_and_wait": {}, "unverifiable": 0, "unknown": 0, "permitted": {}}
+        seen = False
+        with self.decisions_file.open() as f:
+            for line in f:
+                if '"kind": "structure ' not in line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if not first <= self._uk_day(r["time_utc"]) <= last:
+                    continue
+                seen = True
+                if r["kind"] == "structure refused":
+                    out["watch_and_wait"][r.get("strategy")] = out["watch_and_wait"].get(r.get("strategy"), 0) + 1
+                    out["unverifiable"] += bool(r.get("unverifiable"))
+                elif r["kind"] == "structure unknown":
+                    out["unknown"] += 1
+                elif r["kind"] == "structure assessed":
+                    out["permitted"][r.get("state")] = out["permitted"].get(r.get("state"), 0) + 1
+        return out if seen else None
+
     def write_daily(self, day: date) -> Summary:
         s = self.summary(day, day)
-        self._write(self.folder / "summaries" / "daily" / f"{day.isoformat()}.json", {"day": day.isoformat()} | s.as_dict())
+        st = self.structure_counts(day, day)
+        self._write(self.folder / "summaries" / "daily" / f"{day.isoformat()}.json", {"day": day.isoformat()} | s.as_dict()
+                    | ({"structure": st} if st else {}))
         monday = day - timedelta(days=day.weekday())
         w = self.summary(monday, day)                       # the week so far
         year, week, _ = day.isocalendar()
@@ -229,7 +259,7 @@ def is_owner_close(r: dict) -> bool:
     return r.get("closed_by") == "owner" or r.get("how_closed") == "closed by owner"
 
 
-def daily_text(pair: str, day: date, s: Summary, week: Summary, paper: bool) -> str:
+def daily_text(pair: str, day: date, s: Summary, week: Summary, paper: bool, structure: dict | None = None) -> str:
     """The daily summary for Telegram, in the trade messages' format (Telegram's HTML: bold labels)."""
     from alerts.trades import item, items, money, pips
     lines = ["[AutoBot] 📊 DAILY SUMMARY", item("Date", f"{day:%a %d %b %Y}"), item("Pair", pair)]
@@ -243,4 +273,12 @@ def daily_text(pair: str, day: date, s: Summary, week: Summary, paper: bool) -> 
     if s.owner_trades:
         lines.append(item("Closed by you (not counted)",
                           f"{s.owner_trades} trade{'s' if s.owner_trades != 1 else ''} | {pips(s.owner_pips)} | {money(s.owner_gbp)}"))
+    if structure:                                       # STRUCTURAL_COHERENCE (Phase 3, WP-4): decisions, not results
+        ww = structure.get("watch_and_wait") or {}
+        n = sum(ww.values())
+        lines.append(item("Structure: watch and wait", f"{n} idea{'s' if n != 1 else ''}" + (
+            " (" + ", ".join(f"{k} {v}" for k, v in sorted(ww.items())) + ")" if ww else "") + (
+            f"; {structure['unverifiable']} unverifiable (data gap)" if structure.get("unverifiable") else "")))
+        if structure.get("unknown"):
+            lines.append(item("Structure unknown (STP unavailable, permitted)", str(structure["unknown"])))
     return "\n".join(lines)

@@ -1,0 +1,8 @@
+rootdir: /home/autobot/worktrees/autobot-structural-coherence
+configfile: pytest.ini
+collected 33 items
+
+tests/functional/test_stp_integration_20261124.py ...................... [ 66%]
+...........                                                              [100%]
+
+======================== 33 passed in 903.74s (0:15:03) ========================

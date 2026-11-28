@@ -126,5 +126,7 @@ class LevelReversal:
             return Candidate(LEVEL_REVERSAL, SELL if sell else BUY, e.time, e.price, steps,
                              context={"level": p["price"], "level_name": name, "furthest": furthest,
                                       "past_level_pips": past / self.ppp, "stop_price": stop}
-                             | ({"rejection_candle": st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")} if self.stp else {}))
+                             # its rejection candle, always (Phase 3 WP-2, D-13: a context field only, for STP's check and
+                             # the structural coherence assessment; no confirmation, stop or take profit changes)
+                             | {"rejection_candle": st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")})
         return None
