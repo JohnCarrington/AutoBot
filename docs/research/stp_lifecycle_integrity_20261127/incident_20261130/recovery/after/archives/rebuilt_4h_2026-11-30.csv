@@ -1,0 +1,2 @@
+start_utc,end_utc,buy_open,buy_high,buy_low,buy_close,sell_open,sell_high,sell_low,sell_close,parts,expected_parts,archived_utc,reason,replaced_by_parts
+2026-11-30T08:00:00Z,2026-11-30T12:00:00Z,13065.7,13066.7,13061.3,13061.3,13064.2,13065.2,13060.4,13060.4,1,48,2026-11-30T18:42:44Z,gap fill 2026-11-29T23:10Z to 2026-11-30T11:50Z: rebuilt from the fuller set,40

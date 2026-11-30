@@ -1,0 +1,4049 @@
+[
+ {
+  "purpose": "gap fill",
+  "resolution": "MINUTE_5",
+  "from": "2026-11-29T21:00:00+00:00",
+  "to": "2026-11-29T21:50:00+00:00",
+  "points": 11,
+  "points_counted": 11,
+  "remaining": 9989,
+  "total": 10000,
+  "rows": [
+   {
+    "snapshotTime": "2026/11/29 21:00:00",
+    "snapshotTimeUTC": "2026-11-29T21:00:00",
+    "openPrice": {
+     "bid": 13088.3,
+     "ask": null,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13088.3,
+     "ask": null,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13088.3,
+     "ask": null,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13088.3,
+     "ask": null,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 1
+   },
+   {
+    "snapshotTime": "2026/11/29 21:15:00",
+    "snapshotTimeUTC": "2026-11-29T21:15:00",
+    "openPrice": {
+     "bid": 13095.5,
+     "ask": 13121.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13098.0,
+     "ask": 13124.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13101.0,
+     "ask": 13127.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13095.5,
+     "ask": 13121.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 5
+   },
+   {
+    "snapshotTime": "2026/11/29 21:20:00",
+    "snapshotTimeUTC": "2026-11-29T21:20:00",
+    "openPrice": {
+     "bid": 13101.0,
+     "ask": 13127.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13099.5,
+     "ask": 13125.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13101.6,
+     "ask": 13127.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13098.6,
+     "ask": 13124.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 8
+   },
+   {
+    "snapshotTime": "2026/11/29 21:25:00",
+    "snapshotTimeUTC": "2026-11-29T21:25:00",
+    "openPrice": {
+     "bid": 13099.1,
+     "ask": 13125.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13098.4,
+     "ask": 13111.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13099.1,
+     "ask": 13125.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.0,
+     "ask": 13111.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 15
+   }
+  ]
+ },
+ {
+  "purpose": "gap fill",
+  "resolution": "MINUTE_5",
+  "from": "2026-11-29T22:05:00+00:00",
+  "to": "2026-11-29T23:00:00+00:00",
+  "points": 12,
+  "points_counted": 12,
+  "remaining": 9977,
+  "total": 10000,
+  "rows": [
+   {
+    "snapshotTime": "2026/11/29 22:05:00",
+    "snapshotTimeUTC": "2026-11-29T22:05:00",
+    "openPrice": {
+     "bid": 13096.3,
+     "ask": 13113.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.6,
+     "ask": 13113.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13096.9,
+     "ask": 13113.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.3,
+     "ask": 13113.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 28
+   },
+   {
+    "snapshotTime": "2026/11/29 22:10:00",
+    "snapshotTimeUTC": "2026-11-29T22:10:00",
+    "openPrice": {
+     "bid": 13097.2,
+     "ask": 13114.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.3,
+     "ask": 13113.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.4,
+     "ask": 13114.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.0,
+     "ask": 13112.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 19
+   },
+   {
+    "snapshotTime": "2026/11/29 22:15:00",
+    "snapshotTimeUTC": "2026-11-29T22:15:00",
+    "openPrice": {
+     "bid": 13096.1,
+     "ask": 13113.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13097.3,
+     "ask": 13114.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.4,
+     "ask": 13114.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.0,
+     "ask": 13112.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 36
+   },
+   {
+    "snapshotTime": "2026/11/29 22:20:00",
+    "snapshotTimeUTC": "2026-11-29T22:20:00",
+    "openPrice": {
+     "bid": 13097.2,
+     "ask": 13114.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13097.1,
+     "ask": 13114.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.2,
+     "ask": 13114.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.9,
+     "ask": 13113.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 35
+   },
+   {
+    "snapshotTime": "2026/11/29 22:25:00",
+    "snapshotTimeUTC": "2026-11-29T22:25:00",
+    "openPrice": {
+     "bid": 13096.9,
+     "ask": 13113.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.7,
+     "ask": 13113.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.2,
+     "ask": 13114.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.5,
+     "ask": 13113.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 58
+   },
+   {
+    "snapshotTime": "2026/11/29 22:30:00",
+    "snapshotTimeUTC": "2026-11-29T22:30:00",
+    "openPrice": {
+     "bid": 13097.1,
+     "ask": 13114.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.6,
+     "ask": 13113.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.3,
+     "ask": 13114.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.4,
+     "ask": 13113.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 46
+   },
+   {
+    "snapshotTime": "2026/11/29 22:35:00",
+    "snapshotTimeUTC": "2026-11-29T22:35:00",
+    "openPrice": {
+     "bid": 13096.7,
+     "ask": 13113.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13097.5,
+     "ask": 13114.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.8,
+     "ask": 13114.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.4,
+     "ask": 13111.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 176
+   },
+   {
+    "snapshotTime": "2026/11/29 22:40:00",
+    "snapshotTimeUTC": "2026-11-29T22:40:00",
+    "openPrice": {
+     "bid": 13097.4,
+     "ask": 13114.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13100.3,
+     "ask": 13117.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13100.3,
+     "ask": 13117.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13097.3,
+     "ask": 13113.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 169
+   },
+   {
+    "snapshotTime": "2026/11/29 22:45:00",
+    "snapshotTimeUTC": "2026-11-29T22:45:00",
+    "openPrice": {
+     "bid": 13100.4,
+     "ask": 13116.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13098.3,
+     "ask": 13113.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13100.4,
+     "ask": 13117.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13096.9,
+     "ask": 13112.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 82
+   },
+   {
+    "snapshotTime": "2026/11/29 22:50:00",
+    "snapshotTimeUTC": "2026-11-29T22:50:00",
+    "openPrice": {
+     "bid": 13098.2,
+     "ask": 13113.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13092.8,
+     "ask": 13109.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13098.8,
+     "ask": 13114.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13092.5,
+     "ask": 13109.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 109
+   },
+   {
+    "snapshotTime": "2026/11/29 22:55:00",
+    "snapshotTimeUTC": "2026-11-29T22:55:00",
+    "openPrice": {
+     "bid": 13092.9,
+     "ask": 13109.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.4,
+     "ask": 13110.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13094.2,
+     "ask": 13111.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13092.4,
+     "ask": 13109.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 172
+   },
+   {
+    "snapshotTime": "2026/11/29 23:00:00",
+    "snapshotTimeUTC": "2026-11-29T23:00:00",
+    "openPrice": {
+     "bid": 13093.7,
+     "ask": 13110.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13098.9,
+     "ask": 13101.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13099.5,
+     "ask": 13110.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13090.6,
+     "ask": 13097.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 168
+   }
+  ]
+ },
+ {
+  "purpose": "gap fill",
+  "resolution": "MINUTE_5",
+  "from": "2026-11-29T23:10:00+00:00",
+  "to": "2026-11-30T11:50:00+00:00",
+  "points": 153,
+  "points_counted": 153,
+  "remaining": 9838,
+  "total": 10000,
+  "rows": [
+   {
+    "snapshotTime": "2026/11/29 23:10:00",
+    "snapshotTimeUTC": "2026-11-29T23:10:00",
+    "openPrice": {
+     "bid": 13097.1,
+     "ask": 13098.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.3,
+     "ask": 13097.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13098.7,
+     "ask": 13100.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13095.9,
+     "ask": 13097.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 58
+   },
+   {
+    "snapshotTime": "2026/11/29 23:15:00",
+    "snapshotTimeUTC": "2026-11-29T23:15:00",
+    "openPrice": {
+     "bid": 13096.2,
+     "ask": 13097.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.5,
+     "ask": 13098.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.3,
+     "ask": 13098.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13095.7,
+     "ask": 13097.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 96
+   },
+   {
+    "snapshotTime": "2026/11/29 23:20:00",
+    "snapshotTimeUTC": "2026-11-29T23:20:00",
+    "openPrice": {
+     "bid": 13096.4,
+     "ask": 13097.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.1,
+     "ask": 13097.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.0,
+     "ask": 13098.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13095.2,
+     "ask": 13096.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 92
+   },
+   {
+    "snapshotTime": "2026/11/29 23:25:00",
+    "snapshotTimeUTC": "2026-11-29T23:25:00",
+    "openPrice": {
+     "bid": 13096.3,
+     "ask": 13097.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.8,
+     "ask": 13095.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13097.0,
+     "ask": 13098.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13092.9,
+     "ask": 13094.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 192
+   },
+   {
+    "snapshotTime": "2026/11/29 23:30:00",
+    "snapshotTimeUTC": "2026-11-29T23:30:00",
+    "openPrice": {
+     "bid": 13093.9,
+     "ask": 13095.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13090.3,
+     "ask": 13091.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13093.9,
+     "ask": 13095.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13089.7,
+     "ask": 13091.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 120
+   },
+   {
+    "snapshotTime": "2026/11/29 23:35:00",
+    "snapshotTimeUTC": "2026-11-29T23:35:00",
+    "openPrice": {
+     "bid": 13089.9,
+     "ask": 13091.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13091.5,
+     "ask": 13093.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13092.2,
+     "ask": 13093.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13089.6,
+     "ask": 13091.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 139
+   },
+   {
+    "snapshotTime": "2026/11/29 23:40:00",
+    "snapshotTimeUTC": "2026-11-29T23:40:00",
+    "openPrice": {
+     "bid": 13091.3,
+     "ask": 13092.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.1,
+     "ask": 13094.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13095.5,
+     "ask": 13097.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13090.7,
+     "ask": 13092.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 100
+   },
+   {
+    "snapshotTime": "2026/11/29 23:45:00",
+    "snapshotTimeUTC": "2026-11-29T23:45:00",
+    "openPrice": {
+     "bid": 13093.2,
+     "ask": 13094.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.4,
+     "ask": 13094.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13095.2,
+     "ask": 13096.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13092.8,
+     "ask": 13094.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 111
+   },
+   {
+    "snapshotTime": "2026/11/29 23:50:00",
+    "snapshotTimeUTC": "2026-11-29T23:50:00",
+    "openPrice": {
+     "bid": 13093.3,
+     "ask": 13094.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.6,
+     "ask": 13095.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13095.6,
+     "ask": 13097.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13093.2,
+     "ask": 13094.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 95
+   },
+   {
+    "snapshotTime": "2026/11/29 23:55:00",
+    "snapshotTimeUTC": "2026-11-29T23:55:00",
+    "openPrice": {
+     "bid": 13093.7,
+     "ask": 13095.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13094.7,
+     "ask": 13096.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13095.0,
+     "ask": 13096.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13093.2,
+     "ask": 13094.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 94
+   },
+   {
+    "snapshotTime": "2026/11/30 00:00:00",
+    "snapshotTimeUTC": "2026-11-30T00:00:00",
+    "openPrice": {
+     "bid": 13094.6,
+     "ask": 13096.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13091.9,
+     "ask": 13093.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13094.6,
+     "ask": 13096.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13090.5,
+     "ask": 13092.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 314
+   },
+   {
+    "snapshotTime": "2026/11/30 00:05:00",
+    "snapshotTimeUTC": "2026-11-30T00:05:00",
+    "openPrice": {
+     "bid": 13091.7,
+     "ask": 13093.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13090.5,
+     "ask": 13092.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13092.1,
+     "ask": 13093.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13090.2,
+     "ask": 13091.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 189
+   },
+   {
+    "snapshotTime": "2026/11/30 00:10:00",
+    "snapshotTimeUTC": "2026-11-30T00:10:00",
+    "openPrice": {
+     "bid": 13090.4,
+     "ask": 13091.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.3,
+     "ask": 13094.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13094.5,
+     "ask": 13096.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13088.9,
+     "ask": 13090.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 162
+   },
+   {
+    "snapshotTime": "2026/11/30 00:15:00",
+    "snapshotTimeUTC": "2026-11-30T00:15:00",
+    "openPrice": {
+     "bid": 13093.4,
+     "ask": 13094.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13093.3,
+     "ask": 13094.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13093.9,
+     "ask": 13095.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13092.5,
+     "ask": 13094.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 161
+   },
+   {
+    "snapshotTime": "2026/11/30 00:20:00",
+    "snapshotTimeUTC": "2026-11-30T00:20:00",
+    "openPrice": {
+     "bid": 13093.4,
+     "ask": 13094.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13090.4,
+     "ask": 13091.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13093.4,
+     "ask": 13094.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13090.4,
+     "ask": 13091.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 134
+   },
+   {
+    "snapshotTime": "2026/11/30 00:25:00",
+    "snapshotTimeUTC": "2026-11-30T00:25:00",
+    "openPrice": {
+     "bid": 13090.2,
+     "ask": 13091.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13087.1,
+     "ask": 13088.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13090.4,
+     "ask": 13091.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13086.7,
+     "ask": 13088.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 160
+   },
+   {
+    "snapshotTime": "2026/11/30 00:30:00",
+    "snapshotTimeUTC": "2026-11-30T00:30:00",
+    "openPrice": {
+     "bid": 13087.0,
+     "ask": 13088.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13088.0,
+     "ask": 13089.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13088.6,
+     "ask": 13090.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13086.9,
+     "ask": 13088.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 108
+   },
+   {
+    "snapshotTime": "2026/11/30 00:35:00",
+    "snapshotTimeUTC": "2026-11-30T00:35:00",
+    "openPrice": {
+     "bid": 13087.9,
+     "ask": 13089.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13087.8,
+     "ask": 13089.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13091.4,
+     "ask": 13092.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13087.1,
+     "ask": 13088.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 187
+   },
+   {
+    "snapshotTime": "2026/11/30 00:40:00",
+    "snapshotTimeUTC": "2026-11-30T00:40:00",
+    "openPrice": {
+     "bid": 13088.1,
+     "ask": 13089.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13085.8,
+     "ask": 13087.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13088.2,
+     "ask": 13089.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13085.3,
+     "ask": 13086.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 217
+   },
+   {
+    "snapshotTime": "2026/11/30 00:45:00",
+    "snapshotTimeUTC": "2026-11-30T00:45:00",
+    "openPrice": {
+     "bid": 13085.9,
+     "ask": 13087.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13085.3,
+     "ask": 13086.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.1,
+     "ask": 13087.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.0,
+     "ask": 13084.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 208
+   },
+   {
+    "snapshotTime": "2026/11/30 00:50:00",
+    "snapshotTimeUTC": "2026-11-30T00:50:00",
+    "openPrice": {
+     "bid": 13085.2,
+     "ask": 13086.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.4,
+     "ask": 13084.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.4,
+     "ask": 13086.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.7,
+     "ask": 13082.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 283
+   },
+   {
+    "snapshotTime": "2026/11/30 00:55:00",
+    "snapshotTimeUTC": "2026-11-30T00:55:00",
+    "openPrice": {
+     "bid": 13083.6,
+     "ask": 13085.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13085.8,
+     "ask": 13087.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.8,
+     "ask": 13088.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.5,
+     "ask": 13083.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 232
+   },
+   {
+    "snapshotTime": "2026/11/30 01:00:00",
+    "snapshotTimeUTC": "2026-11-30T01:00:00",
+    "openPrice": {
+     "bid": 13085.4,
+     "ask": 13086.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13080.6,
+     "ask": 13082.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.6,
+     "ask": 13088.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13078.4,
+     "ask": 13079.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 453
+   },
+   {
+    "snapshotTime": "2026/11/30 01:05:00",
+    "snapshotTimeUTC": "2026-11-30T01:05:00",
+    "openPrice": {
+     "bid": 13080.8,
+     "ask": 13082.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13076.5,
+     "ask": 13078.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.1,
+     "ask": 13083.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13075.6,
+     "ask": 13077.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 299
+   },
+   {
+    "snapshotTime": "2026/11/30 01:10:00",
+    "snapshotTimeUTC": "2026-11-30T01:10:00",
+    "openPrice": {
+     "bid": 13075.7,
+     "ask": 13077.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13076.8,
+     "ask": 13078.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.0,
+     "ask": 13078.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.8,
+     "ask": 13074.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 268
+   },
+   {
+    "snapshotTime": "2026/11/30 01:15:00",
+    "snapshotTimeUTC": "2026-11-30T01:15:00",
+    "openPrice": {
+     "bid": 13076.9,
+     "ask": 13078.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.0,
+     "ask": 13076.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.7,
+     "ask": 13079.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13073.2,
+     "ask": 13074.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 279
+   },
+   {
+    "snapshotTime": "2026/11/30 01:20:00",
+    "snapshotTimeUTC": "2026-11-30T01:20:00",
+    "openPrice": {
+     "bid": 13074.6,
+     "ask": 13076.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.0,
+     "ask": 13076.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13076.0,
+     "ask": 13077.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.7,
+     "ask": 13074.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 235
+   },
+   {
+    "snapshotTime": "2026/11/30 01:25:00",
+    "snapshotTimeUTC": "2026-11-30T01:25:00",
+    "openPrice": {
+     "bid": 13074.9,
+     "ask": 13076.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.0,
+     "ask": 13076.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13075.5,
+     "ask": 13077.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.6,
+     "ask": 13074.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 214
+   },
+   {
+    "snapshotTime": "2026/11/30 01:30:00",
+    "snapshotTimeUTC": "2026-11-30T01:30:00",
+    "openPrice": {
+     "bid": 13074.9,
+     "ask": 13076.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.4,
+     "ask": 13078.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.4,
+     "ask": 13079.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.9,
+     "ask": 13076.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 300
+   },
+   {
+    "snapshotTime": "2026/11/30 01:35:00",
+    "snapshotTimeUTC": "2026-11-30T01:35:00",
+    "openPrice": {
+     "bid": 13077.3,
+     "ask": 13078.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.2,
+     "ask": 13076.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.2,
+     "ask": 13079.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.7,
+     "ask": 13076.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 227
+   },
+   {
+    "snapshotTime": "2026/11/30 01:40:00",
+    "snapshotTimeUTC": "2026-11-30T01:40:00",
+    "openPrice": {
+     "bid": 13075.1,
+     "ask": 13076.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.6,
+     "ask": 13077.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13075.6,
+     "ask": 13077.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13073.4,
+     "ask": 13074.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 206
+   },
+   {
+    "snapshotTime": "2026/11/30 01:45:00",
+    "snapshotTimeUTC": "2026-11-30T01:45:00",
+    "openPrice": {
+     "bid": 13075.7,
+     "ask": 13077.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.2,
+     "ask": 13078.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.0,
+     "ask": 13079.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.5,
+     "ask": 13076.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 279
+   },
+   {
+    "snapshotTime": "2026/11/30 01:50:00",
+    "snapshotTimeUTC": "2026-11-30T01:50:00",
+    "openPrice": {
+     "bid": 13077.1,
+     "ask": 13078.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13076.2,
+     "ask": 13077.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.1,
+     "ask": 13078.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.4,
+     "ask": 13073.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 254
+   },
+   {
+    "snapshotTime": "2026/11/30 01:55:00",
+    "snapshotTimeUTC": "2026-11-30T01:55:00",
+    "openPrice": {
+     "bid": 13076.6,
+     "ask": 13078.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13074.8,
+     "ask": 13076.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13076.9,
+     "ask": 13078.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.7,
+     "ask": 13076.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 286
+   },
+   {
+    "snapshotTime": "2026/11/30 02:00:00",
+    "snapshotTimeUTC": "2026-11-30T02:00:00",
+    "openPrice": {
+     "bid": 13074.9,
+     "ask": 13076.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13074.4,
+     "ask": 13075.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13076.3,
+     "ask": 13077.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.3,
+     "ask": 13073.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 335
+   },
+   {
+    "snapshotTime": "2026/11/30 02:05:00",
+    "snapshotTimeUTC": "2026-11-30T02:05:00",
+    "openPrice": {
+     "bid": 13074.5,
+     "ask": 13076.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.4,
+     "ask": 13076.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.3,
+     "ask": 13078.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.5,
+     "ask": 13074.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 299
+   },
+   {
+    "snapshotTime": "2026/11/30 02:10:00",
+    "snapshotTimeUTC": "2026-11-30T02:10:00",
+    "openPrice": {
+     "bid": 13075.5,
+     "ask": 13077.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13078.6,
+     "ask": 13080.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13079.6,
+     "ask": 13081.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13075.1,
+     "ask": 13076.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 229
+   },
+   {
+    "snapshotTime": "2026/11/30 02:15:00",
+    "snapshotTimeUTC": "2026-11-30T02:15:00",
+    "openPrice": {
+     "bid": 13078.5,
+     "ask": 13080.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13080.5,
+     "ask": 13082.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13080.8,
+     "ask": 13082.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13078.3,
+     "ask": 13079.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 220
+   },
+   {
+    "snapshotTime": "2026/11/30 02:20:00",
+    "snapshotTimeUTC": "2026-11-30T02:20:00",
+    "openPrice": {
+     "bid": 13080.4,
+     "ask": 13081.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.7,
+     "ask": 13085.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.8,
+     "ask": 13085.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.5,
+     "ask": 13081.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 224
+   },
+   {
+    "snapshotTime": "2026/11/30 02:25:00",
+    "snapshotTimeUTC": "2026-11-30T02:25:00",
+    "openPrice": {
+     "bid": 13083.2,
+     "ask": 13084.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13086.8,
+     "ask": 13088.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13087.7,
+     "ask": 13089.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13082.0,
+     "ask": 13083.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 245
+   },
+   {
+    "snapshotTime": "2026/11/30 02:30:00",
+    "snapshotTimeUTC": "2026-11-30T02:30:00",
+    "openPrice": {
+     "bid": 13086.4,
+     "ask": 13087.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13086.0,
+     "ask": 13087.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.9,
+     "ask": 13088.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13084.5,
+     "ask": 13086.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 214
+   },
+   {
+    "snapshotTime": "2026/11/30 02:35:00",
+    "snapshotTimeUTC": "2026-11-30T02:35:00",
+    "openPrice": {
+     "bid": 13086.2,
+     "ask": 13087.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.1,
+     "ask": 13085.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.2,
+     "ask": 13087.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.6,
+     "ask": 13085.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 154
+   },
+   {
+    "snapshotTime": "2026/11/30 02:40:00",
+    "snapshotTimeUTC": "2026-11-30T02:40:00",
+    "openPrice": {
+     "bid": 13084.0,
+     "ask": 13085.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.3,
+     "ask": 13082.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.3,
+     "ask": 13085.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.0,
+     "ask": 13082.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 159
+   },
+   {
+    "snapshotTime": "2026/11/30 02:45:00",
+    "snapshotTimeUTC": "2026-11-30T02:45:00",
+    "openPrice": {
+     "bid": 13081.5,
+     "ask": 13083.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.0,
+     "ask": 13082.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.4,
+     "ask": 13083.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.9,
+     "ask": 13081.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 171
+   },
+   {
+    "snapshotTime": "2026/11/30 02:50:00",
+    "snapshotTimeUTC": "2026-11-30T02:50:00",
+    "openPrice": {
+     "bid": 13080.8,
+     "ask": 13082.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13082.2,
+     "ask": 13083.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.1,
+     "ask": 13084.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.9,
+     "ask": 13081.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 168
+   },
+   {
+    "snapshotTime": "2026/11/30 02:55:00",
+    "snapshotTimeUTC": "2026-11-30T02:55:00",
+    "openPrice": {
+     "bid": 13082.3,
+     "ask": 13083.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13082.5,
+     "ask": 13084.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.9,
+     "ask": 13084.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.3,
+     "ask": 13080.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 164
+   },
+   {
+    "snapshotTime": "2026/11/30 03:00:00",
+    "snapshotTimeUTC": "2026-11-30T03:00:00",
+    "openPrice": {
+     "bid": 13082.6,
+     "ask": 13084.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.9,
+     "ask": 13085.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.8,
+     "ask": 13082.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 228
+   },
+   {
+    "snapshotTime": "2026/11/30 03:05:00",
+    "snapshotTimeUTC": "2026-11-30T03:05:00",
+    "openPrice": {
+     "bid": 13081.6,
+     "ask": 13083.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.2,
+     "ask": 13084.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.5,
+     "ask": 13085.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.5,
+     "ask": 13083.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 185
+   },
+   {
+    "snapshotTime": "2026/11/30 03:10:00",
+    "snapshotTimeUTC": "2026-11-30T03:10:00",
+    "openPrice": {
+     "bid": 13083.3,
+     "ask": 13084.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.0,
+     "ask": 13082.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.3,
+     "ask": 13084.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.4,
+     "ask": 13081.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 167
+   },
+   {
+    "snapshotTime": "2026/11/30 03:15:00",
+    "snapshotTimeUTC": "2026-11-30T03:15:00",
+    "openPrice": {
+     "bid": 13080.3,
+     "ask": 13081.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.2,
+     "ask": 13083.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.1,
+     "ask": 13081.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 160
+   },
+   {
+    "snapshotTime": "2026/11/30 03:20:00",
+    "snapshotTimeUTC": "2026-11-30T03:20:00",
+    "openPrice": {
+     "bid": 13081.8,
+     "ask": 13083.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13080.1,
+     "ask": 13081.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.8,
+     "ask": 13083.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.9,
+     "ask": 13081.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 135
+   },
+   {
+    "snapshotTime": "2026/11/30 03:25:00",
+    "snapshotTimeUTC": "2026-11-30T03:25:00",
+    "openPrice": {
+     "bid": 13080.0,
+     "ask": 13081.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.0,
+     "ask": 13082.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.1,
+     "ask": 13082.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.8,
+     "ask": 13081.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 104
+   },
+   {
+    "snapshotTime": "2026/11/30 03:30:00",
+    "snapshotTimeUTC": "2026-11-30T03:30:00",
+    "openPrice": {
+     "bid": 13080.9,
+     "ask": 13082.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13080.4,
+     "ask": 13081.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.8,
+     "ask": 13083.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.6,
+     "ask": 13081.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 103
+   },
+   {
+    "snapshotTime": "2026/11/30 03:35:00",
+    "snapshotTimeUTC": "2026-11-30T03:35:00",
+    "openPrice": {
+     "bid": 13080.3,
+     "ask": 13081.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.4,
+     "ask": 13082.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.6,
+     "ask": 13083.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.6,
+     "ask": 13081.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 100
+   },
+   {
+    "snapshotTime": "2026/11/30 03:40:00",
+    "snapshotTimeUTC": "2026-11-30T03:40:00",
+    "openPrice": {
+     "bid": 13081.5,
+     "ask": 13083.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13082.0,
+     "ask": 13083.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.0,
+     "ask": 13083.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.9,
+     "ask": 13081.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 132
+   },
+   {
+    "snapshotTime": "2026/11/30 03:45:00",
+    "snapshotTimeUTC": "2026-11-30T03:45:00",
+    "openPrice": {
+     "bid": 13082.7,
+     "ask": 13084.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.8,
+     "ask": 13083.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.7,
+     "ask": 13084.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.5,
+     "ask": 13081.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 140
+   },
+   {
+    "snapshotTime": "2026/11/30 03:50:00",
+    "snapshotTimeUTC": "2026-11-30T03:50:00",
+    "openPrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.5,
+     "ask": 13085.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.9,
+     "ask": 13085.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 130
+   },
+   {
+    "snapshotTime": "2026/11/30 03:55:00",
+    "snapshotTimeUTC": "2026-11-30T03:55:00",
+    "openPrice": {
+     "bid": 13083.2,
+     "ask": 13084.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.9,
+     "ask": 13085.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.0,
+     "ask": 13085.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.1,
+     "ask": 13082.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 129
+   },
+   {
+    "snapshotTime": "2026/11/30 04:00:00",
+    "snapshotTimeUTC": "2026-11-30T04:00:00",
+    "openPrice": {
+     "bid": 13083.8,
+     "ask": 13085.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13082.3,
+     "ask": 13083.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.6,
+     "ask": 13086.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13082.2,
+     "ask": 13083.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 163
+   },
+   {
+    "snapshotTime": "2026/11/30 04:05:00",
+    "snapshotTimeUTC": "2026-11-30T04:05:00",
+    "openPrice": {
+     "bid": 13082.2,
+     "ask": 13083.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.4,
+     "ask": 13084.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.1,
+     "ask": 13085.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.9,
+     "ask": 13083.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 94
+   },
+   {
+    "snapshotTime": "2026/11/30 04:10:00",
+    "snapshotTimeUTC": "2026-11-30T04:10:00",
+    "openPrice": {
+     "bid": 13083.3,
+     "ask": 13084.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.1,
+     "ask": 13084.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.5,
+     "ask": 13087.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.0,
+     "ask": 13084.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 108
+   },
+   {
+    "snapshotTime": "2026/11/30 04:15:00",
+    "snapshotTimeUTC": "2026-11-30T04:15:00",
+    "openPrice": {
+     "bid": 13082.5,
+     "ask": 13084.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.3,
+     "ask": 13085.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13082.3,
+     "ask": 13083.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 126
+   },
+   {
+    "snapshotTime": "2026/11/30 04:20:00",
+    "snapshotTimeUTC": "2026-11-30T04:20:00",
+    "openPrice": {
+     "bid": 13084.2,
+     "ask": 13085.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.2,
+     "ask": 13085.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.8,
+     "ask": 13086.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13082.7,
+     "ask": 13084.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 125
+   },
+   {
+    "snapshotTime": "2026/11/30 04:25:00",
+    "snapshotTimeUTC": "2026-11-30T04:25:00",
+    "openPrice": {
+     "bid": 13084.1,
+     "ask": 13085.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13086.1,
+     "ask": 13087.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.4,
+     "ask": 13087.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13084.1,
+     "ask": 13085.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 150
+   },
+   {
+    "snapshotTime": "2026/11/30 04:30:00",
+    "snapshotTimeUTC": "2026-11-30T04:30:00",
+    "openPrice": {
+     "bid": 13086.3,
+     "ask": 13087.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13086.7,
+     "ask": 13088.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13087.6,
+     "ask": 13089.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13085.9,
+     "ask": 13087.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 139
+   },
+   {
+    "snapshotTime": "2026/11/30 04:35:00",
+    "snapshotTimeUTC": "2026-11-30T04:35:00",
+    "openPrice": {
+     "bid": 13086.9,
+     "ask": 13088.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13089.4,
+     "ask": 13090.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13089.5,
+     "ask": 13091.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13086.2,
+     "ask": 13087.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 103
+   },
+   {
+    "snapshotTime": "2026/11/30 04:40:00",
+    "snapshotTimeUTC": "2026-11-30T04:40:00",
+    "openPrice": {
+     "bid": 13089.3,
+     "ask": 13090.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13089.1,
+     "ask": 13090.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13089.6,
+     "ask": 13091.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13086.6,
+     "ask": 13088.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 148
+   },
+   {
+    "snapshotTime": "2026/11/30 04:45:00",
+    "snapshotTimeUTC": "2026-11-30T04:45:00",
+    "openPrice": {
+     "bid": 13089.0,
+     "ask": 13090.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13088.6,
+     "ask": 13090.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13089.5,
+     "ask": 13091.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13086.6,
+     "ask": 13088.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 155
+   },
+   {
+    "snapshotTime": "2026/11/30 04:50:00",
+    "snapshotTimeUTC": "2026-11-30T04:50:00",
+    "openPrice": {
+     "bid": 13088.4,
+     "ask": 13089.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13088.1,
+     "ask": 13089.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13089.1,
+     "ask": 13090.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13086.9,
+     "ask": 13088.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 171
+   },
+   {
+    "snapshotTime": "2026/11/30 04:55:00",
+    "snapshotTimeUTC": "2026-11-30T04:55:00",
+    "openPrice": {
+     "bid": 13088.2,
+     "ask": 13089.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13090.9,
+     "ask": 13092.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13091.4,
+     "ask": 13092.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13088.2,
+     "ask": 13089.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 147
+   },
+   {
+    "snapshotTime": "2026/11/30 05:00:00",
+    "snapshotTimeUTC": "2026-11-30T05:00:00",
+    "openPrice": {
+     "bid": 13090.7,
+     "ask": 13092.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13088.0,
+     "ask": 13089.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13090.7,
+     "ask": 13092.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13087.6,
+     "ask": 13089.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 146
+   },
+   {
+    "snapshotTime": "2026/11/30 05:05:00",
+    "snapshotTimeUTC": "2026-11-30T05:05:00",
+    "openPrice": {
+     "bid": 13087.9,
+     "ask": 13089.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.6,
+     "ask": 13086.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13088.3,
+     "ask": 13089.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13084.5,
+     "ask": 13086.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 138
+   },
+   {
+    "snapshotTime": "2026/11/30 05:10:00",
+    "snapshotTimeUTC": "2026-11-30T05:10:00",
+    "openPrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.3,
+     "ask": 13085.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.0,
+     "ask": 13086.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.0,
+     "ask": 13084.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 189
+   },
+   {
+    "snapshotTime": "2026/11/30 05:15:00",
+    "snapshotTimeUTC": "2026-11-30T05:15:00",
+    "openPrice": {
+     "bid": 13084.2,
+     "ask": 13085.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13085.2,
+     "ask": 13086.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.6,
+     "ask": 13087.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.5,
+     "ask": 13085.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 164
+   },
+   {
+    "snapshotTime": "2026/11/30 05:20:00",
+    "snapshotTimeUTC": "2026-11-30T05:20:00",
+    "openPrice": {
+     "bid": 13085.1,
+     "ask": 13086.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.2,
+     "ask": 13084.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.6,
+     "ask": 13087.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.0,
+     "ask": 13084.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 95
+   },
+   {
+    "snapshotTime": "2026/11/30 05:25:00",
+    "snapshotTimeUTC": "2026-11-30T05:25:00",
+    "openPrice": {
+     "bid": 13083.1,
+     "ask": 13084.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.4,
+     "ask": 13084.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.6,
+     "ask": 13086.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.0,
+     "ask": 13084.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 167
+   },
+   {
+    "snapshotTime": "2026/11/30 05:30:00",
+    "snapshotTimeUTC": "2026-11-30T05:30:00",
+    "openPrice": {
+     "bid": 13083.3,
+     "ask": 13084.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.8,
+     "ask": 13086.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.8,
+     "ask": 13086.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.1,
+     "ask": 13084.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 225
+   },
+   {
+    "snapshotTime": "2026/11/30 05:35:00",
+    "snapshotTimeUTC": "2026-11-30T05:35:00",
+    "openPrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13086.2,
+     "ask": 13087.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13084.2,
+     "ask": 13085.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 157
+   },
+   {
+    "snapshotTime": "2026/11/30 05:40:00",
+    "snapshotTimeUTC": "2026-11-30T05:40:00",
+    "openPrice": {
+     "bid": 13084.6,
+     "ask": 13086.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.3,
+     "ask": 13084.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.9,
+     "ask": 13086.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.1,
+     "ask": 13084.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 135
+   },
+   {
+    "snapshotTime": "2026/11/30 06:00:00",
+    "snapshotTimeUTC": "2026-11-30T06:00:00",
+    "openPrice": {
+     "bid": 13084.5,
+     "ask": 13086.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13082.8,
+     "ask": 13084.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13082.1,
+     "ask": 13083.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 246
+   },
+   {
+    "snapshotTime": "2026/11/30 06:05:00",
+    "snapshotTimeUTC": "2026-11-30T06:05:00",
+    "openPrice": {
+     "bid": 13082.9,
+     "ask": 13084.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.0,
+     "ask": 13085.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.4,
+     "ask": 13086.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.6,
+     "ask": 13083.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 216
+   },
+   {
+    "snapshotTime": "2026/11/30 06:10:00",
+    "snapshotTimeUTC": "2026-11-30T06:10:00",
+    "openPrice": {
+     "bid": 13084.1,
+     "ask": 13085.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13080.9,
+     "ask": 13082.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13084.5,
+     "ask": 13086.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.9,
+     "ask": 13082.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 175
+   },
+   {
+    "snapshotTime": "2026/11/30 06:15:00",
+    "snapshotTimeUTC": "2026-11-30T06:15:00",
+    "openPrice": {
+     "bid": 13081.0,
+     "ask": 13082.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.1,
+     "ask": 13082.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.5,
+     "ask": 13084.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.7,
+     "ask": 13082.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 187
+   },
+   {
+    "snapshotTime": "2026/11/30 06:20:00",
+    "snapshotTimeUTC": "2026-11-30T06:20:00",
+    "openPrice": {
+     "bid": 13081.2,
+     "ask": 13082.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.3,
+     "ask": 13080.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.6,
+     "ask": 13084.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13079.1,
+     "ask": 13080.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 163
+   },
+   {
+    "snapshotTime": "2026/11/30 06:25:00",
+    "snapshotTimeUTC": "2026-11-30T06:25:00",
+    "openPrice": {
+     "bid": 13079.0,
+     "ask": 13080.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.2,
+     "ask": 13078.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13079.9,
+     "ask": 13081.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13076.7,
+     "ask": 13078.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 179
+   },
+   {
+    "snapshotTime": "2026/11/30 06:30:00",
+    "snapshotTimeUTC": "2026-11-30T06:30:00",
+    "openPrice": {
+     "bid": 13077.5,
+     "ask": 13079.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.1,
+     "ask": 13080.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13079.2,
+     "ask": 13080.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13076.4,
+     "ask": 13077.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 241
+   },
+   {
+    "snapshotTime": "2026/11/30 06:35:00",
+    "snapshotTimeUTC": "2026-11-30T06:35:00",
+    "openPrice": {
+     "bid": 13079.0,
+     "ask": 13080.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13074.9,
+     "ask": 13076.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13080.0,
+     "ask": 13081.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.3,
+     "ask": 13075.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 238
+   },
+   {
+    "snapshotTime": "2026/11/30 06:40:00",
+    "snapshotTimeUTC": "2026-11-30T06:40:00",
+    "openPrice": {
+     "bid": 13074.7,
+     "ask": 13076.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.4,
+     "ask": 13080.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.1,
+     "ask": 13082.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.4,
+     "ask": 13075.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 255
+   },
+   {
+    "snapshotTime": "2026/11/30 06:45:00",
+    "snapshotTimeUTC": "2026-11-30T06:45:00",
+    "openPrice": {
+     "bid": 13079.1,
+     "ask": 13080.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13078.4,
+     "ask": 13079.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13079.1,
+     "ask": 13080.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13077.2,
+     "ask": 13078.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 337
+   },
+   {
+    "snapshotTime": "2026/11/30 06:50:00",
+    "snapshotTimeUTC": "2026-11-30T06:50:00",
+    "openPrice": {
+     "bid": 13078.1,
+     "ask": 13079.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13076.0,
+     "ask": 13077.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.4,
+     "ask": 13079.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13075.6,
+     "ask": 13077.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 221
+   },
+   {
+    "snapshotTime": "2026/11/30 06:55:00",
+    "snapshotTimeUTC": "2026-11-30T06:55:00",
+    "openPrice": {
+     "bid": 13075.8,
+     "ask": 13077.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.0,
+     "ask": 13078.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.6,
+     "ask": 13079.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13075.4,
+     "ask": 13076.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 163
+   },
+   {
+    "snapshotTime": "2026/11/30 07:15:00",
+    "snapshotTimeUTC": "2026-11-30T07:15:00",
+    "openPrice": {
+     "bid": 13073.6,
+     "ask": 13075.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.9,
+     "ask": 13077.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.6,
+     "ask": 13079.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13073.5,
+     "ask": 13075.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 263
+   },
+   {
+    "snapshotTime": "2026/11/30 07:20:00",
+    "snapshotTimeUTC": "2026-11-30T07:20:00",
+    "openPrice": {
+     "bid": 13076.1,
+     "ask": 13077.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.8,
+     "ask": 13079.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.2,
+     "ask": 13079.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13075.0,
+     "ask": 13076.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 308
+   },
+   {
+    "snapshotTime": "2026/11/30 07:25:00",
+    "snapshotTimeUTC": "2026-11-30T07:25:00",
+    "openPrice": {
+     "bid": 13077.9,
+     "ask": 13079.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.4,
+     "ask": 13078.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.8,
+     "ask": 13080.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.4,
+     "ask": 13075.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 314
+   },
+   {
+    "snapshotTime": "2026/11/30 07:30:00",
+    "snapshotTimeUTC": "2026-11-30T07:30:00",
+    "openPrice": {
+     "bid": 13077.3,
+     "ask": 13078.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13075.7,
+     "ask": 13077.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.4,
+     "ask": 13078.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.5,
+     "ask": 13076.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 264
+   },
+   {
+    "snapshotTime": "2026/11/30 07:35:00",
+    "snapshotTimeUTC": "2026-11-30T07:35:00",
+    "openPrice": {
+     "bid": 13075.8,
+     "ask": 13077.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13073.1,
+     "ask": 13074.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.0,
+     "ask": 13078.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.4,
+     "ask": 13073.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 268
+   },
+   {
+    "snapshotTime": "2026/11/30 07:40:00",
+    "snapshotTimeUTC": "2026-11-30T07:40:00",
+    "openPrice": {
+     "bid": 13073.2,
+     "ask": 13074.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13073.2,
+     "ask": 13074.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.1,
+     "ask": 13078.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13071.9,
+     "ask": 13073.4,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 265
+   },
+   {
+    "snapshotTime": "2026/11/30 07:45:00",
+    "snapshotTimeUTC": "2026-11-30T07:45:00",
+    "openPrice": {
+     "bid": 13073.3,
+     "ask": 13074.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13074.0,
+     "ask": 13075.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13077.9,
+     "ask": 13079.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13072.7,
+     "ask": 13074.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 238
+   },
+   {
+    "snapshotTime": "2026/11/30 07:50:00",
+    "snapshotTimeUTC": "2026-11-30T07:50:00",
+    "openPrice": {
+     "bid": 13074.1,
+     "ask": 13075.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13073.6,
+     "ask": 13075.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13076.2,
+     "ask": 13077.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13071.6,
+     "ask": 13073.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 211
+   },
+   {
+    "snapshotTime": "2026/11/30 07:55:00",
+    "snapshotTimeUTC": "2026-11-30T07:55:00",
+    "openPrice": {
+     "bid": 13072.4,
+     "ask": 13073.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13072.3,
+     "ask": 13073.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13073.7,
+     "ask": 13074.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13068.5,
+     "ask": 13070.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 290
+   },
+   {
+    "snapshotTime": "2026/11/30 08:00:00",
+    "snapshotTimeUTC": "2026-11-30T08:00:00",
+    "openPrice": {
+     "bid": 13072.2,
+     "ask": 13073.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13070.8,
+     "ask": 13072.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13073.7,
+     "ask": 13075.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13065.4,
+     "ask": 13066.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 325
+   },
+   {
+    "snapshotTime": "2026/11/30 08:05:00",
+    "snapshotTimeUTC": "2026-11-30T08:05:00",
+    "openPrice": {
+     "bid": 13071.1,
+     "ask": 13072.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13071.1,
+     "ask": 13072.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13075.4,
+     "ask": 13076.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13070.1,
+     "ask": 13071.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 336
+   },
+   {
+    "snapshotTime": "2026/11/30 08:10:00",
+    "snapshotTimeUTC": "2026-11-30T08:10:00",
+    "openPrice": {
+     "bid": 13070.9,
+     "ask": 13072.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.9,
+     "ask": 13079.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13079.2,
+     "ask": 13080.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13070.1,
+     "ask": 13071.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 340
+   },
+   {
+    "snapshotTime": "2026/11/30 08:30:00",
+    "snapshotTimeUTC": "2026-11-30T08:30:00",
+    "openPrice": {
+     "bid": 13072.3,
+     "ask": 13073.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.3,
+     "ask": 13080.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13079.5,
+     "ask": 13081.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13071.0,
+     "ask": 13072.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 286
+   },
+   {
+    "snapshotTime": "2026/11/30 08:35:00",
+    "snapshotTimeUTC": "2026-11-30T08:35:00",
+    "openPrice": {
+     "bid": 13079.6,
+     "ask": 13081.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.2,
+     "ask": 13080.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.3,
+     "ask": 13082.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13077.7,
+     "ask": 13079.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 309
+   },
+   {
+    "snapshotTime": "2026/11/30 08:40:00",
+    "snapshotTimeUTC": "2026-11-30T08:40:00",
+    "openPrice": {
+     "bid": 13079.5,
+     "ask": 13081.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13078.6,
+     "ask": 13080.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.1,
+     "ask": 13083.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13076.8,
+     "ask": 13078.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 254
+   },
+   {
+    "snapshotTime": "2026/11/30 08:45:00",
+    "snapshotTimeUTC": "2026-11-30T08:45:00",
+    "openPrice": {
+     "bid": 13078.5,
+     "ask": 13080.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13081.5,
+     "ask": 13083.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13082.0,
+     "ask": 13083.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13078.1,
+     "ask": 13079.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 214
+   },
+   {
+    "snapshotTime": "2026/11/30 08:50:00",
+    "snapshotTimeUTC": "2026-11-30T08:50:00",
+    "openPrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13078.3,
+     "ask": 13079.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13077.5,
+     "ask": 13079.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 208
+   },
+   {
+    "snapshotTime": "2026/11/30 08:55:00",
+    "snapshotTimeUTC": "2026-11-30T08:55:00",
+    "openPrice": {
+     "bid": 13077.6,
+     "ask": 13079.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13076.6,
+     "ask": 13078.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13080.3,
+     "ask": 13081.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13075.3,
+     "ask": 13076.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 223
+   },
+   {
+    "snapshotTime": "2026/11/30 09:00:00",
+    "snapshotTimeUTC": "2026-11-30T09:00:00",
+    "openPrice": {
+     "bid": 13075.8,
+     "ask": 13077.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.8,
+     "ask": 13086.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.7,
+     "ask": 13087.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13074.5,
+     "ask": 13076.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 393
+   },
+   {
+    "snapshotTime": "2026/11/30 09:05:00",
+    "snapshotTimeUTC": "2026-11-30T09:05:00",
+    "openPrice": {
+     "bid": 13084.6,
+     "ask": 13086.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13088.8,
+     "ask": 13090.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13089.4,
+     "ask": 13090.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.0,
+     "ask": 13084.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 276
+   },
+   {
+    "snapshotTime": "2026/11/30 09:10:00",
+    "snapshotTimeUTC": "2026-11-30T09:10:00",
+    "openPrice": {
+     "bid": 13088.9,
+     "ask": 13090.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13090.5,
+     "ask": 13092.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13091.8,
+     "ask": 13093.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13088.1,
+     "ask": 13089.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 231
+   },
+   {
+    "snapshotTime": "2026/11/30 09:15:00",
+    "snapshotTimeUTC": "2026-11-30T09:15:00",
+    "openPrice": {
+     "bid": 13090.6,
+     "ask": 13092.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13085.2,
+     "ask": 13086.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13092.2,
+     "ask": 13093.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 246
+   },
+   {
+    "snapshotTime": "2026/11/30 09:20:00",
+    "snapshotTimeUTC": "2026-11-30T09:20:00",
+    "openPrice": {
+     "bid": 13084.7,
+     "ask": 13086.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.6,
+     "ask": 13085.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13088.9,
+     "ask": 13090.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13083.6,
+     "ask": 13085.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 227
+   },
+   {
+    "snapshotTime": "2026/11/30 09:25:00",
+    "snapshotTimeUTC": "2026-11-30T09:25:00",
+    "openPrice": {
+     "bid": 13083.9,
+     "ask": 13085.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13084.5,
+     "ask": 13086.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.5,
+     "ask": 13087.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13081.7,
+     "ask": 13083.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 225
+   },
+   {
+    "snapshotTime": "2026/11/30 09:30:00",
+    "snapshotTimeUTC": "2026-11-30T09:30:00",
+    "openPrice": {
+     "bid": 13084.0,
+     "ask": 13086.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13083.6,
+     "ask": 13085.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13085.3,
+     "ask": 13086.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13080.0,
+     "ask": 13081.5,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 209
+   },
+   {
+    "snapshotTime": "2026/11/30 09:35:00",
+    "snapshotTimeUTC": "2026-11-30T09:35:00",
+    "openPrice": {
+     "bid": 13083.5,
+     "ask": 13085.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.3,
+     "ask": 13080.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13083.5,
+     "ask": 13085.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13078.5,
+     "ask": 13080.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 244
+   },
+   {
+    "snapshotTime": "2026/11/30 09:40:00",
+    "snapshotTimeUTC": "2026-11-30T09:40:00",
+    "openPrice": {
+     "bid": 13079.1,
+     "ask": 13080.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13079.8,
+     "ask": 13081.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13081.6,
+     "ask": 13083.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13078.5,
+     "ask": 13080.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 187
+   },
+   {
+    "snapshotTime": "2026/11/30 09:45:00",
+    "snapshotTimeUTC": "2026-11-30T09:45:00",
+    "openPrice": {
+     "bid": 13079.7,
+     "ask": 13081.2,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13077.7,
+     "ask": 13079.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13080.3,
+     "ask": 13081.8,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13076.9,
+     "ask": 13078.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 262
+   },
+   {
+    "snapshotTime": "2026/11/30 09:50:00",
+    "snapshotTimeUTC": "2026-11-30T09:50:00",
+    "openPrice": {
+     "bid": 13077.6,
+     "ask": 13079.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13068.9,
+     "ask": 13070.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13078.0,
+     "ask": 13079.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13066.5,
+     "ask": 13068.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 338
+   },
+   {
+    "snapshotTime": "2026/11/30 09:55:00",
+    "snapshotTimeUTC": "2026-11-30T09:55:00",
+    "openPrice": {
+     "bid": 13068.6,
+     "ask": 13070.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13067.4,
+     "ask": 13068.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13068.6,
+     "ask": 13070.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13063.8,
+     "ask": 13064.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 542
+   },
+   {
+    "snapshotTime": "2026/11/30 10:00:00",
+    "snapshotTimeUTC": "2026-11-30T10:00:00",
+    "openPrice": {
+     "bid": 13067.6,
+     "ask": 13069.1,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13064.7,
+     "ask": 13066.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13067.9,
+     "ask": 13069.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.7,
+     "ask": 13062.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 385
+   },
+   {
+    "snapshotTime": "2026/11/30 10:05:00",
+    "snapshotTimeUTC": "2026-11-30T10:05:00",
+    "openPrice": {
+     "bid": 13064.4,
+     "ask": 13065.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13069.1,
+     "ask": 13070.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13071.2,
+     "ask": 13072.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13064.2,
+     "ask": 13065.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 305
+   },
+   {
+    "snapshotTime": "2026/11/30 10:10:00",
+    "snapshotTimeUTC": "2026-11-30T10:10:00",
+    "openPrice": {
+     "bid": 13069.3,
+     "ask": 13070.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13068.0,
+     "ask": 13069.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13071.2,
+     "ask": 13072.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13067.1,
+     "ask": 13068.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 290
+   },
+   {
+    "snapshotTime": "2026/11/30 10:15:00",
+    "snapshotTimeUTC": "2026-11-30T10:15:00",
+    "openPrice": {
+     "bid": 13068.1,
+     "ask": 13069.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13064.7,
+     "ask": 13066.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13069.1,
+     "ask": 13070.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13062.7,
+     "ask": 13064.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 286
+   },
+   {
+    "snapshotTime": "2026/11/30 10:20:00",
+    "snapshotTimeUTC": "2026-11-30T10:20:00",
+    "openPrice": {
+     "bid": 13064.5,
+     "ask": 13066.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13064.8,
+     "ask": 13066.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13065.0,
+     "ask": 13066.3,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13061.7,
+     "ask": 13063.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 220
+   },
+   {
+    "snapshotTime": "2026/11/30 10:25:00",
+    "snapshotTimeUTC": "2026-11-30T10:25:00",
+    "openPrice": {
+     "bid": 13065.0,
+     "ask": 13066.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13064.9,
+     "ask": 13066.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13067.5,
+     "ask": 13069.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13063.2,
+     "ask": 13064.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 202
+   },
+   {
+    "snapshotTime": "2026/11/30 10:45:00",
+    "snapshotTimeUTC": "2026-11-30T10:45:00",
+    "openPrice": {
+     "bid": 13061.4,
+     "ask": 13062.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13064.3,
+     "ask": 13065.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13064.6,
+     "ask": 13066.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.6,
+     "ask": 13062.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 163
+   },
+   {
+    "snapshotTime": "2026/11/30 10:50:00",
+    "snapshotTimeUTC": "2026-11-30T10:50:00",
+    "openPrice": {
+     "bid": 13064.4,
+     "ask": 13065.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13062.5,
+     "ask": 13064.0,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13064.6,
+     "ask": 13066.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.9,
+     "ask": 13062.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 162
+   },
+   {
+    "snapshotTime": "2026/11/30 10:55:00",
+    "snapshotTimeUTC": "2026-11-30T10:55:00",
+    "openPrice": {
+     "bid": 13062.4,
+     "ask": 13063.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13061.2,
+     "ask": 13062.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13065.7,
+     "ask": 13067.2,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.6,
+     "ask": 13062.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 200
+   },
+   {
+    "snapshotTime": "2026/11/30 11:00:00",
+    "snapshotTimeUTC": "2026-11-30T11:00:00",
+    "openPrice": {
+     "bid": 13061.4,
+     "ask": 13062.9,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13062.9,
+     "ask": 13064.4,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13064.4,
+     "ask": 13065.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.8,
+     "ask": 13061.9,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 234
+   },
+   {
+    "snapshotTime": "2026/11/30 11:05:00",
+    "snapshotTimeUTC": "2026-11-30T11:05:00",
+    "openPrice": {
+     "bid": 13063.0,
+     "ask": 13064.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13062.7,
+     "ask": 13064.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13063.5,
+     "ask": 13064.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.1,
+     "ask": 13061.6,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 227
+   },
+   {
+    "snapshotTime": "2026/11/30 11:10:00",
+    "snapshotTimeUTC": "2026-11-30T11:10:00",
+    "openPrice": {
+     "bid": 13062.9,
+     "ask": 13063.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13059.7,
+     "ask": 13061.2,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13064.0,
+     "ask": 13065.4,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13059.5,
+     "ask": 13061.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 214
+   },
+   {
+    "snapshotTime": "2026/11/30 11:15:00",
+    "snapshotTimeUTC": "2026-11-30T11:15:00",
+    "openPrice": {
+     "bid": 13059.8,
+     "ask": 13061.3,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13060.4,
+     "ask": 13061.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13061.7,
+     "ask": 13063.1,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13058.3,
+     "ask": 13059.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 181
+   },
+   {
+    "snapshotTime": "2026/11/30 11:20:00",
+    "snapshotTimeUTC": "2026-11-30T11:20:00",
+    "openPrice": {
+     "bid": 13059.9,
+     "ask": 13061.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13058.4,
+     "ask": 13059.9,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13061.0,
+     "ask": 13062.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13055.7,
+     "ask": 13057.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 245
+   },
+   {
+    "snapshotTime": "2026/11/30 11:25:00",
+    "snapshotTimeUTC": "2026-11-30T11:25:00",
+    "openPrice": {
+     "bid": 13058.5,
+     "ask": 13060.0,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13060.0,
+     "ask": 13061.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13061.1,
+     "ask": 13062.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13058.1,
+     "ask": 13059.0,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 204
+   },
+   {
+    "snapshotTime": "2026/11/30 11:30:00",
+    "snapshotTimeUTC": "2026-11-30T11:30:00",
+    "openPrice": {
+     "bid": 13059.9,
+     "ask": 13061.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13063.1,
+     "ask": 13064.6,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13063.4,
+     "ask": 13064.9,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13059.9,
+     "ask": 13061.2,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 145
+   },
+   {
+    "snapshotTime": "2026/11/30 11:35:00",
+    "snapshotTimeUTC": "2026-11-30T11:35:00",
+    "openPrice": {
+     "bid": 13063.3,
+     "ask": 13064.8,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13065.0,
+     "ask": 13066.5,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13065.1,
+     "ask": 13066.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13062.6,
+     "ask": 13064.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 179
+   },
+   {
+    "snapshotTime": "2026/11/30 11:40:00",
+    "snapshotTimeUTC": "2026-11-30T11:40:00",
+    "openPrice": {
+     "bid": 13065.1,
+     "ask": 13066.6,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13064.3,
+     "ask": 13065.8,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13065.1,
+     "ask": 13066.6,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13062.3,
+     "ask": 13063.8,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 192
+   }
+  ]
+ },
+ {
+  "purpose": "comparison only (not stored)",
+  "resolution": "MINUTE_5",
+  "from": "2026-11-29T21:55:00+00:00",
+  "to": "2026-11-29T22:00:00+00:00",
+  "points": 2,
+  "points_counted": 2,
+  "remaining": 9836,
+  "total": 10000,
+  "rows": [
+   {
+    "snapshotTime": "2026/11/29 21:55:00",
+    "snapshotTimeUTC": "2026-11-29T21:55:00",
+    "openPrice": {
+     "bid": 13087.9,
+     "ask": 13107.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13087.9,
+     "ask": 13107.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13087.9,
+     "ask": 13107.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13087.9,
+     "ask": 13107.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 1
+   },
+   {
+    "snapshotTime": "2026/11/29 22:00:00",
+    "snapshotTimeUTC": "2026-11-29T22:00:00",
+    "openPrice": {
+     "bid": 13093.6,
+     "ask": 13116.5,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13096.9,
+     "ask": 13113.1,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13096.9,
+     "ask": 13116.5,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13093.6,
+     "ask": 13113.1,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 5
+   }
+  ]
+ },
+ {
+  "purpose": "comparison only (not stored)",
+  "resolution": "MINUTE_5",
+  "from": "2026-11-29T23:05:00+00:00",
+  "to": "2026-11-29T23:05:00+00:00",
+  "points": 1,
+  "points_counted": 1,
+  "remaining": 9835,
+  "total": 10000,
+  "rows": [
+   {
+    "snapshotTime": "2026/11/29 23:05:00",
+    "snapshotTimeUTC": "2026-11-29T23:05:00",
+    "openPrice": {
+     "bid": 13098.7,
+     "ask": 13100.4,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13097.2,
+     "ask": 13098.7,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13099.5,
+     "ask": 13101.0,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13097.2,
+     "ask": 13098.7,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 39
+   }
+  ]
+ },
+ {
+  "purpose": "comparison only (not stored)",
+  "resolution": "MINUTE_5",
+  "from": "2026-11-30T11:55:00+00:00",
+  "to": "2026-11-30T11:55:00+00:00",
+  "points": 1,
+  "points_counted": 1,
+  "remaining": 9834,
+  "total": 10000,
+  "rows": [
+   {
+    "snapshotTime": "2026/11/30 11:55:00",
+    "snapshotTimeUTC": "2026-11-30T11:55:00",
+    "openPrice": {
+     "bid": 13064.2,
+     "ask": 13065.7,
+     "lastTraded": null
+    },
+    "closePrice": {
+     "bid": 13060.4,
+     "ask": 13061.3,
+     "lastTraded": null
+    },
+    "highPrice": {
+     "bid": 13065.2,
+     "ask": 13066.7,
+     "lastTraded": null
+    },
+    "lowPrice": {
+     "bid": 13060.4,
+     "ask": 13061.3,
+     "lastTraded": null
+    },
+    "lastTradedVolume": 111
+   }
+  ]
+ }
+]

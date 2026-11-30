@@ -1,0 +1,65 @@
+GAP FILL for GBPUSD (CS.D.GBPUSD.TODAY.IP), recorded gaps from Mon 30 Nov 18:30 GMT to Mon 30 Nov 18:45 GMT:
+  Mon 30 Nov 18:30 GMT to Mon 30 Nov 18:40 GMT: 3 candle(s) (18:30, 18:35, 18:40)
+  Requests: 1, points: 3. Bot's weekly budget 7000, used in the last 7 days 191. IG remaining (last reported) 9834 of 10000. Block marker: none.
+
+BEFORE:
+  candles: 5m 7472, 1h 1978, 4h 160, 1d 642, 1w 211 (total 10463)
+  store checks: 0 problem(s); 22 gap(s), 0 not recorded
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:20 GMT to Sun 01 Nov 21:25 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:35 GMT to Sun 01 Nov 21:40 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:15 GMT to Sun 08 Nov 21:20 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:35 GMT to Sun 08 Nov 21:40 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Sun 08 Nov 21:45 GMT to Sun 08 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 15 Nov 21:05 GMT to Sun 15 Nov 21:10 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Sun 15 Nov 21:20 GMT to Sun 15 Nov 21:30 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Sun 15 Nov 21:40 GMT to Sun 15 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:05 GMT to Sun 22 Nov 21:10 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:25 GMT to Sun 22 Nov 21:30 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Sun 22 Nov 21:45 GMT to Sun 22 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Sun 29 Nov 21:00 GMT to Sun 29 Nov 21:15 GMT
+    GAP in 5m candles during market hours: 5 candle(s) missing from Sun 29 Nov 21:30 GMT to Sun 29 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 05:45 GMT to Mon 30 Nov 06:00 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 07:00 GMT to Mon 30 Nov 07:15 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 08:15 GMT to Mon 30 Nov 08:30 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 10:30 GMT to Mon 30 Nov 10:45 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Mon 30 Nov 11:45 GMT to Mon 30 Nov 11:55 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 18:30 GMT to Mon 30 Nov 18:45 GMT
+    GAP in 1d candles during market hours: 1 candle(s) missing from Sun 05 Apr 00:00 BST to Mon 06 Apr 00:00 BST
+    GAP in 1d candles during market hours: 1 candle(s) missing from Fri 19 Jun 00:00 BST to Fri 19 Jun 22:00 BST
+    GAP in 1d candles during market hours: 1 candle(s) missing from Sun 19 Jul 00:00 BST to Mon 20 Jul 00:00 BST
+  fill Mon 30 Nov 18:30 GMT to Mon 30 Nov 18:40 GMT: asked 3, received 3, stored 3, already stored 0, not asked for 0; IG allowance now 9831 of 10000
+Stored 3 five-minute candle(s) from 1 request(s), 3 point(s) counted.
+  REBUILT 1h Mon 30 Nov 18:00 GMT: 9 -> 12 of 12 five-minute candles; the old one is archived
+    old: 1h Mon 30 Nov 18:00 GMT: buy O 13032.3 H 13041.9 L 13028.2 C 13040.6 | sell O 13030.8 H 13040.4 L 13026.7 C 13039.1
+    new: 1h Mon 30 Nov 18:00 GMT: buy O 13032.3 H 13041.9 L 13028.2 C 13040.6 | sell O 13030.8 H 13040.4 L 13026.7 C 13039.1
+
+AFTER:
+  candles: 5m 7475, 1h 1978, 4h 160, 1d 642, 1w 211 (total 10466)
+  store checks: 0 problem(s); 21 gap(s), 0 not recorded
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:20 GMT to Sun 01 Nov 21:25 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:35 GMT to Sun 01 Nov 21:40 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:15 GMT to Sun 08 Nov 21:20 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:35 GMT to Sun 08 Nov 21:40 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Sun 08 Nov 21:45 GMT to Sun 08 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 15 Nov 21:05 GMT to Sun 15 Nov 21:10 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Sun 15 Nov 21:20 GMT to Sun 15 Nov 21:30 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Sun 15 Nov 21:40 GMT to Sun 15 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:05 GMT to Sun 22 Nov 21:10 GMT
+    GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:25 GMT to Sun 22 Nov 21:30 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Sun 22 Nov 21:45 GMT to Sun 22 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Sun 29 Nov 21:00 GMT to Sun 29 Nov 21:15 GMT
+    GAP in 5m candles during market hours: 5 candle(s) missing from Sun 29 Nov 21:30 GMT to Sun 29 Nov 21:55 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 05:45 GMT to Mon 30 Nov 06:00 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 07:00 GMT to Mon 30 Nov 07:15 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 08:15 GMT to Mon 30 Nov 08:30 GMT
+    GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 10:30 GMT to Mon 30 Nov 10:45 GMT
+    GAP in 5m candles during market hours: 2 candle(s) missing from Mon 30 Nov 11:45 GMT to Mon 30 Nov 11:55 GMT
+    GAP in 1d candles during market hours: 1 candle(s) missing from Sun 05 Apr 00:00 BST to Mon 06 Apr 00:00 BST
+    GAP in 1d candles during market hours: 1 candle(s) missing from Fri 19 Jun 00:00 BST to Fri 19 Jun 22:00 BST
+    GAP in 1d candles during market hours: 1 candle(s) missing from Sun 19 Jul 00:00 BST to Mon 20 Jul 00:00 BST
+IG CALLS MADE: 5 (history requests: 1)
+  POST /session                                      1
+  GET /accounts                                      1
+  PUT /session -> 412                                1
+  GET /prices/CS.D.GBPUSD.TODAY.IP                   1
+  DELETE /session -> 204                             1
