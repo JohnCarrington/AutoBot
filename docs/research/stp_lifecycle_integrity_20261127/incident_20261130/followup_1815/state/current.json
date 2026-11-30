@@ -1,0 +1,11 @@
+{
+ "state": "consolidation",
+ "direction": "none",
+ "trend_type": null,
+ "since_utc": "2026-11-30T17:00:00Z",
+ "evidence": [
+  "no direction any more: watch and wait"
+ ],
+ "strategies_allowed": [],
+ "live_through_utc": "2026-11-30T18:10:00Z"
+}

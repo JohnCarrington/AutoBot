@@ -1,0 +1,60 @@
+{
+ "generated_utc": "2026-11-30T18:14:28Z",
+ "pair": "GBPUSD",
+ "trading_on": true,
+ "paused": false,
+ "analyser": {
+  "state": "consolidation",
+  "direction": "none",
+  "trend_type": null,
+  "since_utc": "2026-11-30T17:00:00Z"
+ },
+ "strategies_allowed": [
+  {
+   "name": "Bollinger bounce",
+   "switched_on": true
+  },
+  {
+   "name": "Asian range breakout",
+   "switched_on": true
+  },
+  {
+   "name": "session sweep",
+   "switched_on": true
+  },
+  {
+   "name": "New York open reversal",
+   "switched_on": true
+  }
+ ],
+ "price": {
+  "bid": "13029.7",
+  "offer": "13031.2",
+  "time_utc": "2026-11-30T18:14:28Z"
+ },
+ "open_trades": [
+  {
+   "reference": "AB261130145639-dfcf55b6",
+   "strategy": "slow grind",
+   "direction": "sell",
+   "opened_utc": "2026-11-30T14:56:39Z",
+   "open_price": "13023.2",
+   "stop_pips": "15",
+   "take_profit_pips": "20",
+   "live_pips": "-8.0",
+   "best_pips": "7.8",
+   "decision": "hold",
+   "half_closed": false,
+   "reason": "slow grind: the last low made: 13022.2; a pause: 5 candles in a row without a new low, closing below the 21 EMA; its lowest point 13023.6; price broke below it (during this candle)"
+  }
+ ],
+ "trend_day": null,
+ "today": {
+  "trades": 1,
+  "wins": 1,
+  "losses": 0,
+  "pips": "20.0",
+  "gbp": "200.00"
+ },
+ "warnings": []
+}

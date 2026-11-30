@@ -1,0 +1,53 @@
+{
+ "generated_utc": "2026-11-29T23:05:00Z",
+ "pair": "GBPUSD",
+ "trading_on": true,
+ "paused": false,
+ "analyser": {
+  "state": "emerging trend",
+  "direction": "down",
+  "trend_type": null,
+  "since_utc": "2026-11-29T21:55:00Z"
+ },
+ "strategies_allowed": [
+  {
+   "name": "breakout",
+   "switched_on": true
+  },
+  {
+   "name": "level reversal",
+   "switched_on": true
+  },
+  {
+   "name": "Bollinger bounce",
+   "switched_on": true
+  },
+  {
+   "name": "Asian range breakout",
+   "switched_on": true
+  },
+  {
+   "name": "session sweep",
+   "switched_on": true
+  },
+  {
+   "name": "New York open reversal",
+   "switched_on": true
+  }
+ ],
+ "price": {
+  "bid": "13087.8",
+  "offer": "13101.7",
+  "time_utc": "2026-11-29T23:05:00Z"
+ },
+ "open_trades": [],
+ "trend_day": null,
+ "today": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pips": "0",
+  "gbp": "0"
+ },
+ "warnings": []
+}

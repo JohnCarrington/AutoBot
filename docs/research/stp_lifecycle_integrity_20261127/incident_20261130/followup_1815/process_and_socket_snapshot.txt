@@ -1,0 +1,18 @@
+Mon Nov 30 18:14:30 UTC 2026
+MainPID=1440138
+NRestarts=0
+Id=autobot-prices.service
+ActiveState=active
+ActiveEnterTimestamp=Sat 2026-11-28 14:30:13 UTC
+
+MainPID=1440140
+NRestarts=0
+Id=autobot-dashboard.service
+ActiveState=active
+ActiveEnterTimestamp=Sat 2026-11-28 14:30:13 UTC
+695cfed5bca6414df8dd92adfe8cb4153514cd27
+c414e0ffbc66ec078e3a26bec55486c32a612f008e2c6ff19b407f1ffc27d297  .env
+e4f9106f9b596aaada0e71b89b8062e3f0d861399ce988aaa9eb55d7a4048311  config/settings.toml
+State Recv-Q Send-Q Local Address:Port   Peer Address:PortProcess
+ESTAB 0      0       167.99.95.19:53724 195.234.39.34:443  users:(("python",pid=1440138,fd=14))
+	 cubic wscale:7,7 rto:207 rtt:6.62/6.869 ato:88 mss:1360 pmtu:1500 rcvmss:1360 advmss:1460 cwnd:10 bytes_sent:1716 bytes_acked:1717 bytes_received:4493859 segs_out:71977 segs_in:71973 data_segs_out:6 data_segs_in:71970 send 16435045bps lastsnd:186203842 lastrcv:1102 lastack:1102 pacing_rate 32867608bps delivery_rate 6819176bps delivered:7 app_limited busy:39ms rcv_rtt:14536.2 rcv_space:64402 rcv_ssthresh:230435 minrtt:3.096 rcv_ooopack:1 snd_wnd:64128

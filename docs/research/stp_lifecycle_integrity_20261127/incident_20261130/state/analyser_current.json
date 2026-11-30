@@ -1,0 +1,17 @@
+{
+ "state": "emerging trend",
+ "direction": "down",
+ "trend_type": null,
+ "since_utc": "2026-11-29T21:55:00Z",
+ "evidence": [
+  "broke out of the consolidation: close 13087.9 below the lower band 13089.2",
+  "started at 13087.9",
+  "a breakout: cancelled only by a close back above the 100 EMA (ANALYSER_TREND_HOLDS_TO_100EMA)"
+ ],
+ "strategies_allowed": [
+  "EMA pullback",
+  "breakout",
+  "level reversal"
+ ],
+ "live_through_utc": "2026-11-29T23:10:00Z"
+}

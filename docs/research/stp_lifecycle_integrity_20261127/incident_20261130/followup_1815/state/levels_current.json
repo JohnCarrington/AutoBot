@@ -1,0 +1,780 @@
+{
+ "written_utc": "2026-11-30T18:10:00Z",
+ "as_of_utc": "2026-11-30T18:10:00Z",
+ "price_used": "sell",
+ "day_start_utc": "2026-11-30T00:00:00Z",
+ "previous_day_candle_utc": "2026-11-29T00:00:00Z",
+ "reference_price": "13028.5",
+ "warnings": [
+  "The previous day's daily candle (Sun 29 Nov) is missing 33 five-minute candle(s); pivots use it as stored."
+ ],
+ "levels": [
+  {
+   "price": "12900",
+   "type": "round_number",
+   "source": "round number (every 50 points)",
+   "candle_utc": null,
+   "important": true,
+   "group": 1
+  },
+  {
+   "price": "12950",
+   "type": "round_number",
+   "source": "round number (every 50 points)",
+   "candle_utc": null,
+   "important": true,
+   "group": 2
+  },
+  {
+   "price": "13000",
+   "type": "round_number",
+   "source": "round number (every 50 points)",
+   "candle_utc": null,
+   "important": true,
+   "group": 3
+  },
+  {
+   "price": "13010.1",
+   "type": "turning_low",
+   "source": "hourly candle Mon 23 Nov 17:00 GMT low (sell)",
+   "candle_utc": "2026-11-23T17:00:00Z",
+   "important": true,
+   "group": 4
+  },
+  {
+   "price": "13013.9",
+   "type": "new_york_session_low",
+   "source": "New York session today Mon 30 Nov 12:00-21:00 UTC, so far (to 18:10 UTC)",
+   "candle_utc": "2026-11-30T12:00:00Z",
+   "important": false,
+   "group": 4
+  },
+  {
+   "price": "13016.9",
+   "type": "turning_low",
+   "source": "hourly candle Mon 23 Nov 22:00 GMT low (sell)",
+   "candle_utc": "2026-11-23T22:00:00Z",
+   "important": true,
+   "group": 5
+  },
+  {
+   "price": "13027.1",
+   "type": "turning_low",
+   "source": "hourly candle Tue 24 Nov 07:00 GMT low (sell)",
+   "candle_utc": "2026-11-24T07:00:00Z",
+   "important": true,
+   "group": 6
+  },
+  {
+   "price": "13046.1",
+   "type": "turning_low",
+   "source": "hourly candle Wed 25 Nov 14:00 GMT low (sell)",
+   "candle_utc": "2026-11-25T14:00:00Z",
+   "important": true,
+   "group": 7
+  },
+  {
+   "price": "13047.3",
+   "type": "turning_high",
+   "source": "hourly candle Tue 24 Nov 01:00 GMT high (sell)",
+   "candle_utc": "2026-11-24T01:00:00Z",
+   "important": true,
+   "group": 7
+  },
+  {
+   "price": "13050",
+   "type": "round_number",
+   "source": "round number (every 50 points)",
+   "candle_utc": null,
+   "important": true,
+   "group": 7
+  },
+  {
+   "price": "13053.7",
+   "type": "turning_low",
+   "source": "hourly candle Wed 25 Nov 10:00 GMT low (sell)",
+   "candle_utc": "2026-11-25T10:00:00Z",
+   "important": true,
+   "group": 8
+  },
+  {
+   "price": "13060.4",
+   "type": "london_session_low",
+   "source": "London session today Mon 30 Nov 07:00-12:00 UTC",
+   "candle_utc": "2026-11-30T07:00:00Z",
+   "important": false,
+   "group": 9
+  },
+  {
+   "price": "13063",
+   "type": "new_york_session_high",
+   "source": "New York session today Mon 30 Nov 12:00-21:00 UTC, so far (to 18:10 UTC)",
+   "candle_utc": "2026-11-30T12:00:00Z",
+   "important": false,
+   "group": 9
+  },
+  {
+   "price": "13065.2",
+   "type": "london_session_high",
+   "source": "London session today Mon 30 Nov 07:00-12:00 UTC",
+   "candle_utc": "2026-11-30T07:00:00Z",
+   "important": false,
+   "group": 9
+  },
+  {
+   "price": "13071.5",
+   "type": "turning_low",
+   "source": "hourly candle Sun 22 Nov 21:00 GMT low (sell)",
+   "candle_utc": "2026-11-22T21:00:00Z",
+   "important": true,
+   "group": 10
+  },
+  {
+   "price": "13077",
+   "type": "turning_low",
+   "source": "hourly candle Fri 20 Nov 02:00 GMT low (sell)",
+   "candle_utc": "2026-11-20T02:00:00Z",
+   "important": true,
+   "group": 11
+  },
+  {
+   "price": "13077.5",
+   "type": "turning_low",
+   "source": "hourly candle Thu 19 Nov 22:00 GMT low (sell)",
+   "candle_utc": "2026-11-19T22:00:00Z",
+   "important": true,
+   "group": 11
+  },
+  {
+   "price": "13083.7",
+   "type": "S3",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": false,
+   "group": 12
+  },
+  {
+   "price": "13085.5",
+   "type": "S2",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": true,
+   "group": 12
+  },
+  {
+   "price": "13086.7",
+   "type": "S1",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": false,
+   "group": 12
+  },
+  {
+   "price": "13087.4",
+   "type": "previous_day_low",
+   "source": "daily candle Sun 29 Nov (sell)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": false,
+   "group": 12
+  },
+  {
+   "price": "13088.5",
+   "type": "pivot",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": true,
+   "group": 12
+  },
+  {
+   "price": "13089.7",
+   "type": "R1",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": false,
+   "group": 13
+  },
+  {
+   "price": "13090.4",
+   "type": "previous_day_high",
+   "source": "daily candle Sun 29 Nov (sell)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": false,
+   "group": 13
+  },
+  {
+   "price": "13091.5",
+   "type": "R2",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": true,
+   "group": 13
+  },
+  {
+   "price": "13091.6",
+   "type": "new_york_session_low",
+   "source": "New York session previous Fri 27 Nov 12:00-21:00 UTC",
+   "candle_utc": "2026-11-27T12:00:00Z",
+   "important": false,
+   "group": 13
+  },
+  {
+   "price": "13092.7",
+   "type": "R3",
+   "source": "daily candle Sun 29 Nov (sell H 13090.4 L 13087.4 C 13087.8)",
+   "candle_utc": "2026-11-29T00:00:00Z",
+   "important": false,
+   "group": 13
+  },
+  {
+   "price": "13093",
+   "type": "turning_low",
+   "source": "hourly candle Fri 20 Nov 11:00 GMT low (sell)",
+   "candle_utc": "2026-11-20T11:00:00Z",
+   "important": true,
+   "group": 13
+  },
+  {
+   "price": "13093.3",
+   "type": "turning_low",
+   "source": "hourly candle Fri 27 Nov 00:00 GMT low (sell)",
+   "candle_utc": "2026-11-27T00:00:00Z",
+   "important": true,
+   "group": 13
+  },
+  {
+   "price": "13095.7",
+   "type": "turning_low",
+   "source": "hourly candle Thu 26 Nov 07:00 GMT low (sell)",
+   "candle_utc": "2026-11-26T07:00:00Z",
+   "important": true,
+   "group": 14
+  },
+  {
+   "price": "13095.7",
+   "type": "turning_low",
+   "source": "hourly candle Thu 26 Nov 11:00 GMT low (sell)",
+   "candle_utc": "2026-11-26T11:00:00Z",
+   "important": true,
+   "group": 14
+  },
+  {
+   "price": "13096.2",
+   "type": "turning_low",
+   "source": "hourly candle Thu 26 Nov 03:00 GMT low (sell)",
+   "candle_utc": "2026-11-26T03:00:00Z",
+   "important": true,
+   "group": 14
+  },
+  {
+   "price": "13100",
+   "type": "round_number",
+   "source": "round number (every 50 points)",
+   "candle_utc": null,
+   "important": true,
+   "group": 14
+  },
+  {
+   "price": "13103",
+   "type": "turning_low",
+   "source": "hourly candle Mon 23 Nov 04:00 GMT low (sell)",
+   "candle_utc": "2026-11-23T04:00:00Z",
+   "important": true,
+   "group": 15
+  },
+  {
+   "price": "13115.1",
+   "type": "turning_high",
+   "source": "hourly candle Wed 25 Nov 02:00 GMT high (sell)",
+   "candle_utc": "2026-11-25T02:00:00Z",
+   "important": true,
+   "group": 16
+  },
+  {
+   "price": "13115.4",
+   "type": "london_session_low",
+   "source": "London session previous Fri 27 Nov 07:00-12:00 UTC",
+   "candle_utc": "2026-11-27T07:00:00Z",
+   "important": false,
+   "group": 16
+  },
+  {
+   "price": "13117.3",
+   "type": "turning_high",
+   "source": "hourly candle Thu 26 Nov 09:00 GMT high (sell)",
+   "candle_utc": "2026-11-26T09:00:00Z",
+   "important": true,
+   "group": 16
+  },
+  {
+   "price": "13118.3",
+   "type": "turning_high",
+   "source": "hourly candle Thu 26 Nov 01:00 GMT high (sell)",
+   "candle_utc": "2026-11-26T01:00:00Z",
+   "important": true,
+   "group": 16
+  },
+  {
+   "price": "13119.1",
+   "type": "turning_low",
+   "source": "hourly candle Thu 19 Nov 03:00 GMT low (sell)",
+   "candle_utc": "2026-11-19T03:00:00Z",
+   "important": true,
+   "group": 16
+  },
+  {
+   "price": "13121.9",
+   "type": "turning_high",
+   "source": "hourly candle Fri 20 Nov 07:00 GMT high (sell)",
+   "candle_utc": "2026-11-20T07:00:00Z",
+   "important": true,
+   "group": 17
+  },
+  {
+   "price": "13122.9",
+   "type": "turning_high",
+   "source": "hourly candle Thu 26 Nov 14:00 GMT high (sell)",
+   "candle_utc": "2026-11-26T14:00:00Z",
+   "important": true,
+   "group": 17
+  },
+  {
+   "price": "13123.9",
+   "type": "turning_high",
+   "source": "hourly candle Tue 24 Nov 18:00 GMT high (sell)",
+   "candle_utc": "2026-11-24T18:00:00Z",
+   "important": true,
+   "group": 17
+  },
+  {
+   "price": "13128.6",
+   "type": "turning_high",
+   "source": "hourly candle Fri 20 Nov 13:00 GMT high (sell)",
+   "candle_utc": "2026-11-20T13:00:00Z",
+   "important": true,
+   "group": 18
+  },
+  {
+   "price": "13129.2",
+   "type": "turning_high",
+   "source": "hourly candle Wed 25 Nov 18:00 GMT high (sell)",
+   "candle_utc": "2026-11-25T18:00:00Z",
+   "important": true,
+   "group": 18
+  },
+  {
+   "price": "13134.6",
+   "type": "london_session_high",
+   "source": "London session previous Fri 27 Nov 07:00-12:00 UTC",
+   "candle_utc": "2026-11-27T07:00:00Z",
+   "important": false,
+   "group": 19
+  },
+  {
+   "price": "13134.7",
+   "type": "new_york_session_high",
+   "source": "New York session previous Fri 27 Nov 12:00-21:00 UTC",
+   "candle_utc": "2026-11-27T12:00:00Z",
+   "important": false,
+   "group": 19
+  },
+  {
+   "price": "13134.7",
+   "type": "turning_high",
+   "source": "hourly candle Fri 27 Nov 12:00 GMT high (sell)",
+   "candle_utc": "2026-11-27T12:00:00Z",
+   "important": true,
+   "group": 19
+  },
+  {
+   "price": "13135.5",
+   "type": "turning_low",
+   "source": "hourly candle Wed 18 Nov 16:00 GMT low (sell)",
+   "candle_utc": "2026-11-18T16:00:00Z",
+   "important": true,
+   "group": 19
+  },
+  {
+   "price": "13142.1",
+   "type": "turning_high",
+   "source": "hourly candle Mon 23 Nov 08:00 GMT high (sell)",
+   "candle_utc": "2026-11-23T08:00:00Z",
+   "important": true,
+   "group": 20
+  },
+  {
+   "price": "13148",
+   "type": "turning_low",
+   "source": "hourly candle Wed 18 Nov 09:00 GMT low (sell)",
+   "candle_utc": "2026-11-18T09:00:00Z",
+   "important": true,
+   "group": 21
+  },
+  {
+   "price": "13150",
+   "type": "round_number",
+   "source": "round number (every 50 points)",
+   "candle_utc": null,
+   "important": true,
+   "group": 21
+  },
+  {
+   "price": "13153.3",
+   "type": "turning_high",
+   "source": "hourly candle Thu 19 Nov 00:00 GMT high (sell)",
+   "candle_utc": "2026-11-19T00:00:00Z",
+   "important": true,
+   "group": 22
+  },
+  {
+   "price": "13168",
+   "type": "turning_low",
+   "source": "hourly candle Tue 17 Nov 01:00 GMT low (sell)",
+   "candle_utc": "2026-11-17T01:00:00Z",
+   "important": true,
+   "group": 23
+  },
+  {
+   "price": "13171.9",
+   "type": "turning_high",
+   "source": "hourly candle Thu 19 Nov 10:00 GMT high (sell)",
+   "candle_utc": "2026-11-19T10:00:00Z",
+   "important": true,
+   "group": 23
+  },
+  {
+   "price": "13172.8",
+   "type": "turning_low",
+   "source": "hourly candle Tue 17 Nov 13:00 GMT low (sell)",
+   "candle_utc": "2026-11-17T13:00:00Z",
+   "important": true,
+   "group": 23
+  },
+  {
+   "price": "13181.3",
+   "type": "turning_low",
+   "source": "hourly candle Tue 17 Nov 07:00 GMT low (sell)",
+   "candle_utc": "2026-11-17T07:00:00Z",
+   "important": true,
+   "group": 24
+  },
+  {
+   "price": "13202.5",
+   "type": "turning_high",
+   "source": "hourly candle Tue 17 Nov 05:00 GMT high (sell)",
+   "candle_utc": "2026-11-17T05:00:00Z",
+   "important": true,
+   "group": 25
+  },
+  {
+   "price": "13204.4",
+   "type": "turning_high",
+   "source": "hourly candle Tue 17 Nov 09:00 GMT high (sell)",
+   "candle_utc": "2026-11-17T09:00:00Z",
+   "important": true,
+   "group": 25
+  },
+  {
+   "price": "13227.9",
+   "type": "turning_high",
+   "source": "hourly candle Tue 17 Nov 18:00 GMT high (sell)",
+   "candle_utc": "2026-11-17T18:00:00Z",
+   "important": true,
+   "group": 26
+  }
+ ],
+ "groups": [
+  {
+   "group": 1,
+   "low": "12900",
+   "high": "12900",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "round_number 12900"
+   ]
+  },
+  {
+   "group": 2,
+   "low": "12950",
+   "high": "12950",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "round_number 12950"
+   ]
+  },
+  {
+   "group": 3,
+   "low": "13000",
+   "high": "13000",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "round_number 13000"
+   ]
+  },
+  {
+   "group": 4,
+   "low": "13010.1",
+   "high": "13013.9",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_low 13010.1",
+    "new_york_session_low 13013.9"
+   ]
+  },
+  {
+   "group": 5,
+   "low": "13016.9",
+   "high": "13016.9",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_low 13016.9"
+   ]
+  },
+  {
+   "group": 6,
+   "low": "13027.1",
+   "high": "13027.1",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_low 13027.1"
+   ]
+  },
+  {
+   "group": 7,
+   "low": "13046.1",
+   "high": "13050",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_low 13046.1",
+    "turning_high 13047.3",
+    "round_number 13050"
+   ]
+  },
+  {
+   "group": 8,
+   "low": "13053.7",
+   "high": "13053.7",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_low 13053.7"
+   ]
+  },
+  {
+   "group": 9,
+   "low": "13060.4",
+   "high": "13065.2",
+   "important": false,
+   "lined_up": true,
+   "levels": [
+    "london_session_low 13060.4",
+    "new_york_session_high 13063",
+    "london_session_high 13065.2"
+   ]
+  },
+  {
+   "group": 10,
+   "low": "13071.5",
+   "high": "13071.5",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_low 13071.5"
+   ]
+  },
+  {
+   "group": 11,
+   "low": "13077",
+   "high": "13077.5",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_low 13077",
+    "turning_low 13077.5"
+   ]
+  },
+  {
+   "group": 12,
+   "low": "13083.7",
+   "high": "13088.5",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "S3 13083.7",
+    "S2 13085.5",
+    "S1 13086.7",
+    "previous_day_low 13087.4",
+    "pivot 13088.5"
+   ]
+  },
+  {
+   "group": 13,
+   "low": "13089.7",
+   "high": "13093.3",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "R1 13089.7",
+    "previous_day_high 13090.4",
+    "R2 13091.5",
+    "new_york_session_low 13091.6",
+    "R3 13092.7",
+    "turning_low 13093",
+    "turning_low 13093.3"
+   ]
+  },
+  {
+   "group": 14,
+   "low": "13095.7",
+   "high": "13100",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_low 13095.7",
+    "turning_low 13095.7",
+    "turning_low 13096.2",
+    "round_number 13100"
+   ]
+  },
+  {
+   "group": 15,
+   "low": "13103",
+   "high": "13103",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_low 13103"
+   ]
+  },
+  {
+   "group": 16,
+   "low": "13115.1",
+   "high": "13119.1",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_high 13115.1",
+    "london_session_low 13115.4",
+    "turning_high 13117.3",
+    "turning_high 13118.3",
+    "turning_low 13119.1"
+   ]
+  },
+  {
+   "group": 17,
+   "low": "13121.9",
+   "high": "13123.9",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_high 13121.9",
+    "turning_high 13122.9",
+    "turning_high 13123.9"
+   ]
+  },
+  {
+   "group": 18,
+   "low": "13128.6",
+   "high": "13129.2",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_high 13128.6",
+    "turning_high 13129.2"
+   ]
+  },
+  {
+   "group": 19,
+   "low": "13134.6",
+   "high": "13135.5",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "london_session_high 13134.6",
+    "new_york_session_high 13134.7",
+    "turning_high 13134.7",
+    "turning_low 13135.5"
+   ]
+  },
+  {
+   "group": 20,
+   "low": "13142.1",
+   "high": "13142.1",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_high 13142.1"
+   ]
+  },
+  {
+   "group": 21,
+   "low": "13148",
+   "high": "13150",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_low 13148",
+    "round_number 13150"
+   ]
+  },
+  {
+   "group": 22,
+   "low": "13153.3",
+   "high": "13153.3",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_high 13153.3"
+   ]
+  },
+  {
+   "group": 23,
+   "low": "13168",
+   "high": "13172.8",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_low 13168",
+    "turning_high 13171.9",
+    "turning_low 13172.8"
+   ]
+  },
+  {
+   "group": 24,
+   "low": "13181.3",
+   "high": "13181.3",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_low 13181.3"
+   ]
+  },
+  {
+   "group": 25,
+   "low": "13202.5",
+   "high": "13204.4",
+   "important": true,
+   "lined_up": true,
+   "levels": [
+    "turning_high 13202.5",
+    "turning_high 13204.4"
+   ]
+  },
+  {
+   "group": 26,
+   "low": "13227.9",
+   "high": "13227.9",
+   "important": true,
+   "lined_up": false,
+   "levels": [
+    "turning_high 13227.9"
+   ]
+  }
+ ]
+}
