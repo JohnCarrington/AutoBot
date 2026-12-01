@@ -1,0 +1,347 @@
+[
+ {
+  "time": "2026-11-30T01:35:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13074.9",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T01:40:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13074.7",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T01:40:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13074.7",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T01:50:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13074.5",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T02:40:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13083.6",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T02:45:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13081.0",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T03:15:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13080.3",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T03:45:00Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13082.0",
+  "as_built": "S3 permit",
+  "forms": [],
+  "reconciled": "S3 permit"
+ },
+ {
+  "time": "2026-11-30T03:50:00Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13083.5",
+  "as_built": "S3 permit",
+  "forms": [],
+  "reconciled": "S3 permit"
+ },
+ {
+  "time": "2026-11-30T04:55:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13089.5",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T05:35:00Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13084.8",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T06:55:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13075.6",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T07:15:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13073.6",
+  "as_built": "UNKNOWN permit",
+  "forms": [],
+  "reconciled": "UNKNOWN permit"
+ },
+ {
+  "time": "2026-11-30T07:25:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13075.0",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T07:40:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13072.4",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T08:10:00Z",
+  "strategy": "Asian range breakout",
+  "direction": "sell",
+  "entry": "13070.9",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T08:35:00Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13079.6",
+  "as_built": "S2 permit",
+  "forms": [],
+  "reconciled": "S2 permit"
+ },
+ {
+  "time": "2026-11-30T09:55:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13066.5",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-11-30T10:45:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13060.7",
+  "as_built": "UNKNOWN permit",
+  "forms": [],
+  "reconciled": "UNKNOWN permit"
+ },
+ {
+  "time": "2026-11-30T13:20:00Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "entry": "13050.5",
+  "as_built": "S7 permit",
+  "forms": [],
+  "reconciled": "S7 permit"
+ },
+ {
+  "time": "2026-11-30T14:55:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13023.6",
+  "as_built": "S7 permit",
+  "forms": [],
+  "reconciled": "S7 permit"
+ },
+ {
+  "time": "2026-11-30T16:30:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13024.4",
+  "as_built": "S7 permit",
+  "forms": [],
+  "reconciled": "S7 permit"
+ },
+ {
+  "time": "2026-12-01T02:05:00Z",
+  "strategy": "breakout",
+  "direction": "buy",
+  "entry": "13046.7",
+  "as_built": "S3 permit",
+  "forms": [],
+  "reconciled": "S3 permit"
+ },
+ {
+  "time": "2026-12-01T09:00:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13076.1",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S3 permit"
+ },
+ {
+  "time": "2026-12-01T09:15:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13076.4",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S3 permit"
+ },
+ {
+  "time": "2026-12-01T09:15:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13075.4",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S3 permit"
+ },
+ {
+  "time": "2026-12-01T09:45:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13080.1",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-12-01T09:55:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13080.3",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-12-01T10:00:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13082.4",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-12-01T10:00:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13081.7",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-12-01T10:20:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13088.5",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-12-01T10:45:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13085.7",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S4 watch and wait"
+ },
+ {
+  "time": "2026-12-01T14:00:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13034.7",
+  "as_built": "S4 watch and wait",
+  "forms": [
+   "d"
+  ],
+  "reconciled": "S6 permit"
+ }
+]

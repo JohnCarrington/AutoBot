@@ -1,0 +1,15 @@
+== out_WX1_lastweek_no_entry_candle.json: both 33, only base 6, only this 3, same entry but different exit 0
+   only base : 11-23T14:20 EMA pullback sell 13069.6 +30.0
+   only base : 11-24T12:10 EMA pullback buy 13084.6 +30.0
+   only base : 11-24T15:20 EMA pullback buy 13106.3 +8.0
+   only base : 11-25T10:20 EMA pullback sell 13062.5 -12.0
+   only base : 11-25T11:00 EMA pullback sell 13066.7 -12.0
+   only base : 11-25T19:10 EMA pullback buy 13126.8 -4.6
+   only this : 11-23T14:35 EMA pullback sell 13061.4 +30.0 trend
+   only this : 11-24T12:40 EMA pullback buy 13092.7 +21.6 trend
+   only this : 11-25T11:00 EMA pullback sell 13065 -12.0 trend
+== out_WX2_lastweek_no_holds_100ema.json: both 36, only base 3, only this 1, same entry but different exit 0
+   only base : 11-23T09:00 breakout buy 13132.8 -6.0
+   only base : 11-25T15:00 breakout sell 13053.7 -6.0
+   only base : 11-27T10:00 breakout buy 13126.4 -6.0
+   only this : 11-23T09:10 session sweep sell 13124.6 +12.1 consolidation

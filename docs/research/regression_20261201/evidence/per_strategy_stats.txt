@@ -1,0 +1,25 @@
+=== bot 23-27 Nov
+  Asian range breakout     3  2/3    67%    +1.4 £    +14  avgW  +6.7 avgL  -12.0  MFE avg   9.6 max  18.7  MAE avg   8.8 max  15.6 | {'stopped by IG': 3}
+  Bollinger bounce         5  1/5    20%   -33.2 £   -332  avgW +14.8 avgL  -12.0  MFE avg   7.5 max  22.8  MAE avg  13.2 max  17.9 | {'stopped by IG': 5}
+  Bollinger bounce 5m     14  4/14   29%   -58.3 £   -583  avgW  +6.3 avgL   -8.4  MFE avg   5.6 max  20.7  MAE avg   9.3 max  17.2 | {'close': 8, 'stopped by IG': 5, 'forced close': 1}
+  EMA pullback             4  1/4    25%    +0.3 £     +3  avgW +30.0 avgL   -9.9  MFE avg  10.6 max  30.7  MAE avg  11.9 max  14.6 | {'stopped by IG': 2, 'take profit hit at IG': 1, 'forced close': 1}
+  New York open reversal   1  0/1     0%   -12.0 £   -120  avgW  +0.0 avgL  -12.0  MFE avg   0.6 max   0.6  MAE avg  16.9 max  16.9 | {'stopped by IG': 1}
+  breakout                 5  1/5    20%   +26.0 £   +260  avgW +50.0 avgL   -6.0  MFE avg  10.1 max  52.6  MAE avg   7.1 max  10.3 | {'take profit hit at IG': 1, 'stopped by IG': 4}
+  level reversal           6  3/6    50%   -11.2 £   -112  avgW +13.8 avgL  -17.5  MFE avg  15.4 max  38.6  MAE avg  15.7 max  23.3 | {'stopped by IG': 3, 'take profit hit at IG': 2, 'forced close': 1}
+  session sweep            3  2/3    67%   +60.1 £   +601  avgW +36.8 avgL  -13.5  MFE avg  28.9 max  66.0  MAE avg  16.2 max  33.8 | {'stopped by IG': 3}
+  slow grind               7  4/7    57%   +34.9 £   +349  avgW +17.5 avgL  -11.7  MFE avg  14.9 max  38.5  MAE avg   9.0 max  15.9 | {'take profit hit at IG': 3, 'close': 1, 'closed at IG': 1, 'forced close': 1, 'stopped by IG': 1}
+  ALL                     48 18/48   38%    +8.0 £    +80  avgW +17.7 avgL  -10.3  MFE avg  10.9 max  66.0  MAE avg  11.0 max  33.8 | {'take profit hit at IG': 7, 'stopped by IG': 27, 'close': 9, 'forced close': 4, 'closed at IG': 1}
+=== bot 30 Nov-1 Dec
+  EMA pullback             1  0/1     0%   -12.0 £   -120  avgW  +0.0 avgL  -12.0  MFE avg  14.9 max  14.9  MAE avg  12.3 max  12.3 | {'stopped by IG': 1}
+  slow grind               3  1/3    33%   -10.0 £   -100  avgW +20.0 avgL  -15.0  MFE avg  15.4 max  23.8  MAE avg  12.8 max  16.4 | {'closed at IG': 1, 'stopped by IG': 2}
+  ALL                      4  1/4    25%   -22.0 £   -220  avgW +20.0 avgL  -14.0  MFE avg  15.3 max  23.8  MAE avg  12.7 max  16.4 | {'closed at IG': 1, 'stopped by IG': 3}
+=== owner 23-27 Nov
+  Bollinger bounce         1  1/1   100%    +5.9 £    +59  avgW  +5.9 avgL   +0.0  MFE avg   7.1 max   7.1  MAE avg   2.4 max   2.4 | {'closed by owner': 1}
+  Bollinger bounce 5m      3  2/3    67%   +11.7 £   +117  avgW  +6.5 avgL   -1.4  MFE avg   5.5 max  11.1  MAE avg   3.9 max   4.2 | {'closed by owner': 3}
+  EMA pullback             1  1/1   100%    +6.7 £    +67  avgW  +6.7 avgL   +0.0  MFE avg  17.3 max  17.3  MAE avg  10.9 max  10.9 | {'closed by owner': 1}
+  session sweep            2  0/2     0%    -8.3 £    -83  avgW  +0.0 avgL   -4.2  MFE avg   1.6 max   2.9  MAE avg   7.8 max   9.8 | {'closed by owner': 2}
+  slow grind               3  2/3    67%    +7.1 £    +71  avgW  +6.6 avgL   -6.1  MFE avg   8.5 max  14.5  MAE avg   8.1 max  10.8 | {'closed by owner': 3}
+  ALL                     10  6/10   60%   +23.1 £   +231  avgW  +6.5 avgL   -3.9  MFE avg   6.9 max  17.3  MAE avg   6.5 max  10.9 | {'closed by owner': 10}
+=== owner 30 Nov-1 Dec
+  slow grind               1  1/1   100%    +0.1 £     +1  avgW  +0.1 avgL   +0.0  MFE avg   0.6 max   0.6  MAE avg   3.8 max   3.8 | {'closed by owner': 1}
+  ALL                      1  1/1   100%    +0.1 £     +1  avgW  +0.1 avgL   +0.0  MFE avg   0.6 max   0.6  MAE avg   3.8 max   3.8 | {'closed by owner': 1}

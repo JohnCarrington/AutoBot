@@ -1,0 +1,735 @@
+[
+ {
+  "opened": "2026-11-25T10:20:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -12.0,
+  "tp": 30.0,
+  "stop": 12.0,
+  "entry_bid": "13062.5",
+  "fill": "13062.5",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "APPROACH",
+  "room": 7.4,
+  "opp": [
+   "1000-28",
+   "13047.3-13055.1",
+   "WAITING"
+  ],
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": -0.1,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-25T11:00:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -12.0,
+  "tp": 30.0,
+  "stop": 12.0,
+  "entry_bid": "13066.7",
+  "fill": "13066.7",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "APPROACH",
+  "room": 11.6,
+  "opp": [
+   "1000-28",
+   "13047.3-13055.1",
+   "WAITING"
+  ],
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 10.2,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-25T12:25:00Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -25.1,
+  "tp": 100.0,
+  "stop": 25.1,
+  "entry_bid": "13076.3",
+  "fill": "13076.3",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "INSIDE",
+  "room": null,
+  "opp": null,
+  "inside": [
+   [
+    "1200-29",
+    "13071.5-13080.7",
+    "ACTIVE"
+   ]
+  ],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 0.9,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-25T15:00:00Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -6.0,
+  "tp": 50.0,
+  "stop": 6.0,
+  "entry_bid": "13053.7",
+  "fill": "13053.7",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "CONTINUE",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": -1.5,
+  "mfe_source": "candles",
+  "how": null
+ },
+ {
+  "opened": "2026-11-25T15:05:00Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "who": "replay",
+  "pips": 47.8,
+  "tp": 100.0,
+  "stop": 18.4,
+  "entry_bid": "13062",
+  "fill": "13062",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "CLEAR",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 57.3,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-25T18:00:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "who": "replay",
+  "pips": 3.2,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13119",
+  "fill": "13119",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "CONTINUE",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 8.7,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-25T19:10:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -4.6,
+  "tp": 30.0,
+  "stop": 12.0,
+  "entry_bid": "13126.8",
+  "fill": "13126.8",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "INSIDE",
+  "room": null,
+  "opp": null,
+  "inside": [
+   [
+    "1800-35",
+    "13115.1-13123.9",
+    "ACTIVE"
+   ]
+  ],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 0.6,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-26T08:00:00Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "who": "replay",
+  "pips": 5.0,
+  "tp": 20.0,
+  "stop": 17.2,
+  "entry_bid": "13105.4",
+  "fill": "13105.4",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "INSIDE",
+  "room": null,
+  "opp": null,
+  "inside": [
+   [
+    "0400-38",
+    "13093-13103",
+    "ACTIVE"
+   ]
+  ],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [
+   [
+    "0000-37",
+    "13093-13103"
+   ]
+  ],
+  "mfe": 10.0,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-26T11:45:00Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -6.0,
+  "tp": 50.0,
+  "stop": 6.0,
+  "entry_bid": "13099.5",
+  "fill": "13099.5",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "INSIDE",
+  "room": null,
+  "opp": null,
+  "inside": [
+   [
+    "0000-37",
+    "13093-13103",
+    "ACTIVE"
+   ],
+   [
+    "1000-39",
+    "13093-13103",
+    "ACTIVE"
+   ],
+   [
+    "1100-41",
+    "13093-13103",
+    "ACTIVE"
+   ]
+  ],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 2.3,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-26T11:55:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -15.0,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13096.7",
+  "fill": "13096.7",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "INSIDE",
+  "room": null,
+  "opp": null,
+  "inside": [
+   [
+    "0000-37",
+    "13093-13103",
+    "ACTIVE"
+   ],
+   [
+    "1000-39",
+    "13093-13103",
+    "ACTIVE"
+   ],
+   [
+    "1100-41",
+    "13093-13103",
+    "ACTIVE"
+   ]
+  ],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": -0.5,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-26T15:50:00Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "who": "replay",
+  "pips": 0.5,
+  "tp": 20.0,
+  "stop": 14.1,
+  "entry_bid": "13106.3",
+  "fill": "13106.3",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "BEYOND",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [
+   [
+    "0400-38",
+    "13093-13103"
+   ],
+   [
+    "1200-42",
+    "13093-13103"
+   ]
+  ],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 6.5,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-27T10:00:00Z",
+  "strategy": "breakout",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -6.0,
+  "tp": 50.0,
+  "stop": 6.0,
+  "entry_bid": "13126.4",
+  "fill": "13126.4",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "CONTINUE",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [
+   [
+    "0300-56",
+    "13121.3-13130.4"
+   ]
+  ],
+  "mfe": 0.2,
+  "mfe_source": "candles",
+  "how": null
+ },
+ {
+  "opened": "2026-11-27T15:45:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "who": "replay",
+  "pips": 2.3,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13102.6",
+  "fill": "13102.6",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [
+   [
+    "1305-58",
+    "13121.3-13130.3"
+   ]
+  ],
+  "past_unconfirmed": [
+   [
+    "1500-60",
+    "13108.5-13119.1"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": 9.5,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T01:40:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -15.0,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13074.7",
+  "fill": "13074.7",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": 0.9,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T04:55:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -15.0,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13089.5",
+  "fill": "13089.5",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "INSIDE",
+  "room": null,
+  "opp": null,
+  "inside": [
+   [
+    "1430-64",
+    "13084.1-13093.3",
+    "ACTIVE"
+   ]
+  ],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "mfe": 0.4,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T06:55:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -11.5,
+  "tp": 20.0,
+  "stop": 11.5,
+  "entry_bid": "13075.6",
+  "fill": "13075.6",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": 8.7,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T07:15:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -15.0,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13073.6",
+  "fill": "13073.6",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": 6.7,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T07:25:00Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -12.0,
+  "tp": 30.0,
+  "stop": 12.0,
+  "entry_bid": "13075.0",
+  "fill": "13075.0",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": 8.1,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T08:10:00Z",
+  "strategy": "Asian range breakout",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -12.0,
+  "tp": 100.0,
+  "stop": 12.0,
+  "entry_bid": "13070.9",
+  "fill": "13070.9",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": -0.7,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T08:35:00Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -16.7,
+  "tp": 100.0,
+  "stop": 16.7,
+  "entry_bid": "13079.6",
+  "fill": "13079.6",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "APPROACH",
+  "room": 4.5,
+  "opp": [
+   "1430-64",
+   "13084.1-13093.3",
+   "ACTIVE"
+  ],
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 11.1,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T09:55:00Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "who": "replay",
+  "pips": 20.0,
+  "tp": 20.0,
+  "stop": 23.0,
+  "entry_bid": "13066.5",
+  "fill": "13066.5",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "PAST-UNCONFIRMED",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [
+   [
+    "2200-65",
+    "13084.1-13093.3"
+   ]
+  ],
+  "agree_at": [],
+  "mfe": 18.2,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T13:20:00Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "who": "replay",
+  "pips": 10.0,
+  "tp": 50.0,
+  "stop": 6.0,
+  "entry_bid": "13050.5",
+  "fill": "13050.5",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "CONTINUE",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 35.1,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-11-30T14:55:00Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "who": "replay",
+  "pips": -15.0,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13023.6",
+  "fill": "13023.6",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "CONTINUE",
+  "room": null,
+  "opp": null,
+  "inside": [],
+  "beyond": [],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 8.2,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-12-01T09:00:00Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -15.0,
+  "tp": 20.0,
+  "stop": 15.0,
+  "entry_bid": "13076.1",
+  "fill": "13076.1",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "APPROACH-NEAR",
+  "room": 0.9,
+  "opp": [
+   "0000-73",
+   "13077-13085.0",
+   "ACTIVE"
+  ],
+  "inside": [],
+  "beyond": [
+   [
+    "0100-74",
+    "13049.3-13055.7"
+   ],
+   [
+    "0705-76",
+    "13037.3-13047.3"
+   ]
+  ],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 14.8,
+  "mfe_source": "manager",
+  "how": null
+ },
+ {
+  "opened": "2026-12-01T09:15:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "who": "replay",
+  "pips": -12.0,
+  "tp": 30.0,
+  "stop": 12.0,
+  "entry_bid": "13075.4",
+  "fill": "13075.4",
+  "spread": null,
+  "coverage": "two-sided",
+  "class": "APPROACH-NEAR",
+  "room": 1.6,
+  "opp": [
+   "0000-73",
+   "13077-13085.0",
+   "ACTIVE"
+  ],
+  "inside": [],
+  "beyond": [
+   [
+    "0100-74",
+    "13049.3-13055.7"
+   ],
+   [
+    "0705-76",
+    "13037.3-13047.3"
+   ]
+  ],
+  "past_unconfirmed": [],
+  "agree_at": [],
+  "mfe": 16.1,
+  "mfe_source": "manager",
+  "how": null
+ }
+]

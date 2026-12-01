@@ -1,0 +1,72 @@
+== out_B_fadf228_now.json: both 13, only base 0, only this 0, same entry but different exit 0
+== out_C_b2d4123_now.json: both 13, only base 0, only this 0, same entry but different exit 0
+== out_D_fc4db27_stageA.json: both 10, only base 3, only this 1, same entry but different exit 0
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 11-30T14:55 slow grind sell 13023.6 -15.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only this : 11-30T14:15 EMA pullback sell 13025.3 -12.0 emerging trend
+== out_E_63d9c04_tue.json: both 10, only base 3, only this 1, same entry but different exit 0
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 11-30T14:55 slow grind sell 13023.6 -15.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only this : 11-30T14:15 EMA pullback sell 13025.3 -12.0 emerging trend
+== out_F_882eede_tue.json: both 10, only base 3, only this 3, same entry but different exit 0
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 11-30T14:55 slow grind sell 13023.6 -15.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only this : 11-30T14:15 EMA pullback sell 13025.3 -12.0 emerging trend
+   only this : 12-01T09:55 Bollinger bounce sell 13077.8 -12.0 possible reversal
+   only this : 12-01T10:00 Bollinger bounce 5m buy 13083.6 -3.9 possible reversal
+== out_G_e11b4af_mon.json: both 9, only base 4, only this 9, same entry but different exit 0
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 11-30T09:55 level reversal sell 13066.5 +20.0
+   only base : 11-30T14:55 slow grind sell 13023.6 -15.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only this : 11-30T09:25 Bollinger bounce 5m sell 13083.6 +18.7 trend
+   only this : 11-30T09:25 level reversal sell 13083.6 +20.0 trend
+   only this : 11-30T14:15 EMA pullback sell 13025.3 -12.0 emerging trend
+   only this : 11-30T15:15 Bollinger bounce buy 13028 -12.0 emerging trend
+   only this : 11-30T16:00 Bollinger bounce buy 13029.7 -12.0 emerging trend
+   only this : 12-01T08:20 Bollinger bounce sell 13069.6 -12.0 trend
+   only this : 12-01T08:20 Bollinger bounce 5m sell 13067.8 -12.0 trend
+   only this : 12-01T09:30 Bollinger bounce sell 13078 -12.0 trend
+   only this : 12-01T10:00 Bollinger bounce 5m buy 13083.6 -3.9 possible reversal
+== out_H_4635175_mon.json: both 9, only base 4, only this 16, same entry but different exit 1
+   only base : 11-30T06:55 level reversal sell 13075.6 -11.5
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 11-30T14:55 slow grind sell 13023.6 -15.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only this : 11-30T06:20 EMA pullback sell 13079.1 -12.0 emerging trend
+   only this : 11-30T06:30 level reversal sell 13076.7 -13.8 emerging trend
+   only this : 11-30T07:25 Bollinger bounce 5m buy 13078.2 -7.3 trend
+   only this : 11-30T09:10 level reversal buy 13089.4 -22.4 emerging trend
+   only this : 11-30T09:25 Bollinger bounce 5m sell 13083.6 +18.7 trend
+   only this : 11-30T14:15 EMA pullback sell 13025.3 -12.0 emerging trend
+   only this : 11-30T14:50 Bollinger bounce buy 13034 -12.0 emerging trend
+   only this : 11-30T15:15 Bollinger bounce buy 13028 -12.0 emerging trend
+   only this : 11-30T16:00 Bollinger bounce buy 13029.7 -12.0 emerging trend
+   only this : 12-01T03:15 slow grind buy 13053.5 +20.0 trend
+   only this : 12-01T08:20 Bollinger bounce sell 13069.6 -12.0 trend
+   only this : 12-01T08:20 Bollinger bounce 5m sell 13067.8 -12.0 trend
+   only this : 12-01T09:30 Bollinger bounce sell 13078 -12.0 trend
+   only this : 12-01T10:00 Bollinger bounce 5m buy 13083.6 -3.9 possible reversal
+   only this : 12-01T10:55 Bollinger bounce sell 13082.1 +10.5 possible reversal
+   only this : 12-01T10:55 Bollinger bounce 5m sell 13082.1 None possible reversal
+   exit diff : 11-30T13:20 breakout 18:55 +10.0 vs 22:25 -6.0
+== out_X1_695_no_entry_candle.json: both 11, only base 2, only this 1, same entry but different exit 0
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only this : 12-01T09:15 EMA pullback buy 13079.5 -12.0 trend
+== out_X2_695_no_holds_100ema.json: both 12, only base 1, only this 0, same entry but different exit 0
+   only base : 11-30T14:55 slow grind sell 13023.6 -15.0
+== out_P3_10bfdf9.json: both 4, only base 9, only this 1, same entry but different exit 0
+   only base : 11-30T01:40 slow grind sell 13074.7 -15.0
+   only base : 11-30T04:55 slow grind buy 13089.5 -15.0
+   only base : 11-30T06:55 level reversal sell 13075.6 -11.5
+   only base : 11-30T07:25 EMA pullback sell 13075.0 -12.0
+   only base : 11-30T08:10 Asian range breakout sell 13070.9 -12.0
+   only base : 11-30T09:55 level reversal sell 13066.5 +20.0
+   only base : 12-01T09:00 slow grind buy 13076.1 -15.0
+   only base : 12-01T09:15 EMA pullback buy 13075.4 -12.0
+   only base : 12-01T14:00 slow grind sell 13034.7 None
+   only this : 11-30T10:45 level reversal sell 13060.7 +10.0 emerging trend

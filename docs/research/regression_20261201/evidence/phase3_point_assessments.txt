@@ -1,0 +1,52 @@
+
+### 09:03:08 slow grind BUY @ 13076.1 [idea entry (what Phase 3 uses)] -> S4 within unresolved opposing | WATCH AND WAIT
+   why: STP-GBPUSD-20261201-0100-74 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled
+   - 61201-0000-73 SELL ACTIVE zone 13077-13085.0 pos NEAR_AHEAD -> S3 
+   - 61201-0100-74 SELL BROKEN zone 13049.3-13055.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap ? to ? not reconciled
+   - 61201-0705-76 SELL BROKEN zone 13037.3-13047.3 pos PAST -> S6 
+   - 61201-0800-77 SELL ACTIVE zone 13077-13086.7 pos NEAR_AHEAD -> S3 
+
+### 09:03:08 slow grind BUY @ 13077.7 [IG fill (executable)] -> S4 within unresolved opposing | WATCH AND WAIT
+   why: STP-GBPUSD-20261201-0000-73 S4(d): the entry is at this live opposing zone, unresolved; its resolution cannot be verified (data gap); STP-GBPUSD-20261201-0100-74 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled; STP-GBPUSD-20261201-0800-77 S4(d): the entry is at this live opposing zone, unresolved; its resolution cannot be verified (data gap)
+   - 61201-0000-73 SELL ACTIVE zone 13077-13085.0 pos AT -> S4(d) UNVERIFIABLE: STP data gap ? to ? not reconciled; STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-12-01T06:00:00Z
+   - 61201-0100-74 SELL BROKEN zone 13049.3-13055.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap ? to ? not reconciled
+   - 61201-0705-76 SELL BROKEN zone 13037.3-13047.3 pos PAST -> S6 
+   - 61201-0800-77 SELL ACTIVE zone 13077-13086.7 pos AT -> S4(d) UNVERIFIABLE: STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-12-01T06:00:00Z
+   COUNTERFACTUAL reconciled, idea entry 13076.1: S3 permit | S3 approaching opposing
+   COUNTERFACTUAL reconciled, IG fill 13077.7: S4 watch and wait | STP-GBPUSD-20261201-0000-73 S4(a): the entry is at this live opposing zone, unresolved; STP-GBPUSD-20261201-0800-77 S4(a): the entry is at this live opposing zone, unresolved
+
+### 09:16:18 EMA pullback BUY @ 13075.4 [idea entry (what Phase 3 uses)] -> S4 within unresolved opposing | WATCH AND WAIT
+   why: STP-GBPUSD-20261201-0100-74 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled
+   - 61201-0000-73 SELL ACTIVE zone 13077-13085.0 pos NEAR_AHEAD -> S3 
+   - 61201-0100-74 SELL BROKEN zone 13049.3-13055.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap ? to ? not reconciled
+   - 61201-0705-76 SELL BROKEN zone 13037.3-13047.3 pos PAST -> S6 
+   - 61201-0800-77 SELL ACTIVE zone 13077-13086.7 pos NEAR_AHEAD -> S3 
+
+### 09:16:18 EMA pullback BUY @ 13077.5 [IG fill (executable)] -> S4 within unresolved opposing | WATCH AND WAIT
+   why: STP-GBPUSD-20261201-0000-73 S4(d): the entry is at this live opposing zone, unresolved; its resolution cannot be verified (data gap); STP-GBPUSD-20261201-0100-74 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled; STP-GBPUSD-20261201-0800-77 S4(d): the entry is at this live opposing zone, unresolved; its resolution cannot be verified (data gap)
+   - 61201-0000-73 SELL ACTIVE zone 13077-13085.0 pos AT -> S4(d) UNVERIFIABLE: STP data gap ? to ? not reconciled; STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-12-01T06:00:00Z
+   - 61201-0100-74 SELL BROKEN zone 13049.3-13055.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap ? to ? not reconciled
+   - 61201-0705-76 SELL BROKEN zone 13037.3-13047.3 pos PAST -> S6 
+   - 61201-0800-77 SELL ACTIVE zone 13077-13086.7 pos AT -> S4(d) UNVERIFIABLE: STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-12-01T06:00:00Z
+   COUNTERFACTUAL reconciled, idea entry 13075.4: S3 permit | S3 approaching opposing
+   COUNTERFACTUAL reconciled, IG fill 13077.5: S4 watch and wait | STP-GBPUSD-20261201-0000-73 S4(a): the entry is at this live opposing zone, unresolved; STP-GBPUSD-20261201-0800-77 S4(a): the entry is at this live opposing zone, unresolved
+
+### 14:00:30 slow grind SELL @ 13034.7 [idea entry (what Phase 3 uses)] -> S4 within unresolved opposing | WATCH AND WAIT
+   why: STP-GBPUSD-20261201-1100-79 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled; STP-GBPUSD-20261201-1300-81 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled
+   - 61201-0000-73 SELL ACTIVE zone 13077-13085.0 pos PAST -> - 
+   - 61201-1100-79 BUY BROKEN zone 13077-13086.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-11-30T10:00:00Z, 2026-11-30T11:00:00Z, 2026-12-01T06:00:00Z
+   - 61201-1300-81 BUY BROKEN zone 13049.3-13055.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-11-29T21:00:00Z, 2026-11-30T05:00:00Z, 2026-11-30T07:00:00Z, 2026-11-30T08:00:00Z, 2026-11-30T10:00:00Z
+   - 61201-1400-82 SELL WAITING zone 13037.3-13047.3 pos AT -> S1 
+   - 61127-1305-58 BUY INVALIDATED zone 13121.3-13130.3 pos PAST -> S7 
+   - 61127-1500-60 BUY INVALIDATED zone 13108.5-13119.1 pos PAST -> S7 
+
+### 14:00:30 slow grind SELL @ 13034.6 [IG fill (executable)] -> S4 within unresolved opposing | WATCH AND WAIT
+   why: STP-GBPUSD-20261201-1100-79 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled; STP-GBPUSD-20261201-1300-81 S4(d): STP's break of this opposing zone cannot be relied on: its evidence is unreconciled
+   - 61201-0000-73 SELL ACTIVE zone 13077-13085.0 pos PAST -> - 
+   - 61201-1100-79 BUY BROKEN zone 13077-13086.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-11-30T10:00:00Z, 2026-11-30T11:00:00Z, 2026-12-01T06:00:00Z
+   - 61201-1300-81 BUY BROKEN zone 13049.3-13055.7 pos PAST -> S4(d) UNVERIFIABLE: STP data gap: the D-25 count of its lineage has uncertain hour(s) 2026-11-29T21:00:00Z, 2026-11-30T05:00:00Z, 2026-11-30T07:00:00Z, 2026-11-30T08:00:00Z, 2026-11-30T10:00:00Z
+   - 61201-1400-82 SELL WAITING zone 13037.3-13047.3 pos AT -> S1 
+   - 61127-1305-58 BUY INVALIDATED zone 13121.3-13130.3 pos PAST -> S7 
+   - 61127-1500-60 BUY INVALIDATED zone 13108.5-13119.1 pos PAST -> S7 
+   COUNTERFACTUAL reconciled, idea entry 13034.7: S6 permit | S6 confirmed breakout
+   COUNTERFACTUAL reconciled, IG fill 13034.6: S6 permit | S6 confirmed breakout

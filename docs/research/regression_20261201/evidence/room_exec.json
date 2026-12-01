@@ -1,0 +1,1654 @@
+[
+ {
+  "opened": "2026-11-23T01:47:32Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "20.0",
+  "best": "20.0",
+  "fill": "13110.2",
+  "trigger": "13109.1",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend up, slow grind",
+  "stp_room": 3.0,
+  "stp_zone": [
+   "0100-10",
+   "13113.2-13121.9",
+   "ACTIVE"
+  ],
+  "lvl_room": 3.0,
+  "lvl": [
+   "R2",
+   "13113.2"
+  ],
+  "any_room": 3.0,
+  "any": [
+   "R2",
+   "13113.2"
+  ]
+ },
+ {
+  "opened": "2026-11-23T06:00:31Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-14.6",
+  "best": "18.4",
+  "fill": "13123.7",
+  "trigger": "13121.9",
+  "stop": "14.6",
+  "tp": "20",
+  "state": "emerging trend up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 4.9,
+  "lvl": [
+   "turning_high",
+   "13128.6"
+  ],
+  "any_room": 4.9,
+  "any": [
+   "new_york_session_high",
+   "13128.6"
+  ]
+ },
+ {
+  "opened": "2026-11-23T06:45:37Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "1.0",
+  "fill": "13130.1",
+  "trigger": "13128.2",
+  "stop": "12",
+  "tp": "30",
+  "state": "emerging trend up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 5.4,
+  "lvl": [
+   "turning_low",
+   "13135.5"
+  ],
+  "any_room": 5.4,
+  "any": [
+   "turning_low",
+   "13135.5"
+  ]
+ },
+ {
+  "opened": "2026-11-23T09:00:01Z",
+  "strategy": "Asian range breakout",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "-0.4",
+  "fill": "13133.6",
+  "trigger": "13132.6",
+  "stop": "12",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 1.9,
+  "lvl": [
+   "turning_low",
+   "13135.5"
+  ],
+  "any_room": 1.9,
+  "any": [
+   "turning_low",
+   "13135.5"
+  ]
+ },
+ {
+  "opened": "2026-11-23T09:05:00Z",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "14.8",
+  "best": "22.8",
+  "fill": "13127.4",
+  "trigger": "13127.4",
+  "stop": "12",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 5.5,
+  "lvl": [
+   "turning_high",
+   "13121.9"
+  ],
+  "any_room": 5.5,
+  "any": [
+   "london_session_high",
+   "13121.9"
+  ]
+ },
+ {
+  "opened": "2026-11-23T09:10:01Z",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "12.2",
+  "best": "20.2",
+  "fill": "13124.8",
+  "trigger": "13124.7",
+  "stop": "18.4",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.9,
+  "lvl": [
+   "turning_high",
+   "13121.9"
+  ],
+  "any_room": 2.9,
+  "any": [
+   "london_session_high",
+   "13121.9"
+  ]
+ },
+ {
+  "opened": "2026-11-23T10:21:06Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "20.0",
+  "best": "20.0",
+  "fill": "13105.7",
+  "trigger": "13106.2",
+  "stop": "19.9",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.7,
+  "lvl": [
+   "turning_low",
+   "13103"
+  ],
+  "any_room": 2.0,
+  "any": [
+   "R1",
+   "13103.7"
+  ]
+ },
+ {
+  "opened": "2026-11-23T10:42:01Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-7.3",
+  "best": "2.2",
+  "fill": "13112.6",
+  "trigger": "13110.9",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 0.6,
+  "lvl": [
+   "R2",
+   "13113.2"
+  ],
+  "any_room": 0.6,
+  "any": [
+   "R2",
+   "13113.2"
+  ]
+ },
+ {
+  "opened": "2026-11-23T10:57:55Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "20.0",
+  "best": "20.0",
+  "fill": "13105.6",
+  "trigger": "13105.8",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.6,
+  "lvl": [
+   "turning_low",
+   "13103"
+  ],
+  "any_room": 1.9,
+  "any": [
+   "R1",
+   "13103.7"
+  ]
+ },
+ {
+  "opened": "2026-11-23T12:26:42Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "1.0",
+  "fill": "13098.9",
+  "trigger": "13097.2",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 1.1,
+  "lvl": [
+   "round_number",
+   "13100"
+  ],
+  "any_room": 1.1,
+  "any": [
+   "round_number",
+   "13100"
+  ]
+ },
+ {
+  "opened": "2026-11-23T12:30:00Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-13.5",
+  "best": "0.5",
+  "fill": "13099.4",
+  "trigger": "13097.9",
+  "stop": "13.5",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 0.6,
+  "lvl": [
+   "round_number",
+   "13100"
+  ],
+  "any_room": 0.6,
+  "any": [
+   "round_number",
+   "13100"
+  ]
+ },
+ {
+  "opened": "2026-11-23T13:00:12Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "-0.5",
+  "fill": "13084.4",
+  "trigger": "13082.7",
+  "stop": "12",
+  "tp": "100",
+  "state": "possible reversal up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 3.2,
+  "lvl": [
+   "pivot",
+   "13087.6"
+  ],
+  "any_room": 3.2,
+  "any": [
+   "pivot",
+   "13087.6"
+  ]
+ },
+ {
+  "opened": "2026-11-23T14:25:00Z",
+  "strategy": "New York open reversal",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "0.6",
+  "fill": "13078.3",
+  "trigger": "13076.8",
+  "stop": "12",
+  "tp": "100",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 9.3,
+  "lvl": [
+   "pivot",
+   "13087.6"
+  ],
+  "any_room": 9.3,
+  "any": [
+   "pivot",
+   "13087.6"
+  ]
+ },
+ {
+  "opened": "2026-11-23T14:25:14Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-21.4",
+  "best": "0.5",
+  "fill": "13078.4",
+  "trigger": "13077.3",
+  "stop": "21.4",
+  "tp": "20",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 9.2,
+  "lvl": [
+   "pivot",
+   "13087.6"
+  ],
+  "any_room": 9.2,
+  "any": [
+   "pivot",
+   "13087.6"
+  ]
+ },
+ {
+  "opened": "2026-11-23T14:39:42Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "30.0",
+  "best": "30.0",
+  "fill": "13061.7",
+  "trigger": "13061.4",
+  "stop": "12",
+  "tp": "30",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 11.7,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 9.2,
+  "any": [
+   "S3",
+   "13052.5"
+  ]
+ },
+ {
+  "opened": "2026-11-23T14:50:51Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "20.0",
+  "best": "20.0",
+  "fill": "13054.6",
+  "trigger": "13055.2",
+  "stop": "22.8",
+  "tp": "20",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 4.6,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 2.1,
+  "any": [
+   "S3",
+   "13052.5"
+  ]
+ },
+ {
+  "opened": "2026-11-23T15:30:02Z",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "6.1",
+  "fill": "13045.1",
+  "trigger": "13043.8",
+  "stop": "12",
+  "tp": "100",
+  "state": "possible reversal up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 4.9,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 4.9,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-23T15:30:02Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "5.9",
+  "fill": "13045.3",
+  "trigger": "13043.2",
+  "stop": "12",
+  "tp": "100",
+  "state": "possible reversal up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 4.7,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 4.7,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-23T15:54:54Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "closed_by": "owner",
+  "pips": "6.7",
+  "best": "6.7",
+  "fill": "13028.8",
+  "trigger": "13028.5",
+  "stop": "12",
+  "tp": "30",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 28.8,
+  "lvl": [
+   "round_number",
+   "13000"
+  ],
+  "any_room": 28.8,
+  "any": [
+   "round_number",
+   "13000"
+  ]
+ },
+ {
+  "opened": "2026-11-23T16:10:02Z",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "-0.4",
+  "fill": "13027.0",
+  "trigger": "13025.5",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 23.0,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 23.0,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-23T16:15:07Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "owner",
+  "pips": "-6.1",
+  "best": "-6.1",
+  "fill": "13016.0",
+  "trigger": "13017.1",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 16.0,
+  "lvl": [
+   "round_number",
+   "13000"
+  ],
+  "any_room": 0.7,
+  "any": [
+   "new_york_session_low",
+   "13015.3"
+  ]
+ },
+ {
+  "opened": "2026-11-23T16:35:01Z",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "2.0",
+  "fill": "13023.3",
+  "trigger": "13022.1",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 26.7,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 26.7,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-23T17:00:07Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "2.5",
+  "fill": "13022.8",
+  "trigger": "13020.7",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 27.2,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 27.2,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-23T18:00:03Z",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "closed_by": "owner",
+  "pips": "5.9",
+  "best": "5.9",
+  "fill": "13015.6",
+  "trigger": "13013.8",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 34.4,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 34.4,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-23T18:01:16Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "owner",
+  "pips": "4.1",
+  "best": "4.1",
+  "fill": "13017.4",
+  "trigger": "13015.8",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 32.6,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 32.6,
+  "any": [
+   "round_number",
+   "13050"
+  ]
+ },
+ {
+  "opened": "2026-11-24T07:15:02Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "closed_by": "owner",
+  "pips": "-2.3",
+  "best": "-2.3",
+  "fill": "13039.6",
+  "trigger": "13038.3",
+  "stop": "13.7",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": 35.4,
+  "stp_zone": [
+   "0000-17",
+   "13075-13084.1",
+   "WAITING"
+  ],
+  "lvl_room": 10.4,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 1.2,
+  "any": [
+   "london_session_high",
+   "13040.8"
+  ]
+ },
+ {
+  "opened": "2026-11-24T08:55:01Z",
+  "strategy": "breakout",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "50.0",
+  "best": "50.0",
+  "fill": "13051.8",
+  "trigger": "13050.3",
+  "stop": "6",
+  "tp": "50",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 10.3,
+  "lvl": [
+   "pivot",
+   "13062.1"
+  ],
+  "any_room": 1.9,
+  "any": [
+   "london_session_high",
+   "13053.7"
+  ]
+ },
+ {
+  "opened": "2026-11-24T08:55:01Z",
+  "strategy": "Asian range breakout",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "8.4",
+  "best": "18.7",
+  "fill": "13052.4",
+  "trigger": "13050.3",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 9.7,
+  "lvl": [
+   "pivot",
+   "13062.1"
+  ],
+  "any_room": 1.3,
+  "any": [
+   "london_session_high",
+   "13053.7"
+  ]
+ },
+ {
+  "opened": "2026-11-24T08:55:13Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "10.0",
+  "best": "16.0",
+  "fill": "13052.5",
+  "trigger": "13050.9",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 9.6,
+  "lvl": [
+   "pivot",
+   "13062.1"
+  ],
+  "any_room": 1.2,
+  "any": [
+   "london_session_high",
+   "13053.7"
+  ]
+ },
+ {
+  "opened": "2026-11-24T12:39:17Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "closed_by": "owner",
+  "pips": "8.9",
+  "best": "14.5",
+  "fill": "13091.5",
+  "trigger": "13089.9",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 1.5,
+  "lvl": [
+   "turning_low",
+   "13093"
+  ],
+  "any_room": 1.5,
+  "any": [
+   "turning_low",
+   "13093"
+  ]
+ },
+ {
+  "opened": "2026-11-24T13:20:03Z",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "7.1",
+  "fill": "13096.9",
+  "trigger": "13096.4",
+  "stop": "12",
+  "tp": "100",
+  "state": "possible reversal down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 3.9,
+  "lvl": [
+   "turning_low",
+   "13093"
+  ],
+  "any_room": 2.4,
+  "any": [
+   "london_session_low",
+   "13094.5"
+  ]
+ },
+ {
+  "opened": "2026-11-24T13:32:21Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-8.2",
+  "best": "3.0",
+  "fill": "13092.8",
+  "trigger": "13093.9",
+  "stop": "12",
+  "tp": "100",
+  "state": "possible reversal down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 15.3,
+  "lvl": [
+   "turning_low",
+   "13077.5"
+  ],
+  "any_room": 1.7,
+  "any": [
+   "london_session_high",
+   "13091.1"
+  ]
+ },
+ {
+  "opened": "2026-11-24T13:32:21Z",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-16.6",
+  "best": "1.7",
+  "fill": "13091.5",
+  "trigger": "13093.9",
+  "stop": "16.6",
+  "tp": "20",
+  "state": "possible reversal down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 14.0,
+  "lvl": [
+   "turning_low",
+   "13077.5"
+  ],
+  "any_room": 10.8,
+  "any": [
+   "new_york_session_low",
+   "13080.7"
+  ]
+ },
+ {
+  "opened": "2026-11-24T15:30:26Z",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "1.4",
+  "best": "9.7",
+  "fill": "13114.2",
+  "trigger": "13113",
+  "stop": "18.3",
+  "tp": "20",
+  "state": "emerging trend up",
+  "stp_room": 21.3,
+  "stp_zone": [
+   "1500-22",
+   "13135.5-13142.1",
+   "WAITING"
+  ],
+  "lvl_room": 4.9,
+  "lvl": [
+   "turning_low",
+   "13119.1"
+  ],
+  "any_room": 2.6,
+  "any": [
+   "new_york_session_high",
+   "13116.8"
+  ]
+ },
+ {
+  "opened": "2026-11-25T03:37:31Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "20.0",
+  "best": "20.0",
+  "fill": "13096.1",
+  "trigger": "13096.5",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 3.1,
+  "lvl": [
+   "turning_low",
+   "13093"
+  ],
+  "any_room": 3.1,
+  "any": [
+   "turning_low",
+   "13093"
+  ]
+ },
+ {
+  "opened": "2026-11-25T07:40:01Z",
+  "strategy": "Asian range breakout",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "5.0",
+  "best": "10.5",
+  "fill": "13079.5",
+  "trigger": "13079.1",
+  "stop": "12",
+  "tp": "100",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.0,
+  "lvl": [
+   "turning_low",
+   "13077.5"
+  ],
+  "any_room": 2.0,
+  "any": [
+   "turning_low",
+   "13077.5"
+  ]
+ },
+ {
+  "opened": "2026-11-25T08:05:00Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-6.0",
+  "best": "-0.8",
+  "fill": "13070.6",
+  "trigger": "13071.6",
+  "stop": "6",
+  "tp": "50",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 20.6,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 2.5,
+  "any": [
+   "london_session_low",
+   "13068.1"
+  ]
+ },
+ {
+  "opened": "2026-11-25T11:00:10Z",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "10.4",
+  "fill": "13066.9",
+  "trigger": "13065",
+  "stop": "12",
+  "tp": "30",
+  "state": "trend down, slow grind",
+  "stp_room": 13.2,
+  "stp_zone": [
+   "1000-28",
+   "13047.3-13053.7",
+   "WAITING"
+  ],
+  "lvl_room": 16.9,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 13.2,
+  "any": [
+   "london_session_low",
+   "13053.7"
+  ]
+ },
+ {
+  "opened": "2026-11-25T12:25:01Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "closed_by": "owner",
+  "pips": "-6.0",
+  "best": "0.2",
+  "fill": "13078.5",
+  "trigger": "13076.3",
+  "stop": "25.1",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": -7.0,
+  "stp_zone": [
+   "1200-29",
+   "13071.5-13080.7",
+   "ACTIVE"
+  ],
+  "lvl_room": 8.4,
+  "lvl": [
+   "pivot",
+   "13086.9"
+  ],
+  "any_room": 1.5,
+  "any": [
+   "new_york_session_high",
+   "13080"
+  ]
+ },
+ {
+  "opened": "2026-11-25T15:00:02Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-6.0",
+  "best": "-2.1",
+  "fill": "13053.1",
+  "trigger": "13053.7",
+  "stop": "6",
+  "tp": "50",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 3.1,
+  "lvl": [
+   "round_number",
+   "13050"
+  ],
+  "any_room": 3.1,
+  "any": [
+   "S1",
+   "13050.0"
+  ]
+ },
+ {
+  "opened": "2026-11-25T15:05:01Z",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "61.4",
+  "best": "66.0",
+  "fill": "13063.2",
+  "trigger": "13061.8",
+  "stop": "18.2",
+  "tp": "100",
+  "state": "emerging trend up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 8.3,
+  "lvl": [
+   "turning_low",
+   "13071.5"
+  ],
+  "any_room": 8.3,
+  "any": [
+   "turning_low",
+   "13071.5"
+  ]
+ },
+ {
+  "opened": "2026-11-25T17:06:04Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "4.7",
+  "best": "11.9",
+  "fill": "13108.9",
+  "trigger": "13106.9",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend up, strong push",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 6.2,
+  "lvl": [
+   "turning_high",
+   "13115.1"
+  ],
+  "any_room": 6.2,
+  "any": [
+   "turning_high",
+   "13115.1"
+  ]
+ },
+ {
+  "opened": "2026-11-25T18:02:03Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-15.0",
+  "best": "-15.0",
+  "fill": "13120.5",
+  "trigger": "13119",
+  "stop": "15.0",
+  "tp": "20.0",
+  "state": "",
+  "stp_room": -5.4,
+  "stp_zone": [
+   "1800-35",
+   "13115.1-13123.9",
+   "WAITING"
+  ],
+  "lvl_room": 1.4,
+  "lvl": [
+   "turning_high",
+   "13121.9"
+  ],
+  "any_room": 1.4,
+  "any": [
+   "turning_high",
+   "13121.9"
+  ]
+ },
+ {
+  "opened": "2026-11-25T18:45:03Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-5.1",
+  "best": "0.5",
+  "fill": "13128.7",
+  "trigger": "13127.1",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 6.8,
+  "lvl": [
+   "turning_low",
+   "13135.5"
+  ],
+  "any_room": 6.8,
+  "any": [
+   "turning_low",
+   "13135.5"
+  ]
+ },
+ {
+  "opened": "2026-11-25T19:10:00Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-5.7",
+  "best": "0.1",
+  "fill": "13128.8",
+  "trigger": "13126.9",
+  "stop": "12",
+  "tp": "30",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 6.7,
+  "lvl": [
+   "turning_low",
+   "13135.5"
+  ],
+  "any_room": 6.7,
+  "any": [
+   "turning_low",
+   "13135.5"
+  ]
+ },
+ {
+  "opened": "2026-11-25T20:05:14Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-4.4",
+  "best": "-1.0",
+  "fill": "13120.1",
+  "trigger": "13120.2",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend up, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 1.0,
+  "lvl": [
+   "turning_low",
+   "13119.1"
+  ],
+  "any_room": 1.0,
+  "any": [
+   "turning_low",
+   "13119.1"
+  ]
+ },
+ {
+  "opened": "2026-11-26T06:01:00Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "4.5",
+  "best": "13.4",
+  "fill": "13103.9",
+  "trigger": "13102.2",
+  "stop": "12",
+  "tp": "100",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 11.2,
+  "lvl": [
+   "turning_high",
+   "13115.1"
+  ],
+  "any_room": 11.2,
+  "any": [
+   "turning_high",
+   "13115.1"
+  ]
+ },
+ {
+  "opened": "2026-11-26T06:30:02Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-7.3",
+  "best": "1.4",
+  "fill": "13099.7",
+  "trigger": "13100.3",
+  "stop": "12",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": -3.3,
+  "stp_zone": [
+   "0000-37",
+   "13093-13103",
+   "ACTIVE"
+  ],
+  "lvl_room": 4.3,
+  "lvl": [
+   "pivot",
+   "13095.4"
+  ],
+  "any_room": 4.3,
+  "any": [
+   "pivot",
+   "13095.4"
+  ]
+ },
+ {
+  "opened": "2026-11-26T11:40:01Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "14.0",
+  "best": "20.7",
+  "fill": "13102.2",
+  "trigger": "13100.6",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 0.8,
+  "lvl": [
+   "turning_low",
+   "13103"
+  ],
+  "any_room": 0.8,
+  "any": [
+   "turning_low",
+   "13103"
+  ]
+ },
+ {
+  "opened": "2026-11-26T11:45:02Z",
+  "strategy": "breakout",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-6.0",
+  "best": "1.9",
+  "fill": "13099.1",
+  "trigger": "13099.1",
+  "stop": "6",
+  "tp": "50",
+  "state": "trend down, slow grind",
+  "stp_room": -3.9,
+  "stp_zone": [
+   "0000-37",
+   "13093-13103",
+   "ACTIVE"
+  ],
+  "lvl_room": 2.9,
+  "lvl": [
+   "turning_low",
+   "13096.2"
+  ],
+  "any_room": 2.9,
+  "any": [
+   "turning_low",
+   "13096.2"
+  ]
+ },
+ {
+  "opened": "2026-11-26T11:55:14Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-15.0",
+  "best": "-0.5",
+  "fill": "13096.7",
+  "trigger": "13096.7",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": -6.3,
+  "stp_zone": [
+   "0000-37",
+   "13093-13103",
+   "ACTIVE"
+  ],
+  "lvl_room": 1.0,
+  "lvl": [
+   "turning_low",
+   "13095.7"
+  ],
+  "any_room": 1.0,
+  "any": [
+   "london_session_low",
+   "13095.7"
+  ]
+ },
+ {
+  "opened": "2026-11-26T12:51:33Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-6.4",
+  "best": "4.7",
+  "fill": "13104.2",
+  "trigger": "13104.6",
+  "stop": "12",
+  "tp": "100",
+  "state": "consolidation none",
+  "stp_room": 1.2,
+  "stp_zone": [
+   "0000-37",
+   "13093-13103",
+   "ACTIVE"
+  ],
+  "lvl_room": 1.2,
+  "lvl": [
+   "turning_low",
+   "13103"
+  ],
+  "any_room": 1.2,
+  "any": [
+   "turning_low",
+   "13103"
+  ]
+ },
+ {
+  "opened": "2026-11-26T14:22:55Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "2.1",
+  "best": "10.6",
+  "fill": "13114.7",
+  "trigger": "13114.8",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend up, slow grind",
+  "stp_room": 11.7,
+  "stp_zone": [
+   "0000-37",
+   "13093-13103",
+   "ACTIVE"
+  ],
+  "lvl_room": 11.7,
+  "lvl": [
+   "turning_low",
+   "13103"
+  ],
+  "any_room": 11.7,
+  "any": [
+   "turning_low",
+   "13103"
+  ]
+ },
+ {
+  "opened": "2026-11-27T06:55:04Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-2.0",
+  "best": "3.6",
+  "fill": "13125.9",
+  "trigger": "13124.3",
+  "stop": "12",
+  "tp": "100",
+  "state": "emerging trend up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.7,
+  "lvl": [
+   "turning_high",
+   "13128.6"
+  ],
+  "any_room": 2.7,
+  "any": [
+   "turning_high",
+   "13128.6"
+  ]
+ },
+ {
+  "opened": "2026-11-27T10:00:00Z",
+  "strategy": "breakout",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-6.0",
+  "best": "-1.2",
+  "fill": "13127.8",
+  "trigger": "13126.3",
+  "stop": "6",
+  "tp": "50",
+  "state": "emerging trend up",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 0.8,
+  "lvl": [
+   "turning_high",
+   "13128.6"
+  ],
+  "any_room": 0.8,
+  "any": [
+   "turning_high",
+   "13128.6"
+  ]
+ },
+ {
+  "opened": "2026-11-27T12:01:27Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "closed_by": "owner",
+  "pips": "-1.4",
+  "best": "-1.4",
+  "fill": "13132.0",
+  "trigger": "13130",
+  "stop": "12",
+  "tp": "100",
+  "state": "emerging trend down",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 3.5,
+  "lvl": [
+   "turning_low",
+   "13135.5"
+  ],
+  "any_room": 2.6,
+  "any": [
+   "london_session_high",
+   "13134.6"
+  ]
+ },
+ {
+  "opened": "2026-11-27T15:11:16Z",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "closed_by": "owner",
+  "pips": "9.0",
+  "best": "11.1",
+  "fill": "13106.7",
+  "trigger": "13106.5",
+  "stop": "12",
+  "tp": "100",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 3.7,
+  "lvl": [
+   "turning_low",
+   "13103"
+  ],
+  "any_room": 3.7,
+  "any": [
+   "turning_low",
+   "13103"
+  ]
+ },
+ {
+  "opened": "2026-11-27T15:47:10Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "owner",
+  "pips": "4.3",
+  "best": "6.4",
+  "fill": "13102.0",
+  "trigger": "13102.6",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.0,
+  "lvl": [
+   "round_number",
+   "13100"
+  ],
+  "any_room": 0.6,
+  "any": [
+   "new_york_session_low",
+   "13101.4"
+  ]
+ },
+ {
+  "opened": "2026-11-30T12:15:04Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "owner",
+  "pips": "0.1",
+  "best": "0.6",
+  "fill": "13059.2",
+  "trigger": "13058.7",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, strong push",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 5.5,
+  "lvl": [
+   "turning_low",
+   "13053.7"
+  ],
+  "any_room": 1.2,
+  "any": [
+   "new_york_session_low",
+   "13058"
+  ]
+ },
+ {
+  "opened": "2026-11-30T12:59:50Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "20.0",
+  "best": "20.0",
+  "fill": "13055.7",
+  "trigger": "13056.3",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 2.0,
+  "lvl": [
+   "turning_low",
+   "13053.7"
+  ],
+  "any_room": 2.0,
+  "any": [
+   "turning_low",
+   "13053.7"
+  ]
+ },
+ {
+  "opened": "2026-11-30T14:56:39Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": "bot",
+  "pips": "-15.0",
+  "best": "7.8",
+  "fill": "13023.2",
+  "trigger": "13023.6",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, slow grind",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 6.3,
+  "lvl": [
+   "turning_low",
+   "13016.9"
+  ],
+  "any_room": 1.0,
+  "any": [
+   "new_york_session_low",
+   "13022.2"
+  ]
+ },
+ {
+  "opened": "2026-12-01T09:03:08Z",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-15.0",
+  "best": "14.7",
+  "fill": "13077.7",
+  "trigger": "13076.1",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend up, slow grind",
+  "stp_room": -0.7,
+  "stp_zone": [
+   "0000-73",
+   "13077-13085.0",
+   "ACTIVE"
+  ],
+  "lvl_room": 13.7,
+  "lvl": [
+   "turning_high",
+   "13091.4"
+  ],
+  "any_room": 6.9,
+  "any": [
+   "R1",
+   "13084.6"
+  ]
+ },
+ {
+  "opened": "2026-12-01T09:16:18Z",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "closed_by": "bot",
+  "pips": "-12.0",
+  "best": "14.9",
+  "fill": "13077.5",
+  "trigger": "13075.4",
+  "stop": "12",
+  "tp": "30",
+  "state": "trend up, slow grind",
+  "stp_room": -0.5,
+  "stp_zone": [
+   "0000-73",
+   "13077-13085.0",
+   "ACTIVE"
+  ],
+  "lvl_room": 13.9,
+  "lvl": [
+   "turning_high",
+   "13091.4"
+  ],
+  "any_room": 7.1,
+  "any": [
+   "R1",
+   "13084.6"
+  ]
+ },
+ {
+  "opened": "2026-12-01T14:00:30Z",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "closed_by": null,
+  "pips": null,
+  "best": null,
+  "fill": "13034.6",
+  "trigger": "13034.7",
+  "stop": "15",
+  "tp": "20",
+  "state": "trend down, strong push",
+  "stp_room": null,
+  "stp_zone": null,
+  "lvl_room": 7.0,
+  "lvl": [
+   "turning_low",
+   "13027.6"
+  ],
+  "any_room": 1.1,
+  "any": [
+   "new_york_session_low",
+   "13033.5"
+  ]
+ }
+]

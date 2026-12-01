@@ -1,0 +1,29 @@
+Switch values (switches only; no secrets) in the .env in force at each production start. "-" = not set (code default).
+  col 0: Mon 23 to 18:37 (4635175)
+  col 1: Mon 18:37 to Tue 07:55 (e11b4af)
+  col 2: Tue 07:55 to 21:50 (882eede)
+  col 3: Tue 21:50 to Wed 09:29 (63d9c04)
+  col 4: Wed 09:29 to 12:53 (fc4db27, Stage A)
+  col 5: Wed 12:53 to 13:10 (b2d4123)
+  col 6: Wed 13:10 to Fri 16:26 (Stage B)
+  col 7: NOW (695cfed since Sat 14:30)
+ANALYSER_TREND_HOLDS_TO_100EMA         -     -     -     -     -     on    on    on   
+COUNTER_TREND_EMERGING                 -     -     on    on    on    on    on    on   
+COUNTER_TREND_HOURLY_CONFIRMED         -     -     on    on    on    on    on    on   
+COUNTER_TREND_TIRING                   -     on    on    on    on    on    on    on   
+EMA_PULLBACK_ENTRY_PULLBACK_CANDLE     -     -     -     -     -     on    on    on   
+EMA_PULLBACK_NO_HOURLY_GAP_MIN         -     -     -     -     -     on    on    on   
+EMA_PULLBACK_NO_R3_S3                  -     -     -     -     -     on    on    on   
+EMA_PULLBACK_RECHECK_AT_OPEN           -     -     -     -     -     on    on    on   
+EMA_PULLBACK_SLOPE_DIRECTION           -     -     -     -     -     on    on    on   
+EMA_PULLBACK_TREND_ONLY                -     -     -     -     -     on    on    on   
+EMERGING_LADDER                        -     on    on    on    on    on    on    on   
+ENTRY_NEAR_EMA8                        -     off   off   off   off   off   off   off  
+HOURLY_CONTEXT                         -     on    on    on    on    on    on    on   
+PULLBACK_ENTRY                         -     on    on    on    on    on    on    on   
+RSI_STRETCH                            -     on    on    on    on    on    on    on   
+STP_AUTHORISES_ENTRIES                 -     -     -     -     off   off   on    off  
+STP_BIDIRECTIONAL                      -     -     -     -     on    on    on    on   
+STP_OPPORTUNITIES                      -     -     -     -     on    on    on    on   
+TREND_DAY_RSI_OFF                      -     on    on    on    on    on    on    on   
+TREND_ENDS_IN_CONSOLIDATION            -     -     -     on    on    on    on    on   
