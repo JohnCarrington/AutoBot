@@ -1,5 +1,9 @@
 # Operational resilience decision register: D-1 to D-12 (1 Dec 2026)
 
+> **Revision 2 (1 Dec 2026), after the initial independent architectural review (OR-1 to OR-5):** the solutions for D-1
+> to D-11 are superseded by `rev2/OPERATIONAL_RESILIENCE_DECISION_REGISTER_REV2.md` and
+> `rev2/OPERATIONAL_RESILIENCE_ARCHITECTURE_REV2.md`. This file remains authoritative for D-12 (installed).
+
 This register consolidates the findings of the IG DEMO stream incident (29–30 Nov 2026), the midnight rollover (1 Dec)
 and the 06:44 automatic restart (1 Dec).
 

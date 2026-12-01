@@ -1,0 +1,57 @@
+Mondays total 108; with Fri+Sun+Mon 105 (IG history 99, bot-built 6)
+Mondays skipped/notes: 2026-04-06: no Sunday candle: production would use Friday (A == B); 2026-06-22: missing Friday or Sunday; 2026-07-20: no Sunday candle: production would use Friday (A == B)
+|A-B| P (pips): n=105 median 12.2 p90 42.1 max 122.0 mean 19.5
+|A-B| R1 (pips): n=105 median 29.2 p90 66.2 max 136.3 mean 34.7
+|A-B| S1 (pips): n=105 median 25.9 p90 56.2 max 121.8 mean 30.1
+|A-B| R2 (pips): n=105 median 53.6 p90 117.6 max 254.0 mean 64.3
+|A-B| S2 (pips): n=105 median 41.2 p90 95.2 max 215.1 mean 51.7
+|A-C| P (pips): n=105 median 11.8 p90 33.2 max 68.4 mean 15.2
+|A-C| R1 (pips): n=105 median 26.2 p90 59.7 max 136.7 mean 33.4
+|A-C| S1 (pips): n=105 median 23.0 p90 50.8 max 114.5 mean 27.5
+|A-C| R2 (pips): n=105 median 52.4 p90 119.3 max 273.5 mean 66.8
+|A-C| S2 (pips): n=105 median 45.9 p90 101.6 max 229.1 mean 55.1
+|B-C| P (pips): n=105 median 3.4 p90 18.7 max 72.3 mean 6.8
+|B-C| R1 (pips): n=105 median 6.6 p90 24.9 max 62.5 mean 10.3
+|B-C| S1 (pips): n=105 median 6.7 p90 29.5 max 144.7 mean 12.4
+|B-C| R2 (pips): n=105 median 4.0 p90 19.5 max 56.4 mean 7.7
+|B-C| S2 (pips): n=105 median 3.6 p90 28.3 max 191.0 mean 10.7
+Sunday range: n=105 median 24.4 p90 46.1 max 94.2 mean 28.9
+Friday range: n=105 median 74.5 p90 133.4 max 260.8 mean 83.3
+Monday range: n=105 median 73.4 p90 141.7 max 226.3 mean 85.2
+Sunday open spread: n=105 median 19.0 p90 21.0 max 26.0 mean 17.9
+Sunday close spread: n=105 median 1.5 p90 1.9 max 6.5 mean 1.5
+Weekend gap |Sun open - Fri close|: n=105 median 5.1 p90 23.1 max 107.4 mean 11.0
+Sunday inside Friday's range: 61/105
+Sunday buy-side range: n=105 median 24.9 p90 47.1 max 84.0 mean 28.8
+Sunday |buy range - sell range|: n=105 median 8.7 p90 15.5 max 22.8 mean 8.5
+A S3-R3 band under 30 pips: 2; under 50: 13; A S1-R1 under 10: 2
+A S1-R1 width: n=105 median 24.4 p90 46.1 max 94.2 mean 28.9
+A S3-R3 band: n=105 median 73.2 p90 138.4 max 282.6 mean 86.7
+B S1-R1 width: n=105 median 74.5 p90 133.4 max 260.8 mean 83.3
+B S3-R3 band: n=105 median 223.5 p90 400.2 max 782.4 mean 250.0
+C S1-R1 width: n=105 median 78.3 p90 140.8 max 299.3 mean 89.8
+C S3-R3 band: n=105 median 234.9 p90 422.3 max 897.9 mean 269.5
+-- Monday interaction (all, n=105)
+A: reached R1 90/105 (86%), S1 70/105 (67%), R1-or-S1 104/105 (99%), R2 76/105 (72%), S2 47/105 (45%), P in range 93/105 (89%), P within 2 95/105 (90%), R1 within 2 95/105 (90%), S1 within 2 73/105 (70%), median levels inside Monday range 4, mean 4.48
+B: reached R1 57/105 (54%), S1 39/105 (37%), R1-or-S1 85/105 (81%), R2 20/105 (19%), S2 15/105 (14%), P in range 77/105 (73%), P within 2 84/105 (80%), R1 within 2 58/105 (55%), S1 within 2 43/105 (41%), median levels inside Monday range 2, mean 2.10
+C: reached R1 53/105 (50%), S1 36/105 (34%), R1-or-S1 80/105 (76%), R2 16/105 (15%), S2 12/105 (11%), P in range 84/105 (80%), P within 2 88/105 (84%), R1 within 2 55/105 (52%), S1 within 2 37/105 (35%), median levels inside Monday range 2, mean 2.00
+-- Monday interaction (IG history, n=99)
+A: reached R1 86/99 (87%), S1 66/99 (67%), R1-or-S1 98/99 (99%), R2 73/99 (74%), S2 43/99 (43%), P in range 89/99 (90%), P within 2 90/99 (91%), R1 within 2 90/99 (91%), S1 within 2 68/99 (69%), median levels inside Monday range 4, mean 4.48
+B: reached R1 54/99 (55%), S1 35/99 (35%), R1-or-S1 79/99 (80%), R2 20/99 (20%), S2 12/99 (12%), P in range 72/99 (73%), P within 2 79/99 (80%), R1 within 2 55/99 (56%), S1 within 2 39/99 (39%), median levels inside Monday range 2, mean 2.06
+C: reached R1 50/99 (51%), S1 32/99 (32%), R1-or-S1 74/99 (75%), R2 16/99 (16%), S2 10/99 (10%), P in range 79/99 (80%), P within 2 83/99 (84%), R1 within 2 52/99 (53%), S1 within 2 33/99 (33%), median levels inside Monday range 2, mean 1.96
+-- Monday interaction (bot-built, n=6)
+A: reached R1 4/6 (67%), S1 4/6 (67%), R1-or-S1 6/6 (100%), R2 3/6 (50%), S2 4/6 (67%), P in range 4/6 (67%), P within 2 5/6 (83%), R1 within 2 5/6 (83%), S1 within 2 5/6 (83%), median levels inside Monday range 4, mean 4.33
+B: reached R1 3/6 (50%), S1 4/6 (67%), R1-or-S1 6/6 (100%), R2 0/6 (0%), S2 3/6 (50%), P in range 5/6 (83%), P within 2 5/6 (83%), R1 within 2 3/6 (50%), S1 within 2 4/6 (67%), median levels inside Monday range 2, mean 2.67
+C: reached R1 3/6 (50%), S1 4/6 (67%), R1-or-S1 6/6 (100%), R2 0/6 (0%), S2 2/6 (33%), P in range 5/6 (83%), P within 2 5/6 (83%), R1 within 2 3/6 (50%), S1 within 2 4/6 (67%), median levels inside Monday range 2, mean 2.67
+A: all 7 levels inside Monday's range on 8 Mondays; B: 0; C: 0
+A S3-R3 band narrower than Monday's range: 59/105; B: 0; C: 0
+Open vs P agree A/B: 64/105 (61%); A/C: 57/105 (54%)
+(D) Sunday folded into Monday changes Tuesday's pivots on 44/104 weeks; |dP|: n=104 median 0.0 p90 5.3 max 15.6 mean 1.8; |dR1|: n=104 median 0.0 p90 5.3 max 15.6 mean 1.9
+-- bot-built daily completeness (parts/expected)
+Sun: 2026-10-25 36/36, 2026-11-01 34/36, 2026-11-08 32/36, 2026-11-15 30/36, 2026-11-22 32/36, 2026-11-29 28/36
+Mon: 2026-10-26 288/288, 2026-11-02 288/288, 2026-11-09 288/288, 2026-11-16 288/288, 2026-11-23 288/288, 2026-11-30 274/288
+Tue: 2026-10-27 288/288, 2026-11-03 288/288, 2026-11-10 288/288, 2026-11-17 288/288, 2026-11-24 288/288
+Wed: 2026-10-28 288/288, 2026-11-04 288/288, 2026-11-11 288/288, 2026-11-18 288/288, 2026-11-25 288/288
+Thu: 2026-10-29 288/288, 2026-11-05 288/288, 2026-11-12 288/288, 2026-11-19 288/288, 2026-11-26 288/288
+Fri: 2026-10-30 252/252, 2026-11-06 264/264, 2026-11-13 264/264, 2026-11-20 264/264, 2026-11-27 264/264
+all bot-built dailies n=32: complete 26, >=95% 27, >=90% 28, >=80% 31, <80% 1
