@@ -1,4 +1,4 @@
-# Operational resilience proposals (IG DEMO stream incident, 29–30 Nov 2026; D-10 and D-11 added 1 Dec)
+# Operational resilience proposals (IG DEMO stream incident, 29–30 Nov 2026; D-10 to D-12 added 1 Dec)
 
 These are proposals only. Nothing is implemented. They concern operational resilience, not strategy optimisation, and
 are separate from Phase 2 and Phase 3. Each needs the owner's approval before it is built.
@@ -172,6 +172,22 @@ the production builder.
   - This is the existing gap-fill path, limited to the last hour.
   - It needs the history budget and the one-session rule respected.
 - Or at least have the start-up check offer the `gap-plan` command for it.
+
+## D-12 Automatic OS-update restarts of both AutoBot services during market hours (added 1 Dec 2026)
+
+**Seen:**
+- `unattended-upgrades` runs daily at 06:00 plus up to 60 minutes of random delay, weekdays included.
+- needrestart (called by apt, Ubuntu mode = automatic) restarts every service that maps an upgraded library.
+- 1 Dec: `libexpat1` was upgraded at 06:44:52 and both AutoBot services got SIGTERM at 06:44:53, losing the 06:40
+  candle (D-11).
+- 27 Nov: the same pattern at 06:38:50/51.
+
+**Proposal:**
+- Add a needrestart `conf.d` drop-in setting `override_rc` to 0 for `autobot-prices` and `autobot-dashboard`.
+- Updates still install; other services are still restarted; the AutoBot restarts are deferred to the owner's weekend
+  window.
+- Exact file, verification and rollback are in `OPERATIONAL_RESILIENCE_DECISION_REGISTER.md`; the proposed file is
+  `50-autobot.conf`, not installed.
 
 ## Interim operating measures (until these are built)
 

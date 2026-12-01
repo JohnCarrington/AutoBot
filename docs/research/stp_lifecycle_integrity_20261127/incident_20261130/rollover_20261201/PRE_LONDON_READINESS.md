@@ -85,3 +85,20 @@ Nothing was changed by this session. No IG session was opened. The pause switch 
 **Phase 3 deployment: RED / hold.**
 - The Phase 2 Sunday and Monday validation was prevented by the incident and has not been repeated.
 - The Phase 2 review is open.
+
+## Resumption (owner-approved, 1 Dec 2026)
+
+**Final check at 07:16:18 UTC:**
+- Live price at 07:16:11, spread 1.5.
+- 5m continuous to 07:10, apart from the recorded 06:40.
+- Open trades `{}`; last order record "ready, open_trades 0".
+- No reconciliation alerts.
+- Both services active.
+
+**Resumption:**
+- The pause file was removed at **07:16:29 UTC**. Its contents are kept as `pause_new_trades.removed`.
+- At 07:17:30 `status.json` showed `trading_on: true`, `paused: false`, `open_trades: []`.
+- `STP_AUTHORISES_ENTRIES=off` is unchanged. Phase 3 is not deployed.
+
+**Cause of the 06:44:53 restart:** unattended-upgrades plus needrestart (`libexpat1` at 06:44:52). See D-12 in the
+decision register.
