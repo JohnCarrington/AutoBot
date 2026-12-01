@@ -4,7 +4,8 @@ This register consolidates the findings of the IG DEMO stream incident (29–30 
 and the 06:44 automatic restart (1 Dec).
 
 **Status:**
-- Nothing here is implemented. Each item needs the owner's decision.
+- D-12 was installed by the owner on 1 Dec at 07:21 UTC; see `D12_INSTALLATION_AND_SATURDAY_MAINTENANCE.md`.
+- Nothing else here is implemented. Each item needs the owner's decision.
 - No item changes a trading strategy, an entry confirmation, a stop loss, a take profit or trade management.
 - Items marked **Phase 2 review** touch the STP lifecycle and go to the Phase 2 reviewer, not Phase 3.
 - Detailed observations are in `OPERATIONAL_RESILIENCE_PROPOSALS.md`.
@@ -13,7 +14,7 @@ and the 06:44 automatic restart (1 Dec).
 
 | ID | Finding | Area | Priority | Depends on | Route | Decision |
 |---|---|---|---|---|---|---|
-| D-12 | OS updates restart both services in market hours | host config | **1, now** | none | owner sudo | pending |
+| D-12 | OS updates restart both services in market hours | host config | **1, now** | none | owner sudo | **installed 1 Dec 07:21 UTC** (sha256 a283f6c9…); Wed 2 Dec run to confirm |
 | D-1 | Silent stream not detected or recovered | price service | 1 | D-3 (shares the tick-age measure) | code | pending |
 | D-3 | Dashboard and ready check show "connected" without prices | price service, dashboard | 1 | none | code | pending |
 | D-11 | Restart across a 5m boundary loses the candle | price service | 2 | D-12 lowers how often it happens | code | pending |
