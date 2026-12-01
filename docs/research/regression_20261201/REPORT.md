@@ -6,6 +6,15 @@ back, reconfigured or restarted. IG was never contacted. Phase 3 stays undeploye
 Production during the investigation: `/opt/autobot` at **695cfed** (Phase 2). `autobot-prices` has run since 1 Dec
 06:44:54 UTC (PID 1506924, restarted by unattended-upgrades). `STP_AUTHORISES_ENTRIES=off`.
 
+> **Production change observed during the investigation (not made by this investigation).** At 15:53:59 UTC `.env`
+> was changed to `STP_AUTHORISES_ENTRIES=on`, and both services were restarted at 15:59:35 UTC (prices PID 1527472,
+> dashboard 1527468). The bot now logs "refused by STP" for bounce ideas. Everything above was measured with
+> authorisation off, as production ran until 15:59.
+>
+> In light of §7: under 695cfed, opportunities on the four lineages with IG-unrecoverable uncertain hours (home zones
+> across 13047–13103) can never authorise an entry. Bounces and level reversals at those places will be refused for as
+> long as STP republishes them, by design (PD-5, D-R2).
+
 ## 0. Answer in brief
 
 | Question | Finding | Evidence |
