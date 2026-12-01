@@ -316,6 +316,22 @@ class Trading:
             self.book.decision("STP authorised", self.now(), strategy=idea.strategy, direction=idea.direction,
                                idea_time=idea.time, entry_price=idea.entry_price, opportunity=sv.opportunity["id"],
                                signal=sv.signal)
+        # STP structural alignment (owner, 1 December 2026; stp/alignment.py): every strategy, while Stage B is on
+        if getattr(self.s.switches, "stp_authorises_entries", False):
+            from stp.alignment import check as stp_alignment
+            al = stp_alignment(self.s, self.store, idea, self.now(), getattr(self.runner, "stp", None),
+                               None if self.replay else self.partial, None if self.replay else self._last_tick,
+                               authorised=stp_gated(self.s, idea.strategy))
+            if not al.allowed:
+                self.book.decision("STP alignment refused", self.now(), strategy=idea.strategy, direction=idea.direction,
+                                   idea_time=idea.time, entry_price=idea.entry_price, why="; ".join(al.reasons))
+                log.info("%s %s at %s refused by STP alignment: %s", idea.strategy, idea.direction, idea.entry_price,
+                         "; ".join(al.reasons))
+                r = Result(False, "STP alignment refused", reasons=list(al.reasons))
+                self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
+                                   reference=r.reference, reasons=r.reasons, level=r.level)
+                return r
+            idea.steps.append(al.note)
         # the entry filters (owner, 21 November 2026): every trade, once, here, just before it opens
         trend = self.trend_watch.direction_at(idea.time) if self._trend_on() else None
         v = entry_filters.check(self.s, MemoStore(self.store), idea, trend=trend, **({"bypass": bypass} if bypass else {}))
