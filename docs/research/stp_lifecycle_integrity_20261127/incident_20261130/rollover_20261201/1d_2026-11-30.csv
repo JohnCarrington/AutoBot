@@ -1,0 +1,2 @@
+start_utc,end_utc,buy_open,buy_high,buy_low,buy_close,sell_open,sell_high,sell_low,sell_close,parts,expected_parts
+2026-11-30T00:00:00Z,2026-12-01T00:00:00Z,13096.1,13096.1,13015.4,13040.8,13094.6,13094.6,13013.9,13039.3,274,288

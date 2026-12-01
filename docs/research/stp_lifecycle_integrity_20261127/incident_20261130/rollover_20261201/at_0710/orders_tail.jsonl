@@ -1,0 +1,4 @@
+{"time_utc": "2026-11-30T19:08:08Z", "event": "ready", "pair": "GBPUSD", "open_trades": 0}
+{"time_utc": "2026-12-01T02:05:04Z", "event": "safety refused", "pair": "GBPUSD", "strategy": "breakout", "direction": "buy", "reasons": ["the pause switch is on: no new trades", "outside the trading hours 06:00 to 20:30 UK"]}
+{"time_utc": "2026-12-01T06:44:58Z", "event": "funds", "pair": "GBPUSD", "available": "96930.61", "why": "start-up"}
+{"time_utc": "2026-12-01T06:44:58Z", "event": "ready", "pair": "GBPUSD", "open_trades": 0}

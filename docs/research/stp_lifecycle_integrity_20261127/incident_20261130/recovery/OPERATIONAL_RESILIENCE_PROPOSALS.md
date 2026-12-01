@@ -1,4 +1,4 @@
-# Operational resilience proposals (IG DEMO stream incident, 29–30 Nov 2026)
+# Operational resilience proposals (IG DEMO stream incident, 29–30 Nov 2026; D-10 and D-11 added 1 Dec)
 
 These are proposals only. Nothing is implemented. They concern operational resilience, not strategy optimisation, and
 are separate from Phase 2 and Phase 3. Each needs the owner's approval before it is built.
@@ -125,9 +125,58 @@ the production builder.
   - archive the old candles (`archive_replaced/`);
   - rebuild the aggregates that hold them, archiving those too (`archive_rebuilt/`).
 
+## D-10 Midnight sequencing: rollover consumers run before an incomplete daily candle exists (added 1 Dec 2026)
+
+**Seen (Tue 1 Dec):**
+- Monday's daily had 274 of 288 parts. `build_due` (`prices/builder.py:71`) holds an incomplete candle back so that a late
+  5-minute part can still arrive. So the 1d candle was built at 00:05:00, not 00:00:00. On complete days (25–27 Nov) it
+  was built at 00:00.
+- At 00:00:00 the level update ran with no previous daily candle: "no pivots and no previous day high or low".
+- STP's once-a-day re-plan ran at 00:00:03 on that level map.
+  - The D-21 retirement of Monday's levels was correct: four opportunities were ended.
+  - 0000-73 was created without Tuesday's daily levels. Tuesday's R1 13084.6 lies inside its zone (13077–13085.0) but
+    is not a member, so its class and family count are understated.
+  - Plans from 01:00 onwards include Tuesday's pivots, e.g. 0100-74 and 0400-75 at the daily pivot 13049.3.
+  - 0000-73 is not revised. It stays live with its 00:00 composition.
+- Strategies used correct pivots from 00:05.
+
+**Proposal:**
+- **(a)** At the day boundary, build the previous day's daily at once from what is stored, with no wait. The ordinary
+  late-part rule then rebuilds it if a part arrives. `rebuild_incomplete` already exists.
+- **(b)** Or make the level update and STP's daily re-plan wait for the previous daily candle, or for the wait to expire.
+  A re-plan run without the previous daily should be deferred, like the existing data-not-fresh deferral, rather than
+  marking the UK day as re-planned.
+- **(c)** When the pivots appear after a plan was issued that day, re-check the day's live opportunities against the new
+  level map, recording an event, not reopening anything.
+- Either way, the ready check should report "pivots from an incomplete daily (N of M)".
+- This is in the Phase 2 lifecycle area. Route (b) and (c) through the Phase 2 review.
+
+## D-11 A restart that spans a 5-minute boundary loses that candle (added 1 Dec 2026)
+
+**Seen:**
+- Both services received SIGTERM at 06:44:53 UTC on 1 Dec, not from this session.
+- The price service was back at 06:44:54, but the stream subscribed at 06:45:16, after the 06:40–06:45 candle had ended.
+- IG's 5MINUTE subscription delivers only the current candle, so 06:40 was not received. It was recorded as a gap at
+  06:50 and alerted (Telegram 13390). STP marked 0000-73, 0100-74 and 0400-75 as authorising nothing until it is
+  recovered (PD-5).
+- The 30 Nov 18:45 and 19:08 restarts lost nothing because the stream was back inside the same candle.
+
+**Correction to the interim measure "stops should begin and end within one 5-minute candle":**
+- The stream must be **subscribed again before that candle ends**. The service takes about 22 s from start to
+  subscription.
+- In practice, restart only in the first 3 minutes of a 5-minute candle, e.g. at :x0:10–:x3:00 or :x5:10–:x8:00.
+
+**Proposal:**
+- At start-up, if the newest stored 5m candle is older than the current candle's start, fetch the missing finished
+  candles from IG history in the same session, using the login the service already makes.
+  - This is the existing gap-fill path, limited to the last hour.
+  - It needs the history budget and the one-session rule respected.
+- Or at least have the start-up check offer the `gap-plan` command for it.
+
 ## Interim operating measures (until these are built)
 
 - Restart the price service before each Sunday open.
 - On any "NO PRICES" or 5m gap alert during market hours, pause new entries until prices have flowed for about 2 hours
   or the gap is recovered.
-- Stops for candle-store maintenance should begin and end within one 5-minute candle: no gap results.
+- Stops for candle-store maintenance should begin and end within one 5-minute candle, and the stream must be subscribed
+  again before that candle ends (start-up to subscription takes about 22 s). See D-11.

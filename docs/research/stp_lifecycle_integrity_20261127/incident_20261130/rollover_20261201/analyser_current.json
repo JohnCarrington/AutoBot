@@ -1,0 +1,17 @@
+{
+ "state": "emerging trend",
+ "direction": "down",
+ "trend_type": null,
+ "since_utc": "2026-11-30T23:25:00Z",
+ "evidence": [
+  "rejected at a level: closed 13042 below the reversal low 13042.2; trigger at below 13041.9",
+  "started at 13042.0",
+  "rejected at the turning_low 13046.1: cancelled only by 2 closes in a row back above it"
+ ],
+ "strategies_allowed": [
+  "EMA pullback",
+  "breakout",
+  "level reversal"
+ ],
+ "live_through_utc": "2026-12-01T00:10:00Z"
+}

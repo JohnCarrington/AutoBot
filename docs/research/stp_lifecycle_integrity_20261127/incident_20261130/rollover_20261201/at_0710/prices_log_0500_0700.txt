@@ -1,0 +1,98 @@
+2026-12-01 05:10:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 05:10:01 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 05:05 GMT  consolidation (none): bands 9.2 pips wide (narrow: <= 14, or narrowing for 6 candles: 0), middle band -0.1 pips/candle, no close outside the bands for 6 candles, average body 0.4 pips, green/red 1.1
+2026-12-01 05:15:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:10 GMT: buy O 13051 H 13052.5 L 13050.8 C 13051.8 | sell O 13049.5 H 13051 L 13049.3 C 13050.3
+2026-12-01 05:15:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 05:15:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 05:10 GMT  emerging trend (up): rejected at a level: closed 13050.3 above the reversal high 13050.2; trigger at above 13051
+2026-12-01 05:20:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:15 GMT: buy O 13051.7 H 13051.8 L 13049.3 C 13049.9 | sell O 13050.2 H 13050.3 L 13047.8 C 13048.4
+2026-12-01 05:20:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 05:25:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:20 GMT: buy O 13049.8 H 13050.6 L 13048.9 C 13050.6 | sell O 13048.3 H 13049.1 L 13047.4 C 13049.1
+2026-12-01 05:25:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 05:25:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 05:20 GMT  consolidation (none): the emerging up trend was cancelled: 2 closes in a row back below the pivot 13049.3 it was rejected at (last 13049.1)
+2026-12-01 05:30:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:25 GMT: buy O 13050.7 H 13051.3 L 13050.2 C 13051.2 | sell O 13049.2 H 13049.8 L 13048.7 C 13049.7
+2026-12-01 05:30:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 05:30:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 05:25 GMT  emerging trend (up): rejected at a level: closed 13049.7 above the reversal high 13049.1; trigger at above 13049.8
+2026-12-01 05:35:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:30 GMT: buy O 13051.3 H 13055.3 L 13051.3 C 13054.8 | sell O 13049.8 H 13053.8 L 13049.8 C 13053.3
+2026-12-01 05:35:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 05:40:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:35 GMT: buy O 13054.9 H 13055 L 13054.2 C 13054.3 | sell O 13053.4 H 13053.5 L 13052.7 C 13052.8
+2026-12-01 05:40:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 05:45:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:40 GMT: buy O 13054.1 H 13054.8 L 13051.8 C 13051.8 | sell O 13052.6 H 13053.3 L 13050.3 C 13050.3
+2026-12-01 05:45:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 05:45:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 05:40 GMT  emerging trend (down): rejected at a level against the emerging up trend: closed 13050.3 below the reversal low 13052.7; trigger at below 13050.3
+2026-12-01 05:50:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:45 GMT: buy O 13052.1 H 13053.3 L 13051.4 C 13051.8 | sell O 13050.6 H 13051.8 L 13049.9 C 13050.3
+2026-12-01 05:50:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 05:55:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:50 GMT: buy O 13051.9 H 13052.3 L 13048.8 C 13048.8 | sell O 13050.4 H 13050.8 L 13047.3 C 13047.3
+2026-12-01 05:55:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 05:55:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 05:50 GMT  consolidation (none): the emerging down trend settled into consolidation: bands 8.0 pips wide (narrow: <= 14, or narrowing for 6 candles: 0), middle band -0.2 pips/candle, no close outside the bands for 6 candles, average body 1.7 pips, green/red 1.6
+2026-12-01 06:00:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 05:55 GMT: buy O 13048.3 H 13050 L 13047.6 C 13048.3 | sell O 13046.8 H 13048.5 L 13046.1 C 13046.8
+2026-12-01 06:00:00 GMT INFO    autobot.prices: [GBPUSD] Built 1h Tue 01 Dec 05:00 GMT: buy O 13051 H 13055.3 L 13047.6 C 13048.3 | sell O 13049.5 H 13053.8 L 13046.1 C 13046.8 (from 12 of 12 5-minute candles)
+2026-12-01 06:00:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:00:07 GMT INFO    autobot.alerts: ALERT: AutoBot READY for the day (Tue 01 Dec 2026)
+2026-12-01 06:00:07 GMT INFO    autobot.alerts: Telegram message sent (message 13389): AutoBot READY for the day (Tue 01 Dec 2026)
+2026-12-01 06:05:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:00 GMT: buy O 13048.8 H 13051.1 L 13048.1 C 13049.3 | sell O 13047.3 H 13049.6 L 13046.6 C 13047.8
+2026-12-01 06:05:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:08:13 GMT INFO    autobot.prices: [GBPUSD] Status: 16900 ticks (694 with a price carried forward, 0 skipped) and 132 five-minute candles stored since start; last tick Tue 01 Dec 2026 06:08:11 GMT: buy 13049.3 sell 13047.8.
+2026-12-01 06:08:13 GMT INFO    autobot.prices.service: Stream connections 1, drops 0, re-logins 0.
+2026-12-01 06:10:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:05 GMT: buy O 13049.4 H 13050.3 L 13048.5 C 13049.4 | sell O 13047.9 H 13048.8 L 13047 C 13047.9
+2026-12-01 06:10:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:15:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:10 GMT: buy O 13049.6 H 13050.7 L 13049.1 C 13050.4 | sell O 13048.1 H 13049.2 L 13047.6 C 13048.9
+2026-12-01 06:15:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:20:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:15 GMT: buy O 13050.5 H 13051.4 L 13049.8 C 13050.3 | sell O 13049 H 13049.9 L 13048.3 C 13048.8
+2026-12-01 06:20:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:25:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:20 GMT: buy O 13050.2 H 13051.2 L 13048.9 C 13050.7 | sell O 13048.7 H 13049.7 L 13047.4 C 13049.2
+2026-12-01 06:25:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:30:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:25 GMT: buy O 13050.8 H 13051.7 L 13049.1 C 13050.6 | sell O 13049.3 H 13050.2 L 13047.6 C 13049.1
+2026-12-01 06:30:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:35:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:30 GMT: buy O 13050.5 H 13053.3 L 13049.5 C 13052.6 | sell O 13049 H 13051.8 L 13048 C 13051.1
+2026-12-01 06:35:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 06:35:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 06:30 GMT  emerging trend (up): rejected at a level: closed 13051.1 above the reversal high 13049.7; trigger at above 13051.8
+2026-12-01 06:40:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:35 GMT: buy O 13052.5 H 13054.1 L 13050.6 C 13053.7 | sell O 13051 H 13052.6 L 13049.1 C 13052.2
+2026-12-01 06:40:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 06:44:53 GMT INFO    autobot.prices.service: Received SIGTERM: stopping.
+2026-12-01 06:44:54 GMT INFO    autobot.ig: Logged out of IG: confirmed.
+2026-12-01 06:44:54 GMT INFO    autobot.prices.service: AutoBot price service stopped at Tue 01 Dec 2026 06:44:54 GMT.
+2026-12-01 06:44:54 GMT INFO    autobot.prices: [GBPUSD] 23669 ticks and 139 five-minute candles stored since start.
+2026-12-01 06:44:54 GMT INFO    autobot.prices.service: AutoBot price service starting for GBPUSD (CS.D.GBPUSD.TODAY.IP).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:20 GMT to Sun 01 Nov 21:25 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 01 Nov 21:35 GMT to Sun 01 Nov 21:40 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:15 GMT to Sun 08 Nov 21:20 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 08 Nov 21:35 GMT to Sun 08 Nov 21:40 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Sun 08 Nov 21:45 GMT to Sun 08 Nov 21:55 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 15 Nov 21:05 GMT to Sun 15 Nov 21:10 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Sun 15 Nov 21:20 GMT to Sun 15 Nov 21:30 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Sun 15 Nov 21:40 GMT to Sun 15 Nov 21:55 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:05 GMT to Sun 22 Nov 21:10 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Sun 22 Nov 21:25 GMT to Sun 22 Nov 21:30 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Sun 22 Nov 21:45 GMT to Sun 22 Nov 21:55 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Sun 29 Nov 21:00 GMT to Sun 29 Nov 21:15 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 5 candle(s) missing from Sun 29 Nov 21:30 GMT to Sun 29 Nov 21:55 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 05:45 GMT to Mon 30 Nov 06:00 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 07:00 GMT to Mon 30 Nov 07:15 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 08:15 GMT to Mon 30 Nov 08:30 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 3 candle(s) missing from Mon 30 Nov 10:30 GMT to Mon 30 Nov 10:45 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 2 candle(s) missing from Mon 30 Nov 11:45 GMT to Mon 30 Nov 11:55 GMT (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 1d candles during market hours: 1 candle(s) missing from Sun 05 Apr 00:00 BST to Mon 06 Apr 00:00 BST (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 1d candles during market hours: 1 candle(s) missing from Fri 19 Jun 00:00 BST to Fri 19 Jun 22:00 BST (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] GAP in 1d candles during market hours: 1 candle(s) missing from Sun 19 Jul 00:00 BST to Mon 20 Jul 00:00 BST (already recorded).
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] Store check at start-up: 10620 candle(s) checked (5m 7614, 1h 1989, 4h 163, 1d 643, 1w 211); 0 problem(s); 0 new gap(s); 21 gap(s) already recorded.
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] Newest 5-minute candle in the store: Tue 01 Dec 06:35 GMT to Tue 01 Dec 06:40 GMT, finished 4 minute(s) ago.
+2026-12-01 06:44:55 GMT INFO    autobot.prices: [GBPUSD] No gap since the last stored candle.
+2026-12-01 06:44:55 GMT WARNING autobot.levels: Levels: The previous day's daily candle (Mon 30 Nov) is missing 14 five-minute candle(s); pivots use it as stored.
+2026-12-01 06:44:55 GMT INFO    autobot.levels: Levels updated: 58 levels in 27 groups (15 lined up).
+2026-12-01 06:44:57 GMT INFO    autobot.analyser: [GBPUSD] Market states replayed from the week's open (382 candles): emerging trend (up) since 2026-12-01 06:30 UTC; 64 state change(s) this week, recorded in /opt/autobot/data/analyser/GBPUSD/state_changes.jsonl.
+2026-12-01 06:44:57 GMT INFO    autobot.ig: Logged in to IG (version 2 login). Active account at login: ****G4CJ. Streaming address received.
+2026-12-01 06:44:57 GMT INFO    autobot.ig: Using account ****G4CJ (already active). IG's default account was not changed.
+2026-12-01 06:44:58 GMT INFO    autobot.orders: Order record: funds 
+2026-12-01 06:44:58 GMT INFO    autobot.orders: Order record: ready 
+2026-12-01 06:45:16 GMT INFO    autobot.trading: Trading ON: 0 open trade(s) taken over; the strategies are up to 2026-12-01 06:44 UTC.
+2026-12-01 06:45:16 GMT INFO    autobot.ig.stream: Price stream connected (CONNECTED:WS-STREAMING).
+2026-12-01 06:45:16 GMT INFO    autobot.ig.stream: Subscribed to CHART:CS.D.GBPUSD.TODAY.IP:TICK.
+2026-12-01 06:45:16 GMT INFO    autobot.ig.stream: Subscribed to CHART:CS.D.GBPUSD.TODAY.IP:5MINUTE.
+2026-12-01 06:50:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:45 GMT: buy O 13052.5 H 13052.5 L 13049.8 C 13050.8 | sell O 13051 H 13051 L 13048.3 C 13049.3
+2026-12-01 06:50:00 GMT WARNING autobot.prices: [GBPUSD] GAP in 5m candles during market hours: 1 candle(s) missing from Tue 01 Dec 06:40 GMT to Tue 01 Dec 06:45 GMT.
+2026-12-01 06:50:00 GMT INFO    autobot.prices.store: Gap recorded: 5m Tue 01 Dec 06:40 GMT to Tue 01 Dec 06:45 GMT (1 candle(s)), found store check after a new candle.
+2026-12-01 06:50:00 GMT WARNING autobot.alerts: ALERT store-problem: GBPUSD: GAP in 5m candles during market hours: 1 candle(s) missing from Tue 01 Dec 06:40 GMT to Tue 01 Dec 06:45 GMT (store check after a new candle; recorded)
+2026-12-01 06:50:00 GMT INFO    autobot.alerts: Telegram message sent (message 13390): AutoBot PROBLEM: GBPUSD: GAP in 5m candles during market hours: 1 candle(s) missing from Tue 01 Dec 06:40 GMT to Tue 01 Dec 06:45 GMT (store check after a new candle; recorded)
+2026-12-01 06:50:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:55:00 GMT INFO    autobot.prices: [GBPUSD] Stored 5m Tue 01 Dec 06:50 GMT: buy O 13050 H 13050.2 L 13047.9 C 13049.2 | sell O 13048.5 H 13048.7 L 13046.4 C 13047.7
+2026-12-01 06:55:00 GMT INFO    autobot.levels: Levels updated: 58 levels in 28 groups (14 lined up).
+2026-12-01 06:55:00 GMT INFO    autobot.analyser: [GBPUSD] Market state: Tue 01 Dec 06:50 GMT  consolidation (none): the emerging up trend settled into consolidation: bands 7.0 pips wide (narrow: <= 14, or narrowing for 6 candles: 0), middle band -0.0 pips/candle, no close outside the bands for 6 candles, average body 1.1 pips, green/red 1.4

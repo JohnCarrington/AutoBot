@@ -1,0 +1,122 @@
+{
+ "close-refused": {
+  "held_back": 1,
+  "last_sent_utc": "2026-11-10T20:30:02.534320+00:00"
+ },
+ "gone-at-ig-DIAAAAYT6AZB7BF": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-11T22:00:03.208153+00:00"
+ },
+ "gone-at-ig-DIAAAAYTX37C5BY": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-11T06:19:21.552995+00:00"
+ },
+ "gone-at-ig-DIAAAAYTYHXZ2AW": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-11T06:19:21.891746+00:00"
+ },
+ "gone-at-ig-DIAAAAYUAFBVYBQ": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-12T16:15:03.110916+00:00"
+ },
+ "gone-at-ig-DIAAAAYUPMKPCBG": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-13T13:30:03.523034+00:00"
+ },
+ "gone-at-ig-DIAAAAYUPMWB6AY": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-13T13:30:03.970781+00:00"
+ },
+ "gone-at-ig-DIAAAAYWL9KHAB2": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-23T18:37:38.039321+00:00"
+ },
+ "gone-at-ig-DIAAAAYWMHP7NBN": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-23T18:37:38.554040+00:00"
+ },
+ "gone-at-ig-DIAAAAYWNDYYJAW": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-23T18:37:38.883186+00:00"
+ },
+ "gone-at-ig-DIAAAAYWNE45UAD": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-23T18:37:39.216359+00:00"
+ },
+ "gone-at-ig-DIAAAAYXLQS2NBE": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-25T12:45:03.013183+00:00"
+ },
+ "gone-at-ig-DIAAAAYXVXWHCBR": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-27T12:15:04.108129+00:00"
+ },
+ "gone-at-ig-DIAAAAYYMCLF2A9": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-30T14:00:01.811426+00:00"
+ },
+ "order-recovered-AB261125180203-7c0f9742": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-27T12:14:03.297415+00:00"
+ },
+ "order-unclear": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-25T18:02:12.449259+00:00"
+ },
+ "order-unresolved": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-27T06:39:03.641487+00:00"
+ },
+ "position-not-ours": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-25T18:05:02.277222+00:00"
+ },
+ "positions-not-read": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-26T12:20:02.964313+00:00"
+ },
+ "ready-day": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-30T06:00:01.319290+00:00"
+ },
+ "ready-week": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-29T21:30:00.894607+00:00"
+ },
+ "stop-move-gave-up-AB261118093004-63abaf9b": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-18T11:01:07.451512+00:00"
+ },
+ "stop-move-gave-up-AB261120073004-c333d4a1": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-20T09:11:06.486939+00:00"
+ },
+ "stop-move-gave-up-AB261123090502-5ec87a89": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-23T10:36:01.988371+00:00"
+ },
+ "stop-move-gave-up-AB261123091003-48557508": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-23T10:36:02.191466+00:00"
+ },
+ "stop-move-gave-up-AB261125150503-8681c001": {
+  "held_back": 1,
+  "last_sent_utc": "2026-11-25T19:01:15.236392+00:00"
+ },
+ "stop-move-refused-DIAAAAYU3W2C2BY": {
+  "held_back": 11,
+  "last_sent_utc": "2026-11-17T14:00:16.970732+00:00"
+ },
+ "store-problem": {
+  "held_back": 0,
+  "last_sent_utc": "2026-12-01T06:50:00.151457+00:00"
+ },
+ "stream-quiet": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-30T22:02:10.148912+00:00"
+ },
+ "trading-not-started": {
+  "held_back": 0,
+  "last_sent_utc": "2026-11-16T23:00:32.669536+00:00"
+ }
+}

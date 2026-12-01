@@ -1,0 +1,11 @@
+{
+ "state": "consolidation",
+ "direction": "none",
+ "trend_type": null,
+ "since_utc": "2026-12-01T06:50:00Z",
+ "evidence": [
+  "the emerging up trend settled into consolidation: bands 7.0 pips wide (narrow: <= 14, or narrowing for 6 candles: 0), middle band -0.0 pips/candle, no close outside the bands for 6 candles, average body 1.1 pips, green/red 1.4"
+ ],
+ "strategies_allowed": [],
+ "live_through_utc": "2026-12-01T06:55:00Z"
+}
