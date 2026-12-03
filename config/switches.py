@@ -39,6 +39,9 @@
   STP_KEEPS_CONSOLIDATION     on or off (OFF if left out; owner, 3 December 2026, P3): STP authorisation no longer
                               replaces the analyser-state check in consolidation: consolidation refuses the 5m
                               bounce and the level reversal (strategies/common.py)
+  OPPOSITE_POSITION_RULE      off, all or stp (OFF if left out; owner's research brief, 3 December 2026): safety rule 12
+                              (safety/rules.py): "all" refuses a new entry opposite an open position (option A);
+                              "stp" the same except entries STP Stage B authorised (option B)
   COUNTER_TREND_EMERGING      on or off (ON if left out; owner, 24 November 2026): rule 3 also applies when the analyser
                               says "emerging trend", not only "trend"
   COUNTER_TREND_HOURLY_CONFIRMED on or off (ON if left out; owner, 24 November 2026): in rule 3 the hourly histogram past
@@ -165,6 +168,12 @@ def _on_off(v: str) -> bool:
     return v.strip().lower() == "on"
 
 
+def _opposite_rule(v: str) -> str:
+    if v.strip().lower() not in ("off", "all", "stp"):
+        raise ValueError(f"must be off, all or stp, got {v!r}")
+    return v.strip().lower()
+
+
 # .env key -> (name in settings.switches, check)
 SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PAIRS_ON": ("pairs_on", _pairs),
@@ -201,6 +210,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "ANALYSER_CONSOLIDATION_FIRST": ("analyser_consolidation_first", _on_off),
     "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": ("analyser_consolidation_ends_on_breakout", _on_off),
     "STP_KEEPS_CONSOLIDATION": ("stp_keeps_consolidation", _on_off),
+    "OPPOSITE_POSITION_RULE": ("opposite_position_rule", _opposite_rule),
     "COUNTER_TREND_HOURLY_CONFIRMED": ("counter_trend_hourly_confirmed", _on_off),
     "STRATEGY_RANGE_TRADE": ("range_trade", _on_off),
     "STRATEGY_BREAKOUT": ("breakout", _on_off),
@@ -243,6 +253,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # P1, P2 and P3 of the regime investigation (owner, 3 December 2026): all OFF
                             "ANALYSER_CONSOLIDATION_FIRST": "off", "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": "off",
                             "STP_KEEPS_CONSOLIDATION": "off",
+                            # opposite-position research, options A ("all") and B ("stp") (3 December 2026): OFF
+                            "OPPOSITE_POSITION_RULE": "off",
                             # the STP strategy integration (owner, 24 November 2026, OD-29): all OFF until the
                             # owner's separate activation approval
                             "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off"}

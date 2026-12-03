@@ -32,6 +32,10 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
      reversal candle) is refused once a trade with the same signal has opened (or was sent and is not yet settled):
      "same signal already traded by <strategy>". While the switch is on, rule 9 also counts the session sweep and the
      New York open reversal as reversal trades when they trade against the analyser's trend direction.
+ 12. opposite an open position (OPPOSITE_POSITION_RULE; owner's research brief, 3 December 2026; off if left out):
+     "all" (option A): no new entry in the opposite direction to any of the bot's open trades (or orders sent and
+     not yet settled); "stp" (option B): the same, except an entry STP Stage B authorised (the idea's context has
+     STP's opportunity, set only when stp/authorise.py allowed it); "off": not checked.
  10. once a day (owner, 16 November 2026): the Asian range breakout one trade each way per day, the session sweep
      one trade per level per day, the New York open reversal one trade a day: counted from the trades that opened
      (the idea's context "once_a_day", kept with each trade in the order record).
@@ -234,6 +238,24 @@ def _one_signal(settings: Any, idea: Any, used: dict | None) -> list[str]:
     return [f"same signal already traded by {used[hit[0]]}"]
 
 
+OPPOSITE_POSITION_RULES = ("off", "all", "stp")
+
+
+def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade]) -> list[str]:
+    """Rule 12: opposite an open position, while OPPOSITE_POSITION_RULE is "all" or "stp" (see the module notes)."""
+    mode = getattr(getattr(settings, "switches", None), "opposite_position_rule", "off") or "off"
+    if mode == "off":
+        return []
+    other = [t for t in open_trades if t.direction != idea.direction]
+    if not other:
+        return []
+    if mode == "stp" and (((getattr(idea, "context", None) or {}).get("stp") or {}).get("opportunity")):
+        return []
+    names = ", ".join(sorted({t.strategy for t in other}))
+    why = (f"opposite an open position: {len(other)} {other[0].direction} trade(s) open ({names})")
+    return [why + ("; STP Stage B did not authorise this entry" if mode == "stp" else "")]
+
+
 def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: AccountFunds | None,
            now: datetime, paused: bool, calendar: list | None = None, day: Any = None,
            used_once_a_day: set | None = None, used_signals: dict | None = None) -> Decision:
@@ -258,4 +280,5 @@ def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: Acc
     reasons += _one_view(idea, day, settings)
     reasons += _once_a_day(idea, used_once_a_day)
     reasons += _one_signal(settings, idea, used_signals)
+    reasons += _opposite_position(settings, idea, open_trades)
     return Decision(not reasons, reasons)
