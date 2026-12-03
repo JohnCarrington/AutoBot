@@ -1,0 +1,1084 @@
+{
+ "1": [
+  {
+   "time": "2026-11-25T17:06",
+   "dir": "buy",
+   "live": 4.7,
+   "owner": false,
+   "pips": 2.5,
+   "how": "a confirmed rejection at a level: new_york_session_high 1311",
+   "at": "2026-11-25 17:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-25T20:05",
+   "dir": "sell",
+   "live": -4.4,
+   "owner": false,
+   "pips": -5.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:30",
+   "dir": "sell",
+   "live": -7.3,
+   "owner": false,
+   "pips": -5.9,
+   "how": "a confirmed rejection at a level: round_number 13100",
+   "at": "2026-11-26 07:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:01",
+   "dir": "buy",
+   "live": 4.5,
+   "owner": false,
+   "pips": 5.0,
+   "how": "the stop at IG (trailed to 13108.9)",
+   "at": "2026-11-26 09:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T12:51",
+   "dir": "sell",
+   "live": -6.4,
+   "owner": false,
+   "pips": -6.2,
+   "how": "a confirmed rejection at a level: london_session_low 13095.7",
+   "at": "2026-11-26 13:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T11:40",
+   "dir": "buy",
+   "live": 14.0,
+   "owner": false,
+   "pips": 12.6,
+   "how": "a confirmed rejection at a level: turning_high 13118.3, new_",
+   "at": "2026-11-26 14:20",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T14:22",
+   "dir": "sell",
+   "live": 2.1,
+   "owner": false,
+   "pips": 0.0,
+   "how": "a confirmed rejection at a level: round_number 13100, turnin",
+   "at": "2026-11-26 15:05",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T06:55",
+   "dir": "buy",
+   "live": -2.0,
+   "owner": false,
+   "pips": -1.2,
+   "how": "a confirmed rejection at a level: turning_high 13128.6, turn",
+   "at": "2026-11-27 07:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T12:01",
+   "dir": "buy",
+   "live": -1.4,
+   "owner": true,
+   "pips": -7.6,
+   "how": "a confirmed rejection at a level: london_session_high 13134.",
+   "at": "2026-11-27 13:05",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T15:11",
+   "dir": "sell",
+   "live": 9.0,
+   "owner": true,
+   "pips": 5.0,
+   "how": "a confirmed rejection at a level: turning_low 13093, turning",
+   "at": "2026-11-27 16:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-01T16:41",
+   "dir": "buy",
+   "live": -1.7,
+   "owner": false,
+   "pips": -6.1,
+   "how": "a confirmed rejection at a level: turning_low 13016.9",
+   "at": "2026-12-01 17:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T06:22",
+   "dir": "buy",
+   "live": 3.8,
+   "owner": false,
+   "pips": 3.2,
+   "how": "a confirmed rejection at a level: london_session_high 13022.",
+   "at": "2026-12-02 07:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T09:02",
+   "dir": "sell",
+   "live": -5.2,
+   "owner": false,
+   "pips": -4.6,
+   "how": "a confirmed rejection at a level: new_york_session_low 13009",
+   "at": "2026-12-02 10:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T12:10",
+   "dir": "sell",
+   "live": 8.5,
+   "owner": false,
+   "pips": 10.3,
+   "how": "a confirmed rejection at a level: previous_day_low 13007.4, ",
+   "at": "2026-12-02 14:20",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T08:14",
+   "dir": "sell",
+   "live": 5.0,
+   "owner": false,
+   "pips": 5.0,
+   "how": "the stop at IG (trailed to 12961.7)",
+   "at": "2026-12-03 09:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T10:45",
+   "dir": "sell",
+   "live": -12.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-03 11:05",
+   "open": false,
+   "notes": []
+  }
+ ],
+ "2": [
+  {
+   "time": "2026-11-25T17:06",
+   "dir": "buy",
+   "live": 4.7,
+   "owner": false,
+   "pips": 14.8,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-25T20:05",
+   "dir": "sell",
+   "live": -4.4,
+   "owner": false,
+   "pips": -5.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:30",
+   "dir": "sell",
+   "live": -7.3,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-26 07:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:01",
+   "dir": "buy",
+   "live": 4.5,
+   "owner": false,
+   "pips": 5.0,
+   "how": "the stop at IG (trailed to 13108.9)",
+   "at": "2026-11-26 09:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T12:51",
+   "dir": "sell",
+   "live": -6.4,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-26 13:45",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T11:40",
+   "dir": "buy",
+   "live": 14.0,
+   "owner": false,
+   "pips": 6.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-26 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T14:22",
+   "dir": "sell",
+   "live": 2.1,
+   "owner": false,
+   "pips": 4.9,
+   "how": "20:30 UK close",
+   "at": "2026-11-26 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T06:55",
+   "dir": "buy",
+   "live": -2.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-27 13:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T12:01",
+   "dir": "buy",
+   "live": -1.4,
+   "owner": true,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-27 13:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T15:11",
+   "dir": "sell",
+   "live": 9.0,
+   "owner": true,
+   "pips": 6.4,
+   "how": "20:30 UK close",
+   "at": "2026-11-27 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-01T16:41",
+   "dir": "buy",
+   "live": -1.7,
+   "owner": false,
+   "pips": -2.4,
+   "how": "20:30 UK close",
+   "at": "2026-12-01 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T06:22",
+   "dir": "buy",
+   "live": 3.8,
+   "owner": false,
+   "pips": 10.0,
+   "how": "the stop at IG (trailed to 13026.5)",
+   "at": "2026-12-02 12:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T09:02",
+   "dir": "sell",
+   "live": -5.2,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-02 11:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T12:10",
+   "dir": "sell",
+   "live": 8.5,
+   "owner": false,
+   "pips": 13.7,
+   "how": "20:30 UK close",
+   "at": "2026-12-02 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T08:14",
+   "dir": "sell",
+   "live": 5.0,
+   "owner": false,
+   "pips": 5.0,
+   "how": "the stop at IG (trailed to 12961.7)",
+   "at": "2026-12-03 09:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T10:45",
+   "dir": "sell",
+   "live": -12.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-03 11:05",
+   "open": false,
+   "notes": []
+  }
+ ],
+ "3a": [
+  {
+   "time": "2026-11-25T17:06",
+   "dir": "buy",
+   "live": 4.7,
+   "owner": false,
+   "pips": 18.4,
+   "how": "the take profit at IG (18.4 pips)",
+   "at": "2026-11-25 18:20",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-25T20:05",
+   "dir": "sell",
+   "live": -4.4,
+   "owner": false,
+   "pips": -5.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:30",
+   "dir": "sell",
+   "live": -7.3,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-26 07:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:01",
+   "dir": "buy",
+   "live": 4.5,
+   "owner": false,
+   "pips": 5.0,
+   "how": "the stop at IG (trailed to 13108.9)",
+   "at": "2026-11-26 09:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T12:51",
+   "dir": "sell",
+   "live": -6.4,
+   "owner": false,
+   "pips": -5.0,
+   "how": "STP structural invalidation",
+   "at": "2026-11-26 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T11:40",
+   "dir": "buy",
+   "live": 14.0,
+   "owner": false,
+   "pips": 6.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-26 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T14:22",
+   "dir": "sell",
+   "live": 2.1,
+   "owner": false,
+   "pips": 11.7,
+   "how": "the take profit at IG (11.7 pips)",
+   "at": "2026-11-26 15:25",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T06:55",
+   "dir": "buy",
+   "live": -2.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-27 13:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T12:01",
+   "dir": "buy",
+   "live": -1.4,
+   "owner": true,
+   "pips": 2.6,
+   "how": "the take profit at IG (2.6 pips)",
+   "at": "2026-11-27 12:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T15:11",
+   "dir": "sell",
+   "live": 9.0,
+   "owner": true,
+   "pips": 3.7,
+   "how": "the take profit at IG (3.7 pips)",
+   "at": "2026-11-27 15:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-01T16:41",
+   "dir": "buy",
+   "live": -1.7,
+   "owner": false,
+   "pips": -2.4,
+   "how": "20:30 UK close",
+   "at": "2026-12-01 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T06:22",
+   "dir": "buy",
+   "live": 3.8,
+   "owner": false,
+   "pips": 10.0,
+   "how": "the stop at IG (trailed to 13026.5)",
+   "at": "2026-12-02 12:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T09:02",
+   "dir": "sell",
+   "live": -5.2,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-02 11:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T12:10",
+   "dir": "sell",
+   "live": 8.5,
+   "owner": false,
+   "pips": 8.7,
+   "how": "the take profit at IG (8.7 pips)",
+   "at": "2026-12-02 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T08:14",
+   "dir": "sell",
+   "live": 5.0,
+   "owner": false,
+   "pips": 10.0,
+   "how": "the take profit at IG (10.0 pips)",
+   "at": "2026-12-03 09:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T10:45",
+   "dir": "sell",
+   "live": -12.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-03 11:05",
+   "open": false,
+   "notes": []
+  }
+ ],
+ "3b": [
+  {
+   "time": "2026-11-25T17:06",
+   "dir": "buy",
+   "live": 4.7,
+   "owner": false,
+   "pips": 18.4,
+   "how": "the take profit at IG (18.4 pips)",
+   "at": "2026-11-25 18:20",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-25T20:05",
+   "dir": "sell",
+   "live": -4.4,
+   "owner": false,
+   "pips": -5.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:30",
+   "dir": "sell",
+   "live": -7.3,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-26 07:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:01",
+   "dir": "buy",
+   "live": 4.5,
+   "owner": false,
+   "pips": 8.1,
+   "how": "the stop at IG (trailed to 13108.9)",
+   "at": "2026-11-26 09:35",
+   "open": false,
+   "notes": [
+    "half at the intermediate 13115.1"
+   ]
+  },
+  {
+   "time": "2026-11-26T12:51",
+   "dir": "sell",
+   "live": -6.4,
+   "owner": false,
+   "pips": -5.0,
+   "how": "STP structural invalidation",
+   "at": "2026-11-26 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T11:40",
+   "dir": "buy",
+   "live": 14.0,
+   "owner": false,
+   "pips": 8.4,
+   "how": "20:30 UK close",
+   "at": "2026-11-26 20:30",
+   "open": false,
+   "notes": [
+    "half at the intermediate 13113.0"
+   ]
+  },
+  {
+   "time": "2026-11-26T14:22",
+   "dir": "sell",
+   "live": 2.1,
+   "owner": false,
+   "pips": 11.7,
+   "how": "the take profit at IG (11.7 pips)",
+   "at": "2026-11-26 15:25",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T06:55",
+   "dir": "buy",
+   "live": -2.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-11-27 13:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T12:01",
+   "dir": "buy",
+   "live": -1.4,
+   "owner": true,
+   "pips": 2.6,
+   "how": "the take profit at IG (2.6 pips)",
+   "at": "2026-11-27 12:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T15:11",
+   "dir": "sell",
+   "live": 9.0,
+   "owner": true,
+   "pips": 3.7,
+   "how": "the take profit at IG (3.7 pips)",
+   "at": "2026-11-27 15:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-01T16:41",
+   "dir": "buy",
+   "live": -1.7,
+   "owner": false,
+   "pips": -2.4,
+   "how": "20:30 UK close",
+   "at": "2026-12-01 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T06:22",
+   "dir": "buy",
+   "live": 3.8,
+   "owner": false,
+   "pips": 10.3,
+   "how": "the stop at IG (trailed to 13026.5)",
+   "at": "2026-12-02 12:15",
+   "open": false,
+   "notes": [
+    "half at the intermediate 13027.1"
+   ]
+  },
+  {
+   "time": "2026-12-02T09:02",
+   "dir": "sell",
+   "live": -5.2,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-02 11:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T12:10",
+   "dir": "sell",
+   "live": 8.5,
+   "owner": false,
+   "pips": 8.7,
+   "how": "the take profit at IG (8.7 pips)",
+   "at": "2026-12-02 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T08:14",
+   "dir": "sell",
+   "live": 5.0,
+   "owner": false,
+   "pips": 5.5,
+   "how": "the take profit at IG (10.0 pips)",
+   "at": "2026-12-03 09:00",
+   "open": false,
+   "notes": [
+    "half at the intermediate 12965.7"
+   ]
+  },
+  {
+   "time": "2026-12-03T10:45",
+   "dir": "sell",
+   "live": -12.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-03 11:05",
+   "open": false,
+   "notes": []
+  }
+ ],
+ "4a": [
+  {
+   "time": "2026-11-25T17:06",
+   "dir": "buy",
+   "live": 4.7,
+   "owner": false,
+   "pips": 2.5,
+   "how": "a confirmed rejection at a level: new_york_session_high 1311",
+   "at": "2026-11-25 17:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-25T20:05",
+   "dir": "sell",
+   "live": -4.4,
+   "owner": false,
+   "pips": -5.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:30",
+   "dir": "sell",
+   "live": -7.3,
+   "owner": false,
+   "pips": -5.9,
+   "how": "a confirmed rejection at a level: round_number 13100",
+   "at": "2026-11-26 07:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:01",
+   "dir": "buy",
+   "live": 4.5,
+   "owner": false,
+   "pips": 5.0,
+   "how": "the stop at IG (trailed to 13108.9)",
+   "at": "2026-11-26 09:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T12:51",
+   "dir": "sell",
+   "live": -6.4,
+   "owner": false,
+   "pips": -5.0,
+   "how": "STP structural invalidation",
+   "at": "2026-11-26 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T11:40",
+   "dir": "buy",
+   "live": 14.0,
+   "owner": false,
+   "pips": 12.6,
+   "how": "a confirmed rejection at a level: turning_high 13118.3, new_",
+   "at": "2026-11-26 14:20",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T14:22",
+   "dir": "sell",
+   "live": 2.1,
+   "owner": false,
+   "pips": 0.0,
+   "how": "a confirmed rejection at a level: round_number 13100, turnin",
+   "at": "2026-11-26 15:05",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T06:55",
+   "dir": "buy",
+   "live": -2.0,
+   "owner": false,
+   "pips": -1.2,
+   "how": "a confirmed rejection at a level: turning_high 13128.6, turn",
+   "at": "2026-11-27 07:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T12:01",
+   "dir": "buy",
+   "live": -1.4,
+   "owner": true,
+   "pips": 2.6,
+   "how": "the take profit at IG (2.6 pips)",
+   "at": "2026-11-27 12:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T15:11",
+   "dir": "sell",
+   "live": 9.0,
+   "owner": true,
+   "pips": 3.7,
+   "how": "the take profit at IG (3.7 pips)",
+   "at": "2026-11-27 15:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-01T16:41",
+   "dir": "buy",
+   "live": -1.7,
+   "owner": false,
+   "pips": -6.1,
+   "how": "a confirmed rejection at a level: turning_low 13016.9",
+   "at": "2026-12-01 17:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T06:22",
+   "dir": "buy",
+   "live": 3.8,
+   "owner": false,
+   "pips": 3.2,
+   "how": "a confirmed rejection at a level: london_session_high 13022.",
+   "at": "2026-12-02 07:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T09:02",
+   "dir": "sell",
+   "live": -5.2,
+   "owner": false,
+   "pips": -4.6,
+   "how": "a confirmed rejection at a level: new_york_session_low 13009",
+   "at": "2026-12-02 10:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T12:10",
+   "dir": "sell",
+   "live": 8.5,
+   "owner": false,
+   "pips": 8.7,
+   "how": "the take profit at IG (8.7 pips)",
+   "at": "2026-12-02 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T08:14",
+   "dir": "sell",
+   "live": 5.0,
+   "owner": false,
+   "pips": 10.0,
+   "how": "the take profit at IG (10.0 pips)",
+   "at": "2026-12-03 09:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T10:45",
+   "dir": "sell",
+   "live": -12.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-03 11:05",
+   "open": false,
+   "notes": []
+  }
+ ],
+ "4b": [
+  {
+   "time": "2026-11-25T17:06",
+   "dir": "buy",
+   "live": 4.7,
+   "owner": false,
+   "pips": 2.5,
+   "how": "a confirmed rejection at a level: new_york_session_high 1311",
+   "at": "2026-11-25 17:35",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-25T20:05",
+   "dir": "sell",
+   "live": -4.4,
+   "owner": false,
+   "pips": -5.1,
+   "how": "20:30 UK close",
+   "at": "2026-11-25 20:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:30",
+   "dir": "sell",
+   "live": -7.3,
+   "owner": false,
+   "pips": -5.9,
+   "how": "a confirmed rejection at a level: round_number 13100",
+   "at": "2026-11-26 07:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T06:01",
+   "dir": "buy",
+   "live": 4.5,
+   "owner": false,
+   "pips": 8.1,
+   "how": "the stop at IG (trailed to 13108.9)",
+   "at": "2026-11-26 09:35",
+   "open": false,
+   "notes": [
+    "half at the intermediate 13115.1"
+   ]
+  },
+  {
+   "time": "2026-11-26T12:51",
+   "dir": "sell",
+   "live": -6.4,
+   "owner": false,
+   "pips": -5.0,
+   "how": "STP structural invalidation",
+   "at": "2026-11-26 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-26T11:40",
+   "dir": "buy",
+   "live": 14.0,
+   "owner": false,
+   "pips": 11.7,
+   "how": "a confirmed rejection at a level: turning_high 13118.3, new_",
+   "at": "2026-11-26 14:20",
+   "open": false,
+   "notes": [
+    "half at the intermediate 13113.0"
+   ]
+  },
+  {
+   "time": "2026-11-26T14:22",
+   "dir": "sell",
+   "live": 2.1,
+   "owner": false,
+   "pips": 0.0,
+   "how": "a confirmed rejection at a level: round_number 13100, turnin",
+   "at": "2026-11-26 15:05",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T06:55",
+   "dir": "buy",
+   "live": -2.0,
+   "owner": false,
+   "pips": -1.2,
+   "how": "a confirmed rejection at a level: turning_high 13128.6, turn",
+   "at": "2026-11-27 07:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T12:01",
+   "dir": "buy",
+   "live": -1.4,
+   "owner": true,
+   "pips": 2.6,
+   "how": "the take profit at IG (2.6 pips)",
+   "at": "2026-11-27 12:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-11-27T15:11",
+   "dir": "sell",
+   "live": 9.0,
+   "owner": true,
+   "pips": 3.7,
+   "how": "the take profit at IG (3.7 pips)",
+   "at": "2026-11-27 15:15",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-01T16:41",
+   "dir": "buy",
+   "live": -1.7,
+   "owner": false,
+   "pips": -6.1,
+   "how": "a confirmed rejection at a level: turning_low 13016.9",
+   "at": "2026-12-01 17:10",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T06:22",
+   "dir": "buy",
+   "live": 3.8,
+   "owner": false,
+   "pips": 3.2,
+   "how": "a confirmed rejection at a level: london_session_high 13022.",
+   "at": "2026-12-02 07:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T09:02",
+   "dir": "sell",
+   "live": -5.2,
+   "owner": false,
+   "pips": -4.6,
+   "how": "a confirmed rejection at a level: new_york_session_low 13009",
+   "at": "2026-12-02 10:30",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-02T12:10",
+   "dir": "sell",
+   "live": 8.5,
+   "owner": false,
+   "pips": 8.7,
+   "how": "the take profit at IG (8.7 pips)",
+   "at": "2026-12-02 13:00",
+   "open": false,
+   "notes": []
+  },
+  {
+   "time": "2026-12-03T08:14",
+   "dir": "sell",
+   "live": 5.0,
+   "owner": false,
+   "pips": 5.5,
+   "how": "the take profit at IG (10.0 pips)",
+   "at": "2026-12-03 09:00",
+   "open": false,
+   "notes": [
+    "half at the intermediate 12965.7"
+   ]
+  },
+  {
+   "time": "2026-12-03T10:45",
+   "dir": "sell",
+   "live": -12.0,
+   "owner": false,
+   "pips": -12.0,
+   "how": "the stop at IG",
+   "at": "2026-12-03 11:05",
+   "open": false,
+   "notes": []
+  }
+ ]
+}

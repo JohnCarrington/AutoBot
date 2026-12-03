@@ -397,3 +397,29 @@ code, with identical data, entries, fills, 12-pip stops and other rules. Only th
   cost −22.3 on winners. Switching it off alone is the worst version.
 * **STP destinations as take-profit levels are the one positive lead** (+20.8 pips against existing), at almost twice
   the drawdown. The gain rests mainly on three trades; with 16 trades it is not proof of an edge.
+
+### 10.1 Follow-up: destinations as take-profit levels with the level-rejection exit kept (six variants)
+
+The combination noted in section 10 as untested, run the same way (`research/stp_stop_study_20261203/exit_compare6.py`;
+same 16 trades, data, entries, fills, 12-pip stops and exit code; only the exit differs).
+
+| | V1 existing | V2 level exit off | V3a STP primary + invalidation | V3b half intermediate + primary | V4a = V3a, level exit kept | V4b = V3b, level exit kept |
+|---|---|---|---|---|---|---|
+| W/L/flat | 7/8/1 | 8/8/0 | 9/7/0 | 9/7/0 | 8/7/1 | 8/7/1 |
+| Win rate | 43.8% | 50.0% | 56.2% | 56.2% | 50.0% | 50.0% |
+| Net pips | −5.1 | −13.6 | +15.7 | +16.9 | +8.4 | +6.1 |
+| Profit factor | 0.90 | 0.83 | 1.26 | 1.28 | 1.21 | 1.15 |
+| Max drawdown | 12.2 | 45.1 | 22.7 | 22.7 | 12.0 | 12.0 |
+
+* **V4a keeps the existing drawdown (12.0 against 12.2) and improves net by +13.5 pips** against V1. The level exit
+  still closes the trades it closed before; the STP take-profit only changes trades that reach STP's primary
+  destination first.
+* **Where the +13.5 comes from:** 27 Nov 12:01 buy −7.6 → +2.6 (+10.2), 3 Dec 08:14 sell +5.0 → +10.0 (+5.0),
+  26 Nov 12:51 sell −6.2 → −5.0 (+1.2, invalidation close), offset by 27 Nov 15:11 (−1.3) and 2 Dec 12:10 (−1.6),
+  where the nearer take-profit banked less than the level exit.
+* **Most of the gain is one trade the owner closed by hand live** (27 Nov 12:01). Without it, V4a − V1 is +3.3 pips
+  over 16 trades. The 25 Nov 17:06 and 26 Nov 14:22 trades, which reach their destinations in V3, are still closed
+  early by the level exit in V4.
+* **Half at the intermediate destination (V4b) does not help** (+6.1 against +8.4).
+* **Conclusion:** the combination removes V3's drawdown cost, but the improvement rests on one or two trades and is
+  within chance. It remains a lead for observation, not evidence for a build. Nothing was built or changed.

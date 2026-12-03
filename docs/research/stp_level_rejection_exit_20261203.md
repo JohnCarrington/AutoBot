@@ -107,3 +107,7 @@ Limits:
 * STP destinations and invalidation are taken as recorded at entry; later re-plans are not followed.
 * Only the zone-break and structure-break invalidation conditions are modelled.
 * The live demo remains the judge.
+
+## Follow-up: six variants (destinations with the level-rejection exit kept)
+
+See section 10.1 of `s3_s2_case_study_20261203.md` for the table and trade breakdown. V4a (STP primary take-profit + invalidation, level exit kept): 8W/7L/1 flat, +8.4, PF 1.21, DD 12.0. V4b (half at intermediate): +6.1, PF 1.15, DD 12.0. V4a − V1 = +13.5, of which +10.2 is the owner-closed 27 Nov 12:01 trade. Script `research/stp_stop_study_20261203/exit_compare6.py`, output `exit_compare6_output.txt`.
