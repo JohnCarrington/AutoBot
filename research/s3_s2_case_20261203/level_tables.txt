@@ -1,0 +1,109 @@
+
+All rejections
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  all                          2043     40     47      12             49           37          33
+
+By year
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  2024                          658     42     45      13             50           38          32
+  2025                          808     43     47       9             52           39          36
+  2026                          577     35     50      15             44           33          32
+
+By level (1 = R1/S1 ...)
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  1                             638     44     45      11             50           39          32
+  2                             229     42     40      18             51           39          30
+  3                             104     45     40      14             50           41          40
+  P                             474     39     51      10             49           34          34
+  PDH/PDL                       598     37     51      12             46           34          35
+
+By test of the level from this side today
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  1st                          1573     41     46      12             48           36          34
+  2nd+                          470     38     50      11             50           39          32
+
+Approach vs hourly 50 EMA slope (6 h)
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  approach AGAINST hourly trend (pullback)  765     39     47      13             48           38          33
+  approach WITH hourly trend    785     40     48      12             48           37          34
+  hourly flat                   490     43     47      11             51           34          33
+
+Rejection close vs 5m 100 EMA
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  back across 100 EMA           529     34     58       8             47           35          36
+  still on approach side       1514     43     43      14             50           37          33
+
+Rejection close vs 5m 21 EMA
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  back across 21 EMA            525     29     60      11             46           32          32
+  still on approach side       1518     44     43      13             50           38          34
+
+Rejection close broke the last 5m swing (2 each side) of the approach
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  False                        1394     42     45      13             49           37          34
+  True                          206     26     54      20             40           28          29
+
+Pullback at the rejection close as a share of the approach
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  0.30-0.50                     884     35     53      11             48           34          31
+  <0.30                         945     50     36      14             51           40          34
+  >=0.50                        214     20     74       6             47           34          41
+
+Approach size (pips)
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  20-30                         803     34     55      11             46           33          31
+  30-45                         772     40     49      10             51           37          33
+  45+                           468     51     30      18             50           43          38
+
+Approach speed (minutes from approach extreme to rejection)
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  65-120                        927     39     48      12             47           35          37
+  <=60                          498     42     53       4             52           44          34
+  >120                          618     41     41      18             48           34          28
+
+How far beyond the level the high went
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  0-5 beyond                    820     38     49      13             46           35          33
+  5-10 beyond                   456     48     41      11             54           39          35
+  short of it                   767     38     50      12             49           36          33
+
+Session of the rejection
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  Asia                          221     38     50      12             44           32          33
+  London                        606     46     48       6             52           40          36
+  NewYork                       933     41     48      11             50           40          35
+  late                          283     27     43      30             42           24          22
+
+Level traded through earlier today (a retest)
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  False                        1058     44     43      13             50           36          33
+  True                          985     37     52      11             47           37          34
+
+AGAINST-hourly approaches (today's case) by 100 EMA side
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  back across 100 EMA           321     36     55       9             48           37          35
+  still on approach side        444     42     42      16             49           38          32
+
+AGAINST-hourly approaches by test
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  1st                           625     40     47      13             48           37          34
+  2nd+                          140     36     50      14             49           39          31
+
+Shallow rejections (pull < 0.5 of approach, close still above 21 and 100 EMA) by hourly
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  against                       391     44     40      16             48           38          33
+  flat                          319     46     42      12             51           35          34
+  with                          549     46     41      13             50           40          33
+
+Today-like: against hourly, 2nd+ test, close still on approach side of 100 EMA
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  today-like                     92     39     46      15             49           43          29
+
+Combined: depth and 21 EMA
+  group                           n  cont%   rev%  stall%  stop12 first%  sym20 cont%  sym20 rev%
+  deep>=0.5 & 21 not crossed     39     21     72       8             44           36          41
+  deep>=0.5 & back across 21    175     20     74       6             47           34          41
+  mid & 21 not crossed          572     38     53      10             49           35          34
+  mid & back across 21          312     31     54      14             44           30          27
+  shallow<0.3 & 21 not crossed  907     50     36      15             50           40          34
+  shallow<0.3 & back across 21   38     50     39      11             58           37          37
