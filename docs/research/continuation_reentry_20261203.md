@@ -1,5 +1,7 @@
 # Continuation re-entry: why AutoBot did or did not rejoin the original direction (3 December 2026)
 
+**Status: CLOSED. Owner accepted the recommendation (build nothing), 3 December 2026; see Decision at the end.**
+
 Owner's brief, 3 December 2026. Evidence only: nothing was built or changed. Production baseline `6e50e66`: C1, C2,
 P1, P3 and Option A (`OPPOSITE_POSITION_RULE=all`) on, P2 off.
 
@@ -266,3 +268,10 @@ Identical entries from overlapping triggers count once.
 * `q5_baseline.py` and its output.
 * `rej.py`'s output is not committed; it can be rebuilt with
   `research/stp_stop_study_20261203/rej.py 2026-11-08T22:00:00Z 2026-12-03T20:30:00Z <out>` under the safeguards.
+
+## Decision (owner, 3 December 2026)
+
+The owner accepted the findings and recommendations: **no continuation re-entry mechanism is built**, the existing
+admission gates are kept, and Option A continues as deployed. The investigation is **closed**. It is revisited only
+if new live evidence shows missed continuations of +20 pips or more, without an existing strategy rejoining,
+recurring under the current baseline.
