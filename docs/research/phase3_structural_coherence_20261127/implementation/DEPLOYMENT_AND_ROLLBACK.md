@@ -1,5 +1,10 @@
 # Phase 3: deployment and rollback procedure (structural coherence)
 
+> **No longer applicable as written (3 Dec 2026).** Production is `7f18c14` (`fc127e1` + C1 + C2), not `695cfed`,
+> so the fast-forward step does not apply. Any approved but undeployed Phase 3 functionality would first need to be
+> ported onto the production base and reviewed again. See [DECISION_REGISTER.md](DECISION_REGISTER.md), "Status after C2".
+> The text below is kept as it stood on 28 Nov.
+
 **Not authorised.** This is the procedure for when the owner separately approves deployment. The independent review
 is complete and accepted, and all implementation decisions are approved (28 Nov 2026, [DECISION_REGISTER.md](DECISION_REGISTER.md)).
 Nothing here has been carried out.

@@ -3,6 +3,10 @@
 **Status: implementation complete, independent review accepted, all implementation decisions approved (owner, 28 Nov
 2026). Phase 3 development is closed. Not deployed. Deployment is not authorised.**
 
+**Update, 3 Dec 2026:** production is `7f18c14` (`fc127e1` + C1 + C2). Phase 3 is superseded where C2 covers it. The
+remaining functionality is approved but not deployed, and the code here is not deployable as built. See
+[DECISION_REGISTER.md](DECISION_REGISTER.md), "Status after C2".
+
 Deployment candidate: runtime code of `f04bf22c87955cbfaa4ce70b32257c2c3371dc7e`. Later commits on the branch are
 documentation only. See §11.
 
