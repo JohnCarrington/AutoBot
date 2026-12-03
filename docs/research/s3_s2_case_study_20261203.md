@@ -352,3 +352,48 @@ The approved rules worked as designed and produced this sequence. The cost came 
 * the fixed 12-pip stop sitting inside the zone;
 * one trade per STP test, where a test only advances after a fully clear hourly candle;
 * STP being briefly out of date at 12:00 while its hourly run caught up.
+
+## 9. Completed follow-up: STP-authorised trades, stops and signal consumption
+
+Full report: `stp_stop_and_signal_consumption_20261203.md`. Scripts: `research/stp_stop_study_20261203/`. The scope is
+every live STP-authorised trade under Stage B: 16 Bollinger bounce 5m trades, winners and losers. Hypothetical results
+come from the bot's own exit code on stored candles. The simulation gives the same kind of exit as live on all 14
+bot-closed trades, and averages about 0.4 pips a trade on the pessimistic side.
+
+| Question | Finding |
+|---|---|
+| Broker stop inside the authorising STP zone | **3 of 16** (11 beyond the far edge, 2 short of the zone); every stop a flat 12 pips; 10 of 16 short of STP's invalidation price |
+| Stopped out while the recommendation stood | **1 of 16** hit its broker stop (3 Dec 10:45). 5 bot trades lost by any exit while the recommendation stood (−27.4). The trade manager's level-rejection close ended **10 of the 14** bot exits |
+| Reached STP's destinations | intermediate 7 of 16, primary 2 of 16; usually after the level-rejection close had already ended the trade |
+| Later setups refused because the STP signal was used | 85 distinct; **42 refused only by rule 11** (6 STP signals) |
+| Would they have made money | **No.** Each on its own: 39 trades, 8 wins, −111.8 pips. One at a time (existing limit): 18 trades, 4 wins, **−45.5 pips** |
+| Wider stops (zone edge / invalidation + 2) | risk +23% / +38% a trade (+38% / +58% on the refused setups), net unchanged (−5.1 → −5.4); today's 10:45 SELL would still have closed at −12.3 |
+
+**Owner's decision (3 December 2026).** The evidence does not support widening stops or relaxing the
+one-trade-per-STP-signal restriction. **Both existing rules are retained.**
+
+**Next.** The investigation moves to the trade manager's level-rejection exit for STP-authorised trades. Three
+versions are compared on identical data and entries:
+
+1. existing management;
+2. the level-rejection exit switched off for STP-authorised trades only;
+3. management by STP's destinations and structural invalidation, with the existing broker stop.
+
+It runs after the opposite-position replays have finished.
+
+## 10. Completed follow-up: the level-rejection exit for STP-authorised trades
+
+Full report: `stp_level_rejection_exit_20261203.md`. All 16 STP-authorised trades were run through the bot's own exit
+code, with identical data, entries, fills, 12-pip stops and other rules. Only the exit differs.
+
+| | Existing | Level exit off | STP primary + invalidation | STP half intermediate + primary |
+|---|---|---|---|---|
+| Win rate | 43.8% | 50.0% | 56.2% | 56.2% |
+| Net pips | −5.1 | −13.6 | +15.7 | +16.9 |
+| Profit factor | 0.90 | 0.83 | 1.26 | 1.28 |
+| Max drawdown | 12.2 | 45.1 | 22.7 | 22.7 |
+
+* **The level-rejection exit protects on balance.** On the 12 trades it closed, it saved +30.8 pips on losers and
+  cost −22.3 on winners. Switching it off alone is the worst version.
+* **STP destinations as take-profit levels are the one positive lead** (+20.8 pips against existing), at almost twice
+  the drawdown. The gain rests mainly on three trades; with 16 trades it is not proof of an edge.

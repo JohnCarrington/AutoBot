@@ -1,0 +1,22 @@
+V1 existing {'trades': 16, 'winners': 7, 'losers': 8, 'flat': 1, 'win_rate': 43.8, 'net': -5.1, 'pf': 0.9, 'max_dd': 12.2}
+V2 level-rejection exit off {'trades': 16, 'winners': 8, 'losers': 8, 'flat': 0, 'win_rate': 50.0, 'net': -13.6, 'pf': 0.83, 'max_dd': 45.1}
+V3a STP primary + invalidation {'trades': 16, 'winners': 9, 'losers': 7, 'flat': 0, 'win_rate': 56.2, 'net': 15.7, 'pf': 1.26, 'max_dd': 22.7}
+V3b STP half at intermediate, rest primary + invalidation {'trades': 16, 'winners': 9, 'losers': 7, 'flat': 0, 'win_rate': 56.2, 'net': 16.9, 'pf': 1.28, 'max_dd': 22.7}
+
+Individual trades (pips; how closed):
+ 2026-11-25T17:06 buy  live    4.7 | 1:    2.5 a confirmed rejection at a level:  | 2:   14.8 20:30 UK close | 3a:   18.4 the take profit at IG (18.4 pips) | 3b:   18.4 the take profit at IG (18.4 pips)
+ 2026-11-25T20:05 sell live   -4.4 | 1:   -5.1 20:30 UK close | 2:   -5.1 20:30 UK close | 3a:   -5.1 20:30 UK close | 3b:   -5.1 20:30 UK close
+ 2026-11-26T06:30 sell live   -7.3 | 1:   -5.9 a confirmed rejection at a level:  | 2:  -12.0 the stop at IG | 3a:  -12.0 the stop at IG | 3b:  -12.0 the stop at IG
+ 2026-11-26T06:01 buy  live    4.5 | 1:    5.0 the stop at IG (trailed to 13108.9 | 2:    5.0 the stop at IG (trailed to 13108.9 | 3a:    5.0 the stop at IG (trailed to 13108.9 | 3b:    8.1 the stop at IG (trailed to 13108.9
+ 2026-11-26T12:51 sell live   -6.4 | 1:   -6.2 a confirmed rejection at a level:  | 2:  -12.0 the stop at IG | 3a:   -5.0 STP structural invalidation | 3b:   -5.0 STP structural invalidation
+ 2026-11-26T11:40 buy  live   14.0 | 1:   12.6 a confirmed rejection at a level:  | 2:    6.1 20:30 UK close | 3a:    6.1 20:30 UK close | 3b:    8.4 20:30 UK close
+ 2026-11-26T14:22 sell live    2.1 | 1:    0.0 a confirmed rejection at a level:  | 2:    4.9 20:30 UK close | 3a:   11.7 the take profit at IG (11.7 pips) | 3b:   11.7 the take profit at IG (11.7 pips)
+ 2026-11-27T06:55 buy  live   -2.0 | 1:   -1.2 a confirmed rejection at a level:  | 2:  -12.0 the stop at IG | 3a:  -12.0 the stop at IG | 3b:  -12.0 the stop at IG
+ 2026-11-27T12:01 buy  live   -1.4 OWNER | 1:   -7.6 a confirmed rejection at a level:  | 2:  -12.0 the stop at IG | 3a:    2.6 the take profit at IG (2.6 pips) | 3b:    2.6 the take profit at IG (2.6 pips)
+ 2026-11-27T15:11 sell live    9.0 OWNER | 1:    5.0 a confirmed rejection at a level:  | 2:    6.4 20:30 UK close | 3a:    3.7 the take profit at IG (3.7 pips) | 3b:    3.7 the take profit at IG (3.7 pips)
+ 2026-12-01T16:41 buy  live   -1.7 | 1:   -6.1 a confirmed rejection at a level:  | 2:   -2.4 20:30 UK close | 3a:   -2.4 20:30 UK close | 3b:   -2.4 20:30 UK close
+ 2026-12-02T06:22 buy  live    3.8 | 1:    3.2 a confirmed rejection at a level:  | 2:   10.0 the stop at IG (trailed to 13026.5 | 3a:   10.0 the stop at IG (trailed to 13026.5 | 3b:   10.3 the stop at IG (trailed to 13026.5
+ 2026-12-02T09:02 sell live   -5.2 | 1:   -4.6 a confirmed rejection at a level:  | 2:  -12.0 the stop at IG | 3a:  -12.0 the stop at IG | 3b:  -12.0 the stop at IG
+ 2026-12-02T12:10 sell live    8.5 | 1:   10.3 a confirmed rejection at a level:  | 2:   13.7 20:30 UK close | 3a:    8.7 the take profit at IG (8.7 pips) | 3b:    8.7 the take profit at IG (8.7 pips)
+ 2026-12-03T08:14 sell live    5.0 | 1:    5.0 the stop at IG (trailed to 12961.7 | 2:    5.0 the stop at IG (trailed to 12961.7 | 3a:   10.0 the take profit at IG (10.0 pips) | 3b:    5.5 the take profit at IG (10.0 pips)
+ 2026-12-03T10:45 sell live  -12.0 | 1:  -12.0 the stop at IG | 2:  -12.0 the stop at IG | 3a:  -12.0 the stop at IG | 3b:  -12.0 the stop at IG
