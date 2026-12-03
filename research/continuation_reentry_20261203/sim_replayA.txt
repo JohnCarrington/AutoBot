@@ -1,0 +1,71 @@
+Trigger counts: {'E1': 19, 'E2': 0}
+
+== E1 R2: triggers 19, entries 19 (void: 0)
+   F0: all {'n': 18, 'W': 8, 'L': 10, 'BE': 0, 'win': 44.4, 'net': 89.0, 'pf': 2.03, 'dd': 47.5}
+       Option A allows (no opposite open): {'n': 17, 'W': 8, 'L': 9, 'BE': 0, 'win': 47.1, 'net': 95.9, 'pf': 2.21, 'dd': 40.6}
+       additional only (no same-way bot trade open): {'n': 11, 'W': 5, 'L': 6, 'BE': 0, 'win': 45.5, 'net': -17.3, 'pf': 0.72, 'dd': 37.3}
+   F1: all {'n': 12, 'W': 6, 'L': 6, 'BE': 0, 'win': 50.0, 'net': 116.0, 'pf': 3.62, 'dd': 19.2}
+       Option A allows (no opposite open): {'n': 11, 'W': 6, 'L': 5, 'BE': 0, 'win': 54.5, 'net': 122.9, 'pf': 4.29, 'dd': 15.0}
+       additional only (no same-way bot trade open): {'n': 6, 'W': 3, 'L': 3, 'BE': 0, 'win': 50.0, 'net': -2.3, 'pf': 0.93, 'dd': 15.0}
+   F2: all {'n': 12, 'W': 4, 'L': 8, 'BE': 0, 'win': 33.3, 'net': -27.2, 'pf': 0.56, 'dd': 47.2}
+       Option A allows (no opposite open): {'n': 11, 'W': 4, 'L': 7, 'BE': 0, 'win': 36.4, 'net': -20.3, 'pf': 0.63, 'dd': 40.3}
+       additional only (no same-way bot trade open): {'n': 8, 'W': 4, 'L': 4, 'BE': 0, 'win': 50.0, 'net': -2.0, 'pf': 0.95, 'dd': 22.0}
+   F3: all {'n': 7, 'W': 2, 'L': 5, 'BE': 0, 'win': 28.6, 'net': -12.2, 'pf': 0.62, 'dd': 29.8}
+       Option A allows (no opposite open): {'n': 6, 'W': 2, 'L': 4, 'BE': 0, 'win': 33.3, 'net': -5.3, 'pf': 0.79, 'dd': 22.9}
+       additional only (no same-way bot trade open): {'n': 4, 'W': 2, 'L': 2, 'BE': 0, 'win': 50.0, 'net': 1.0, 'pf': 1.05, 'dd': 19.0}
+
+== E1 R3: triggers 19, entries 13 (void: 6)
+   F0: all {'n': 12, 'W': 8, 'L': 4, 'BE': 0, 'win': 66.7, 'net': 228.3, 'pf': 7.71, 'dd': 15.0}
+       Option A allows (no opposite open): {'n': 12, 'W': 8, 'L': 4, 'BE': 0, 'win': 66.7, 'net': 228.3, 'pf': 7.71, 'dd': 15.0}
+       additional only (no same-way bot trade open): {'n': 6, 'W': 4, 'L': 2, 'BE': 0, 'win': 66.7, 'net': 115.9, 'pf': 7.47, 'dd': 12.0}
+   F1: all {'n': 9, 'W': 8, 'L': 1, 'BE': 0, 'win': 88.9, 'net': 247.3, 'pf': 17.49, 'dd': 15.0}
+       Option A allows (no opposite open): {'n': 9, 'W': 8, 'L': 1, 'BE': 0, 'win': 88.9, 'net': 247.3, 'pf': 17.49, 'dd': 15.0}
+       additional only (no same-way bot trade open): {'n': 4, 'W': 4, 'L': 0, 'BE': 0, 'win': 100.0, 'net': 133.8, 'pf': None, 'dd': 0}
+   F2: all {'n': 8, 'W': 4, 'L': 4, 'BE': 0, 'win': 50.0, 'net': 100.8, 'pf': 3.96, 'dd': 18.2}
+       Option A allows (no opposite open): {'n': 8, 'W': 4, 'L': 4, 'BE': 0, 'win': 50.0, 'net': 100.8, 'pf': 3.96, 'dd': 18.2}
+       additional only (no same-way bot trade open): {'n': 5, 'W': 3, 'L': 2, 'BE': 0, 'win': 60.0, 'net': 113.1, 'pf': 7.32, 'dd': 12.0}
+   F3: all {'n': 5, 'W': 4, 'L': 1, 'BE': 0, 'win': 80.0, 'net': 119.8, 'pf': 8.99, 'dd': 15.0}
+       Option A allows (no opposite open): {'n': 5, 'W': 4, 'L': 1, 'BE': 0, 'win': 80.0, 'net': 119.8, 'pf': 8.99, 'dd': 15.0}
+       additional only (no same-way bot trade open): {'n': 3, 'W': 3, 'L': 0, 'BE': 0, 'win': 100.0, 'net': 131.0, 'pf': None, 'dd': 0}
+
+== E1 and E2 together, one trade per distinct entry
+   R2 F0: all {'n': 18, 'W': 8, 'L': 10, 'BE': 0, 'win': 44.4, 'net': 89.0, 'pf': 2.03, 'dd': 47.5} | Option A allows {'n': 17, 'W': 8, 'L': 9, 'BE': 0, 'win': 47.1, 'net': 95.9, 'pf': 2.21, 'dd': 40.6} | additional {'n': 11, 'W': 5, 'L': 6, 'BE': 0, 'win': 45.5, 'net': -17.3, 'pf': 0.72, 'dd': 37.3}
+   R2 F1: all {'n': 12, 'W': 6, 'L': 6, 'BE': 0, 'win': 50.0, 'net': 116.0, 'pf': 3.62, 'dd': 19.2} | Option A allows {'n': 11, 'W': 6, 'L': 5, 'BE': 0, 'win': 54.5, 'net': 122.9, 'pf': 4.29, 'dd': 15.0} | additional {'n': 6, 'W': 3, 'L': 3, 'BE': 0, 'win': 50.0, 'net': -2.3, 'pf': 0.93, 'dd': 15.0}
+   R2 F3: all {'n': 7, 'W': 2, 'L': 5, 'BE': 0, 'win': 28.6, 'net': -12.2, 'pf': 0.62, 'dd': 29.8} | Option A allows {'n': 6, 'W': 2, 'L': 4, 'BE': 0, 'win': 33.3, 'net': -5.3, 'pf': 0.79, 'dd': 22.9} | additional {'n': 4, 'W': 2, 'L': 2, 'BE': 0, 'win': 50.0, 'net': 1.0, 'pf': 1.05, 'dd': 19.0}
+   R3 F0: all {'n': 12, 'W': 8, 'L': 4, 'BE': 0, 'win': 66.7, 'net': 228.3, 'pf': 7.71, 'dd': 15.0} | Option A allows {'n': 12, 'W': 8, 'L': 4, 'BE': 0, 'win': 66.7, 'net': 228.3, 'pf': 7.71, 'dd': 15.0} | additional {'n': 6, 'W': 4, 'L': 2, 'BE': 0, 'win': 66.7, 'net': 115.9, 'pf': 7.47, 'dd': 12.0}
+   R3 F1: all {'n': 9, 'W': 8, 'L': 1, 'BE': 0, 'win': 88.9, 'net': 247.3, 'pf': 17.49, 'dd': 15.0} | Option A allows {'n': 9, 'W': 8, 'L': 1, 'BE': 0, 'win': 88.9, 'net': 247.3, 'pf': 17.49, 'dd': 15.0} | additional {'n': 4, 'W': 4, 'L': 0, 'BE': 0, 'win': 100.0, 'net': 133.8, 'pf': None, 'dd': 0}
+   R3 F3: all {'n': 5, 'W': 4, 'L': 1, 'BE': 0, 'win': 80.0, 'net': 119.8, 'pf': 8.99, 'dd': 15.0} | Option A allows {'n': 5, 'W': 4, 'L': 1, 'BE': 0, 'win': 80.0, 'net': 119.8, 'pf': 8.99, 'dd': 15.0} | additional {'n': 3, 'W': 3, 'L': 0, 'BE': 0, 'win': 100.0, 'net': 131.0, 'pf': None, 'dd': 0}
+
+== Every simulated entry
+ E1 R2 11-23 09:45 Bollinger bounce   sell  13121.0   10.0 stopped by IG          state=emerging trend down    F1=1 F2=1
+ E1 R3 11-23 10:00 Bollinger bounce   sell  13112.2  100.0 take profit hit at IG  state=trend down             F1=1 F2=1
+ E1 R2 11-23 13:05 Bollinger bounce 5 sell  13080.0   10.0 stopped by IG          state=emerging trend up      F1=0 F2=1
+ E1 R3 11-23 13:50 Bollinger bounce 5 sell  13065.5    4.3 stopped by IG          state=emerging trend down    F1=1 F2=1
+ E1 R2 11-23 16:25 slow grind         sell  13018.7  -15.0 stopped by IG          state=trend down             F1=1 F2=1
+ E1 R3 11-23 16:50 slow grind         sell  13014.1  -15.0 stopped by IG          state=trend down             F1=1 F2=1 SAME-OPEN
+ E1 R2 11-24 09:15 session sweep      buy   13054.9   60.9 forced close           state=trend up               F1=1 F2=0 SAME-OPEN
+ E1 R3 11-24 09:15 session sweep      buy   13054.9   60.9 forced close           state=trend up               F1=1 F2=0 SAME-OPEN
+ E1 R2 11-24 10:05 slow grind         buy   13065.9   20.0 take profit hit at IG  state=trend up               F1=1 F2=0 SAME-OPEN
+ E1 R3 11-24 10:10 slow grind         buy   13068.8   20.0 take profit hit at IG  state=trend up               F1=1 F2=0 SAME-OPEN
+ E1 R2 11-24 10:25 Asian range breako buy   13065.2   50.6 forced close           state=trend up               F1=1 F2=0 SAME-OPEN
+ E1 R3 11-24 11:00 Asian range breako buy   13072.0   43.8 forced close           state=trend up               F1=1 F2=0 SAME-OPEN
+ E1 R2 11-25 08:05 Asian range breako sell  13071.7  -12.0 stopped by IG          state=consolidation none     F1=0 F2=1 SAME-OPEN
+ E1 R3 11-25 09:30 Asian range breako sell  13065.1    3.8 stopped by IG          state=emerging trend down    F1=1 F2=1 SAME-OPEN
+ E1 R2 11-25 12:35 Bollinger bounce   buy   13071.6  -12.0 stopped by IG          state=consolidation none     F1=0 F2=0
+ E1 R2 11-25 17:40 session sweep      buy   13115.0    8.7 forced close           state=trend up               F1=1 F2=0
+ E1 R3 11-25 18:15 session sweep      buy   13120.9    2.8 forced close           state=trend up               F1=1 F2=0
+ E1 R2 11-25 17:40 Bollinger bounce 5 buy   13115.0    8.8 close                  state=trend up               F1=1 F2=0
+ E1 R3 11-25 18:15 Bollinger bounce 5 buy   13120.9    2.9 close                  state=trend up               F1=1 F2=0
+ E1 R2 11-26 09:40 Bollinger bounce 5 buy   13109.2   -4.0 close                  state=emerging trend up      F1=1 F2=1
+ E1 R2 11-26 14:25 Bollinger bounce 5 buy   13117.8   -6.9 close                  state=trend up               F1=1 F2=1 OPP-OPEN
+ E1 R2 11-26 15:10 Bollinger bounce 5 sell  13111.2    5.0 stopped by IG          state=emerging trend up      F1=0 F2=1
+ E1 R3 11-26 15:25 Bollinger bounce 5 sell  13101.9   -5.9 close                  state=emerging trend up      F1=0 F2=1
+ E1 R2 11-27 16:40 Bollinger bounce 5 sell  13100.8   -3.9 close                  state=trend down             F1=1 F2=1 SAME-OPEN
+ E1 R3 11-27 18:20 Bollinger bounce 5 sell  13095.3   -1.1 close                  state=consolidation none     F1=0 F2=1 SAME-OPEN
+ E1 R2 11-30 11:45 Bollinger bounce 5 sell  13064.3   10.0 stopped by IG          state=emerging trend down    F1=1 F2=1
+ E1 R3 11-30 12:35 Bollinger bounce 5 sell  13057.1   26.7 close                  state=trend down             F1=1 F2=1
+ E1 R2 11-30 19:00 breakout           sell  13039.1   -6.0 stopped by IG          state=emerging trend up      F1=0 F2=1
+ E1 R2 11-30 15:30 Bollinger bounce 5 sell  13029.3   -2.4 close                  state=trend down             F1=1 F2=1 SAME-OPEN
+ E1 R2 12-02 12:00 Asian range breako buy   13029.9  -12.0 stopped by IG          state=trend up               F1=1 F2=0
+ E1 R2 12-02 14:20 Bollinger bounce   sell  13015.8  -12.0 stopped by IG          state=emerging trend up      F1=0 F2=1
+ E1 R3 12-02 17:00 Bollinger bounce   sell  13002.4  -12.0 stopped by IG          state=consolidation none     F1=0 F2=1

@@ -1,0 +1,4706 @@
+[
+ {
+  "a": "AB261111081626-aa017be6",
+  "b": "AB261111083616-f080e939",
+  "a_strategy": "EMA pullback",
+  "a_dir": "sell",
+  "a_entry": 13323.1,
+  "a_close_t": "2026-11-11 13:51:00+00:00",
+  "a_close": 13293.1,
+  "a_pips": 30.0,
+  "a_best": 30.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13335.1,
+  "a_stop_pips": 12.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce",
+  "b_open_t": "2026-11-11 08:36:16+00:00",
+  "b_close_t": "2026-11-11 09:30:56+00:00",
+  "b_close": 13314.1,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 18.1,
+  "mae4h": -15.5,
+  "fp_10_12": "down",
+  "fp_20_12": "down",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "ranging",
+    "none"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": null,
+  "stp_trade_a_close": null,
+  "stp_dir_b_close": null,
+  "stp_trade_b_close": null,
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": false,
+  "reentries": [
+   {
+    "ref": "AB261111105137-14e9f1ea",
+    "strategy": "EMA pullback",
+    "open": "2026-11-11 10:51:36+00:00",
+    "pips": 30.0,
+    "owner": false,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 81,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261111131014-e8539738",
+    "strategy": "breakout",
+    "open": "2026-11-11 13:10:14+00:00",
+    "pips": 50.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 219,
+    "opp_open": false
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "range trade",
+    "first": "2026-11-11 10:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-11-11 10:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 10:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-11 10:51:36+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 10:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-11 11:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 11:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 11:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 5
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-11 11:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 12:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-11 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "breakout",
+    "first": "2026-11-11 13:10:14+00:00",
+    "opened": true,
+    "gates": {}
+   },
+   {
+    "strategy": "breakout",
+    "first": "2026-11-11 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261111105137-14e9f1ea",
+  "b": "AB261111111306-0b7cfb1d",
+  "a_strategy": "EMA pullback",
+  "a_dir": "sell",
+  "a_entry": 13317.4,
+  "a_close_t": "2026-11-11 13:56:51+00:00",
+  "a_close": 13287.0,
+  "a_pips": 30.0,
+  "a_best": 30.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13329.0,
+  "a_stop_pips": 12.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "range trade",
+  "b_open_t": "2026-11-11 11:13:05+00:00",
+  "b_close_t": "2026-11-11 12:00:04+00:00",
+  "b_close": 13309.3,
+  "b_pips": -9.1,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "level close",
+  "mfe4h": 43.7,
+  "mae4h": -6.3,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "possible reversal",
+    "up"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": null,
+  "stp_trade_a_close": null,
+  "stp_dir_b_close": null,
+  "stp_trade_b_close": null,
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": false,
+  "reentries": [
+   {
+    "ref": "AB261111131014-e8539738",
+    "strategy": "breakout",
+    "open": "2026-11-11 13:10:14+00:00",
+    "pips": 50.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 70,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261111134006-2accc8ab",
+    "strategy": "level reversal",
+    "open": "2026-11-11 13:40:05+00:00",
+    "pips": 20.0,
+    "owner": false,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 100,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261111144503-863e033f",
+    "strategy": "slow grind",
+    "open": "2026-11-11 14:45:03+00:00",
+    "pips": -15.0,
+    "owner": false,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 165,
+    "opp_open": false
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 12:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-11 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "breakout",
+    "first": "2026-11-11 13:10:14+00:00",
+    "opened": true,
+    "gates": {}
+   },
+   {
+    "strategy": "breakout",
+    "first": "2026-11-11 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-11 13:40:05+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-11 13:50:02+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-11 13:55:02+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 13:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-11 14:00:05+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 14:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 14:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 14:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-11 14:45:03+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce",
+    "first": "2026-11-11 15:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-11 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261111151015-cf768e4a",
+  "b": "AB261111173753-7f15d073",
+  "a_strategy": "Bollinger bounce",
+  "a_dir": "buy",
+  "a_entry": 13277.4,
+  "a_close_t": "2026-11-11 17:00:03+00:00",
+  "a_close": 13279.4,
+  "a_pips": 0.1,
+  "a_best": 6.4,
+  "a_exit": "level close",
+  "a_owner": false,
+  "a_stop": 13267.3,
+  "a_stop_pips": 12.0,
+  "a_stp": false,
+  "a_state": "possible reversal up",
+  "b_strategy": "slow grind",
+  "b_open_t": "2026-11-11 17:37:52+00:00",
+  "b_close_t": "2026-11-11 20:30:03+00:00",
+  "b_close": 13279.3,
+  "b_pips": -7.5,
+  "b_stp": false,
+  "b_while_a_open": false,
+  "b_exit": "time close",
+  "mfe4h": 2.6,
+  "mae4h": -26.3,
+  "fp_10_12": "down",
+  "fp_20_12": "down",
+  "a_stop_breached": "2026-11-11 21:55:00+00:00",
+  "state_a_close": [
+   "emerging trend",
+   "down"
+  ],
+  "state_b_close": [
+   "consolidation",
+   "none"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": null,
+  "stp_trade_a_close": null,
+  "stp_dir_b_close": null,
+  "stp_trade_b_close": null,
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": []
+ },
+ {
+  "a": "AB261116084007-e7717c69",
+  "b": "AB261116095008-1dd40481",
+  "a_strategy": "level reversal",
+  "a_dir": "buy",
+  "a_entry": 13208.8,
+  "a_close_t": "2026-11-16 09:33:42+00:00",
+  "a_close": 13194.0,
+  "a_pips": -16.4,
+  "a_best": 14.1,
+  "a_exit": "stop",
+  "a_owner": false,
+  "a_stop": 13194.0,
+  "a_stop_pips": 16.4,
+  "a_stp": false,
+  "a_state": "emerging trend up",
+  "b_strategy": "level reversal",
+  "b_open_t": "2026-11-16 09:50:07+00:00",
+  "b_close_t": "2026-11-16 12:20:21+00:00",
+  "b_close": 13204.3,
+  "b_pips": -17.8,
+  "b_stp": false,
+  "b_while_a_open": false,
+  "b_exit": "stop",
+  "mfe4h": 0.9,
+  "mae4h": -25.2,
+  "fp_10_12": "down",
+  "fp_20_12": "down",
+  "a_stop_breached": "2026-11-16 09:35:00+00:00",
+  "state_a_close": [
+   "emerging trend",
+   "down"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": null,
+  "stp_trade_a_close": null,
+  "stp_dir_b_close": null,
+  "stp_trade_b_close": null,
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-16 13:19:16+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-16 13:30:30+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-11-16 14:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-16 14:07:36+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-11-16 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-11-16 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-16 15:15:06+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261117100503-0a139d25",
+  "b": "AB261117162254-f521e517",
+  "a_strategy": "level reversal",
+  "a_dir": "sell",
+  "a_entry": 13189.8,
+  "a_close_t": "2026-11-17 15:45:18+00:00",
+  "a_close": 13210.3,
+  "a_pips": -20.8,
+  "a_best": 15.2,
+  "a_exit": "stop",
+  "a_owner": false,
+  "a_stop": 13210.3,
+  "a_stop_pips": 20.8,
+  "a_stp": false,
+  "a_state": "emerging trend down",
+  "b_strategy": "level reversal",
+  "b_open_t": "2026-11-17 16:22:53+00:00",
+  "b_close_t": "2026-11-17 20:30:03+00:00",
+  "b_close": 13209.6,
+  "b_pips": -9.2,
+  "b_stp": false,
+  "b_while_a_open": false,
+  "b_exit": "time close",
+  "mfe4h": 12.6,
+  "mae4h": -5.7,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": "2026-11-17 16:10:00+00:00",
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "ranging",
+    "none"
+   ]
+  ],
+  "stp_dir_a_close": null,
+  "stp_trade_a_close": null,
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261117-2024-1"
+  ],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-17 21:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-17 21:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-17 21:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "session sweep",
+    "first": "2026-11-17 22:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "trading hours / news": 1
+    }
+   },
+   {
+    "strategy": "session sweep",
+    "first": "2026-11-17 22:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-17 22:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-17 22:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261119121004-06cee287",
+  "b": "AB261119154003-336f3612",
+  "a_strategy": "session sweep",
+  "a_dir": "sell",
+  "a_entry": 13150.9,
+  "a_close_t": "2026-11-19 15:50:43+00:00",
+  "a_close": 13122.0,
+  "a_pips": 28.9,
+  "a_best": 42.2,
+  "a_exit": "trail stop",
+  "a_owner": false,
+  "a_stop": 13172.9,
+  "a_stop_pips": 22.0,
+  "a_stp": false,
+  "a_state": "emerging trend down",
+  "b_strategy": "Bollinger bounce",
+  "b_open_t": "2026-11-19 15:40:00+00:00",
+  "b_close_t": "2026-11-19 16:29:37+00:00",
+  "b_close": 13106.8,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 14.6,
+  "mae4h": -11.8,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261119195110-e0617b7b",
+    "strategy": "EMA pullback",
+    "open": "2026-11-19 19:51:09+00:00",
+    "pips": -7.9,
+    "owner": true,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 202,
+    "opp_open": true
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-19 17:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-19 17:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-19 17:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-19 17:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-19 18:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-19 19:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-19 19:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-19 19:50:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-19 19:51:09+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-19 19:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123102106-452376db",
+  "b": "AB261123104201-f64c4f56",
+  "a_strategy": "level reversal",
+  "a_dir": "sell",
+  "a_entry": 13106.2,
+  "a_close_t": "2026-11-23 12:45:14+00:00",
+  "a_close": 13085.7,
+  "a_pips": 20.0,
+  "a_best": 20.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13125.6,
+  "a_stop_pips": 19.9,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-23 10:42:01+00:00",
+  "b_close_t": "2026-11-23 11:05:01+00:00",
+  "b_close": 13105.3,
+  "b_pips": -7.3,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "level close",
+  "mfe4h": 69.3,
+  "mae4h": -0.0,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "possible reversal",
+    "up"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261123143942-449fbd1f",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 14:39:42+00:00",
+    "pips": 30.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 215,
+    "opp_open": true
+   },
+   {
+    "ref": "AB261123145052-8982b16c",
+    "strategy": "level reversal",
+    "open": "2026-11-23 14:50:51+00:00",
+    "pips": 20.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 226,
+    "opp_open": false
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 11:13:12+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 11:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 11:33:53+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 11:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 11:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 11:41:16+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 11:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 11:53:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 11:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 12:40:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 12:40:23+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 12:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 12:45:04+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 12:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 14:39:42+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 4
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 14:50:51+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123105755-b63046f0",
+  "b": "AB261123122642-7170a834",
+  "a_strategy": "slow grind",
+  "a_dir": "sell",
+  "a_entry": 13105.8,
+  "a_close_t": "2026-11-23 12:45:14+00:00",
+  "a_close": 13085.6,
+  "a_pips": 20.0,
+  "a_best": 20.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13120.6,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-23 12:26:42+00:00",
+  "b_close_t": "2026-11-23 12:43:24+00:00",
+  "b_close": 13086.9,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 74.4,
+  "mae4h": 0.6,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "possible reversal",
+    "up"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261123-1200-13"
+  ],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261123143942-449fbd1f",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 14:39:42+00:00",
+    "pips": 30.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 116,
+    "opp_open": true
+   },
+   {
+    "ref": "AB261123145052-8982b16c",
+    "strategy": "level reversal",
+    "open": "2026-11-23 14:50:51+00:00",
+    "pips": 20.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 127,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123155454-2435b2ba",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 15:54:54+00:00",
+    "pips": 6.7,
+    "owner": true,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 192,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123161507-66fe58e1",
+    "strategy": "slow grind",
+    "open": "2026-11-23 16:15:07+00:00",
+    "pips": -6.1,
+    "owner": true,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 212,
+    "opp_open": true
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 12:45:04+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 12:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 14:39:42+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 4
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 14:50:51+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:54:54+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:55:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:15:07+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 16:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123105755-b63046f0",
+  "b": "AB261123123003-58babe86",
+  "a_strategy": "slow grind",
+  "a_dir": "sell",
+  "a_entry": 13105.8,
+  "a_close_t": "2026-11-23 12:45:14+00:00",
+  "a_close": 13085.6,
+  "a_pips": 20.0,
+  "a_best": 20.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13120.6,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "session sweep",
+  "b_open_t": "2026-11-23 12:30:00+00:00",
+  "b_close_t": "2026-11-23 12:45:05+00:00",
+  "b_close": 13085.9,
+  "b_pips": -13.5,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 74.5,
+  "mae4h": 2.0,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "possible reversal",
+    "up"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261123143942-449fbd1f",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 14:39:42+00:00",
+    "pips": 30.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 115,
+    "opp_open": true
+   },
+   {
+    "ref": "AB261123145052-8982b16c",
+    "strategy": "level reversal",
+    "open": "2026-11-23 14:50:51+00:00",
+    "pips": 20.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 126,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123155454-2435b2ba",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 15:54:54+00:00",
+    "pips": 6.7,
+    "owner": true,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 190,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123161507-66fe58e1",
+    "strategy": "slow grind",
+    "open": "2026-11-23 16:15:07+00:00",
+    "pips": -6.1,
+    "owner": true,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 210,
+    "opp_open": true
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 12:45:05+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 14:39:42+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 4
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 14:50:51+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:54:54+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:55:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:15:07+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 16:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123105755-b63046f0",
+  "b": "AB261123130012-a83a95dd",
+  "a_strategy": "slow grind",
+  "a_dir": "sell",
+  "a_entry": 13105.8,
+  "a_close_t": "2026-11-23 12:45:14+00:00",
+  "a_close": 13085.6,
+  "a_pips": 20.0,
+  "a_best": 20.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13120.6,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-23 13:00:12+00:00",
+  "b_close_t": "2026-11-23 13:09:58+00:00",
+  "b_close": 13072.4,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": false,
+  "b_exit": "stop",
+  "mfe4h": 61.0,
+  "mae4h": -6.8,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "possible reversal",
+    "up"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261123-1300-14"
+  ],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261123143942-449fbd1f",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 14:39:42+00:00",
+    "pips": 30.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 90,
+    "opp_open": true
+   },
+   {
+    "ref": "AB261123145052-8982b16c",
+    "strategy": "level reversal",
+    "open": "2026-11-23 14:50:51+00:00",
+    "pips": 20.0,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 101,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123155454-2435b2ba",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 15:54:54+00:00",
+    "pips": 6.7,
+    "owner": true,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 165,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123161507-66fe58e1",
+    "strategy": "slow grind",
+    "open": "2026-11-23 16:15:07+00:00",
+    "pips": -6.1,
+    "owner": true,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 185,
+    "opp_open": true
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 13:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 14:39:42+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 4
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-23 14:50:51+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 14:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:54:54+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:55:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:15:07+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 16:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:45:21+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123145052-8982b16c",
+  "b": "AB261123153005-6767aeeb",
+  "a_strategy": "level reversal",
+  "a_dir": "sell",
+  "a_entry": 13055.2,
+  "a_close_t": "2026-11-23 15:13:06+00:00",
+  "a_close": 13034.6,
+  "a_pips": 20.0,
+  "a_best": 20.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13077.4,
+  "a_stop_pips": 22.8,
+  "a_stp": false,
+  "a_state": "emerging trend down",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-23 15:30:02+00:00",
+  "b_close_t": "2026-11-23 15:50:29+00:00",
+  "b_close": 13033.3,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": false,
+  "b_exit": "stop",
+  "mfe4h": 23.2,
+  "mae4h": -0.7,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261123155454-2435b2ba",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 15:54:54+00:00",
+    "pips": 6.7,
+    "owner": true,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 4,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123161507-66fe58e1",
+    "strategy": "slow grind",
+    "open": "2026-11-23 16:15:07+00:00",
+    "pips": -6.1,
+    "owner": true,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 25,
+    "opp_open": true
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:54:54+00:00",
+    "opened": true,
+    "gates": {}
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:55:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:15:07+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 16:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:45:21+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 17:45:53+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 17:47:22+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 17:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 2
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123145052-8982b16c",
+  "b": "AB261123153003-7c43b69e",
+  "a_strategy": "level reversal",
+  "a_dir": "sell",
+  "a_entry": 13055.2,
+  "a_close_t": "2026-11-23 15:13:06+00:00",
+  "a_close": 13034.6,
+  "a_pips": 20.0,
+  "a_best": 20.0,
+  "a_exit": "take profit",
+  "a_owner": false,
+  "a_stop": 13077.4,
+  "a_stop_pips": 22.8,
+  "a_stp": false,
+  "a_state": "emerging trend down",
+  "b_strategy": "Bollinger bounce",
+  "b_open_t": "2026-11-23 15:30:02+00:00",
+  "b_close_t": "2026-11-23 15:50:29+00:00",
+  "b_close": 13033.1,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": false,
+  "b_exit": "stop",
+  "mfe4h": 23.0,
+  "mae4h": -0.9,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [
+   {
+    "ref": "AB261123155454-2435b2ba",
+    "strategy": "EMA pullback",
+    "open": "2026-11-23 15:54:54+00:00",
+    "pips": 6.7,
+    "owner": true,
+    "stp": false,
+    "state": "emerging trend down",
+    "mins_after_b": 4,
+    "opp_open": false
+   },
+   {
+    "ref": "AB261123161507-66fe58e1",
+    "strategy": "slow grind",
+    "open": "2026-11-23 16:15:07+00:00",
+    "pips": -6.1,
+    "owner": true,
+    "stp": false,
+    "state": "trend down, slow grind",
+    "mins_after_b": 25,
+    "opp_open": true
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:54:54+00:00",
+    "opened": true,
+    "gates": {}
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 15:55:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 15:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:15:07+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 16:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:45:21+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 17:45:53+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 17:47:22+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 17:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 2
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261123155454-2435b2ba",
+  "b": "AB261123161003-d400f0d7",
+  "a_strategy": "EMA pullback",
+  "a_dir": "sell",
+  "a_entry": 13028.5,
+  "a_close_t": "2026-11-23 18:36:05+00:00",
+  "a_close": 13022.1,
+  "a_pips": 6.7,
+  "a_best": 6.7,
+  "a_exit": "take profit",
+  "a_owner": true,
+  "a_stop": 13040.8,
+  "a_stop_pips": 12.0,
+  "a_stp": false,
+  "a_state": "emerging trend down",
+  "b_strategy": "Bollinger bounce",
+  "b_open_t": "2026-11-23 16:10:02+00:00",
+  "b_close_t": "2026-11-23 16:15:08+00:00",
+  "b_close": 13015.0,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 4.9,
+  "mae4h": -21.4,
+  "fp_10_12": "down",
+  "fp_20_12": "down",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "down"
+  ],
+  "state_b_close": [
+   "trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "trend",
+    "down"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [],
+  "stp_supports": true,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:15:09+00:00",
+    "opened": true,
+    "gates": {}
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-23 16:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 16:45:21+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 17:45:53+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-23 17:47:22+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-23 17:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 2
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261124123918-7418df43",
+  "b": "AB261124132005-6f7e6a24",
+  "a_strategy": "slow grind",
+  "a_dir": "buy",
+  "a_entry": 13089.9,
+  "a_close_t": "2026-11-24 14:30:21+00:00",
+  "a_close": 13100.4,
+  "a_pips": 8.9,
+  "a_best": 14.5,
+  "a_exit": "take profit",
+  "a_owner": true,
+  "a_stop": 13076.5,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend up, slow grind",
+  "b_strategy": "Bollinger bounce",
+  "b_open_t": "2026-11-24 13:20:03+00:00",
+  "b_close_t": "2026-11-24 14:36:00+00:00",
+  "b_close": 13108.9,
+  "b_pips": -12.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 15.0,
+  "mae4h": -10.5,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261124-1400-21"
+  ],
+  "stp_supports": false,
+  "reentries": [
+   {
+    "ref": "AB261124153026-da74a808",
+    "strategy": "level reversal",
+    "open": "2026-11-24 15:30:26+00:00",
+    "pips": 1.4,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend up",
+    "mins_after_b": 54,
+    "opp_open": false
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 14:38:36+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:40:16+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:45:13+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 15:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 15:30:26+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 15:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 16:17:36+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 16:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 16:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 17:06:42+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 17:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 17:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 17:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 17:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 18:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 18:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 4
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261124123918-7418df43",
+  "b": "AB261124133222-f9ca1a29",
+  "a_strategy": "slow grind",
+  "a_dir": "buy",
+  "a_entry": 13089.9,
+  "a_close_t": "2026-11-24 14:30:21+00:00",
+  "a_close": 13100.4,
+  "a_pips": 8.9,
+  "a_best": 14.5,
+  "a_exit": "take profit",
+  "a_owner": true,
+  "a_stop": 13076.5,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend up, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-24 13:32:21+00:00",
+  "b_close_t": "2026-11-24 14:10:04+00:00",
+  "b_close": 13101.0,
+  "b_pips": -8.2,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "level close",
+  "mfe4h": 22.9,
+  "mae4h": -8.4,
+  "fp_10_12": "up",
+  "fp_20_12": "up",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261124-1400-21"
+  ],
+  "stp_supports": false,
+  "reentries": [
+   {
+    "ref": "AB261124153026-da74a808",
+    "strategy": "level reversal",
+    "open": "2026-11-24 15:30:26+00:00",
+    "pips": 1.4,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend up",
+    "mins_after_b": 80,
+    "opp_open": false
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 14:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:35:23+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 14:38:36+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 5
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:40:16+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:45:13+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 15:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 15:30:26+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 15:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 16:17:36+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 16:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 16:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 17:06:42+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 17:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 17:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 17:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 17:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 18:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261124123918-7418df43",
+  "b": "AB261124133224-288a9389",
+  "a_strategy": "slow grind",
+  "a_dir": "buy",
+  "a_entry": 13089.9,
+  "a_close_t": "2026-11-24 14:30:21+00:00",
+  "a_close": 13100.4,
+  "a_pips": 8.9,
+  "a_best": 14.5,
+  "a_exit": "take profit",
+  "a_owner": true,
+  "a_stop": 13076.5,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend up, slow grind",
+  "b_strategy": "level reversal",
+  "b_open_t": "2026-11-24 13:32:21+00:00",
+  "b_close_t": "2026-11-24 14:35:38+00:00",
+  "b_close": 13108.1,
+  "b_pips": -16.6,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 15.8,
+  "mae4h": -9.7,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "SELL",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "SELL",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261124-1400-21"
+  ],
+  "stp_supports": false,
+  "reentries": [
+   {
+    "ref": "AB261124153026-da74a808",
+    "strategy": "level reversal",
+    "open": "2026-11-24 15:30:26+00:00",
+    "pips": 1.4,
+    "owner": false,
+    "stp": false,
+    "state": "emerging trend up",
+    "mins_after_b": 55,
+    "opp_open": false
+   }
+  ],
+  "setups": [
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 14:38:36+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:40:16+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 14:45:13+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 14:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 15:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 15:30:26+00:00",
+    "opened": true,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 15:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-24 16:17:36+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 16:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 16:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 17:06:42+00:00",
+    "opened": false,
+    "gates": {
+     "entry filter (RSI stretch etc.)": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-24 17:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 17:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 17:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-24 17:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 18:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-24 18:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "strategy's own trend-direction rule": 4
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261126060101-987e099b",
+  "b": "AB261126063004-aaea24e1",
+  "a_strategy": "Bollinger bounce 5m",
+  "a_dir": "buy",
+  "a_entry": 13102.2,
+  "a_close_t": "2026-11-26 09:20:00+00:00",
+  "a_close": 13108.4,
+  "a_pips": 4.5,
+  "a_best": 13.4,
+  "a_exit": "ladder stop",
+  "a_owner": false,
+  "a_stop": 13091.9,
+  "a_stop_pips": 12.0,
+  "a_stp": true,
+  "a_state": "emerging trend down",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-26 06:30:02+00:00",
+  "b_close_t": "2026-11-26 07:20:03+00:00",
+  "b_close": 13107.0,
+  "b_pips": -7.3,
+  "b_stp": true,
+  "b_while_a_open": true,
+  "b_exit": "level close",
+  "mfe4h": 10.3,
+  "mae4h": -11.3,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "NEUTRAL",
+  "stp_trade_a_close": "BUY",
+  "stp_dir_b_close": "NEUTRAL",
+  "stp_trade_b_close": "BUY",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261126-0000-37"
+  ],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261126-0400-38"
+  ],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 07:22:28+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 07:22:28+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 07:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 07:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 07:30:10+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 07:30:10+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 07:37:00+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 07:45:01+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 08:00:30+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 08:00:30+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 08:06:00+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 08:06:00+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-26 08:45:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 09:12:26+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-11-26 09:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 09:25:04+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 10:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 10:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 10:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 10:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 10:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261126114004-bd34fb67",
+  "b": "AB261126114503-109c7e82",
+  "a_strategy": "Bollinger bounce 5m",
+  "a_dir": "buy",
+  "a_entry": 13100.6,
+  "a_close_t": "2026-11-26 14:25:02+00:00",
+  "a_close": 13116.2,
+  "a_pips": 14.0,
+  "a_best": 20.7,
+  "a_exit": "level close",
+  "a_owner": false,
+  "a_stop": 13090.2,
+  "a_stop_pips": 12.0,
+  "a_stp": true,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "breakout",
+  "b_open_t": "2026-11-26 11:45:02+00:00",
+  "b_close_t": "2026-11-26 12:08:36+00:00",
+  "b_close": 13105.1,
+  "b_pips": -6.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 17.8,
+  "mae4h": -7.1,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "up"
+  ],
+  "state_b_close": [
+   "trend",
+   "down"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "ranging",
+    "none"
+   ],
+   [
+    "trend",
+    "down"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "NEUTRAL",
+  "stp_trade_a_close": "BUY",
+  "stp_dir_b_close": "NEUTRAL",
+  "stp_trade_b_close": "BUY",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261126-0000-37",
+   "STP-GBPUSD-20261126-1000-39",
+   "STP-GBPUSD-20261126-1100-41",
+   "STP-GBPUSD-20261126-1200-43"
+  ],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261126-0400-38",
+   "STP-GBPUSD-20261126-1200-42"
+  ],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 12:08:36+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 12:08:36+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 12:10:02+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 12:28:54+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 12:28:54+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 12:32:03+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 12:32:03+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:35:33+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 13:35:33+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:44:13+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 13:44:13+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:45:29+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:53:52+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 14:00:06+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 14:05:05+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 15:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:05:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:05:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:50:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:50:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:55:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:55:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 16:05:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261126114004-bd34fb67",
+  "b": "AB261126115514-8dfe288a",
+  "a_strategy": "Bollinger bounce 5m",
+  "a_dir": "buy",
+  "a_entry": 13100.6,
+  "a_close_t": "2026-11-26 14:25:02+00:00",
+  "a_close": 13116.2,
+  "a_pips": 14.0,
+  "a_best": 20.7,
+  "a_exit": "level close",
+  "a_owner": false,
+  "a_stop": 13090.2,
+  "a_stop_pips": 12.0,
+  "a_stp": true,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "slow grind",
+  "b_open_t": "2026-11-26 11:55:14+00:00",
+  "b_close_t": "2026-11-26 13:38:18+00:00",
+  "b_close": 13111.7,
+  "b_pips": -15.0,
+  "b_stp": false,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 11.2,
+  "mae4h": -12.0,
+  "fp_10_12": "up",
+  "fp_20_12": "down",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "ranging",
+    "none"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "NEUTRAL",
+  "stp_trade_a_close": "BUY",
+  "stp_dir_b_close": "NEUTRAL",
+  "stp_trade_b_close": "BUY",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261126-0000-37",
+   "STP-GBPUSD-20261126-1000-39",
+   "STP-GBPUSD-20261126-1100-41",
+   "STP-GBPUSD-20261126-1200-43"
+  ],
+  "stp_live_opp_b_close": [],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:44:13+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 13:44:13+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:45:29+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:53:52+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 14:00:06+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 14:05:05+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 15:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:05:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:05:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:50:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:50:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:55:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:55:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 16:05:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261126114004-bd34fb67",
+  "b": "AB261126125133-d1518c12",
+  "a_strategy": "Bollinger bounce 5m",
+  "a_dir": "buy",
+  "a_entry": 13100.6,
+  "a_close_t": "2026-11-26 14:25:02+00:00",
+  "a_close": 13116.2,
+  "a_pips": 14.0,
+  "a_best": 20.7,
+  "a_exit": "level close",
+  "a_owner": false,
+  "a_stop": 13090.2,
+  "a_stop_pips": 12.0,
+  "a_stp": true,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-11-26 12:51:33+00:00",
+  "b_close_t": "2026-11-26 13:40:04+00:00",
+  "b_close": 13110.6,
+  "b_pips": -6.4,
+  "b_stp": true,
+  "b_while_a_open": true,
+  "b_exit": "level close",
+  "mfe4h": 12.3,
+  "mae4h": -10.9,
+  "fp_10_12": "up",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "trend",
+   "up"
+  ],
+  "state_b_close": [
+   "emerging trend",
+   "up"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "ranging",
+    "none"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "NEUTRAL",
+  "stp_trade_a_close": "BUY",
+  "stp_dir_b_close": "NEUTRAL",
+  "stp_trade_b_close": "BUY",
+  "stp_live_same_b_close": [
+   "STP-GBPUSD-20261126-0000-37",
+   "STP-GBPUSD-20261126-1000-39",
+   "STP-GBPUSD-20261126-1100-41",
+   "STP-GBPUSD-20261126-1200-43"
+  ],
+  "stp_live_opp_b_close": [],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:44:13+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 13:44:13+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:45:29+00:00",
+    "opened": false,
+    "gates": {
+     "one trade per strategy": 1,
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 13:53:52+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 14:00:06+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 14:05:05+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 15:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:05:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:05:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-11-26 15:05:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:50:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:50:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 15:55:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-11-26 15:55:01+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-11-26 16:05:14+00:00",
+    "opened": false,
+    "gates": {
+     "signal consumption (one trade per signal)": 1,
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261201154712-da35c5fd",
+  "b": "AB261201164112-6b937baa",
+  "a_strategy": "EMA pullback",
+  "a_dir": "sell",
+  "a_entry": 13022.3,
+  "a_close_t": "2026-12-01 20:30:03+00:00",
+  "a_close": 13020.0,
+  "a_pips": 1.8,
+  "a_best": 10.4,
+  "a_exit": "time close",
+  "a_owner": false,
+  "a_stop": 13033.8,
+  "a_stop_pips": 12.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-12-01 16:41:12+00:00",
+  "b_close_t": "2026-12-01 17:15:02+00:00",
+  "b_close": 13018.9,
+  "b_pips": -1.7,
+  "b_stp": true,
+  "b_while_a_open": true,
+  "b_exit": "level close",
+  "mfe4h": 8.3,
+  "mae4h": -2.7,
+  "fp_10_12": "neither",
+  "fp_20_12": "neither",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "up"
+  ],
+  "state_b_close": [
+   "consolidation",
+   "none"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "ranging",
+    "none"
+   ]
+  ],
+  "stp_dir_a_close": "NEUTRAL",
+  "stp_trade_a_close": "BUY",
+  "stp_dir_b_close": "NEUTRAL",
+  "stp_trade_b_close": "BUY",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261201-1600-83"
+  ],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 17:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 17:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 17:53:21+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 17:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 17:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 18:15:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 18:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 18:30:14+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-12-01 18:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 18:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 2
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 19:00:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 19:00:00+00:00",
+    "opened": false,
+    "gates": {}
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 19:17:12+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 1,
+     "other: STP not current: its tracker last ran # minutes ago (more th": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 19:10:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 19:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 20:20:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-12-01 20:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 20:40:14+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 3
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-12-01 20:40:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "EMA pullback",
+    "first": "2026-12-01 20:55:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 21:00:02+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-01 21:10:10+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   }
+  ]
+ },
+ {
+  "a": "AB261203092505-aafa711b",
+  "b": "AB261203104511-93195c27",
+  "a_strategy": "session sweep",
+  "a_dir": "buy",
+  "a_entry": 12964.0,
+  "a_close_t": "2026-12-03 10:45:42+00:00",
+  "a_close": 12976.9,
+  "a_pips": 11.9,
+  "a_best": 20.0,
+  "a_exit": "trail stop",
+  "a_owner": false,
+  "a_stop": 12950.0,
+  "a_stop_pips": 15.0,
+  "a_stp": false,
+  "a_state": "trend down, slow grind",
+  "b_strategy": "Bollinger bounce 5m",
+  "b_open_t": "2026-12-03 10:45:10+00:00",
+  "b_close_t": "2026-12-03 11:07:05+00:00",
+  "b_close": 12989.5,
+  "b_pips": -12.0,
+  "b_stp": true,
+  "b_while_a_open": true,
+  "b_exit": "stop",
+  "mfe4h": 1.0,
+  "mae4h": -29.2,
+  "fp_10_12": "down",
+  "fp_20_12": "down",
+  "a_stop_breached": null,
+  "state_a_close": [
+   "emerging trend",
+   "down"
+  ],
+  "state_b_close": [
+   "consolidation",
+   "none"
+  ],
+  "states_window": [
+   [
+    "consolidation",
+    "none"
+   ],
+   [
+    "emerging trend",
+    "down"
+   ],
+   [
+    "emerging trend",
+    "up"
+   ],
+   [
+    "trend",
+    "up"
+   ]
+  ],
+  "stp_dir_a_close": "BEARISH",
+  "stp_trade_a_close": "BUY",
+  "stp_dir_b_close": "BEARISH",
+  "stp_trade_b_close": "BUY",
+  "stp_live_same_b_close": [],
+  "stp_live_opp_b_close": [
+   "STP-GBPUSD-20261203-1000-95"
+  ],
+  "stp_supports": false,
+  "reentries": [],
+  "setups": [
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 11:30:51+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "level reversal",
+    "first": "2026-12-03 11:30:51+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "slow grind",
+    "first": "2026-12-03 11:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-12-03 12:25:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 12:30:46+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 12:41:28+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 12:45:07+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 2
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 14:30:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 3
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 14:35:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "range trade",
+    "first": "2026-12-03 14:50:00+00:00",
+    "opened": false,
+    "gates": {
+     "analyser state": 1
+    }
+   },
+   {
+    "strategy": "Bollinger bounce 5m",
+    "first": "2026-12-03 15:00:30+00:00",
+    "opened": false,
+    "gates": {
+     "STP: no opportunity this way": 2,
+     "already sent (same setup)": 3
+    }
+   }
+  ]
+ }
+]

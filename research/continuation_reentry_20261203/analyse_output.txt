@@ -1,0 +1,303 @@
+Episodes: 22; B net -233.6; rejoined 12; not rejoined 10
+
+== Per episode
+
+2026-11-11 08:36 REJOINED: A EMA pullback sell 30.0 (best 30.0, exit take profit) closed 11-11 13:51 | B Bollinger bounce -12.0 (stop; A still open) closed 11-11 09:30
+   after B: MFE 18.1 / MAE -15.5 in A's direction (4h); first +10 vs -12: down; +20 vs -12: down; A's original stop 13335.1 breached: None
+   analyser at A close ('trend', 'down'), at B close ('trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('ranging', 'none'), ('trend', 'down')]
+   STP at A close None/None; at B close None/None; live same-way [] opposite []
+   A-direction setups in 4h: 18; by main gate: {'analyser state': 13, "strategy's own trend-direction rule": 2, 'OPENED': 2, 'already sent (same setup)': 1}
+      range trade: {'analyser state': 2}
+      Bollinger bounce: {"strategy's own trend-direction rule": 2, 'analyser state': 8}
+      EMA pullback: {'OPENED': 1, 'analyser state': 1}
+      slow grind: {'analyser state': 2}
+      breakout: {'OPENED': 1, 'already sent (same setup)': 1}
+   re-entry 11-11 10:51 EMA pullback 30.0 state trend down, slow grind +81 min
+   re-entry 11-11 13:10 breakout 50.0 state emerging trend down +219 min
+
+2026-11-11 11:13 REJOINED: A EMA pullback sell 30.0 (best 30.0, exit take profit) closed 11-11 13:56 | B range trade -9.1 (level close; A still open) closed 11-11 12:00
+   after B: MFE 43.7 / MAE -6.3 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13329.0 breached: None
+   analyser at A close ('trend', 'down'), at B close ('emerging trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('possible reversal', 'up'), ('trend', 'down')]
+   STP at A close None/None; at B close None/None; live same-way [] opposite []
+   A-direction setups in 4h: 22; by main gate: {'analyser state': 8, 'OPENED': 3, 'already sent (same setup)': 1, "strategy's own trend-direction rule": 7, 'one trade per strategy': 3}
+      Bollinger bounce: {'analyser state': 6, "strategy's own trend-direction rule": 7}
+      EMA pullback: {'analyser state': 1}
+      breakout: {'OPENED': 1, 'already sent (same setup)': 1}
+      level reversal: {'OPENED': 1, 'one trade per strategy': 3}
+      slow grind: {'OPENED': 1, 'analyser state': 1}
+   re-entry 11-11 13:10 breakout 50.0 state emerging trend down +70 min
+   re-entry 11-11 13:40 level reversal 20.0 state trend down, slow grind +100 min
+   re-entry 11-11 14:45 slow grind -15.0 state trend down, slow grind +165 min
+
+2026-11-11 17:37 NO RE-ENTRY: A Bollinger bounce buy 0.1 (best 6.4, exit level close) closed 11-11 17:00 | B slow grind -7.5 (time close; A already closed) closed 11-11 20:30
+   after B: MFE 2.6 / MAE -26.3 in A's direction (4h); first +10 vs -12: down; +20 vs -12: down; A's original stop 13267.3 breached: 2026-11-11 21:55:00+00:00
+   analyser at A close ('emerging trend', 'down'), at B close ('consolidation', 'none'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up')]
+   STP at A close None/None; at B close None/None; live same-way [] opposite []
+   A-direction setups in 4h: 0; by main gate: {}
+
+2026-11-16 09:50 NO RE-ENTRY: A level reversal buy -16.4 (best 14.1, exit stop) closed 11-16 09:33 | B level reversal -17.8 (stop; A already closed) closed 11-16 12:20
+   after B: MFE 0.9 / MAE -25.2 in A's direction (4h); first +10 vs -12: down; +20 vs -12: down; A's original stop 13194.0 breached: 2026-11-16 09:35:00+00:00
+   analyser at A close ('emerging trend', 'down'), at B close ('emerging trend', 'up'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('trend', 'down')]
+   STP at A close None/None; at B close None/None; live same-way [] opposite []
+   A-direction setups in 4h: 7; by main gate: {'one trade per strategy': 4, 'analyser state': 3}
+      level reversal: {'one trade per strategy': 4}
+      range trade: {'analyser state': 3}
+
+2026-11-17 16:22 NO RE-ENTRY: A level reversal sell -20.8 (best 15.2, exit stop) closed 11-17 15:45 | B level reversal -9.2 (time close; A already closed) closed 11-17 20:30
+   after B: MFE 12.6 / MAE -5.7 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13210.3 breached: 2026-11-17 16:10:00+00:00
+   analyser at A close ('emerging trend', 'up'), at B close ('emerging trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('ranging', 'none')]
+   STP at A close None/None; at B close BEARISH/SELL; live same-way ['STP-GBPUSD-20261117-2024-1'] opposite []
+   A-direction setups in 4h: 7; by main gate: {'analyser state': 5, 'trading hours / news': 1, 'already sent (same setup)': 1}
+      slow grind: {'analyser state': 5}
+      session sweep: {'trading hours / news': 1, 'already sent (same setup)': 1}
+
+2026-11-19 15:40 REJOINED: A session sweep sell 28.9 (best 42.2, exit trail stop) closed 11-19 15:50 | B Bollinger bounce -12.0 (stop; A still open) closed 11-19 16:29
+   after B: MFE 14.6 / MAE -11.8 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13172.9 breached: None
+   analyser at A close ('emerging trend', 'up'), at B close ('emerging trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite []
+   A-direction setups in 4h: 10; by main gate: {'analyser state': 5, "strategy's own trend-direction rule": 3, 'one trade per strategy': 1, 'OPENED': 1}
+      slow grind: {'analyser state': 4}
+      EMA pullback: {"strategy's own trend-direction rule": 3, 'OPENED': 1}
+      level reversal: {'one trade per strategy': 1}
+      Bollinger bounce 5m: {'analyser state': 1}
+   re-entry 11-19 19:51 EMA pullback -7.9 OWNER state emerging trend down +202 min (opposite trade open)
+
+2026-11-23 10:42 REJOINED: A level reversal sell 20.0 (best 20.0, exit take profit) closed 11-23 12:45 | B Bollinger bounce 5m -7.3 (level close; A still open) closed 11-23 11:05
+   after B: MFE 69.3 / MAE -0.0 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13125.6 breached: None
+   analyser at A close ('trend', 'down'), at B close ('trend', 'down'); in window [('emerging trend', 'down'), ('emerging trend', 'up'), ('possible reversal', 'up'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite []
+   A-direction setups in 4h: 28; by main gate: {'one trade per strategy': 7, "strategy's own trend-direction rule": 8, 'analyser state': 11, 'OPENED': 2}
+      level reversal: {'one trade per strategy': 6, 'OPENED': 1}
+      Bollinger bounce 5m: {"strategy's own trend-direction rule": 8, 'analyser state': 9}
+      slow grind: {'one trade per strategy': 1, 'analyser state': 2}
+      EMA pullback: {'OPENED': 1}
+   re-entry 11-23 14:39 EMA pullback 30.0 state emerging trend down +215 min (opposite trade open)
+   re-entry 11-23 14:50 level reversal 20.0 state emerging trend down +226 min
+
+2026-11-23 12:26 REJOINED: A slow grind sell 20.0 (best 20.0, exit take profit) closed 11-23 12:45 | B Bollinger bounce 5m -12.0 (stop; A still open) closed 11-23 12:43
+   after B: MFE 74.4 / MAE 0.6 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13120.6 breached: None
+   analyser at A close ('trend', 'down'), at B close ('trend', 'down'); in window [('emerging trend', 'down'), ('emerging trend', 'up'), ('possible reversal', 'up'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way ['STP-GBPUSD-20261123-1200-13'] opposite []
+   A-direction setups in 4h: 24; by main gate: {'one trade per strategy': 2, "strategy's own trend-direction rule": 4, 'analyser state': 14, 'OPENED': 4}
+      level reversal: {'one trade per strategy': 1, 'OPENED': 1}
+      Bollinger bounce 5m: {"strategy's own trend-direction rule": 4, 'analyser state': 11}
+      slow grind: {'analyser state': 3, 'OPENED': 1}
+      EMA pullback: {'OPENED': 2, 'one trade per strategy': 1}
+   re-entry 11-23 14:39 EMA pullback 30.0 state emerging trend down +116 min (opposite trade open)
+   re-entry 11-23 14:50 level reversal 20.0 state emerging trend down +127 min
+   re-entry 11-23 15:54 EMA pullback 6.7 OWNER state emerging trend down +192 min
+   re-entry 11-23 16:15 slow grind -6.1 OWNER state trend down, slow grind +212 min (opposite trade open)
+
+2026-11-23 12:30 REJOINED: A slow grind sell 20.0 (best 20.0, exit take profit) closed 11-23 12:45 | B session sweep -13.5 (stop; A still open) closed 11-23 12:45
+   after B: MFE 74.5 / MAE 2.0 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13120.6 breached: None
+   analyser at A close ('trend', 'down'), at B close ('trend', 'down'); in window [('emerging trend', 'down'), ('emerging trend', 'up'), ('possible reversal', 'up'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite []
+   A-direction setups in 4h: 24; by main gate: {'one trade per strategy': 2, 'analyser state': 14, 'OPENED': 4, "strategy's own trend-direction rule": 3, 'already sent (same setup)': 1}
+      level reversal: {'one trade per strategy': 1, 'OPENED': 1}
+      slow grind: {'analyser state': 3, 'OPENED': 1, 'already sent (same setup)': 1}
+      Bollinger bounce 5m: {'analyser state': 11, "strategy's own trend-direction rule": 3}
+      EMA pullback: {'OPENED': 2, 'one trade per strategy': 1}
+   re-entry 11-23 14:39 EMA pullback 30.0 state emerging trend down +115 min (opposite trade open)
+   re-entry 11-23 14:50 level reversal 20.0 state emerging trend down +126 min
+   re-entry 11-23 15:54 EMA pullback 6.7 OWNER state emerging trend down +190 min
+   re-entry 11-23 16:15 slow grind -6.1 OWNER state trend down, slow grind +210 min (opposite trade open)
+
+2026-11-23 13:00 REJOINED: A slow grind sell 20.0 (best 20.0, exit take profit) closed 11-23 12:45 | B Bollinger bounce 5m -12.0 (stop; A already closed) closed 11-23 13:09
+   after B: MFE 61.0 / MAE -6.8 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13120.6 breached: None
+   analyser at A close ('trend', 'down'), at B close ('emerging trend', 'up'); in window [('emerging trend', 'down'), ('emerging trend', 'up'), ('possible reversal', 'up'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way ['STP-GBPUSD-20261123-1300-14'] opposite []
+   A-direction setups in 4h: 22; by main gate: {'analyser state': 13, 'OPENED': 4, "strategy's own trend-direction rule": 3, 'one trade per strategy': 2}
+      Bollinger bounce 5m: {'analyser state': 11, "strategy's own trend-direction rule": 3}
+      slow grind: {'analyser state': 2, 'OPENED': 1, 'one trade per strategy': 1}
+      EMA pullback: {'OPENED': 2, 'one trade per strategy': 1}
+      level reversal: {'OPENED': 1}
+   re-entry 11-23 14:39 EMA pullback 30.0 state emerging trend down +90 min (opposite trade open)
+   re-entry 11-23 14:50 level reversal 20.0 state emerging trend down +101 min
+   re-entry 11-23 15:54 EMA pullback 6.7 OWNER state emerging trend down +165 min
+   re-entry 11-23 16:15 slow grind -6.1 OWNER state trend down, slow grind +185 min (opposite trade open)
+
+2026-11-23 15:30 REJOINED: A level reversal sell 20.0 (best 20.0, exit take profit) closed 11-23 15:13 | B Bollinger bounce 5m -12.0 (stop; A already closed) closed 11-23 15:50
+   after B: MFE 23.2 / MAE -0.7 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13077.4 breached: None
+   analyser at A close ('trend', 'down'), at B close ('emerging trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite []
+   A-direction setups in 4h: 9; by main gate: {'OPENED': 2, 'one trade per strategy': 4, 'analyser state': 1, "strategy's own trend-direction rule": 1, 'already sent (same setup)': 1}
+      EMA pullback: {'OPENED': 1, 'one trade per strategy': 2, 'already sent (same setup)': 1}
+      Bollinger bounce 5m: {'analyser state': 1, "strategy's own trend-direction rule": 1}
+      slow grind: {'OPENED': 1, 'one trade per strategy': 2}
+   re-entry 11-23 15:54 EMA pullback 6.7 OWNER state emerging trend down +4 min
+   re-entry 11-23 16:15 slow grind -6.1 OWNER state trend down, slow grind +25 min (opposite trade open)
+
+2026-11-23 15:30 REJOINED: A level reversal sell 20.0 (best 20.0, exit take profit) closed 11-23 15:13 | B Bollinger bounce -12.0 (stop; A already closed) closed 11-23 15:50
+   after B: MFE 23.0 / MAE -0.9 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13077.4 breached: None
+   analyser at A close ('trend', 'down'), at B close ('emerging trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite []
+   A-direction setups in 4h: 9; by main gate: {'OPENED': 2, 'one trade per strategy': 4, 'analyser state': 1, "strategy's own trend-direction rule": 1, 'already sent (same setup)': 1}
+      EMA pullback: {'OPENED': 1, 'one trade per strategy': 2, 'already sent (same setup)': 1}
+      Bollinger bounce 5m: {'analyser state': 1, "strategy's own trend-direction rule": 1}
+      slow grind: {'OPENED': 1, 'one trade per strategy': 2}
+   re-entry 11-23 15:54 EMA pullback 6.7 OWNER state emerging trend down +4 min
+   re-entry 11-23 16:15 slow grind -6.1 OWNER state trend down, slow grind +25 min (opposite trade open)
+
+2026-11-23 16:10 NO RE-ENTRY: A EMA pullback sell 6.7 (best 6.7, exit take profit, OWNER) closed 11-23 18:36 | B Bollinger bounce -12.0 (stop; A still open) closed 11-23 16:15
+   after B: MFE 4.9 / MAE -21.4 in A's direction (4h); first +10 vs -12: down; +20 vs -12: down; A's original stop 13040.8 breached: None
+   analyser at A close ('trend', 'down'), at B close ('trend', 'down'); in window [('consolidation', 'none'), ('trend', 'down')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite []
+   A-direction setups in 4h: 6; by main gate: {'OPENED': 1, "strategy's own trend-direction rule": 1, 'one trade per strategy': 3, 'already sent (same setup)': 1}
+      slow grind: {'OPENED': 1, 'one trade per strategy': 2}
+      Bollinger bounce 5m: {"strategy's own trend-direction rule": 1}
+      EMA pullback: {'one trade per strategy': 1, 'already sent (same setup)': 1}
+
+2026-11-24 13:20 REJOINED: A slow grind buy 8.9 (best 14.5, exit take profit, OWNER) closed 11-24 14:30 | B Bollinger bounce -12.0 (stop; A still open) closed 11-24 14:36
+   after B: MFE 15.0 / MAE -10.5 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13076.5 breached: None
+   analyser at A close ('emerging trend', 'up'), at B close ('emerging trend', 'up'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('trend', 'up')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite ['STP-GBPUSD-20261124-1400-21']
+   A-direction setups in 4h: 18; by main gate: {'entry filter (RSI stretch etc.)': 4, 'analyser state': 9, 'OPENED': 1, 'one trade per strategy': 1, 'already sent (same setup)': 1, "strategy's own trend-direction rule": 2}
+      EMA pullback: {'entry filter (RSI stretch etc.)': 2, 'already sent (same setup)': 1}
+      level reversal: {'entry filter (RSI stretch etc.)': 2, 'OPENED': 1, 'one trade per strategy': 1}
+      Bollinger bounce 5m: {'analyser state': 7, "strategy's own trend-direction rule": 2}
+      slow grind: {'analyser state': 2}
+   re-entry 11-24 15:30 level reversal 1.4 state emerging trend up +54 min
+
+2026-11-24 13:32 REJOINED: A slow grind buy 8.9 (best 14.5, exit take profit, OWNER) closed 11-24 14:30 | B Bollinger bounce 5m -8.2 (level close; A still open) closed 11-24 14:10
+   after B: MFE 22.9 / MAE -8.4 in A's direction (4h); first +10 vs -12: up; +20 vs -12: up; A's original stop 13076.5 breached: None
+   analyser at A close ('emerging trend', 'up'), at B close ('emerging trend', 'down'); in window [('emerging trend', 'down'), ('emerging trend', 'up'), ('trend', 'up')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite ['STP-GBPUSD-20261124-1400-21']
+   A-direction setups in 4h: 21; by main gate: {"strategy's own trend-direction rule": 2, 'entry filter (RSI stretch etc.)': 5, 'analyser state': 11, 'OPENED': 1, 'one trade per strategy': 1, 'already sent (same setup)': 1}
+      EMA pullback: {"strategy's own trend-direction rule": 1, 'entry filter (RSI stretch etc.)': 2, 'already sent (same setup)': 1}
+      level reversal: {'entry filter (RSI stretch etc.)': 3, 'OPENED': 1, 'one trade per strategy': 1}
+      slow grind: {'analyser state': 3}
+      Bollinger bounce 5m: {'analyser state': 8, "strategy's own trend-direction rule": 1}
+   re-entry 11-24 15:30 level reversal 1.4 state emerging trend up +80 min
+
+2026-11-24 13:32 REJOINED: A slow grind buy 8.9 (best 14.5, exit take profit, OWNER) closed 11-24 14:30 | B level reversal -16.6 (stop; A still open) closed 11-24 14:35
+   after B: MFE 15.8 / MAE -9.7 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13076.5 breached: None
+   analyser at A close ('emerging trend', 'up'), at B close ('emerging trend', 'up'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('trend', 'up')]
+   STP at A close BEARISH/SELL; at B close BEARISH/SELL; live same-way [] opposite ['STP-GBPUSD-20261124-1400-21']
+   A-direction setups in 4h: 18; by main gate: {'entry filter (RSI stretch etc.)': 4, 'analyser state': 9, 'OPENED': 1, 'one trade per strategy': 1, 'already sent (same setup)': 1, "strategy's own trend-direction rule": 2}
+      EMA pullback: {'entry filter (RSI stretch etc.)': 2, 'already sent (same setup)': 1}
+      level reversal: {'entry filter (RSI stretch etc.)': 2, 'OPENED': 1, 'one trade per strategy': 1}
+      Bollinger bounce 5m: {'analyser state': 7, "strategy's own trend-direction rule": 2}
+      slow grind: {'analyser state': 2}
+   re-entry 11-24 15:30 level reversal 1.4 state emerging trend up +55 min
+
+2026-11-26 06:30 NO RE-ENTRY: A Bollinger bounce 5m buy 4.5 (best 13.4, exit ladder stop, STP) closed 11-26 09:20 | B Bollinger bounce 5m -7.3 (level close, STP; A still open) closed 11-26 07:20
+   after B: MFE 10.3 / MAE -11.3 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13091.9 breached: None
+   analyser at A close ('emerging trend', 'up'), at B close ('emerging trend', 'up'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up')]
+   STP at A close NEUTRAL/BUY; at B close NEUTRAL/BUY; live same-way ['STP-GBPUSD-20261126-0000-37'] opposite ['STP-GBPUSD-20261126-0400-38']
+   A-direction setups in 4h: 21; by main gate: {'one trade per strategy': 7, 'signal consumption (one trade per signal)': 5, 'STP: no opportunity this way': 2, 'analyser state': 7}
+      Bollinger bounce 5m: {'one trade per strategy': 7, 'STP: no opportunity this way': 2}
+      level reversal: {'signal consumption (one trade per signal)': 5}
+      slow grind: {'analyser state': 2}
+      EMA pullback: {'analyser state': 5}
+
+2026-11-26 11:45 NO RE-ENTRY: A Bollinger bounce 5m buy 14.0 (best 20.7, exit level close, STP) closed 11-26 14:25 | B breakout -6.0 (stop; A still open) closed 11-26 12:08
+   after B: MFE 17.8 / MAE -7.1 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13090.2 breached: None
+   analyser at A close ('trend', 'up'), at B close ('trend', 'down'); in window [('consolidation', 'none'), ('emerging trend', 'up'), ('ranging', 'none'), ('trend', 'down'), ('trend', 'up')]
+   STP at A close NEUTRAL/BUY; at B close NEUTRAL/BUY; live same-way ['STP-GBPUSD-20261126-0000-37', 'STP-GBPUSD-20261126-1000-39', 'STP-GBPUSD-20261126-1100-41', 'STP-GBPUSD-20261126-1200-43'] opposite ['STP-GBPUSD-20261126-0400-38', 'STP-GBPUSD-20261126-1200-42']
+   A-direction setups in 4h: 24; by main gate: {'one trade per strategy': 7, 'signal consumption (one trade per signal)': 12, 'STP: no opportunity this way': 3, 'analyser state': 2}
+      Bollinger bounce 5m: {'one trade per strategy': 7, 'STP: no opportunity this way': 3, 'signal consumption (one trade per signal)': 4}
+      level reversal: {'signal consumption (one trade per signal)': 8}
+      EMA pullback: {'analyser state': 2}
+
+2026-11-26 11:55 NO RE-ENTRY: A Bollinger bounce 5m buy 14.0 (best 20.7, exit level close, STP) closed 11-26 14:25 | B slow grind -15.0 (stop; A still open) closed 11-26 13:38
+   after B: MFE 11.2 / MAE -12.0 in A's direction (4h); first +10 vs -12: up; +20 vs -12: down; A's original stop 13090.2 breached: None
+   analyser at A close ('trend', 'up'), at B close ('emerging trend', 'up'); in window [('consolidation', 'none'), ('emerging trend', 'up'), ('ranging', 'none'), ('trend', 'up')]
+   STP at A close NEUTRAL/BUY; at B close NEUTRAL/BUY; live same-way ['STP-GBPUSD-20261126-0000-37', 'STP-GBPUSD-20261126-1000-39', 'STP-GBPUSD-20261126-1100-41', 'STP-GBPUSD-20261126-1200-43'] opposite []
+   A-direction setups in 4h: 15; by main gate: {'one trade per strategy': 2, 'signal consumption (one trade per signal)': 8, 'STP: no opportunity this way': 3, 'analyser state': 2}
+      Bollinger bounce 5m: {'one trade per strategy': 2, 'STP: no opportunity this way': 3, 'signal consumption (one trade per signal)': 4}
+      level reversal: {'signal consumption (one trade per signal)': 4}
+      EMA pullback: {'analyser state': 2}
+
+2026-11-26 12:51 NO RE-ENTRY: A Bollinger bounce 5m buy 14.0 (best 20.7, exit level close, STP) closed 11-26 14:25 | B Bollinger bounce 5m -6.4 (level close, STP; A still open) closed 11-26 13:40
+   after B: MFE 12.3 / MAE -10.9 in A's direction (4h); first +10 vs -12: up; +20 vs -12: neither; A's original stop 13090.2 breached: None
+   analyser at A close ('trend', 'up'), at B close ('emerging trend', 'up'); in window [('consolidation', 'none'), ('emerging trend', 'up'), ('ranging', 'none'), ('trend', 'up')]
+   STP at A close NEUTRAL/BUY; at B close NEUTRAL/BUY; live same-way ['STP-GBPUSD-20261126-0000-37', 'STP-GBPUSD-20261126-1000-39', 'STP-GBPUSD-20261126-1100-41', 'STP-GBPUSD-20261126-1200-43'] opposite []
+   A-direction setups in 4h: 15; by main gate: {'one trade per strategy': 2, 'signal consumption (one trade per signal)': 8, 'STP: no opportunity this way': 3, 'analyser state': 2}
+      Bollinger bounce 5m: {'one trade per strategy': 2, 'STP: no opportunity this way': 3, 'signal consumption (one trade per signal)': 4}
+      level reversal: {'signal consumption (one trade per signal)': 4}
+      EMA pullback: {'analyser state': 2}
+
+2026-12-01 16:41 NO RE-ENTRY: A EMA pullback sell 1.8 (best 10.4, exit time close) closed 12-01 20:30 | B Bollinger bounce 5m -1.7 (level close, STP; A still open) closed 12-01 17:15
+   after B: MFE 8.3 / MAE -2.7 in A's direction (4h); first +10 vs -12: neither; +20 vs -12: neither; A's original stop 13033.8 breached: None
+   analyser at A close ('emerging trend', 'up'), at B close ('consolidation', 'none'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('ranging', 'none')]
+   STP at A close NEUTRAL/BUY; at B close NEUTRAL/BUY; live same-way [] opposite ['STP-GBPUSD-20261201-1600-83']
+   A-direction setups in 4h: 22; by main gate: {'analyser state': 15, 'STP: no opportunity this way': 6, 'no refusal recorded': 1}
+      EMA pullback: {'analyser state': 12}
+      Bollinger bounce 5m: {'STP: no opportunity this way': 6, 'no refusal recorded': 1}
+      slow grind: {'analyser state': 1}
+      range trade: {'analyser state': 2}
+
+2026-12-03 10:45 NO RE-ENTRY: A session sweep buy 11.9 (best 20.0, exit trail stop) closed 12-03 10:45 | B Bollinger bounce 5m -12.0 (stop, STP; A still open) closed 12-03 11:07
+   after B: MFE 1.0 / MAE -29.2 in A's direction (4h); first +10 vs -12: down; +20 vs -12: down; A's original stop 12950.0 breached: None
+   analyser at A close ('emerging trend', 'down'), at B close ('consolidation', 'none'); in window [('consolidation', 'none'), ('emerging trend', 'down'), ('emerging trend', 'up'), ('trend', 'up')]
+   STP at A close BEARISH/BUY; at B close BEARISH/BUY; live same-way [] opposite ['STP-GBPUSD-20261203-1000-95']
+   A-direction setups in 4h: 11; by main gate: {'STP: no opportunity this way': 6, 'analyser state': 5}
+      Bollinger bounce 5m: {'STP: no opportunity this way': 5, 'analyser state': 2}
+      level reversal: {'STP: no opportunity this way': 1}
+      slow grind: {'analyser state': 1}
+      range trade: {'analyser state': 2}
+
+== NO-RE-ENTRY episodes: 10 episodes, 95 A-direction setups; setups refused at least once by:
+     49 already sent (same setup)
+     35 analyser state
+     31 signal consumption (one trade per signal)
+     21 one trade per strategy
+     17 STP: no opportunity this way
+      1 strategy's own trend-direction rule
+      1 other: STP not current: its tracker last ran # minutes ago (more th
+   main gate by strategy:
+     17 EMA pullback: analyser state
+     16 Bollinger bounce 5m: STP: no opportunity this way
+     14 Bollinger bounce 5m: one trade per strategy
+     13 level reversal: signal consumption (one trade per signal)
+      9 slow grind: analyser state
+      7 range trade: analyser state
+      4 level reversal: one trade per strategy
+      4 Bollinger bounce 5m: signal consumption (one trade per signal)
+      2 slow grind: one trade per strategy
+      2 Bollinger bounce 5m: analyser state
+      1 session sweep: already sent (same setup)
+      1 slow grind: OPENED
+      1 Bollinger bounce 5m: strategy's own trend-direction rule
+      1 EMA pullback: one trade per strategy
+      1 EMA pullback: already sent (same setup)
+      1 Bollinger bounce 5m: none recorded
+      1 level reversal: STP: no opportunity this way
+
+== REJOINED episodes: 12 episodes, 102 A-direction setups; setups refused at least once by:
+     42 analyser state
+     32 already sent (same setup)
+     24 strategy's own trend-direction rule
+     17 one trade per strategy
+      5 entry filter (RSI stretch etc.)
+   main gate by strategy:
+     18 Bollinger bounce 5m: analyser state
+     13 slow grind: analyser state
+     12 level reversal: one trade per strategy
+     12 Bollinger bounce 5m: strategy's own trend-direction rule
+      9 Bollinger bounce: strategy's own trend-direction rule
+      8 Bollinger bounce: analyser state
+      4 EMA pullback: OPENED
+      3 level reversal: OPENED
+      3 EMA pullback: strategy's own trend-direction rule
+      3 slow grind: one trade per strategy
+      3 level reversal: entry filter (RSI stretch etc.)
+      2 range trade: analyser state
+      2 slow grind: OPENED
+      2 EMA pullback: one trade per strategy
+      2 EMA pullback: already sent (same setup)
+      2 EMA pullback: entry filter (RSI stretch etc.)
+      1 EMA pullback: analyser state
+      1 breakout: OPENED
+      1 breakout: already sent (same setup)
+      1 slow grind: already sent (same setup)
+
+== Structure (Q4)
+ no re-entry: A's original stop breached within the window 3/10; STP direction agreed with A at B's close 2/10; first +10 before -12 after B's close 5/10; +20 before -12 0/10
+ rejoined: A's original stop breached within the window 0/12; STP direction agreed with A at B's close 7/12; first +10 before -12 after B's close 11/12; +20 before -12 8/12
+
+== Option A (Q6)
+ B opened while A was still open (Option A refuses B): 16/22, B pips -163.1
+ B opened after A closed (Option A does not apply): 6, B pips -70.5
+ distinct re-entry trades 10; opened while an opposite trade was open (Option A would refuse): [('11-19 19:51', 'EMA pullback', -7.9), ('11-23 14:39', 'EMA pullback', 30.0), ('11-23 16:15', 'slow grind', -6.1)]
+ bot-closed re-entries 7 net 136.4 winners 6

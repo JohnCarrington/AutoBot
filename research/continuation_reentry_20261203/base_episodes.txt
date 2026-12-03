@@ -1,0 +1,379 @@
+
+== Profitable exits (best >= 10) by trail/lock/ladder/level close: 27
+ 2026-11-10 08:45 Bollinger bounce       sell pips   22.8 best  30.3 exit level close  at None  beyond best 4h   44.7 beyond exit   52.2 first: continued 13:10
+ 2026-11-10 13:56 slow grind             sell pips   17.1 best  18.0 exit profit lock  at None  beyond best 4h   62.3 beyond exit   62.9 first: continued 15:25
+ 2026-11-11 08:13 slow grind             sell pips   10.3 best  17.0 exit profit lock  at PDL 13312.2  beyond best 4h   44.1 beyond exit   50.7 first: continued 13:15
+      opp 2026-11-11 08:36 Bollinger bounce -12.0  (while open)
+      opp 2026-11-11 09:50 Bollinger bounce 0.45  (while open)
+      opp 2026-11-11 11:13 range trade -9.1  (while open)
+ 2026-11-17 10:05 Bollinger bounce       sell pips   -3.3 best  15.6 exit trail stop   at PDL 13175.2  beyond best 4h  -13.8 beyond exit    4.9 first: reversed 15:45
+      opp 2026-11-17 14:00 session sweep 5.1  (while open)
+ 2026-11-17 14:00 session sweep          buy  pips    5.1 best  12.2 exit trail stop   at round 13200.0  beyond best 4h   28.3 beyond exit   34.0 first: continued 15:40
+ 2026-11-18 07:30 Asian range breakout   sell pips   21.7 best  30.7 exit trail stop   at round 13150.0  beyond best 4h   -0.6 beyond exit    8.8 first: reversed 10:30
+      opp 2026-11-18 09:30 Bollinger bounce 7.2 
+ 2026-11-18 09:30 Bollinger bounce       buy  pips    7.2 best  12.5 exit trail stop   at S1 13172.3  beyond best 4h   -0.4 beyond exit    3.3 first: reversed 11:55
+ 2026-11-19 12:10 session sweep          sell pips   28.9 best  42.2 exit trail stop   at None  beyond best 4h   16.5 beyond exit   29.8 first: continued 17:05
+      opp 2026-11-19 15:40 Bollinger bounce -12.0  (while open)
+ 2026-11-20 07:30 session sweep          sell pips    7.5 best  13.6 exit trail stop   at round 13100.0  beyond best 4h    6.9 beyond exit   13.0 first: continued 11:55
+ 2026-11-20 13:30 Bollinger bounce       sell pips    2.9 best  13.0 exit trail stop   at P 13111.6  beyond best 4h   11.4 beyond exit   22.0 first: continued 15:55
+ 2026-11-20 13:32 Bollinger bounce 5m    sell pips    0.0 best  11.0 exit level close  at P 13111.6  beyond best 4h   14.3 beyond exit   24.5 first: continued 15:05
+ 2026-11-20 13:35 session sweep          sell pips    0.9 best  12.1 exit trail stop   at round 13100.0  beyond best 4h   16.2 beyond exit   27.3 first: continued 16:00
+ 2026-11-23 09:05 Bollinger bounce       sell pips   14.8 best  22.8 exit trail stop   at round 13100.0  beyond best 4h   54.2 beyond exit   62.2 first: continued 11:20
+      opp 2026-11-23 10:42 Bollinger bounce 5m -7.3  (while open)
+ 2026-11-23 09:10 session sweep          sell pips   12.2 best  20.2 exit trail stop   at round 13100.0  beyond best 4h   54.1 beyond exit   62.2 first: continued 11:20
+      opp 2026-11-23 10:42 Bollinger bounce 5m -7.3  (while open)
+ 2026-11-24 08:55 slow grind             buy  pips   10.0 best  16.0 exit profit lock  at P 13062.1  beyond best 4h   37.5 beyond exit   41.9 first: continued 11:00
+ 2026-11-24 08:55 Asian range breakout   buy  pips    8.4 best  18.7 exit trail stop   at None  beyond best 4h   37.0 beyond exit   45.2 first: continued 11:20
+ 2026-11-25 07:40 Asian range breakout   sell pips    5.0 best  10.5 exit ladder stop  at None  beyond best 4h   14.9 beyond exit   20.8 first: continued 09:30
+ 2026-11-25 17:06 Bollinger bounce 5m    buy  pips    4.7 best  11.9 exit level close  at None  beyond best 4h   10.4 beyond exit   15.6 first: continued 18:15
+ 2026-11-25 15:05 session sweep          buy  pips   61.4 best  66.0 exit trail stop   at PDH 13123.9  beyond best 4h    0.1 beyond exit    3.3 first: reversed 21:55
+      opp 2026-11-25 20:05 Bollinger bounce 5m -4.4  STP
+ 2026-11-26 06:01 Bollinger bounce 5m    buy  pips    4.5 best  13.4 exit ladder stop  at None  beyond best 4h    1.7 beyond exit    8.9 first: neither 
+      opp 2026-11-26 06:30 Bollinger bounce 5m -7.3  STP (while open)
+ 2026-11-26 11:40 Bollinger bounce 5m    buy  pips   14.0 best  20.7 exit level close  at None  beyond best 4h   -6.5 beyond exit   -1.4 first: reversed 15:25
+      opp 2026-11-26 11:45 breakout -6.0  (while open)
+      opp 2026-11-26 11:55 slow grind -15.0  (while open)
+      opp 2026-11-26 12:51 Bollinger bounce 5m -6.4  STP (while open)
+      opp 2026-11-26 14:22 Bollinger bounce 5m 2.1  STP (while open)
+ 2026-11-26 14:22 Bollinger bounce 5m    sell pips    2.1 best  10.6 exit level close  at round 13100.0  beyond best 4h    4.5 beyond exit   12.9 first: neither 
+ 2026-12-02 07:35 Asian range breakout   buy  pips    7.4 best  13.6 exit trail stop   at P 13037.4  beyond best 4h   -0.6 beyond exit    3.1 first: reversed 13:55
+      opp 2026-12-02 09:02 Bollinger bounce 5m -5.2  STP (while open)
+      opp 2026-12-02 12:10 Bollinger bounce 5m 8.5  STP
+ 2026-12-02 12:10 Bollinger bounce 5m    sell pips    8.5 best  17.5 exit level close  at PDL 13007.4  beyond best 4h   10.5 beyond exit   19.4 first: continued 16:55
+ 2026-12-03 03:42 slow grind             sell pips   14.6 best  16.4 exit profit lock  at None  beyond best 4h    5.0 beyond exit    6.2 first: continued 09:10
+      opp 2026-12-03 09:25 session sweep 11.9 
+ 2026-12-03 08:14 Bollinger bounce 5m    sell pips    5.0 best  13.7 exit ladder stop  at round 12950.0  beyond best 4h   -4.9 beyond exit    3.2 first: reversed 10:00
+      opp 2026-12-03 09:25 session sweep 11.9 
+ 2026-12-03 09:25 session sweep          buy  pips   11.9 best  20.0 exit trail stop   at S2 12982.4  beyond best 4h    6.5 beyond exit   13.6 first: continued 11:05
+      opp 2026-12-03 10:45 Bollinger bounce 5m -12.0  STP (while open)
+Counter({'continued': 18, 'reversed': 7, 'neither': 2}) Counter({'continued': 11, 'reversed': 6, 'neither': 1})
+
+== TM level-rejection closes: 22
+ 2026-11-10 08:45 Bollinger bounce       sell pips   22.8 best  30.3 exit level close  at None  beyond best 4h   44.7 beyond exit   52.2 first: continued 13:10
+ 2026-11-11 06:55 Bollinger bounce       buy  pips    0.1 best   8.8 exit level close  at None  beyond best 4h   -6.6 beyond exit    0.3 first: reversed 08:20
+      opp 2026-11-11 08:13 slow grind 10.3 
+      opp 2026-11-11 07:32 EMA pullback 30.0 
+      opp 2026-11-11 08:16 EMA pullback 30.0 
+ 2026-11-11 09:50 Bollinger bounce       buy  pips   0.45 best   8.0 exit level close  at None  beyond best 4h   -8.0 beyond exit    0.1 first: reversed 13:15
+      opp 2026-11-11 10:51 EMA pullback 30.0 
+ 2026-11-11 11:13 range trade            buy  pips   -9.1 best  -0.5 exit level close  at PDL 13312.2  beyond best 4h   -0.6 beyond exit    6.3 first: reversed 13:35
+ 2026-11-11 15:10 Bollinger bounce       buy  pips    0.1 best   6.4 exit level close  at S1 13286.4  beyond best 4h   -4.4 beyond exit    0.0 first: neither 
+      opp 2026-11-11 17:37 slow grind -7.5 
+ 2026-11-13 18:06 Bollinger bounce       buy  pips   3.45 best   7.2 exit level close  at PDL 13219.9  beyond best 4h    4.1 beyond exit    9.3 first: neither 
+ 2026-11-20 07:25 Bollinger bounce 5m    sell pips   -1.7 best   2.0 exit level close  at P 13111.6  beyond best 4h   14.9 beyond exit   18.6 first: continued 08:00
+ 2026-11-20 13:32 Bollinger bounce 5m    sell pips    0.0 best  11.0 exit level close  at P 13111.6  beyond best 4h   14.3 beyond exit   24.5 first: continued 15:05
+ 2026-11-23 10:42 Bollinger bounce 5m    buy  pips   -7.3 best   2.2 exit level close  at R1 13113.3  beyond best 4h   -7.8 beyond exit    0.0 first: reversed 12:40
+      opp 2026-11-23 10:57 slow grind 20.0  (while open)
+ 2026-11-24 13:32 Bollinger bounce 5m    sell pips   -8.2 best   3.0 exit level close  at None  beyond best 4h   -1.7 beyond exit    8.4 first: reversed 14:45
+ 2026-11-25 17:06 Bollinger bounce 5m    buy  pips    4.7 best  11.9 exit level close  at None  beyond best 4h   10.4 beyond exit   15.6 first: continued 18:15
+ 2026-11-26 06:30 Bollinger bounce 5m    sell pips   -7.3 best   1.4 exit level close  at round 13100.0  beyond best 4h    3.2 beyond exit   11.3 first: neither 
+ 2026-11-26 12:51 Bollinger bounce 5m    sell pips   -6.4 best   4.7 exit level close  at round 13100.0  beyond best 4h    0.2 beyond exit   10.9 first: neither 
+ 2026-11-26 11:40 Bollinger bounce 5m    buy  pips   14.0 best  20.7 exit level close  at None  beyond best 4h   -6.5 beyond exit   -1.4 first: reversed 15:25
+      opp 2026-11-26 11:45 breakout -6.0  (while open)
+      opp 2026-11-26 11:55 slow grind -15.0  (while open)
+      opp 2026-11-26 12:51 Bollinger bounce 5m -6.4  STP (while open)
+      opp 2026-11-26 14:22 Bollinger bounce 5m 2.1  STP (while open)
+ 2026-11-26 14:22 Bollinger bounce 5m    sell pips    2.1 best  10.6 exit level close  at round 13100.0  beyond best 4h    4.5 beyond exit   12.9 first: neither 
+ 2026-11-27 06:55 Bollinger bounce 5m    buy  pips   -2.0 best   3.6 exit level close  at PDH 13122.9  beyond best 4h    6.7 beyond exit   10.7 first: continued 11:05
+ 2026-12-01 16:41 Bollinger bounce 5m    buy  pips   -1.7 best   2.2 exit level close  at None  beyond best 4h    0.4 beyond exit    2.7 first: neither 
+ 2026-12-02 06:22 Bollinger bounce 5m    buy  pips    3.8 best   7.5 exit level close  at None  beyond best 4h   11.5 beyond exit   13.8 first: continued 11:20
+ 2026-12-02 09:02 Bollinger bounce 5m    sell pips   -5.2 best   3.2 exit level close  at None  beyond best 4h    4.2 beyond exit   12.3 first: neither 
+      opp 2026-12-02 10:25 range trade -3.1  (while open)
+ 2026-12-02 10:25 range trade            buy  pips   -3.1 best   1.9 exit level close  at None  beyond best 4h   16.4 beyond exit   19.3 first: continued 11:15
+ 2026-12-02 12:10 Bollinger bounce 5m    sell pips    8.5 best  17.5 exit level close  at PDL 13007.4  beyond best 4h   10.5 beyond exit   19.4 first: continued 16:55
+ 2026-12-03 16:15 Bollinger bounce 5m    sell pips   -0.3 best   9.4 exit level close  at S3 12964.5  beyond best 4h    1.9 beyond exit   11.1 first: neither 
+Counter({'continued': 8, 'neither': 8, 'reversed': 6})
+
+Q1 summary: mechanical exits after best>=10: 27; turn point within 5 pips of a level: 18; of those price later went >=10 beyond the trade's best within 4h: 9
+ all mechanical exits that resumed >=10 beyond best: 15 of 27
+== Sensitivity: profitable (best>=10) bot exits by trail/lock/ladder/level close
+  within 1h, continue = 5 beyond best, reverse = 15 beyond exit: {'neither': 14, 'continued': 10, 'reversed': 3}  (n=27)
+  within 2h, continue = 5 beyond best, reverse = 15 beyond exit: {'neither': 6, 'continued': 15, 'reversed': 6}  (n=27)
+  within 4h, continue = 5 beyond best, reverse = 15 beyond exit: {'continued': 18, 'reversed': 7, 'neither': 2}  (n=27)
+  within 4h, continue = 10 beyond best, reverse = 10 beyond exit: {'continued': 14, 'reversed': 12, 'neither': 1}  (n=27)
+  within 4h, continue = 10 beyond best, reverse = 20 beyond exit: {'continued': 15, 'reversed': 7, 'neither': 5}  (n=27)
+  within 2h, continue = 10 beyond best, reverse = 10 beyond exit: {'neither': 5, 'continued': 12, 'reversed': 10}  (n=27)
+  exits counted: Counter({'trail stop': 14, 'level close': 6, 'profit lock': 4, 'ladder stop': 3})
+  pips banked by these exits: 305.6  best pips reached: 520.2
+
+== Opposite entries (B against A open or closed within 60 min before B)
+ 2026-11-09 09:00 Bollinger bounce     sell   -6.0     state=trend up, slow grind   vs A level reversal buy  -11.2 OWNER-closed A open near A best | A-dir move after B closed (4h) 12.0 | re-entries in A dir: [('slow grind', -12.7)]
+ 2026-11-09 15:45 slow grind           sell  -15.0     state=trend down, slow grind vs A range trade buy   -6.0 A closed near A best | A-dir move after B closed (4h) 25.3 | re-entries in A dir: [('slow grind', -2.5)]
+ 2026-11-10 07:55 Bollinger bounce     sell   -6.0     state=trend up, slow grind   vs A EMA pullback buy  -12.0 A open near A best | A-dir move after B closed (4h) 3.0 | re-entries in A dir: []
+ 2026-11-10 08:20 Bollinger bounce     sell   -6.0     state=trend up, slow grind   vs A EMA pullback buy  -12.0 A open near A best | A-dir move after B closed (4h) 3.7 | re-entries in A dir: []
+ 2026-11-10 09:10 breakout             sell   -6.0     state=emerging trend down    vs A EMA pullback buy  -12.0 A closed | A-dir move after B closed (4h) 0.9 | re-entries in A dir: []
+ 2026-11-10 08:45 Bollinger bounce     sell   22.8     state=trend up, slow grind   vs A EMA pullback buy  -12.0 A open near A best | A-dir move after B closed (4h) 1.5 | re-entries in A dir: []
+ 2026-11-11 08:36 Bollinger bounce     buy   -12.0     state=trend down, slow grind vs A EMA pullback sell   30.0 A open | A-dir move after B closed (4h) 18.1 | re-entries in A dir: [('EMA pullback', 30.0), ('breakout', 50.0)]
+ 2026-11-11 09:50 Bollinger bounce     buy    0.45     state=trend down, slow grind vs A EMA pullback sell   30.0 A open | A-dir move after B closed (4h) 52.1 | re-entries in A dir: [('EMA pullback', 30.0), ('level reversal', 20.0), ('slow grind', -15.0), ('breakout', 50.0)]
+ 2026-11-11 08:13 slow grind           sell   10.3     state=trend down, slow grind vs A Bollinger bounce buy    0.1 A closed | A-dir move after B closed (4h) -0.7 | re-entries in A dir: [('Bollinger bounce', 0.1)]
+ 2026-11-11 11:13 range trade          buy    -9.1     state=ranging none           vs A EMA pullback sell   30.0 A open | A-dir move after B closed (4h) 43.7 | re-entries in A dir: [('level reversal', 20.0), ('slow grind', -15.0), ('breakout', 50.0)]
+ 2026-11-11 07:32 EMA pullback         sell   30.0     state=trend down, slow grind vs A Bollinger bounce buy    0.1 A closed | A-dir move after B closed (4h) 0.0 | re-entries in A dir: [('Bollinger bounce', 0.1)]
+ 2026-11-11 08:16 EMA pullback         sell   30.0     state=trend down, slow grind vs A Bollinger bounce buy    0.1 A closed | A-dir move after B closed (4h) -3.9 | re-entries in A dir: [('Bollinger bounce', 0.1)]
+ 2026-11-11 10:51 EMA pullback         sell   30.0     state=trend down, slow grind vs A Bollinger bounce buy   0.45 A closed | A-dir move after B closed (4h) -1.3 | re-entries in A dir: [('Bollinger bounce', 0.1)]
+ 2026-11-11 15:10 Bollinger bounce     buy     0.1     state=possible reversal up   vs A slow grind sell  -15.0 A open near A best | A-dir move after B closed (4h) 10.5 | re-entries in A dir: [('slow grind', -7.5), ('EMA pullback', -12.0)]
+ 2026-11-11 17:37 slow grind           sell   -7.5     state=trend down, slow grind vs A Bollinger bounce buy    0.1 A closed | A-dir move after B closed (4h) 2.6 | re-entries in A dir: []
+ 2026-11-12 08:33 slow grind           buy   -15.0     state=trend up, slow grind   vs A slow grind sell  -15.0 A closed | A-dir move after B closed (4h) 40.0 | re-entries in A dir: []
+ 2026-11-12 11:30 breakout             sell   21.1     state=emerging trend down    vs A breakout buy  -12.0 A closed | A-dir move after B closed (4h) 0.4 | re-entries in A dir: []
+ 2026-11-13 10:28 breakout             sell  -12.0     state=emerging trend down    vs A range trade buy  -12.0 A open near A best | A-dir move after B closed (4h) 13.8 | re-entries in A dir: []
+ 2026-11-13 10:28 EMA pullback         sell  -12.0     state=emerging trend down    vs A range trade buy  -12.0 A open near A best | A-dir move after B closed (4h) 13.8 | re-entries in A dir: []
+ 2026-11-16 10:25 Bollinger bounce     buy   -12.0     state=emerging trend down    vs A level reversal sell  -17.8 A open | A-dir move after B closed (4h) 4.2 | re-entries in A dir: [('level reversal', 8.3), ('EMA pullback', -12.0)]
+ 2026-11-16 10:50 EMA pullback         sell  -12.0     state=emerging trend down    vs A Bollinger bounce buy  -12.0 A open | A-dir move after B closed (4h) 6.1 | re-entries in A dir: []
+ 2026-11-16 09:50 level reversal       sell  -17.8     state=emerging trend down    vs A level reversal buy  -16.4 A closed | A-dir move after B closed (4h) 0.9 | re-entries in A dir: []
+ 2026-11-17 14:00 session sweep        buy     5.1     state=emerging trend up      vs A level reversal sell  -20.8 A open | A-dir move after B closed (4h) 5.6 | re-entries in A dir: [('Bollinger bounce', -12.0), ('Bollinger bounce', 10.2)]
+ 2026-11-17 16:35 Bollinger bounce     sell  -12.0     state=trend up, strong push  vs A level reversal buy   -9.2 A open | A-dir move after B closed (4h) 0.8 | re-entries in A dir: []
+ 2026-11-17 17:16 EMA pullback         buy   -12.0     state=trend up, slow grind   vs A Bollinger bounce sell  -12.0 A open near A best | A-dir move after B closed (4h) 14.6 | re-entries in A dir: []
+ 2026-11-17 16:22 level reversal       buy    -9.2     state=trend up, slow grind   vs A level reversal sell  -20.8 A closed | A-dir move after B closed (4h) 12.6 | re-entries in A dir: []
+ 2026-11-17 16:46 slow grind           buy   -10.4     state=trend up, strong push  vs A Bollinger bounce sell  -12.0 A open near A best | A-dir move after B closed (4h) 12.6 | re-entries in A dir: []
+ 2026-11-17 17:45 Bollinger bounce     sell   10.2     state=trend up, slow grind   vs A EMA pullback buy  -12.0 A open near A best | A-dir move after B closed (4h) 4.4 | re-entries in A dir: []
+ 2026-11-18 09:30 Bollinger bounce     buy     7.2     state=trend down, slow grind vs A Asian range breakout sell   21.7 A closed | A-dir move after B closed (4h) 20.6 | re-entries in A dir: [('EMA pullback', -12.6)]
+ 2026-11-19 12:10 session sweep        sell   28.9     state=emerging trend down    vs A slow grind buy  -15.0 A closed | A-dir move after B closed (4h) 2.1 | re-entries in A dir: [('Bollinger bounce', 0.4), ('level reversal', -3.5)]
+ 2026-11-19 15:40 Bollinger bounce     buy   -12.0     state=possible reversal up   vs A session sweep sell   28.9 A open near A best | A-dir move after B closed (4h) 14.6 | re-entries in A dir: [('EMA pullback', -7.9)]
+ 2026-11-20 07:25 Bollinger bounce 5m  sell   -1.7     state=possible reversal down vs A Asian range breakout buy  -12.0 A open near A best | A-dir move after B closed (4h) 2.5 | re-entries in A dir: []
+ 2026-11-20 07:30 session sweep        sell    7.5     state=emerging trend down    vs A Asian range breakout buy  -12.0 A open near A best | A-dir move after B closed (4h) 22.6 | re-entries in A dir: [('level reversal', -26.1)]
+ 2026-11-20 13:30 Bollinger bounce     sell    2.9     state=trend up, slow grind   vs A slow grind buy  -15.0 A open near A best | A-dir move after B closed (4h) 1.6 | re-entries in A dir: []
+ 2026-11-20 13:32 Bollinger bounce 5m  sell    0.0     state=trend up, slow grind   vs A slow grind buy  -15.0 A open near A best | A-dir move after B closed (4h) 0.7 | re-entries in A dir: []
+ 2026-11-20 13:35 session sweep        sell    0.9     state=trend up, slow grind   vs A slow grind buy  -15.0 A open near A best | A-dir move after B closed (4h) 3.6 | re-entries in A dir: []
+ 2026-11-20 14:45 Bollinger bounce 5m  sell  -12.0     state=trend up, slow grind   vs A level reversal buy  -26.1 OWNER-closed A open | A-dir move after B closed (4h) -1.9 | re-entries in A dir: []
+ 2026-11-23 09:05 Bollinger bounce     sell   14.8     state=consolidation none     vs A Asian range breakout buy  -12.0 A open near A best | A-dir move after B closed (4h) 2.2 | re-entries in A dir: [('Bollinger bounce 5m', -12.0), ('session sweep', -13.5), ('Bollinger bounce 5m', -12.0), ('New York open reversal', -12.0), ('level reversal', -21.4)]
+ 2026-11-23 09:10 session sweep        sell   12.2     state=consolidation none     vs A Asian range breakout buy  -12.0 A open near A best | A-dir move after B closed (4h) 2.2 | re-entries in A dir: [('Bollinger bounce 5m', -12.0), ('session sweep', -13.5), ('Bollinger bounce 5m', -12.0), ('New York open reversal', -12.0), ('level reversal', -21.4)]
+ 2026-11-23 10:42 Bollinger bounce 5m  buy    -7.3     state=trend down, slow grind vs A level reversal sell   20.0 A open | A-dir move after B closed (4h) 69.3 | re-entries in A dir: [('level reversal', 20.0), ('EMA pullback', 30.0)]
+ 2026-11-23 12:26 Bollinger bounce 5m  buy   -12.0     state=trend down, slow grind vs A slow grind sell   20.0 A open | A-dir move after B closed (4h) 74.4 | re-entries in A dir: [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 12:30 session sweep        buy   -13.5     state=trend down, slow grind vs A slow grind sell   20.0 A open | A-dir move after B closed (4h) 74.5 | re-entries in A dir: [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 10:21 level reversal       sell   20.0     state=trend down, slow grind vs A Asian range breakout buy  -12.0 A closed | A-dir move after B closed (4h) -1.8 | re-entries in A dir: [('Bollinger bounce 5m', -12.0), ('New York open reversal', -12.0), ('level reversal', -21.4), ('Bollinger bounce 5m', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0)]
+ 2026-11-23 10:57 slow grind           sell   20.0     state=trend down, slow grind vs A Bollinger bounce 5m buy   -7.3 A open near A best | A-dir move after B closed (4h) -1.7 | re-entries in A dir: [('Bollinger bounce 5m', -12.0), ('New York open reversal', -12.0), ('level reversal', -21.4), ('Bollinger bounce 5m', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0)]
+ 2026-11-23 13:00 Bollinger bounce 5m  buy   -12.0     state=possible reversal up   vs A slow grind sell   20.0 A closed near A best | A-dir move after B closed (4h) 61.0 | re-entries in A dir: [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 14:50 level reversal       sell   20.0     state=emerging trend down    vs A level reversal buy  -21.4 A closed | A-dir move after B closed (4h) 16.6 | re-entries in A dir: [('Bollinger bounce 5m', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce 5m', -12.0), ('Bollinger bounce', 5.9), ('Bollinger bounce 5m', 4.1)]
+ 2026-11-23 14:39 EMA pullback         sell   30.0     state=emerging trend down    vs A level reversal buy  -21.4 A open | A-dir move after B closed (4h) 19.5 | re-entries in A dir: [('Bollinger bounce 5m', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce', -12.0), ('Bollinger bounce 5m', -12.0), ('Bollinger bounce', 5.9), ('Bollinger bounce 5m', 4.1)]
+ 2026-11-23 15:30 Bollinger bounce 5m  buy   -12.0     state=possible reversal up   vs A level reversal sell   20.0 A closed near A best | A-dir move after B closed (4h) 23.2 | re-entries in A dir: [('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 15:30 Bollinger bounce     buy   -12.0     state=possible reversal up   vs A level reversal sell   20.0 A closed near A best | A-dir move after B closed (4h) 23.0 | re-entries in A dir: [('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 16:10 Bollinger bounce     buy   -12.0     state=trend down, slow grind vs A EMA pullback sell    6.7 OWNER-closed A open near A best | A-dir move after B closed (4h) 4.9 | re-entries in A dir: []
+ 2026-11-23 16:35 Bollinger bounce     buy   -12.0     state=trend down, slow grind vs A slow grind sell   -6.1 OWNER-closed A open near A best | A-dir move after B closed (4h) 1.2 | re-entries in A dir: []
+ 2026-11-23 17:00 Bollinger bounce 5m  buy   -12.0     state=trend down, slow grind vs A slow grind sell   -6.1 OWNER-closed A open near A best | A-dir move after B closed (4h) 0.7 | re-entries in A dir: []
+ 2026-11-24 13:32 Bollinger bounce 5m  sell   -8.2     state=possible reversal down vs A slow grind buy    8.9 OWNER-closed A open | A-dir move after B closed (4h) 22.9 | re-entries in A dir: [('level reversal', 1.4)]
+ 2026-11-24 13:32 level reversal       sell  -16.6     state=possible reversal down vs A slow grind buy    8.9 OWNER-closed A open | A-dir move after B closed (4h) 15.8 | re-entries in A dir: [('level reversal', 1.4)]
+ 2026-11-24 13:20 Bollinger bounce     sell  -12.0     state=possible reversal down vs A slow grind buy    8.9 OWNER-closed A open near A best | A-dir move after B closed (4h) 15.0 | re-entries in A dir: [('level reversal', 1.4)]
+ 2026-11-24 15:30 level reversal       buy     1.4     state=emerging trend up      vs A level reversal sell  -16.6 A closed | A-dir move after B closed (4h) 12.8 | re-entries in A dir: []
+ 2026-11-25 15:05 session sweep        buy    61.4     state=emerging trend up      vs A breakout sell   -6.0 A closed near A best | A-dir move after B closed (4h) 21.3 | re-entries in A dir: [('Bollinger bounce 5m', -4.4)]
+ 2026-11-25 20:05 Bollinger bounce 5m  sell   -4.4 STP state=trend up, slow grind   vs A EMA pullback buy   -5.7 A open near A best | A-dir move after B closed (4h) -2.1 | re-entries in A dir: []
+ 2026-11-26 06:30 Bollinger bounce 5m  sell   -7.3 STP state=consolidation none     vs A Bollinger bounce 5m buy    4.5 A open | A-dir move after B closed (4h) 10.3 | re-entries in A dir: []
+ 2026-11-26 11:45 breakout             sell   -6.0     state=trend down, slow grind vs A Bollinger bounce 5m buy   14.0 A open | A-dir move after B closed (4h) 17.8 | re-entries in A dir: []
+ 2026-11-26 11:55 slow grind           sell  -15.0     state=trend down, slow grind vs A Bollinger bounce 5m buy   14.0 A open | A-dir move after B closed (4h) 11.2 | re-entries in A dir: []
+ 2026-11-26 12:51 Bollinger bounce 5m  sell   -6.4 STP state=consolidation none     vs A Bollinger bounce 5m buy   14.0 A open | A-dir move after B closed (4h) 12.3 | re-entries in A dir: []
+ 2026-11-26 14:22 Bollinger bounce 5m  sell    2.1 STP state=trend up, slow grind   vs A Bollinger bounce 5m buy   14.0 A open near A best | A-dir move after B closed (4h) 1.7 | re-entries in A dir: []
+ 2026-12-01 16:41 Bollinger bounce 5m  buy    -1.7 STP state=trend down, slow grind vs A EMA pullback sell    1.8 A open near A best | A-dir move after B closed (4h) 8.3 | re-entries in A dir: []
+ 2026-12-02 09:02 Bollinger bounce 5m  sell   -5.2 STP state=consolidation none     vs A breakout buy   -6.0 A closed near A best | A-dir move after B closed (4h) 14.0 | re-entries in A dir: []
+ 2026-12-02 10:25 range trade          buy    -3.1     state=ranging none           vs A Bollinger bounce 5m sell   -5.2 A open near A best | A-dir move after B closed (4h) 7.0 | re-entries in A dir: [('Bollinger bounce 5m', 8.5)]
+ 2026-12-02 12:10 Bollinger bounce 5m  sell    8.5 STP state=trend up, slow grind   vs A Asian range breakout buy    7.4 A closed near A best | A-dir move after B closed (4h) 10.8 | re-entries in A dir: [('session sweep', -4.3)]
+ 2026-12-03 09:25 session sweep        buy    11.9     state=trend down, slow grind vs A Bollinger bounce 5m sell    5.0 A closed | A-dir move after B closed (4h) 16.6 | re-entries in A dir: []
+ 2026-12-03 10:45 Bollinger bounce 5m  sell  -12.0 STP state=consolidation none     vs A session sweep buy   11.9 A open near A best | A-dir move after B closed (4h) 1.0 | re-entries in A dir: []
+ n=69 winners 26 net -10.7; STP-authorised 8 net -26.4
+ against a profitable A (A won or A best>=10): n=32 winners 10 net -98.0
+
+== Today's shape: B opposite a profitable A (A won or best>=10), B LOST; what price did next in A's direction; did the bot re-enter
+ 2026-11-11 08:36 B Bollinger bounce buy -12.0 | A EMA pullback 30.0 (best 30.0) | A turned at None | A-dir move after B stop 4h 18.1 | re-entry [('EMA pullback', 30.0), ('breakout', 50.0)]
+ 2026-11-11 11:13 B range trade buy -9.1 | A EMA pullback 30.0 (best 30.0) | A turned at S1 | A-dir move after B stop 4h 43.7 | re-entry [('level reversal', 20.0), ('slow grind', -15.0), ('breakout', 50.0)]
+ 2026-11-11 17:37 B slow grind sell -7.5 | A Bollinger bounce 0.1 (best 6.4) | A turned at S1 | A-dir move after B stop 4h 2.6 | re-entry []
+ 2026-11-16 09:50 B level reversal sell -17.8 | A level reversal -16.4 (best 14.1) | A turned at None | A-dir move after B stop 4h 0.9 | re-entry []
+ 2026-11-17 16:22 B level reversal buy -9.2 | A level reversal -20.8 (best 15.2) | A turned at PDL | A-dir move after B stop 4h 12.6 | re-entry []
+ 2026-11-19 15:40 B Bollinger bounce buy -12.0 | A session sweep 28.9 (best 42.2) | A turned at None | A-dir move after B stop 4h 14.6 | re-entry [('EMA pullback', -7.9)]
+ 2026-11-23 10:42 B Bollinger bounce 5m buy -7.3 | A level reversal 20.0 (best 20.0) | A turned at None | A-dir move after B stop 4h 69.3 | re-entry [('level reversal', 20.0), ('EMA pullback', 30.0)]
+ 2026-11-23 12:26 B Bollinger bounce 5m buy -12.0 | A slow grind 20.0 (best 20.0) | A turned at None | A-dir move after B stop 4h 74.4 | re-entry [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 12:30 B session sweep buy -13.5 | A slow grind 20.0 (best 20.0) | A turned at None | A-dir move after B stop 4h 74.5 | re-entry [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 13:00 B Bollinger bounce 5m buy -12.0 | A slow grind 20.0 (best 20.0) | A turned at None | A-dir move after B stop 4h 61.0 | re-entry [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 15:30 B Bollinger bounce 5m buy -12.0 | A level reversal 20.0 (best 20.0) | A turned at None | A-dir move after B stop 4h 23.2 | re-entry [('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 15:30 B Bollinger bounce buy -12.0 | A level reversal 20.0 (best 20.0) | A turned at None | A-dir move after B stop 4h 23.0 | re-entry [('EMA pullback', 6.7), ('slow grind', -6.1)]
+ 2026-11-23 16:10 B Bollinger bounce buy -12.0 | A EMA pullback 6.7 (best 6.7) OWNER | A turned at None | A-dir move after B stop 4h 4.9 | re-entry []
+ 2026-11-24 13:32 B Bollinger bounce 5m sell -8.2 | A slow grind 8.9 (best 14.5) OWNER | A turned at round | A-dir move after B stop 4h 22.9 | re-entry [('level reversal', 1.4)]
+ 2026-11-24 13:32 B level reversal sell -16.6 | A slow grind 8.9 (best 14.5) OWNER | A turned at round | A-dir move after B stop 4h 15.8 | re-entry [('level reversal', 1.4)]
+ 2026-11-24 13:20 B Bollinger bounce sell -12.0 | A slow grind 8.9 (best 14.5) OWNER | A turned at round | A-dir move after B stop 4h 15.0 | re-entry [('level reversal', 1.4)]
+ 2026-11-26 06:30 B Bollinger bounce 5m sell -7.3 STP | A Bollinger bounce 5m 4.5 (best 13.4) | A turned at None | A-dir move after B stop 4h 10.3 | re-entry []
+ 2026-11-26 11:45 B breakout sell -6.0 | A Bollinger bounce 5m 14.0 (best 20.7) | A turned at None | A-dir move after B stop 4h 17.8 | re-entry []
+ 2026-11-26 11:55 B slow grind sell -15.0 | A Bollinger bounce 5m 14.0 (best 20.7) | A turned at None | A-dir move after B stop 4h 11.2 | re-entry []
+ 2026-11-26 12:51 B Bollinger bounce 5m sell -6.4 STP | A Bollinger bounce 5m 14.0 (best 20.7) | A turned at None | A-dir move after B stop 4h 12.3 | re-entry []
+ 2026-12-01 16:41 B Bollinger bounce 5m buy -1.7 STP | A EMA pullback 1.8 (best 10.4) | A turned at PDL | A-dir move after B stop 4h 8.3 | re-entry []
+ 2026-12-03 10:45 B Bollinger bounce 5m sell -12.0 STP | A session sweep 11.9 (best 20.0) | A turned at S2 | A-dir move after B stop 4h 1.0 | re-entry []
+ n=22 B net -233.6; A-direction move after B's stop: median 15.8, >=10 pips in 17; episodes with an A-direction re-entry within 4h: 12 (bot re-entry pips 339.2)
+
+2026-11-11 08:36 B Bollinger bounce buy -12.0 -> A dir sell; re-entries [('EMA pullback', 30.0), ('breakout', 50.0)]
+     10 Bollinger bounce: the analyser's state is emerging trend, which does not allow Bollinger bounce
+      5 Bollinger bounce: the analyser's state is ranging, which does not allow Bollinger bounce
+      4 Bollinger bounce: the trend is down: Bollinger bounce only against the trend's direction
+      3 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback
+      3 Bollinger bounce: the analyser's state is consolidation, which does not allow Bollinger bounce
+      2 range trade: the analyser's state is trend, which does not allow range trade
+      1 slow grind: the analyser's state is ranging, which does not allow slow grind
+      1 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+
+2026-11-11 11:13 B range trade buy -9.1 -> A dir sell; re-entries [('level reversal', 20.0), ('slow grind', -15.0), ('breakout', 50.0)]
+      9 Bollinger bounce: the trend is down: Bollinger bounce only against the trend's direction
+      7 Bollinger bounce: the analyser's state is emerging trend, which does not allow Bollinger bounce
+      3 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback
+      3 Bollinger bounce: the analyser's state is consolidation, which does not allow Bollinger bounce
+      3 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+      1 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+
+2026-11-11 17:37 B slow grind sell -7.5 -> A dir buy; re-entries []
+
+2026-11-16 09:50 B level reversal sell -17.8 -> A dir buy; re-entries []
+      5 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+      1 range trade: the analyser's state is consolidation, which does not allow range trade
+      1 range trade: the analyser's state is emerging trend, which does not allow range trade
+      1 range trade: the analyser's state is trend, which does not allow range trade
+
+2026-11-17 16:22 B level reversal buy -9.2 -> A dir sell; re-entries []
+      4 slow grind: the analyser's state is emerging trend, which does not allow slow grind; the hourly chart is in a rally: slow 
+      1 slow grind: the analyser's state is consolidation, which does not allow slow grind; the hourly chart is in a rally: slow g
+      1 session sweep: safety refused: outside the trading hours #:# to #:# UK
+
+2026-11-19 15:40 B Bollinger bounce buy -12.0 -> A dir sell; re-entries [('EMA pullback', -7.9)]
+      3 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      2 slow grind: the analyser's state is emerging trend, which does not allow slow grind; the hourly chart is in a rally: slow 
+      2 EMA pullback: the hourly chart is in a rally: EMA pullback only buys
+      2 EMA pullback: the emerging trend is up: EMA pullback only in the trend's direction; the hourly chart is in a rally: EMA pull
+      2 slow grind: the analyser's state is consolidation, which does not allow slow grind
+      1 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+
+2026-11-23 10:42 B Bollinger bounce 5m buy -7.3 -> A dir sell; re-entries [('level reversal', 20.0), ('EMA pullback', 30.0)]
+     17 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+     11 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      6 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+      2 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      1 slow grind: safety refused: slow grind already has # trade(s) open (at most #)
+
+2026-11-23 12:26 B Bollinger bounce 5m buy -12.0 -> A dir sell; re-entries [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+     20 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      5 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      3 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      1 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+      1 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+
+2026-11-23 12:30 B session sweep buy -13.5 -> A dir sell; re-entries [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+     20 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      4 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      3 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      1 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+      1 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+
+2026-11-23 13:00 B Bollinger bounce 5m buy -12.0 -> A dir sell; re-entries [('level reversal', 20.0), ('EMA pullback', 30.0), ('EMA pullback', 6.7), ('slow grind', -6.1)]
+     20 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      4 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      2 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      1 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+      1 slow grind: safety refused: slow grind already has # trade(s) open (at most #)
+
+2026-11-23 15:30 B Bollinger bounce 5m buy -12.0 -> A dir sell; re-entries [('EMA pullback', 6.7), ('slow grind', -6.1)]
+      2 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+      2 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      2 slow grind: safety refused: slow grind already has # trade(s) open (at most #)
+      1 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+
+2026-11-23 15:30 B Bollinger bounce buy -12.0 -> A dir sell; re-entries [('EMA pullback', 6.7), ('slow grind', -6.1)]
+      2 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+      2 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      2 slow grind: safety refused: slow grind already has # trade(s) open (at most #)
+      1 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+
+2026-11-23 16:10 B Bollinger bounce buy -12.0 -> A dir sell; re-entries []
+      2 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direction
+      2 slow grind: safety refused: slow grind already has # trade(s) open (at most #)
+      1 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+
+2026-11-24 13:32 B Bollinger bounce 5m sell -8.2 -> A dir buy; re-entries [('level reversal', 1.4)]
+     16 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      3 level reversal: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # at the #:# candle, over #: refused
+      3 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      2 EMA pullback: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # at the #:# candle, over #: refused
+      2 Bollinger bounce 5m: the trend is up: Bollinger bounce #m only against the trend's direction
+      1 EMA pullback: the emerging trend is down: EMA pullback only in the trend's direction
+      1 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+
+2026-11-24 13:32 B level reversal sell -16.6 -> A dir buy; re-entries [('level reversal', 1.4)]
+     11 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      6 Bollinger bounce 5m: the trend is up: Bollinger bounce #m only against the trend's direction
+      2 EMA pullback: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # at the #:# candle, over #: refused
+      2 level reversal: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # at the #:# candle, over #: refused
+      2 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      1 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+
+2026-11-24 13:20 B Bollinger bounce sell -12.0 -> A dir buy; re-entries [('level reversal', 1.4)]
+     11 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinger bounce #m
+      6 Bollinger bounce 5m: the trend is up: Bollinger bounce #m only against the trend's direction
+      2 EMA pullback: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # at the #:# candle, over #: refused
+      2 level reversal: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # at the #:# candle, over #: refused
+      2 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+      1 level reversal: safety refused: level reversal already has # trade(s) open (at most #)
+
+2026-11-26 06:30 B Bollinger bounce 5m sell -7.3 -> A dir buy; re-entries []
+      7 Bollinger bounce 5m: safety refused: Bollinger bounce #m already has # buy trade(s) open (at most # each way); same signal already traded by Bollin
+      5 level reversal: safety refused: same signal already traded by Bollinger bounce #m
+      4 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only)
+      2 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+      2 slow grind: the analyser's state is consolidation, which does not allow slow grind
+      1 EMA pullback: the analyser's state is emerging trend, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only
+
+2026-11-26 11:45 B breakout sell -6.0 -> A dir buy; re-entries []
+      8 level reversal: safety refused: same signal already traded by Bollinger bounce #m
+      7 Bollinger bounce 5m: safety refused: Bollinger bounce #m already has # buy trade(s) open (at most # each way); same signal already traded by Bollin
+      4 Bollinger bounce 5m: safety refused: same signal already traded by Bollinger bounce #m
+      3 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+      1 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only)
+      1 EMA pullback: the analyser's state is emerging trend, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only
+
+2026-11-26 11:55 B slow grind sell -15.0 -> A dir buy; re-entries []
+      4 level reversal: safety refused: same signal already traded by Bollinger bounce #m
+      4 Bollinger bounce 5m: safety refused: same signal already traded by Bollinger bounce #m
+      3 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+      2 Bollinger bounce 5m: safety refused: Bollinger bounce #m already has # buy trade(s) open (at most # each way); same signal already traded by Bollin
+      1 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only)
+      1 EMA pullback: the analyser's state is emerging trend, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only
+
+2026-11-26 12:51 B Bollinger bounce 5m sell -6.4 -> A dir buy; re-entries []
+      4 level reversal: safety refused: same signal already traded by Bollinger bounce #m
+      4 Bollinger bounce 5m: safety refused: same signal already traded by Bollinger bounce #m
+      3 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+      2 Bollinger bounce 5m: safety refused: Bollinger bounce #m already has # buy trade(s) open (at most # each way); same signal already traded by Bollin
+      1 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only)
+      1 EMA pullback: the analyser's state is emerging trend, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only
+
+2026-12-01 16:41 B Bollinger bounce 5m buy -1.7 -> A dir sell; re-entries []
+     11 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only)
+      6 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+      2 EMA pullback: the analyser's state is emerging trend, which does not allow EMA pullback (EMA_PULLBACK_TREND_ONLY: trend only
+      2 range trade: the analyser's state is emerging trend, which does not allow range trade
+      1 slow grind: the analyser's state is consolidation, which does not allow slow grind
+
+2026-12-03 10:45 B Bollinger bounce 5m sell -12.0 -> A dir buy; re-entries []
+      5 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+      4 Bollinger bounce 5m: the analyser's state is consolidation, which does not allow Bollinger bounce #m
+      2 range trade: the analyser's state is emerging trend, which does not allow range trade
+      1 level reversal: STP refused (no live STP opportunity in this direction)
+      1 slow grind: the analyser's state is emerging trend, which does not allow slow grind
+
+All episodes, refusals of original-direction ideas (counted per idea record):
+  120 Bollinger bounce 5m: the analyser's state is emerging trend, which does not allow Bollinge
+   30 Bollinger bounce 5m: the trend is down: Bollinger bounce #m only against the trend's direc
+   26 slow grind: the analyser's state is emerging trend, which does not allow slow gri
+   24 EMA pullback: the analyser's state is consolidation, which does not allow EMA pullb
+   22 Bollinger bounce 5m: STP refused (no live STP opportunity in this direction)
+   21 level reversal: safety refused: same signal already traded by Bollinger bounce #m
+   20 level reversal: safety refused: level reversal already has # trade(s) open (at most #
+   18 Bollinger bounce 5m: safety refused: Bollinger bounce #m already has # buy trade(s) open (
+   17 Bollinger bounce: the analyser's state is emerging trend, which does not allow Bollinge
+   14 Bollinger bounce 5m: the trend is up: Bollinger bounce #m only against the trend's directi
+   13 Bollinger bounce: the trend is down: Bollinger bounce only against the trend's directio
+   12 Bollinger bounce 5m: safety refused: same signal already traded by Bollinger bounce #m
+    8 slow grind: safety refused: slow grind already has # trade(s) open (at most #)
+    8 EMA pullback: safety refused: EMA pullback already has # trade(s) open (at most #)
+    7 level reversal: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # a
+    6 Bollinger bounce: the analyser's state is consolidation, which does not allow Bollinger
+    6 slow grind: the analyser's state is consolidation, which does not allow slow grin
+    6 EMA pullback: entry filter refused: RSI stretch: no BUY with the #-minute RSI # # a
+    6 EMA pullback: the analyser's state is emerging trend, which does not allow EMA pull
+    5 Bollinger bounce: the analyser's state is ranging, which does not allow Bollinger bounc
+    5 range trade: the analyser's state is emerging trend, which does not allow range tr
+    4 Bollinger bounce 5m: the analyser's state is consolidation, which does not allow Bollinger
+    3 range trade: the analyser's state is trend, which does not allow range trade
+    2 EMA pullback: the hourly chart is in a rally: EMA pullback only buys
+    2 EMA pullback: the emerging trend is up: EMA pullback only in the trend's direction;
+
+Distinct bot re-entries in the original direction within 4h: 7, net 136.4, winners 6

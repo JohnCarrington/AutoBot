@@ -1,0 +1,42 @@
+11-23 09:40 Bollinger bounce     sell setups  27: {'analyser state': 1, 'STP: no opportunity this way': 19, 'OPENED': 4, 'one trade per strategy': 2, 'signal consumption (one trade per signal)': 1}
+11-23 13:00 Bollinger bounce 5m  sell setups  27: {'OPENED': 4, 'STP: no opportunity this way': 15, 'one trade per strategy': 3, 'no refusal recorded': 2, 'entry filter (RSI stretch etc.)': 3}
+11-23 16:20 slow grind           sell setups  13: {'STP: no opportunity this way': 1, 'OPENED': 1, 'entry filter (RSI stretch etc.)': 8, 'no refusal recorded': 2, 'one trade per strategy': 1}
+11-24 09:10 session sweep        buy  setups  22: {'STP: no opportunity this way': 14, 'entry filter (RSI stretch etc.)': 1, 'C2 STP alignment': 1, 'OPENED': 2, 'one trade per strategy': 4}
+11-24 10:00 slow grind           buy  setups  24: {'STP: no opportunity this way': 11, 'C2 STP alignment': 1, 'OPENED': 2, 'one trade per strategy': 9, 'no refusal recorded': 1}
+11-24 10:20 Asian range breakout buy  setups  27: {'STP: no opportunity this way': 11, 'C2 STP alignment': 2, 'OPENED': 2, 'one trade per strategy': 10, 'no refusal recorded': 2}
+11-25 08:00 Asian range breakout sell setups  17: {'OPENED': 1, 'signal consumption (one trade per signal)': 4, 'analyser state': 1, 'STP: no opportunity this way': 7, 'Option A (opposite open position)': 3, 'no refusal recorded': 1}
+11-25 12:30 Bollinger bounce     buy  setups   6: {'analyser state': 3, 'STP: no opportunity this way': 2, 'OPENED': 1}
+11-25 17:35 Bollinger bounce 5m  buy  setups  14: {'C2 STP alignment': 8, 'STP: no opportunity this way': 3, 'no refusal recorded': 2, 'analyser state': 1}
+11-25 17:35 session sweep        buy  setups  14: {'C2 STP alignment': 8, 'STP: no opportunity this way': 3, 'no refusal recorded': 2, 'analyser state': 1}
+11-26 09:35 Bollinger bounce 5m  buy  setups  16: {'analyser state': 7, 'OPENED': 1, 'signal consumption (one trade per signal)': 4, 'one trade per strategy': 4}
+11-26 14:20 Bollinger bounce 5m  buy  setups  13: {'analyser state': 2, 'signal consumption (one trade per signal)': 11}
+11-26 15:05 Bollinger bounce 5m  sell setups   7: {'STP: no opportunity this way': 2, 'analyser state': 5}
+11-27 16:35 Bollinger bounce 5m  sell setups  16: {'analyser state': 13, 'OPENED': 1, 'STP: no opportunity this way': 1, 'one trade per strategy': 1}
+11-30 11:35 Bollinger bounce 5m  sell setups  34: {'analyser state': 16, 'STP: no opportunity this way': 8, 'OPENED': 3, 'entry filter (RSI stretch etc.)': 6, 'no refusal recorded': 1}
+11-30 15:15 Bollinger bounce 5m  sell setups  19: {'entry filter (RSI stretch etc.)': 10, 'STP: no opportunity this way': 2, 'no refusal recorded': 3, 'one trade per strategy': 1, 'analyser state': 3}
+11-30 18:55 breakout             sell setups   3: {'STP: no opportunity this way': 2, 'trading hours / news': 1}
+12-02 11:55 Asian range breakout buy  setups  15: {'analyser state': 3, 'signal consumption (one trade per signal)': 12}
+12-02 14:15 Bollinger bounce     sell setups  16: {'analyser state': 6, 'STP: no opportunity this way': 9, 'C2 STP alignment': 1}
+
+All: 330 setups (windows may overlap); main gate: 
+   110 STP: no opportunity this way
+    62 analyser state
+    35 one trade per strategy
+    32 signal consumption (one trade per signal)
+    28 entry filter (RSI stretch etc.)
+    22 OPENED
+    21 C2 STP alignment
+    16 no refusal recorded
+     3 Option A (opposite open position)
+     1 trading hours / news
+refused at least once by:
+   110 STP: no opportunity this way
+    62 analyser state
+    38 signal consumption (one trade per signal)
+    35 one trade per strategy
+    28 entry filter (RSI stretch etc.)
+    26 other: EMA pullback R#/S#: no EMA pullback SELL at or below the day
+    21 C2 STP alignment
+     3 Option A (opposite open position)
+     1 other: hourly context: DOWN context: lower high # (Tue #:#) after #
+     1 trading hours / news
