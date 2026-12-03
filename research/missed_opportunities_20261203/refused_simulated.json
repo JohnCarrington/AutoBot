@@ -1,0 +1,6284 @@
+[
+ {
+  "time": "2026-11-23T00:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13096",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-11-23 02:55:00+00:00"
+ },
+ {
+  "time": "2026-11-23T00:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13097.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 10.8,
+  "exit": "close",
+  "closed": "2026-11-23 02:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T00:45:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13101.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "10.8",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 06:00:00+00:00"
+ },
+ {
+  "time": "2026-11-23T01:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13106.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.2,
+  "exit": "close",
+  "closed": "2026-11-23 01:55:00+00:00"
+ },
+ {
+  "time": "2026-11-23T02:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13108.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -6.5,
+  "exit": "close",
+  "closed": "2026-11-23 02:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T02:10:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13108.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "9.5",
+  "pips": -9.5,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 05:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T02:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13111.6",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 4.960852367159038,
+  "exit": "close",
+  "closed": "2026-11-23 04:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T02:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13109.4",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 1.5,
+  "exit": "close",
+  "closed": "2026-11-23 04:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T04:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13105.7",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "safety: one trade per strategy / direction limit",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 05:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T04:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13106.4",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 13.8,
+  "exit": "close",
+  "closed": "2026-11-23 07:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T06:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13121.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12.8",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T06:35:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13124.2",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T06:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13125.7",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.96938795757344,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T07:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13128.2",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T07:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13121.7",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T07:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13128",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:05:00+00:00"
+ },
+ {
+  "time": "2026-11-23T07:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13128",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.13995495541194,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:05:00+00:00"
+ },
+ {
+  "time": "2026-11-23T08:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13126.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 2.9549149647566337,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 08:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T08:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13131.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -5.9,
+  "exit": "close",
+  "closed": "2026-11-23 09:05:00+00:00"
+ },
+ {
+  "time": "2026-11-23T08:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13132.7",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 09:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T09:00:00+00:00",
+  "strategy": "breakout",
+  "direction": "buy",
+  "entry": "13132.8",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 09:00:00+00:00"
+ },
+ {
+  "time": "2026-11-23T09:00:00+00:00",
+  "strategy": "Asian range breakout",
+  "direction": "buy",
+  "entry": "13132.8",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 09:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T09:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13127.3",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 15.5,
+  "exit": "close",
+  "closed": "2026-11-23 10:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T09:10:00+00:00",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "entry": "13124.6",
+  "gates": [
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "18.5",
+  "pips": 12.1,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 10:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T09:55:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13116.3",
+  "gates": [
+   "entry filter: hourly context",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 11:55:00+00:00"
+ },
+ {
+  "time": "2026-11-23T10:20:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13106.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "19.5",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 12:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T10:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13108.7",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.2,
+  "exit": "close",
+  "closed": "2026-11-23 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-23T10:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13110.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -6.8,
+  "exit": "close",
+  "closed": "2026-11-23 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-23T10:40:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13110.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "13.8",
+  "pips": -13.8,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 11:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T11:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13105",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 6.9,
+  "exit": "close",
+  "closed": "2026-11-23 12:25:00+00:00"
+ },
+ {
+  "time": "2026-11-23T12:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13097.2",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 12:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T12:30:00+00:00",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13098",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 12:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T12:40:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13091.4",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 12:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T12:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13091.8",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 7.6,
+  "exit": "close",
+  "closed": "2026-11-23 13:00:00+00:00"
+ },
+ {
+  "time": "2026-11-23T12:45:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13086",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "19.9",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 13:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T12:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13079.1",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 13:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T13:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13082.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-23T13:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13071.6",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": 26.9,
+  "exit": "close",
+  "closed": "2026-11-23 15:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T13:40:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13069.3",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": 8.1,
+  "exit": "close",
+  "closed": "2026-11-23 13:55:00+00:00"
+ },
+ {
+  "time": "2026-11-23T14:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13077.3",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 14:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T14:25:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13077.3",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "19.8",
+  "pips": -19.8,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 14:40:00+00:00"
+ },
+ {
+  "time": "2026-11-23T14:25:00+00:00",
+  "strategy": "New York open reversal",
+  "direction": "buy",
+  "entry": "13076.7",
+  "gates": [
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 14:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T14:35:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13067.7",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "12",
+  "pips": 30.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 15:05:00+00:00"
+ },
+ {
+  "time": "2026-11-23T14:50:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13055.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "22.2",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 15:10:00+00:00"
+ },
+ {
+  "time": "2026-11-23T15:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13036.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -0.4,
+  "exit": "close",
+  "closed": "2026-11-23 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T15:30:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13042.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T15:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13043.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-23T15:35:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13042.1",
+  "gates": [
+   "entry filter: EMA pullback R3/S3"
+  ],
+  "stop": "12",
+  "pips": 30.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-23 17:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T15:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13037.6",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 15.4,
+  "exit": "close",
+  "closed": "2026-11-23 17:00:00+00:00"
+ },
+ {
+  "time": "2026-11-23T16:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13020.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 8.918368308835012,
+  "exit": "forced close",
+  "closed": "2026-11-23 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T16:10:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13024.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 16:15:00+00:00"
+ },
+ {
+  "time": "2026-11-23T16:15:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13017.1",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 19:20:00+00:00"
+ },
+ {
+  "time": "2026-11-23T16:35:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13021.4",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 17:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T17:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13020.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 17:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T17:45:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13015.6",
+  "gates": [
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 18:55:00+00:00"
+ },
+ {
+  "time": "2026-11-23T18:00:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13015.6",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": 12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 19:35:00+00:00"
+ },
+ {
+  "time": "2026-11-23T18:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13015.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": 17.8,
+  "exit": "forced close",
+  "closed": "2026-11-23 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T19:20:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13030.5",
+  "gates": [
+   "strategy: strategy trend-direction rule"
+  ],
+  "stop": "15",
+  "pips": 3.1,
+  "exit": "forced close",
+  "closed": "2026-11-23 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T22:45:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13021.5",
+  "gates": [
+   "entry filter: EMA pullback R3/S3",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 22:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T22:45:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13023.4",
+  "gates": [
+   "entry filter: EMA pullback R3/S3",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 22:45:00+00:00"
+ },
+ {
+  "time": "2026-11-23T22:55:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13024.3",
+  "gates": [
+   "entry filter: EMA pullback R3/S3",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-23 22:55:00+00:00"
+ },
+ {
+  "time": "2026-11-23T23:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13032.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 02:30:00+00:00"
+ },
+ {
+  "time": "2026-11-23T23:25:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13032.6",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 02:45:00+00:00"
+ },
+ {
+  "time": "2026-11-24T01:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13038.1",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.066764420479039,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 08:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T01:15:00+00:00",
+  "strategy": "breakout",
+  "direction": "buy",
+  "entry": "13038.2",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 06:55:00+00:00"
+ },
+ {
+  "time": "2026-11-24T03:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13040.3",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 07:00:00+00:00"
+ },
+ {
+  "time": "2026-11-24T04:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13034.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 08:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T05:05:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13040",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-24 09:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T05:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13040.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 08:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T07:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13033.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 17.065523374872498,
+  "exit": "close",
+  "closed": "2026-11-24 10:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T07:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13040.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 18.5,
+  "exit": "close",
+  "closed": "2026-11-24 10:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T07:30:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13035.9",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 08:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T08:45:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13046.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.8,
+  "exit": "close",
+  "closed": "2026-11-24 09:00:00+00:00"
+ },
+ {
+  "time": "2026-11-24T09:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13048.5",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 09:25:00+00:00"
+ },
+ {
+  "time": "2026-11-24T09:45:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13062",
+  "gates": [
+   "entry filter: hourly context",
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-24 11:45:00+00:00"
+ },
+ {
+  "time": "2026-11-24T10:20:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13062.8",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -9.3,
+  "exit": "close",
+  "closed": "2026-11-24 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-24T10:35:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "entry": "13061.3",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-24T10:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13060.8",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-24T10:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13066.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: hourly context"
+  ],
+  "stop": "12",
+  "pips": 25.7,
+  "exit": "close",
+  "closed": "2026-11-24 13:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T11:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13069.8",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -10.6,
+  "exit": "close",
+  "closed": "2026-11-24 11:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T11:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13076.5",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 11:50:00+00:00"
+ },
+ {
+  "time": "2026-11-24T12:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13081.9",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -9.3,
+  "exit": "close",
+  "closed": "2026-11-24 12:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T12:15:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13085.1",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "12",
+  "pips": 30.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-24 14:45:00+00:00"
+ },
+ {
+  "time": "2026-11-24T12:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13093.4",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-24T13:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13096.5",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.3,
+  "exit": "close",
+  "closed": "2026-11-24 14:05:00+00:00"
+ },
+ {
+  "time": "2026-11-24T13:20:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "entry": "13096.4",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 14:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T13:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13093.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -9.9,
+  "exit": "close",
+  "closed": "2026-11-24 14:05:00+00:00"
+ },
+ {
+  "time": "2026-11-24T13:30:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13093.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "16.5",
+  "pips": -16.5,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 14:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T14:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13101.7",
+  "gates": [
+   "C2 STP alignment",
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-24 18:05:00+00:00"
+ },
+ {
+  "time": "2026-11-24T14:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13102.3",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 1.6,
+  "exit": "close",
+  "closed": "2026-11-24 15:40:00+00:00"
+ },
+ {
+  "time": "2026-11-24T14:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13098.9",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 14:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T14:15:00+00:00",
+  "strategy": "New York open reversal",
+  "direction": "sell",
+  "entry": "13092.6",
+  "gates": [
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 14:20:00+00:00"
+ },
+ {
+  "time": "2026-11-24T14:35:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13105.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "14.8",
+  "pips": 8.4,
+  "exit": "forced close",
+  "closed": "2026-11-24 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T14:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13111.2",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.5,
+  "exit": "close",
+  "closed": "2026-11-24 15:25:00+00:00"
+ },
+ {
+  "time": "2026-11-24T15:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13104.3",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -8.4,
+  "exit": "close",
+  "closed": "2026-11-24 15:25:00+00:00"
+ },
+ {
+  "time": "2026-11-24T15:25:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13112.4",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 15:40:00+00:00"
+ },
+ {
+  "time": "2026-11-24T15:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13105.4",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 16:15:00+00:00"
+ },
+ {
+  "time": "2026-11-24T15:50:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13109.5",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "12",
+  "pips": 4.8,
+  "exit": "forced close",
+  "closed": "2026-11-24 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T16:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13115.5",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -8.8,
+  "exit": "close",
+  "closed": "2026-11-24 16:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T16:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13108.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -6.6,
+  "exit": "close",
+  "closed": "2026-11-24 17:05:00+00:00"
+ },
+ {
+  "time": "2026-11-24T17:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13113.3",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 0.8,
+  "exit": "close",
+  "closed": "2026-11-24 18:20:00+00:00"
+ },
+ {
+  "time": "2026-11-24T18:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13120.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -2.7,
+  "exit": "close",
+  "closed": "2026-11-24 18:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T18:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13115.6",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -7.3,
+  "exit": "close",
+  "closed": "2026-11-24 18:35:00+00:00"
+ },
+ {
+  "time": "2026-11-24T18:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13121.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -5.6,
+  "exit": "close",
+  "closed": "2026-11-24 18:45:00+00:00"
+ },
+ {
+  "time": "2026-11-24T18:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13117.3",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -1.6,
+  "exit": "close",
+  "closed": "2026-11-24 19:15:00+00:00"
+ },
+ {
+  "time": "2026-11-24T19:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13117.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -3.1,
+  "exit": "forced close",
+  "closed": "2026-11-24 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T20:20:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13117.4",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.1,
+  "exit": "forced close",
+  "closed": "2026-11-24 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-24T20:40:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13116.7",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 22:00:00+00:00"
+ },
+ {
+  "time": "2026-11-24T20:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13114.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.3,
+  "exit": "close",
+  "closed": "2026-11-24 21:15:00+00:00"
+ },
+ {
+  "time": "2026-11-24T20:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13112.4",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.3,
+  "exit": "close",
+  "closed": "2026-11-24 21:40:00+00:00"
+ },
+ {
+  "time": "2026-11-24T21:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13114.5",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.8,
+  "exit": "close",
+  "closed": "2026-11-24 21:40:00+00:00"
+ },
+ {
+  "time": "2026-11-24T21:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13114.2",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-24 22:45:00+00:00"
+ },
+ {
+  "time": "2026-11-24T23:35:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13111.8",
+  "gates": [
+   "C2 STP alignment",
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 03:10:00+00:00"
+ },
+ {
+  "time": "2026-11-25T00:05:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13113.1",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 02:50:00+00:00"
+ },
+ {
+  "time": "2026-11-25T00:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13109.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.5,
+  "exit": "close",
+  "closed": "2026-11-25 02:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T01:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13111.4",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 2.633035059624391,
+  "exit": "close",
+  "closed": "2026-11-25 02:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T01:45:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13104.6",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-25 06:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T02:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13107.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 03:10:00+00:00"
+ },
+ {
+  "time": "2026-11-25T02:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13112.9",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 13.329433505806529,
+  "exit": "close",
+  "closed": "2026-11-25 04:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T02:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13110.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 14.3,
+  "exit": "close",
+  "closed": "2026-11-25 04:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T03:40:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13095.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "10.0",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-25 07:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T04:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13094.3",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 05:50:00+00:00"
+ },
+ {
+  "time": "2026-11-25T04:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13089.1",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -2.7,
+  "exit": "close",
+  "closed": "2026-11-25 05:20:00+00:00"
+ },
+ {
+  "time": "2026-11-25T05:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13088.4",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -8.2,
+  "exit": "close",
+  "closed": "2026-11-25 06:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T05:20:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13090.3",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "11.9",
+  "pips": -11.9,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 06:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T06:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13081.7",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 0.3,
+  "exit": "close",
+  "closed": "2026-11-25 06:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T06:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13078.5",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.8635029567967034,
+  "exit": "close",
+  "closed": "2026-11-25 07:55:00+00:00"
+ },
+ {
+  "time": "2026-11-25T06:30:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13079.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 07:55:00+00:00"
+ },
+ {
+  "time": "2026-11-25T06:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13079.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 07:55:00+00:00"
+ },
+ {
+  "time": "2026-11-25T06:35:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13076.5",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-25 10:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T07:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13073.2",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 09:35:00+00:00"
+ },
+ {
+  "time": "2026-11-25T07:55:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13073.2",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "17.1",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 09:35:00+00:00"
+ },
+ {
+  "time": "2026-11-25T09:20:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13074.4",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 10:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T09:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13061.5",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -5.8,
+  "exit": "close",
+  "closed": "2026-11-25 10:15:00+00:00"
+ },
+ {
+  "time": "2026-11-25T10:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13060.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 4.4,
+  "exit": "close",
+  "closed": "2026-11-25 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T10:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13063.9",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 1.3,
+  "exit": "close",
+  "closed": "2026-11-25 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T10:20:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13062.5",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 10:40:00+00:00"
+ },
+ {
+  "time": "2026-11-25T11:00:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13066.7",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 12:20:00+00:00"
+ },
+ {
+  "time": "2026-11-25T11:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13066.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": 1.4,
+  "exit": "close",
+  "closed": "2026-11-25 12:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T11:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13060.7",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 8.245660932991958,
+  "exit": "close",
+  "closed": "2026-11-25 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T12:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13063.8",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.3,
+  "exit": "close",
+  "closed": "2026-11-25 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T12:25:00+00:00",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13076.3",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "23.6",
+  "pips": -23.6,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 14:40:00+00:00"
+ },
+ {
+  "time": "2026-11-25T12:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13069.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -2.8,
+  "exit": "close",
+  "closed": "2026-11-25 13:25:00+00:00"
+ },
+ {
+  "time": "2026-11-25T12:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13067.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.8,
+  "exit": "close",
+  "closed": "2026-11-25 13:25:00+00:00"
+ },
+ {
+  "time": "2026-11-25T12:55:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13067.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "16.7",
+  "pips": -16.7,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 16:40:00+00:00"
+ },
+ {
+  "time": "2026-11-25T13:00:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13066.9",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 13:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T13:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13070.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 13:50:00+00:00"
+ },
+ {
+  "time": "2026-11-25T13:30:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13062.6",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 13:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T13:45:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13067.4",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 16:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T14:00:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13064.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.9,
+  "exit": "close",
+  "closed": "2026-11-25 14:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T14:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13060.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.3,
+  "exit": "close",
+  "closed": "2026-11-25 15:05:00+00:00"
+ },
+ {
+  "time": "2026-11-25T15:00:00+00:00",
+  "strategy": "breakout",
+  "direction": "sell",
+  "entry": "13053.7",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 15:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T15:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13069.3",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-25T16:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13070.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": 39.7,
+  "exit": "close",
+  "closed": "2026-11-25 17:35:00+00:00"
+ },
+ {
+  "time": "2026-11-25T16:40:00+00:00",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13080.1",
+  "gates": [
+   "entry filter: hourly context",
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "35.0",
+  "pips": 29.7,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 17:35:00+00:00"
+ },
+ {
+  "time": "2026-11-25T17:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13103.7",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 17:15:00+00:00"
+ },
+ {
+  "time": "2026-11-25T17:20:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13116.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "22.1",
+  "pips": 5.3,
+  "exit": "forced close",
+  "closed": "2026-11-25 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T17:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13111.4",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 18:15:00+00:00"
+ },
+ {
+  "time": "2026-11-25T17:35:00+00:00",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "entry": "13111.7",
+  "gates": [
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12.0",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 18:15:00+00:00"
+ },
+ {
+  "time": "2026-11-25T18:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13119",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "15",
+  "pips": 3.2,
+  "exit": "forced close",
+  "closed": "2026-11-25 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T18:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13126.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -4.1,
+  "exit": "close",
+  "closed": "2026-11-25 19:55:00+00:00"
+ },
+ {
+  "time": "2026-11-25T18:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13123.2",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.4,
+  "exit": "close",
+  "closed": "2026-11-25 19:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T19:10:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13126.8",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "12",
+  "pips": -4.6,
+  "exit": "forced close",
+  "closed": "2026-11-25 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T19:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13123.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -1.4,
+  "exit": "forced close",
+  "closed": "2026-11-25 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-25T20:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13120.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 16.4,
+  "exit": "close",
+  "closed": "2026-11-26 04:25:00+00:00"
+ },
+ {
+  "time": "2026-11-25T21:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13118.2",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: strategy trend-direction rule"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-26 03:40:00+00:00"
+ },
+ {
+  "time": "2026-11-25T21:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13116.2",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-25 22:00:00+00:00"
+ },
+ {
+  "time": "2026-11-25T23:05:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13113.3",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 03:00:00+00:00"
+ },
+ {
+  "time": "2026-11-26T01:15:00+00:00",
+  "strategy": "breakout",
+  "direction": "buy",
+  "entry": "13115.7",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 01:25:00+00:00"
+ },
+ {
+  "time": "2026-11-26T01:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13113",
+  "gates": [
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 5.77071646928063,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 04:10:00+00:00"
+ },
+ {
+  "time": "2026-11-26T01:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13108.2",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.4,
+  "exit": "close",
+  "closed": "2026-11-26 02:55:00+00:00"
+ },
+ {
+  "time": "2026-11-26T02:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13110.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.0,
+  "exit": "close",
+  "closed": "2026-11-26 02:55:00+00:00"
+ },
+ {
+  "time": "2026-11-26T02:35:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13115.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 03:15:00+00:00"
+ },
+ {
+  "time": "2026-11-26T04:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13100.8",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 07:45:00+00:00"
+ },
+ {
+  "time": "2026-11-26T04:25:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13102.6",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "11.1",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 09:30:00+00:00"
+ },
+ {
+  "time": "2026-11-26T05:05:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13100.1",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: hourly context",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 09:20:00+00:00"
+ },
+ {
+  "time": "2026-11-26T05:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13098.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.8,
+  "exit": "close",
+  "closed": "2026-11-26 07:15:00+00:00"
+ },
+ {
+  "time": "2026-11-26T05:40:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13098.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "10.2",
+  "pips": -10.2,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 07:25:00+00:00"
+ },
+ {
+  "time": "2026-11-26T05:55:00+00:00",
+  "strategy": "breakout",
+  "direction": "sell",
+  "entry": "13099.3",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 06:05:00+00:00"
+ },
+ {
+  "time": "2026-11-26T05:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13100.5",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 3.3983778599863244,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 07:45:00+00:00"
+ },
+ {
+  "time": "2026-11-26T07:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13097.4",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -9.5,
+  "exit": "close",
+  "closed": "2026-11-26 08:00:00+00:00"
+ },
+ {
+  "time": "2026-11-26T08:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13105.4",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 09:25:00+00:00"
+ },
+ {
+  "time": "2026-11-26T08:45:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13108.9",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -2.1,
+  "exit": "forced close",
+  "closed": "2026-11-26 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-26T09:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13116.9",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -9.3,
+  "exit": "close",
+  "closed": "2026-11-26 09:35:00+00:00"
+ },
+ {
+  "time": "2026-11-26T09:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13111.4",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 6.806837311706072,
+  "exit": "close",
+  "closed": "2026-11-26 11:40:00+00:00"
+ },
+ {
+  "time": "2026-11-26T09:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13109.1",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 7.0,
+  "exit": "close",
+  "closed": "2026-11-26 11:40:00+00:00"
+ },
+ {
+  "time": "2026-11-26T10:10:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13109.4",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 11:20:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13099.3",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 11.499747464011039,
+  "exit": "close",
+  "closed": "2026-11-26 14:20:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13100.6",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 12.7,
+  "exit": "close",
+  "closed": "2026-11-26 14:20:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:40:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13100.6",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "10.6",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-26 14:05:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:45:00+00:00",
+  "strategy": "breakout",
+  "direction": "sell",
+  "entry": "13099.5",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 12:05:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13097.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -7.1,
+  "exit": "close",
+  "closed": "2026-11-26 12:05:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:50:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13097.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "10.1",
+  "pips": -10.1,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 12:25:00+00:00"
+ },
+ {
+  "time": "2026-11-26T11:55:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13096.7",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 13:35:00+00:00"
+ },
+ {
+  "time": "2026-11-26T12:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13104.6",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.8,
+  "exit": "close",
+  "closed": "2026-11-26 13:35:00+00:00"
+ },
+ {
+  "time": "2026-11-26T14:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13114.8",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 0.1,
+  "exit": "close",
+  "closed": "2026-11-26 15:05:00+00:00"
+ },
+ {
+  "time": "2026-11-26T14:20:00+00:00",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "entry": "13116.3",
+  "gates": [
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12.0",
+  "pips": 5.4,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 14:55:00+00:00"
+ },
+ {
+  "time": "2026-11-26T15:00:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13111",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 15:25:00+00:00"
+ },
+ {
+  "time": "2026-11-26T15:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13113.2",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -8.3,
+  "exit": "close",
+  "closed": "2026-11-26 15:15:00+00:00"
+ },
+ {
+  "time": "2026-11-26T15:05:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13113.2",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "16.6",
+  "pips": -6.4,
+  "exit": "forced close",
+  "closed": "2026-11-26 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-26T15:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13106.4",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -1.4,
+  "exit": "close",
+  "closed": "2026-11-26 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-26T15:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13106.3",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -1.2,
+  "exit": "close",
+  "closed": "2026-11-26 16:35:00+00:00"
+ },
+ {
+  "time": "2026-11-26T16:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13106.6",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -0.3,
+  "exit": "close",
+  "closed": "2026-11-26 17:55:00+00:00"
+ },
+ {
+  "time": "2026-11-26T17:05:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13103.5",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -6.3,
+  "exit": "forced close",
+  "closed": "2026-11-26 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-26T17:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13105.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 1.4,
+  "exit": "forced close",
+  "closed": "2026-11-26 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-26T19:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13106.4",
+  "gates": [
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.36554425974760446,
+  "exit": "forced close",
+  "closed": "2026-11-26 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-26T20:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13108.3",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 00:45:00+00:00"
+ },
+ {
+  "time": "2026-11-26T22:55:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13099.1",
+  "gates": [
+   "C2 STP alignment",
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-26 22:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T00:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13098.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -5.4,
+  "exit": "close",
+  "closed": "2026-11-27 01:15:00+00:00"
+ },
+ {
+  "time": "2026-11-27T00:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13098.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 01:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T00:35:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13098.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "8.5",
+  "pips": -8.5,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 01:30:00+00:00"
+ },
+ {
+  "time": "2026-11-27T01:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13101.6",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 20.9,
+  "exit": "close",
+  "closed": "2026-11-27 03:20:00+00:00"
+ },
+ {
+  "time": "2026-11-27T01:35:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13106.3",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12.4",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-27 02:45:00+00:00"
+ },
+ {
+  "time": "2026-11-27T02:20:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13115.9",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 02:30:00+00:00"
+ },
+ {
+  "time": "2026-11-27T02:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13119.9",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 05:50:00+00:00"
+ },
+ {
+  "time": "2026-11-27T03:00:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "entry": "13124",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 11:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T03:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13124",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 4.0,
+  "exit": "close",
+  "closed": "2026-11-27 04:25:00+00:00"
+ },
+ {
+  "time": "2026-11-27T03:20:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13124",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12.6",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 13:35:00+00:00"
+ },
+ {
+  "time": "2026-11-27T03:30:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13123.2",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 12:35:00+00:00"
+ },
+ {
+  "time": "2026-11-27T04:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13116.8",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 4.585424692394918,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 05:50:00+00:00"
+ },
+ {
+  "time": "2026-11-27T04:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13118.5",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 05:50:00+00:00"
+ },
+ {
+  "time": "2026-11-27T04:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13116",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 05:30:00+00:00"
+ },
+ {
+  "time": "2026-11-27T06:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13122.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -2.9,
+  "exit": "close",
+  "closed": "2026-11-27 06:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T06:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13122.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 2.743063652202121,
+  "exit": "close",
+  "closed": "2026-11-27 07:15:00+00:00"
+ },
+ {
+  "time": "2026-11-27T06:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13124.3",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -1.1,
+  "exit": "close",
+  "closed": "2026-11-27 07:15:00+00:00"
+ },
+ {
+  "time": "2026-11-27T07:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13124.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 0.3,
+  "exit": "close",
+  "closed": "2026-11-27 07:45:00+00:00"
+ },
+ {
+  "time": "2026-11-27T07:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13119.1",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.1897846713603646,
+  "exit": "close",
+  "closed": "2026-11-27 08:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T07:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13122.9",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -8.1,
+  "exit": "close",
+  "closed": "2026-11-27 08:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T08:35:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13120.9",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 11:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T08:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13116.3",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -9.1,
+  "exit": "close",
+  "closed": "2026-11-27 08:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T08:45:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13120.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.19500440657593,
+  "exit": "close",
+  "closed": "2026-11-27 09:20:00+00:00"
+ },
+ {
+  "time": "2026-11-27T08:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13123.9",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -4.5,
+  "exit": "close",
+  "closed": "2026-11-27 09:20:00+00:00"
+ },
+ {
+  "time": "2026-11-27T09:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13124.8",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.8113920563825866,
+  "exit": "close",
+  "closed": "2026-11-27 09:45:00+00:00"
+ },
+ {
+  "time": "2026-11-27T09:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13120.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -7.6,
+  "exit": "close",
+  "closed": "2026-11-27 09:45:00+00:00"
+ },
+ {
+  "time": "2026-11-27T09:45:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13125.9",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 13:15:00+00:00"
+ },
+ {
+  "time": "2026-11-27T09:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13127",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.9,
+  "exit": "close",
+  "closed": "2026-11-27 10:00:00+00:00"
+ },
+ {
+  "time": "2026-11-27T09:55:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13126.8",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.8,
+  "exit": "close",
+  "closed": "2026-11-27 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-27T10:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13124.6",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -6.0,
+  "exit": "close",
+  "closed": "2026-11-27 11:00:00+00:00"
+ },
+ {
+  "time": "2026-11-27T10:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13128.2",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -2.9,
+  "exit": "close",
+  "closed": "2026-11-27 10:50:00+00:00"
+ },
+ {
+  "time": "2026-11-27T11:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13131.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -8.9,
+  "exit": "close",
+  "closed": "2026-11-27 11:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T11:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13131.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12.6",
+  "pips": -12.6,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 13:10:00+00:00"
+ },
+ {
+  "time": "2026-11-27T11:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13130.3",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.9,
+  "exit": "close",
+  "closed": "2026-11-27 11:25:00+00:00"
+ },
+ {
+  "time": "2026-11-27T11:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13128.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -4.8,
+  "exit": "close",
+  "closed": "2026-11-27 12:10:00+00:00"
+ },
+ {
+  "time": "2026-11-27T12:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13130",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -7.1,
+  "exit": "close",
+  "closed": "2026-11-27 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T12:00:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13130",
+  "gates": [
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -2.1860123532103284,
+  "exit": "close",
+  "closed": "2026-11-27 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T12:45:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13131.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 13:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T13:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13124.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": 8.0,
+  "exit": "close",
+  "closed": "2026-11-27 13:45:00+00:00"
+ },
+ {
+  "time": "2026-11-27T13:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13112.6",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 3.7,
+  "exit": "close",
+  "closed": "2026-11-27 14:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T13:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13114.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": 1.4,
+  "exit": "close",
+  "closed": "2026-11-27 14:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T13:55:00+00:00",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13121",
+  "gates": [
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "14.7",
+  "pips": -14.7,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 15:00:00+00:00"
+ },
+ {
+  "time": "2026-11-27T14:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13117.8",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 16.1,
+  "exit": "close",
+  "closed": "2026-11-27 16:35:00+00:00"
+ },
+ {
+  "time": "2026-11-27T14:10:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13113.8",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: hourly context"
+  ],
+  "stop": "16.5",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-27 18:35:00+00:00"
+ },
+ {
+  "time": "2026-11-27T15:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13110.3",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: hourly context"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-11-27 20:05:00+00:00"
+ },
+ {
+  "time": "2026-11-27T15:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13107.5",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 16:10:00+00:00"
+ },
+ {
+  "time": "2026-11-27T16:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13099.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.9909033667247362,
+  "exit": "close",
+  "closed": "2026-11-27 17:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T16:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13100.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -1.8,
+  "exit": "close",
+  "closed": "2026-11-27 17:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T16:40:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13101.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "11.0",
+  "pips": -11.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 18:35:00+00:00"
+ },
+ {
+  "time": "2026-11-27T17:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13104.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 7.879131128390372,
+  "exit": "close",
+  "closed": "2026-11-27 19:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T17:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13099.9",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 3.5,
+  "exit": "close",
+  "closed": "2026-11-27 19:40:00+00:00"
+ },
+ {
+  "time": "2026-11-27T18:05:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13096.1",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.2,
+  "exit": "forced close",
+  "closed": "2026-11-27 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-27T19:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13094.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": 0.9,
+  "exit": "forced close",
+  "closed": "2026-11-27 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-27T20:25:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13096.8",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)",
+   "safety: one trade per strategy / direction limit",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -1.0,
+  "exit": "forced close",
+  "closed": "2026-11-27 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-27T20:50:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13095.1",
+  "gates": [
+   "entry filter: RSI stretch",
+   "safety: other: after # UK on Friday# no EMA pullback trade is hel",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 21:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T21:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13095",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.8,
+  "exit": "forced close",
+  "closed": "2026-11-29 21:15:00+00:00"
+ },
+ {
+  "time": "2026-11-27T21:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13093.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 21:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T21:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13093",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 21:55:00+00:00"
+ },
+ {
+  "time": "2026-11-27T21:55:00+00:00",
+  "strategy": "breakout",
+  "direction": "sell",
+  "entry": "13089",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-27 21:55:00+00:00"
+ },
+ {
+  "time": "2026-11-29T22:35:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13097.4",
+  "gates": [
+   "C2 STP alignment",
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-29 22:35:00+00:00"
+ },
+ {
+  "time": "2026-11-29T22:55:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13092.5",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-29 22:55:00+00:00"
+ },
+ {
+  "time": "2026-11-29T23:25:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13095.2",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 02:20:00+00:00"
+ },
+ {
+  "time": "2026-11-29T23:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13092.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -4.1,
+  "exit": "close",
+  "closed": "2026-11-29 23:50:00+00:00"
+ },
+ {
+  "time": "2026-11-29T23:30:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13092.9",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12.6",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 00:55:00+00:00"
+ },
+ {
+  "time": "2026-11-29T23:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13092.2",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.0,
+  "exit": "close",
+  "closed": "2026-11-30 00:40:00+00:00"
+ },
+ {
+  "time": "2026-11-29T23:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13095.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -10.3,
+  "exit": "close",
+  "closed": "2026-11-30 00:40:00+00:00"
+ },
+ {
+  "time": "2026-11-30T00:25:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13090.2",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-11-30 02:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T00:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13090.4",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 02:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T01:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13080.7",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "16.7",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-11-30 11:15:00+00:00"
+ },
+ {
+  "time": "2026-11-30T01:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13077.0",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 6.01617286243416,
+  "exit": "close",
+  "closed": "2026-11-30 02:40:00+00:00"
+ },
+ {
+  "time": "2026-11-30T02:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13079.6",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 2.5,
+  "exit": "close",
+  "closed": "2026-11-30 02:40:00+00:00"
+ },
+ {
+  "time": "2026-11-30T02:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13084.5",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.0,
+  "exit": "close",
+  "closed": "2026-11-30 03:45:00+00:00"
+ },
+ {
+  "time": "2026-11-30T02:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13083.6",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 0.1,
+  "exit": "close",
+  "closed": "2026-11-30 03:45:00+00:00"
+ },
+ {
+  "time": "2026-11-30T02:45:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13081.0",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 09:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T03:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13082.0",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 1.0,
+  "exit": "close",
+  "closed": "2026-11-30 05:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T03:45:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13082.0",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "8.4",
+  "pips": -8.4,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 06:35:00+00:00"
+ },
+ {
+  "time": "2026-11-30T04:25:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13084.8",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 07:55:00+00:00"
+ },
+ {
+  "time": "2026-11-30T05:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13087.6",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.3,
+  "exit": "close",
+  "closed": "2026-11-30 05:35:00+00:00"
+ },
+ {
+  "time": "2026-11-30T05:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13084.5",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -1.8,
+  "exit": "close",
+  "closed": "2026-11-30 05:35:00+00:00"
+ },
+ {
+  "time": "2026-11-30T05:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13084.8",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -7.2,
+  "exit": "close",
+  "closed": "2026-11-30 06:25:00+00:00"
+ },
+ {
+  "time": "2026-11-30T06:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13083.0",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-11-30 08:05:00+00:00"
+ },
+ {
+  "time": "2026-11-30T06:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13083.0",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 3.3,
+  "exit": "close",
+  "closed": "2026-11-30 07:25:00+00:00"
+ },
+ {
+  "time": "2026-11-30T07:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13078.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -7.3,
+  "exit": "close",
+  "closed": "2026-11-30 07:40:00+00:00"
+ },
+ {
+  "time": "2026-11-30T07:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13072.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 09:00:00+00:00"
+ },
+ {
+  "time": "2026-11-30T08:10:00+00:00",
+  "strategy": "Asian range breakout",
+  "direction": "sell",
+  "entry": "13070.9",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 08:40:00+00:00"
+ },
+ {
+  "time": "2026-11-30T08:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13079.2",
+  "gates": [
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.5924763256514252,
+  "exit": "close",
+  "closed": "2026-11-30 09:25:00+00:00"
+ },
+ {
+  "time": "2026-11-30T08:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13079.5",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 2.6,
+  "exit": "close",
+  "closed": "2026-11-30 09:25:00+00:00"
+ },
+ {
+  "time": "2026-11-30T08:35:00+00:00",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13079.6",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "15.2",
+  "pips": -15.2,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 09:55:00+00:00"
+ },
+ {
+  "time": "2026-11-30T09:10:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13089.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "20.9",
+  "pips": -20.9,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 09:50:00+00:00"
+ },
+ {
+  "time": "2026-11-30T09:20:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13084.7",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 16.59439185619316,
+  "exit": "close",
+  "closed": "2026-11-30 11:35:00+00:00"
+ },
+ {
+  "time": "2026-11-30T09:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13083.6",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 18.7,
+  "exit": "close",
+  "closed": "2026-11-30 11:35:00+00:00"
+ },
+ {
+  "time": "2026-11-30T10:15:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13064.2",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-11-30 13:15:00+00:00"
+ },
+ {
+  "time": "2026-11-30T11:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13063.4",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 13:00:00+00:00"
+ },
+ {
+  "time": "2026-11-30T11:40:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13062.6",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: EMA pullback R3/S3",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 13:15:00+00:00"
+ },
+ {
+  "time": "2026-11-30T12:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13057.2",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 13:15:00+00:00"
+ },
+ {
+  "time": "2026-11-30T12:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13061.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 13:00:00+00:00"
+ },
+ {
+  "time": "2026-11-30T13:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13045.1",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-11-30 14:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T13:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13043.3",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 12.9,
+  "exit": "close",
+  "closed": "2026-11-30 15:15:00+00:00"
+ },
+ {
+  "time": "2026-11-30T14:15:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13029.7",
+  "gates": [
+   "entry filter: EMA pullback R3/S3"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 18:55:00+00:00"
+ },
+ {
+  "time": "2026-11-30T14:50:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13034",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 14:55:00+00:00"
+ },
+ {
+  "time": "2026-11-30T15:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13024.1",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.6,
+  "exit": "close",
+  "closed": "2026-11-30 16:35:00+00:00"
+ },
+ {
+  "time": "2026-11-30T15:15:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13028",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-30T15:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13028.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 15:50:00+00:00"
+ },
+ {
+  "time": "2026-11-30T15:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13024",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": -7.7,
+  "exit": "close",
+  "closed": "2026-11-30 17:55:00+00:00"
+ },
+ {
+  "time": "2026-11-30T16:00:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "buy",
+  "entry": "13029.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 16:30:00+00:00"
+ },
+ {
+  "time": "2026-11-30T16:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13024.4",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 18:20:00+00:00"
+ },
+ {
+  "time": "2026-11-30T16:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13022",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 12.681480140947315,
+  "exit": "close",
+  "closed": "2026-11-30 19:30:00+00:00"
+ },
+ {
+  "time": "2026-11-30T17:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13025.5",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 13.2,
+  "exit": "close",
+  "closed": "2026-11-30 19:30:00+00:00"
+ },
+ {
+  "time": "2026-11-30T18:15:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13030.8",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "safety: one trade per strategy / direction limit",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 20:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T18:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13035.2",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.0,
+  "exit": "forced close",
+  "closed": "2026-11-30 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-30T18:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13033.7",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.5,
+  "exit": "forced close",
+  "closed": "2026-11-30 20:30:00+00:00"
+ },
+ {
+  "time": "2026-11-30T20:40:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13040",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-12-01 04:00:00+00:00"
+ },
+ {
+  "time": "2026-11-30T21:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13038.8",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 22:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T22:10:00+00:00",
+  "strategy": "breakout",
+  "direction": "sell",
+  "entry": "13029.9",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-11-30 22:10:00+00:00"
+ },
+ {
+  "time": "2026-11-30T23:00:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13036.6",
+  "gates": [
+   "entry filter: EMA pullback R3/S3",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 01:40:00+00:00"
+ },
+ {
+  "time": "2026-11-30T23:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13041.9",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -11.0,
+  "exit": "close",
+  "closed": "2026-12-01 02:25:00+00:00"
+ },
+ {
+  "time": "2026-12-01T01:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13042.9",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.0,
+  "exit": "close",
+  "closed": "2026-12-01 01:25:00+00:00"
+ },
+ {
+  "time": "2026-12-01T01:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13042.2",
+  "gates": [
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 3.3285629448533243,
+  "exit": "close",
+  "closed": "2026-12-01 02:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T01:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13043.2",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 5.3,
+  "exit": "close",
+  "closed": "2026-12-01 02:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T02:05:00+00:00",
+  "strategy": "breakout",
+  "direction": "buy",
+  "entry": "13046.7",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "6",
+  "pips": -6.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 13:35:00+00:00"
+ },
+ {
+  "time": "2026-12-01T02:45:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13051.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.2,
+  "exit": "close",
+  "closed": "2026-12-01 03:15:00+00:00"
+ },
+ {
+  "time": "2026-12-01T02:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13050",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -5.0,
+  "exit": "close",
+  "closed": "2026-12-01 03:15:00+00:00"
+ },
+ {
+  "time": "2026-12-01T03:15:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13053.5",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: hourly context",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -5.8,
+  "exit": "close",
+  "closed": "2026-12-01 04:35:00+00:00"
+ },
+ {
+  "time": "2026-12-01T04:00:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13055.6",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -0.4,
+  "exit": "close",
+  "closed": "2026-12-01 04:20:00+00:00"
+ },
+ {
+  "time": "2026-12-01T04:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13051.5",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 0.2,
+  "exit": "close",
+  "closed": "2026-12-01 05:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T04:50:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13050.4",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 07:45:00+00:00"
+ },
+ {
+  "time": "2026-12-01T05:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13049.8",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -1.0,
+  "exit": "close",
+  "closed": "2026-12-01 05:45:00+00:00"
+ },
+ {
+  "time": "2026-12-01T05:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13050.3",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -3.0,
+  "exit": "close",
+  "closed": "2026-12-01 06:35:00+00:00"
+ },
+ {
+  "time": "2026-12-01T06:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13051.8",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -6.9,
+  "exit": "close",
+  "closed": "2026-12-01 07:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T07:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13046.4",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.3,
+  "exit": "close",
+  "closed": "2026-12-01 07:25:00+00:00"
+ },
+ {
+  "time": "2026-12-01T07:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13051.2",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": 15.1,
+  "exit": "close",
+  "closed": "2026-12-01 08:20:00+00:00"
+ },
+ {
+  "time": "2026-12-01T08:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13073.8",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 10:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T08:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13067.8",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 09:15:00+00:00"
+ },
+ {
+  "time": "2026-12-01T08:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13073.5",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": 7.1,
+  "exit": "close",
+  "closed": "2026-12-01 10:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T09:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13076.1",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 12:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T09:15:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "buy",
+  "entry": "13075.4",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 12:20:00+00:00"
+ },
+ {
+  "time": "2026-12-01T09:30:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "entry": "13078",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 10:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T10:05:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13085.6",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "15.0",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 11:10:00+00:00"
+ },
+ {
+  "time": "2026-12-01T10:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13083.1",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.9,
+  "exit": "close",
+  "closed": "2026-12-01 10:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T10:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13084.1",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 25.335002387013915,
+  "exit": "close",
+  "closed": "2026-12-01 14:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T10:55:00+00:00",
+  "strategy": "Bollinger bounce",
+  "direction": "sell",
+  "entry": "13082.1",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 10.5,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 12:25:00+00:00"
+ },
+ {
+  "time": "2026-12-01T10:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13082.1",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": 41.4,
+  "exit": "close",
+  "closed": "2026-12-01 14:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T11:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13078.8",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "13.1",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-12-01 13:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T11:35:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13067.5",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: hourly context",
+   "strategy: strategy trend-direction rule"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-12-01 13:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T13:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13056.5",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -10.4,
+  "exit": "close",
+  "closed": "2026-12-01 13:25:00+00:00"
+ },
+ {
+  "time": "2026-12-01T13:20:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13047.9",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 20.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-12-01 14:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T13:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13037.7",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 14:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T14:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13039.2",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -12.3,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 15:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T15:00:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13027.7",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-12-01 15:10:00+00:00"
+ },
+ {
+  "time": "2026-12-01T15:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13019.1",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -3.4,
+  "exit": "close",
+  "closed": "2026-12-01 15:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T15:05:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13019.1",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "27.9",
+  "pips": -0.6,
+  "exit": "forced close",
+  "closed": "2026-12-01 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T15:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13019.4",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 2.9,
+  "exit": "close",
+  "closed": "2026-12-01 16:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T15:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13021",
+  "gates": [
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": 1.3,
+  "exit": "close",
+  "closed": "2026-12-01 16:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T15:55:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13026.3",
+  "gates": [
+   "safety: one trade per strategy / direction limit"
+  ],
+  "stop": "12",
+  "pips": 6.6,
+  "exit": "forced close",
+  "closed": "2026-12-01 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T16:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13023.8",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 3.3,
+  "exit": "close",
+  "closed": "2026-12-01 16:40:00+00:00"
+ },
+ {
+  "time": "2026-12-01T16:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13019",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -6.0,
+  "exit": "close",
+  "closed": "2026-12-01 17:10:00+00:00"
+ },
+ {
+  "time": "2026-12-01T16:40:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13019",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "15.1",
+  "pips": -2.3,
+  "exit": "forced close",
+  "closed": "2026-12-01 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T17:10:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13013.9",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -5.8,
+  "exit": "forced close",
+  "closed": "2026-12-01 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T17:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13014.5",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.4,
+  "exit": "close",
+  "closed": "2026-12-01 18:10:00+00:00"
+ },
+ {
+  "time": "2026-12-01T18:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13018.4",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -4.4,
+  "exit": "close",
+  "closed": "2026-12-01 19:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T18:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13013.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -9.0,
+  "exit": "close",
+  "closed": "2026-12-01 18:45:00+00:00"
+ },
+ {
+  "time": "2026-12-01T18:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13016.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.17094449491459823,
+  "exit": "close",
+  "closed": "2026-12-01 19:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T19:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13015.5",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.6,
+  "exit": "close",
+  "closed": "2026-12-01 20:05:00+00:00"
+ },
+ {
+  "time": "2026-12-01T19:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13014.8",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 1.9,
+  "exit": "forced close",
+  "closed": "2026-12-01 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13017.6",
+  "gates": [
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": -0.9,
+  "exit": "forced close",
+  "closed": "2026-12-01 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13018.9",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.5,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 22:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:30:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13018.9",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "9.9",
+  "pips": -9.9,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 21:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13017.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 3.6574604217502804,
+  "exit": "close",
+  "closed": "2026-12-01 21:40:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13016.4",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": 1.0,
+  "exit": "close",
+  "closed": "2026-12-01 21:40:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:45:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13017.9",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-12-02 11:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T20:55:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13014",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 09:15:00+00:00"
+ },
+ {
+  "time": "2026-12-01T23:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13017",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 23:55:00+00:00"
+ },
+ {
+  "time": "2026-12-01T23:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13017",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "9.7",
+  "pips": -9.7,
+  "exit": "stopped by IG",
+  "closed": "2026-12-01 23:00:00+00:00"
+ },
+ {
+  "time": "2026-12-01T23:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13014.1",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.5,
+  "exit": "close",
+  "closed": "2026-12-02 02:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T00:25:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13012.6",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 11:15:00+00:00"
+ },
+ {
+  "time": "2026-12-02T00:25:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13012.6",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "10.0",
+  "pips": -10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 07:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T00:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13013.4",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.1729009117005027,
+  "exit": "close",
+  "closed": "2026-12-02 01:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T01:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13015.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -5.8,
+  "exit": "close",
+  "closed": "2026-12-02 01:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T01:30:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13015.8",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "10.2",
+  "pips": -10.2,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 16:55:00+00:00"
+ },
+ {
+  "time": "2026-12-02T01:40:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13012",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: RSI stretch",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -2.0059452336482875,
+  "exit": "close",
+  "closed": "2026-12-02 02:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T02:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13014.1",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -2.4,
+  "exit": "close",
+  "closed": "2026-12-02 02:25:00+00:00"
+ },
+ {
+  "time": "2026-12-02T02:20:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13014.6",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.7,
+  "exit": "close",
+  "closed": "2026-12-02 03:35:00+00:00"
+ },
+ {
+  "time": "2026-12-02T02:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13013.2",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -0.7,
+  "exit": "close",
+  "closed": "2026-12-02 03:35:00+00:00"
+ },
+ {
+  "time": "2026-12-02T03:35:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13012.4",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -2.2,
+  "exit": "close",
+  "closed": "2026-12-02 03:55:00+00:00"
+ },
+ {
+  "time": "2026-12-02T03:55:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13011.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.3,
+  "exit": "close",
+  "closed": "2026-12-02 04:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T04:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13014.5",
+  "gates": [
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -2.7,
+  "exit": "close",
+  "closed": "2026-12-02 06:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T05:40:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13015.4",
+  "gates": [
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.2,
+  "exit": "close",
+  "closed": "2026-12-02 06:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T06:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13015.1",
+  "gates": [
+   "safety: one trade per strategy / direction limit",
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 3.1,
+  "exit": "close",
+  "closed": "2026-12-02 07:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T07:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13019.1",
+  "gates": [
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -1.65,
+  "exit": "close",
+  "closed": "2026-12-02 07:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T07:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13019.8",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.8,
+  "exit": "close",
+  "closed": "2026-12-02 08:25:00+00:00"
+ },
+ {
+  "time": "2026-12-02T07:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13019.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "12",
+  "pips": -4.9,
+  "exit": "close",
+  "closed": "2026-12-02 08:25:00+00:00"
+ },
+ {
+  "time": "2026-12-02T07:40:00+00:00",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "entry": "13017.9",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: counter-trend tiring",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12.0",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 11:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T08:25:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13023.1",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -7.4,
+  "exit": "close",
+  "closed": "2026-12-02 09:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T09:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13016.7",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.3,
+  "exit": "close",
+  "closed": "2026-12-02 10:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T09:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13016.7",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "11.7",
+  "pips": -11.7,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 11:15:00+00:00"
+ },
+ {
+  "time": "2026-12-02T09:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13019.5",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 0.5958165050471534,
+  "exit": "close",
+  "closed": "2026-12-02 10:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T10:25:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13017.3",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -4.0,
+  "exit": "close",
+  "closed": "2026-12-02 10:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T10:30:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13019.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -6.2,
+  "exit": "close",
+  "closed": "2026-12-02 10:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T10:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13014.8",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 11:15:00+00:00"
+ },
+ {
+  "time": "2026-12-02T11:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13019",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 7.9,
+  "exit": "close",
+  "closed": "2026-12-02 12:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T11:35:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13029.6",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.1,
+  "exit": "close",
+  "closed": "2026-12-02 11:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T11:50:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13031.3",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.365340515892827,
+  "exit": "close",
+  "closed": "2026-12-02 14:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T12:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13028.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 10.4,
+  "exit": "close",
+  "closed": "2026-12-02 14:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T13:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13027.5",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 13:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T13:35:00+00:00",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "entry": "13018",
+  "gates": [
+   "C2 STP alignment"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 15:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T13:50:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13016.9",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 15:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T13:55:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13015.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "strategy: analyser state"
+  ],
+  "stop": "12.8",
+  "pips": -12.8,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 14:40:00+00:00"
+ },
+ {
+  "time": "2026-12-02T14:10:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13014.2",
+  "gates": [
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 10.5848625214367,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 15:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T14:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13016.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": 4.2,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 14:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T14:50:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13026",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -5.3,
+  "exit": "close",
+  "closed": "2026-12-02 15:20:00+00:00"
+ },
+ {
+  "time": "2026-12-02T14:55:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13026.6",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 16:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T15:15:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13024",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 7.1720235617144334,
+  "exit": "close",
+  "closed": "2026-12-02 17:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T15:20:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13021.6",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "12",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 17:05:00+00:00"
+ },
+ {
+  "time": "2026-12-02T16:10:00+00:00",
+  "strategy": "session sweep",
+  "direction": "sell",
+  "entry": "13018.6",
+  "gates": [
+   "C2 STP alignment",
+   "entry filter: counter-trend tiring"
+  ],
+  "stop": "13.0",
+  "pips": 10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 17:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T16:30:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13016.1",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.0,
+  "exit": "close",
+  "closed": "2026-12-02 16:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T16:40:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13012.6",
+  "gates": [
+   "C2 STP alignment",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 5.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 17:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T16:45:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13011.6",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch"
+  ],
+  "stop": "11.3",
+  "pips": -3.0,
+  "exit": "forced close",
+  "closed": "2026-12-02 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T17:05:00+00:00",
+  "strategy": "range trade",
+  "direction": "buy",
+  "entry": "13007.2",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 5.1,
+  "exit": "close",
+  "closed": "2026-12-02 18:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T17:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13011.9",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "12",
+  "pips": 0.4,
+  "exit": "close",
+  "closed": "2026-12-02 18:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T17:10:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13011.9",
+  "gates": [
+   "STP Stage B (no authorisation)"
+  ],
+  "stop": "17.5",
+  "pips": 0.3,
+  "exit": "forced close",
+  "closed": "2026-12-02 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T17:15:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13008.6",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.0,
+  "exit": "forced close",
+  "closed": "2026-12-02 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T17:20:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13002.7",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 17:40:00+00:00"
+ },
+ {
+  "time": "2026-12-02T18:30:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13017",
+  "gates": [
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -4.8,
+  "exit": "forced close",
+  "closed": "2026-12-02 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T18:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13013.8",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)"
+  ],
+  "stop": "12",
+  "pips": 0.7,
+  "exit": "close",
+  "closed": "2026-12-02 19:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T19:10:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13011.6",
+  "gates": [
+   "safety: signal consumption (one trade per signal)"
+  ],
+  "stop": "12",
+  "pips": -2.4,
+  "exit": "close",
+  "closed": "2026-12-02 19:45:00+00:00"
+ },
+ {
+  "time": "2026-12-02T19:45:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13010.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "entry filter: RSI stretch",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -6.7,
+  "exit": "close",
+  "closed": "2026-12-02 20:10:00+00:00"
+ },
+ {
+  "time": "2026-12-02T20:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13014.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -2.2,
+  "exit": "forced close",
+  "closed": "2026-12-02 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T20:20:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13013.8",
+  "gates": [
+   "C2 STP alignment",
+   "safety: Option A (opposite open position)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -0.8,
+  "exit": "forced close",
+  "closed": "2026-12-02 20:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T20:55:00+00:00",
+  "strategy": "slow grind",
+  "direction": "buy",
+  "entry": "13015",
+  "gates": [
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": -15.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-03 01:05:00+00:00"
+ },
+ {
+  "time": "2026-12-02T21:00:00+00:00",
+  "strategy": "EMA pullback",
+  "direction": "sell",
+  "entry": "13013.2",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 30.0,
+  "exit": "take profit hit at IG",
+  "closed": "2026-12-03 02:50:00+00:00"
+ },
+ {
+  "time": "2026-12-02T21:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "sell",
+  "entry": "13012.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": -3.6,
+  "exit": "close",
+  "closed": "2026-12-02 23:05:00+00:00"
+ },
+ {
+  "time": "2026-12-02T21:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "sell",
+  "entry": "13012.7",
+  "gates": [
+   "C2 STP alignment",
+   "STP Stage B (no authorisation)",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "10.7",
+  "pips": -10.7,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 22:15:00+00:00"
+ },
+ {
+  "time": "2026-12-02T21:40:00+00:00",
+  "strategy": "slow grind",
+  "direction": "sell",
+  "entry": "13009.9",
+  "gates": [
+   "C2 STP alignment",
+   "safety: other: from # UK to midnight# no new slow grind trade",
+   "strategy: analyser state"
+  ],
+  "stop": "15",
+  "pips": 10.0,
+  "exit": "close",
+  "closed": "2026-12-03 01:30:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13012.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 23:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:00:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13012.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 23:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:00:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13012.4",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "10.0",
+  "pips": -10.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-02 23:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:05:00+00:00",
+  "strategy": "Bollinger bounce 5m",
+  "direction": "buy",
+  "entry": "13012.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12",
+  "pips": -2.3,
+  "exit": "close",
+  "closed": "2026-12-03 00:05:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:05:00+00:00",
+  "strategy": "level reversal",
+  "direction": "buy",
+  "entry": "13012.5",
+  "gates": [
+   "safety: signal consumption (one trade per signal)",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "8.9",
+  "pips": -8.9,
+  "exit": "stopped by IG",
+  "closed": "2026-12-03 00:35:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:10:00+00:00",
+  "strategy": "session sweep",
+  "direction": "buy",
+  "entry": "13012.9",
+  "gates": [
+   "safety: once a day",
+   "safety: trading hours (safety)"
+  ],
+  "stop": "12.0",
+  "pips": -12.0,
+  "exit": "stopped by IG",
+  "closed": "2026-12-03 01:00:00+00:00"
+ },
+ {
+  "time": "2026-12-02T23:45:00+00:00",
+  "strategy": "range trade",
+  "direction": "sell",
+  "entry": "13015.9",
+  "gates": [
+   "C2 STP alignment",
+   "safety: trading hours (safety)",
+   "strategy: analyser state"
+  ],
+  "stop": "12",
+  "pips": 23.28619851640622,
+  "exit": "close",
+  "closed": "2026-12-03 07:25:00+00:00"
+ }
+]

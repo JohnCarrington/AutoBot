@@ -1,0 +1,569 @@
+Validation: 50 replay trades re-simulated; within 1 pip: 49; replay net 354.2, simulated net 364.3
+   differs: 11-25T07:40 Asian range breakout sell replay +5.0 (stopped by IG) sim 15.1 (stopped by IG)
+
+Ideas 23 Nov - 2 Dec: 1878; refused by at least one gate 1824; passed every gate 54 (opened 49)
+ passed every gate but not opened (repeat tries on the same candle, or opened by an earlier idea): 5
+
+Refused setups after deduplication/overlap (all gates): 448  448 tr 169W/279L/0BE win  37.7% net  -820.5 PF  0.66 DD 967.0
+
+== By admission rule: SOLE blocker (removing only this rule would open the setup)
+  C2 STP alignment                                           distinct ideas   24 ->  15 tr  3W/12L/0BE win  20.0% net  -129.7 PF  0.11 DD 129.7  [prevented winners 15.5, losses avoided 145.2]
+  strategy: analyser state                                   distinct ideas  122 ->  67 tr 29W/38L/0BE win  43.3% net   -95.0 PF  0.72 DD 162.7  [prevented winners 246.0, losses avoided 340.9]
+  safety: Option A (opposite open position)                  distinct ideas   20 ->  12 tr  0W/12L/0BE win   0.0% net   -89.5 PF   0.0 DD  89.5  [prevented winners 0, losses avoided 89.5]
+  safety: trading hours (safety)                             distinct ideas   73 ->  30 tr 10W/20L/0BE win  33.3% net   -48.3 PF  0.65 DD  55.7  [prevented winners 90.8, losses avoided 139.1]
+  entry filter: RSI stretch                                  distinct ideas    1 ->   1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0  [prevented winners 0, losses avoided 12.0]
+  entry filter: counter-trend tiring                         distinct ideas    5 ->   4 tr  2W/ 2L/0BE win  50.0% net    -9.2 PF  0.66 DD  21.3  [prevented winners 17.5, losses avoided 26.7]
+  strategy: strategy trend-direction rule                    distinct ideas    1 ->   1 tr  1W/ 0L/0BE win 100.0% net     3.1 PF     - DD   0.0  [prevented winners 3.1, losses avoided 0]
+  entry filter: EMA pullback R3/S3                           distinct ideas   31 ->   3 tr  1W/ 2L/0BE win  33.3% net     6.0 PF  1.25 DD  24.0  [prevented winners 30.0, losses avoided 24.0]
+  STP Stage B (no authorisation)                             distinct ideas   44 ->  26 tr 16W/ 9L/1BE win  61.5% net    38.3 PF  1.44 DD  35.4  [prevented winners 125.8, losses avoided 87.5]
+  safety: signal consumption (one trade per signal)          distinct ideas  106 ->  41 tr 17W/24L/0BE win  41.5% net    39.5 PF  1.23 DD 101.7  [prevented winners 214.3, losses avoided 174.8]
+  safety: one trade per strategy / direction limit           distinct ideas   36 ->  11 tr  8W/ 3L/0BE win  72.7% net    77.5 PF  2.85 DD  15.0  [prevented winners 119.5, losses avoided 42.0]
+
+== By admission rule: INCLUSIVE (setups this rule refused, alone or with others; not additive)
+  STP Stage B (no authorisation)                             160 tr 62W/98L/0BE win  38.8% net  -257.9 PF   0.7 DD 325.1  (sole 26)
+  strategy: analyser state                                   253 tr 92W/161L/0BE win  36.4% net  -606.5 PF  0.55 DD 665.5  (sole 67)
+  C2 STP alignment                                           158 tr 57W/101L/0BE win  36.1% net  -377.9 PF  0.57 DD 464.3  (sole 15)
+  safety: trading hours (safety)                             123 tr 42W/81L/0BE win  34.1% net  -277.7 PF  0.55 DD 331.8  (sole 30)
+  entry filter: RSI stretch                                  132 tr 48W/84L/0BE win  36.4% net  -278.5 PF  0.61 DD 423.9  (sole 1)
+  safety: signal consumption (one trade per signal)           71 tr 30W/41L/0BE win  42.3% net     5.4 PF  1.02 DD 139.2  (sole 41)
+  safety: Option A (opposite open position)                  109 tr 22W/87L/0BE win  20.2% net  -699.2 PF  0.14 DD 699.2  (sole 12)
+  safety: one trade per strategy / direction limit            37 tr 23W/14L/0BE win  62.2% net   160.8 PF   2.4 DD  34.4  (sole 11)
+  entry filter: counter-trend tiring                          48 tr  8W/40L/0BE win  16.7% net  -380.8 PF  0.08 DD 397.0  (sole 4)
+  entry filter: hourly context                                21 tr 16W/ 5L/0BE win  76.2% net   195.1 PF  5.61 DD  20.8  (sole 0)
+  entry filter: EMA pullback R3/S3                            10 tr  2W/ 8L/0BE win  20.0% net   -56.0 PF  0.42 DD  86.0  (sole 3)
+  safety: other: from # UK to midnight# no new slow grind trade  11 tr  5W/ 6L/0BE win  45.5% net   -35.0 PF  0.61 DD  60.0  (sole 0)
+  safety: other: after # UK on Friday# no EMA pullback trade is hel   1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0  (sole 0)
+  strategy: strategy trend-direction rule                      3 tr  3W/ 0L/0BE win 100.0% net    33.1 PF     - DD   0.0  (sole 1)
+  safety: other: from # to # UK (the rollover)# no new EMA pullback   2 tr  0W/ 2L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0  (sole 0)
+  safety: other: from # to # UK (the rollover)# no new slow grind t   1 tr  1W/ 0L/0BE win 100.0% net    10.0 PF     - DD   0.0  (sole 0)
+  safety: once a day                                           1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0  (sole 0)
+
+== Gate combinations (deduplicated), most common
+   67 tr 29W/38L/0BE win  43.3% net   -95.0 PF  0.72 DD 162.7  strategy: analyser state
+   41 tr 17W/24L/0BE win  41.5% net    39.5 PF  1.23 DD 101.7  safety: signal consumption (one trade per signal)
+   38 tr 10W/28L/0BE win  26.3% net  -197.6 PF  0.21 DD 208.2  safety: Option A (opposite open position) + strategy: analyser state
+   30 tr 10W/20L/0BE win  33.3% net   -48.3 PF  0.65 DD  55.7  safety: trading hours (safety)
+   28 tr  8W/20L/0BE win  28.6% net  -106.6 PF  0.32 DD 106.6  safety: trading hours (safety) + strategy: analyser state
+   26 tr 16W/ 9L/1BE win  61.5% net    38.3 PF  1.44 DD  35.4  STP Stage B (no authorisation)
+   25 tr 12W/13L/0BE win  48.0% net   -35.3 PF  0.74 DD  56.2  C2 STP alignment + strategy: analyser state
+   23 tr 11W/12L/0BE win  47.8% net   127.1 PF  2.45 DD  38.9  STP Stage B (no authorisation) + entry filter: RSI stretch
+   18 tr  9W/ 9L/0BE win  50.0% net     2.4 PF  1.04 DD  59.0  C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+   16 tr  7W/ 9L/0BE win  43.8% net     8.0 PF  1.11 DD  38.6  STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+   16 tr  7W/ 9L/0BE win  43.8% net     0.4 PF  1.01 DD  39.7  C2 STP alignment + STP Stage B (no authorisation)
+   16 tr  1W/15L/0BE win   6.2% net  -166.9 PF  0.04 DD 166.9  STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+   16 tr  4W/12L/0BE win  25.0% net   -73.0 PF  0.35 DD  81.6  C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+   15 tr  3W/12L/0BE win  20.0% net  -129.7 PF  0.11 DD 129.7  C2 STP alignment
+   15 tr 10W/ 5L/0BE win  66.7% net    41.7 PF   3.1 DD   9.4  safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+   15 tr 10W/ 5L/0BE win  66.7% net    48.3 PF  2.46 DD  14.8  C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+   13 tr  6W/ 7L/0BE win  46.2% net    -1.0 PF  0.97 DD  22.5  safety: signal consumption (one trade per signal) + strategy: analyser state
+   12 tr  0W/12L/0BE win   0.0% net   -89.5 PF   0.0 DD  89.5  safety: Option A (opposite open position)
+   12 tr  1W/11L/0BE win   8.3% net   -66.3 PF   0.2 DD  82.7  safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+   11 tr  2W/ 9L/0BE win  18.2% net   -85.2 PF  0.03 DD  86.5  STP Stage B (no authorisation) + entry filter: counter-trend tiring
+   11 tr  8W/ 3L/0BE win  72.7% net    77.5 PF  2.85 DD  15.0  safety: one trade per strategy / direction limit
+   10 tr  2W/ 8L/0BE win  20.0% net   -69.3 PF  0.13 DD  69.3  STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+   10 tr  2W/ 8L/0BE win  20.0% net   -69.7 PF  0.02 DD  69.7  C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+    9 tr  2W/ 7L/0BE win  22.2% net   -54.3 PF  0.06 DD  54.3  C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + strategy: analyser state
+    8 tr  2W/ 6L/0BE win  25.0% net   -34.3 PF  0.41 DD  34.3  STP Stage B (no authorisation) + strategy: analyser state
+
+== By strategy: actual trades (replay) and refused setups (deduplicated, simulated)
+
+  Asian range breakout: actual 3 trades net 24.5 | refused (any gate)   2 tr  0W/ 2L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0 | refused by one gate only   2 tr  0W/ 2L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0
+      sole C2 STP alignment                                           2 tr  0W/ 2L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0
+
+  Bollinger bounce: actual 4 trades net 10.7 | refused (any gate)  13 tr  2W/11L/0BE win  15.4% net  -109.5 PF  0.17 DD 120.0 | refused by one gate only   4 tr  1W/ 3L/0BE win  25.0% net   -25.5 PF  0.29 DD  36.0
+      sole safety: Option A (opposite open position)                  1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0
+      sole safety: trading hours (safety)                             1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0
+      sole safety: signal consumption (one trade per signal)          2 tr  1W/ 1L/0BE win  50.0% net    -1.5 PF  0.88 DD  12.0
+
+  Bollinger bounce 5m: actual 17 trades net 42.6 | refused (any gate) 174 tr 63W/111L/0BE win  36.2% net  -238.5 PF  0.69 DD 264.7 | refused by one gate only  72 tr 25W/46L/1BE win  34.7% net   -75.0 PF  0.74 DD 123.9
+      sole safety: trading hours (safety)                            19 tr  6W/13L/0BE win  31.6% net   -45.4 PF  0.44 DD  46.6
+      sole safety: Option A (opposite open position)                  7 tr  0W/ 7L/0BE win   0.0% net   -36.0 PF   0.0 DD  36.0
+      sole strategy: analyser state                                   3 tr  0W/ 3L/0BE win   0.0% net   -14.4 PF   0.0 DD  14.4
+      sole safety: signal consumption (one trade per signal)         25 tr  8W/17L/0BE win  32.0% net    -3.2 PF  0.97 DD  57.4
+      sole STP Stage B (no authorisation)                            21 tr 12W/ 8L/1BE win  57.1% net    19.8 PF  1.27 DD  26.6
+
+  EMA pullback: actual 4 trades net 70.6 | refused (any gate)  38 tr 11W/27L/0BE win  28.9% net  -126.4 PF  0.58 DD 226.4 | refused by one gate only  23 tr  7W/16L/0BE win  30.4% net   -54.4 PF  0.68 DD 128.8
+      sole strategy: analyser state                                  10 tr  2W/ 8L/0BE win  20.0% net   -67.2 PF  0.18 DD  70.2
+      sole C2 STP alignment                                           3 tr  0W/ 3L/0BE win   0.0% net   -28.6 PF   0.0 DD  28.6
+      sole safety: Option A (opposite open position)                  2 tr  0W/ 2L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0
+      sole entry filter: RSI stretch                                  1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0
+      sole entry filter: EMA pullback R3/S3                           3 tr  1W/ 2L/0BE win  33.3% net     6.0 PF  1.25 DD  24.0
+      sole safety: one trade per strategy / direction limit           5 tr  4W/ 1L/0BE win  80.0% net    59.4 PF  5.95 DD  12.0
+
+  New York open reversal: actual 0 trades net 0 | refused (any gate)   2 tr  0W/ 2L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0 | refused by one gate only   0 tr  0W/ 0L/0BE win     -% net       0 PF     - DD   0.0
+
+  breakout: actual 5 trades net 42.0 | refused (any gate)   9 tr  0W/ 9L/0BE win   0.0% net   -54.0 PF   0.0 DD  54.0 | refused by one gate only   6 tr  0W/ 6L/0BE win   0.0% net   -36.0 PF   0.0 DD  36.0
+      sole safety: trading hours (safety)                             4 tr  0W/ 4L/0BE win   0.0% net   -24.0 PF   0.0 DD  24.0
+      sole C2 STP alignment                                           2 tr  0W/ 2L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0
+
+  level reversal: actual 0 trades net 0 | refused (any gate)  45 tr 18W/27L/0BE win  40.0% net   -42.1 PF  0.86 DD 123.8 | refused by one gate only  22 tr 12W/10L/0BE win  54.5% net    45.1 PF  1.39 DD  23.3
+      sole strategy: analyser state                                   1 tr  0W/ 1L/0BE win   0.0% net   -16.7 PF   0.0 DD  16.7
+      sole safety: Option A (opposite open position)                  1 tr  0W/ 1L/0BE win   0.0% net    -2.3 PF   0.0 DD   2.3
+      sole STP Stage B (no authorisation)                             5 tr  4W/ 1L/0BE win  80.0% net    18.5 PF  2.41 DD  13.1
+      sole safety: signal consumption (one trade per signal)         14 tr  8W/ 6L/0BE win  57.1% net    44.2 PF  1.67 DD  37.3
+      sole safety: trading hours (safety)                             5 tr  4W/ 1L/0BE win  80.0% net    45.1 PF  5.56 DD   9.9
+
+  range trade: actual 0 trades net 0 | refused (any gate)  96 tr 43W/53L/0BE win  44.8% net   -95.1 PF  0.73 DD 137.4 | refused by one gate only  31 tr 16W/15L/0BE win  51.6% net    19.5 PF   1.2 DD  36.9
+      sole strategy: analyser state                                  31 tr 16W/15L/0BE win  51.6% net    19.5 PF   1.2 DD  36.9
+
+  session sweep: actual 3 trades net 51.7 | refused (any gate)  12 tr  4W/ 8L/0BE win  33.3% net   -56.3 PF   0.5 DD  68.4 | refused by one gate only   8 tr  2W/ 6L/0BE win  25.0% net   -72.0 PF   0.2 DD  84.1
+      sole C2 STP alignment                                           2 tr  0W/ 2L/0BE win   0.0% net   -35.6 PF   0.0 DD  35.6
+      sole safety: Option A (opposite open position)                  1 tr  0W/ 1L/0BE win   0.0% net   -15.2 PF   0.0 DD  15.2
+      sole safety: trading hours (safety)                             1 tr  0W/ 1L/0BE win   0.0% net   -12.0 PF   0.0 DD  12.0
+      sole entry filter: counter-trend tiring                         4 tr  2W/ 2L/0BE win  50.0% net    -9.2 PF  0.66 DD  21.3
+
+  slow grind: actual 14 trades net 112.1 | refused (any gate)  57 tr 28W/29L/0BE win  49.1% net   -50.6 PF  0.87 DD 195.0 | refused by one gate only  34 tr 18W/16L/0BE win  52.9% net   -14.6 PF  0.93 DD  94.0
+      sole C2 STP alignment                                           6 tr  3W/ 3L/0BE win  50.0% net   -29.5 PF  0.34 DD  45.0
+      sole strategy: analyser state                                  22 tr 11W/11L/0BE win  50.0% net   -16.2 PF  0.88 DD  60.5
+      sole strategy: strategy trend-direction rule                    1 tr  1W/ 0L/0BE win 100.0% net     3.1 PF     - DD   0.0
+      sole safety: one trade per strategy / direction limit           6 tr  4W/ 2L/0BE win  66.7% net    18.1 PF   1.6 DD  20.0
+
+== Every deduplicated refused setup (time, strategy, dir, entry, stop, sim pips, exit, gates)
+ 11-23T00:00 slow grind           buy     13096 stop    15   10.0 close                | strategy: analyser state
+ 11-23T00:00 Bollinger bounce 5m  buy   13097.1 stop    12   10.8 close                | STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-23T00:45 level reversal       buy   13101.2 stop  10.8   20.0 take profit hit at I | STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-23T01:15 range trade          sell  13106.8 stop    12   -6.2 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-23T02:10 Bollinger bounce 5m  sell  13108.2 stop    12   -6.5 close                | safety: Option A (opposite open position) + safety: trading hours (safety)
+ 11-23T02:10 level reversal       sell  13108.2 stop   9.5   -9.5 stopped by IG        | safety: Option A (opposite open position) + safety: trading hours (safety)
+ 11-23T02:35 range trade          sell  13111.6 stop    12 4.960852367159038 close                | safety: Option A (opposite open position) + safety: trading hours (safety) + strategy: analyser state
+ 11-23T02:45 Bollinger bounce 5m  sell  13109.4 stop    12    1.5 close                | safety: Option A (opposite open position) + safety: trading hours (safety)
+ 11-23T04:00 slow grind           sell  13105.7 stop    15  -15.0 stopped by IG        | safety: Option A (opposite open position) + safety: one trade per strategy / direction limit + strategy: analyser state
+ 11-23T04:35 Bollinger bounce 5m  buy   13106.4 stop    12   13.8 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-23T06:00 level reversal       buy   13121.9 stop  12.8   10.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation)
+ 11-23T06:35 EMA pullback         buy   13124.2 stop    12   10.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 11-23T06:55 range trade          sell  13125.7 stop    12 -3.96938795757344 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-23T07:00 slow grind           buy   13128.2 stop    15    5.0 stopped by IG        | strategy: analyser state
+ 11-23T07:30 Bollinger bounce 5m  sell  13121.7 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation)
+ 11-23T07:50 Bollinger bounce 5m  buy     13128 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + strategy: analyser state
+ 11-23T07:50 range trade          buy     13128 stop    12 -6.13995495541194 stopped by IG        | strategy: analyser state
+ 11-23T08:30 range trade          buy   13126.8 stop    12 2.9549149647566337 stopped by IG        | strategy: analyser state
+ 11-23T08:35 Bollinger bounce 5m  buy   13131.7 stop    12   -5.9 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T08:55 range trade          sell  13132.7 stop    12   10.0 stopped by IG        | strategy: analyser state
+ 11-23T09:00 breakout             buy   13132.8 stop     6   -6.0 stopped by IG        | C2 STP alignment
+ 11-23T09:00 Asian range breakout buy   13132.8 stop    12  -12.0 stopped by IG        | C2 STP alignment
+ 11-23T09:05 Bollinger bounce 5m  sell  13127.3 stop    12   15.5 close                | safety: signal consumption (one trade per signal)
+ 11-23T09:10 session sweep        sell  13124.6 stop  18.5   12.1 stopped by IG        | entry filter: counter-trend tiring
+ 11-23T09:55 slow grind           sell  13116.3 stop    15   20.0 take profit hit at I | entry filter: hourly context + strategy: analyser state
+ 11-23T10:20 level reversal       sell  13106.2 stop  19.5   20.0 take profit hit at I | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-23T10:30 range trade          buy   13108.7 stop    12   -5.2 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-23T10:40 Bollinger bounce 5m  buy   13110.9 stop    12   -6.8 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T10:40 level reversal       buy   13110.9 stop  13.8  -13.8 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T11:00 Bollinger bounce 5m  sell    13105 stop    12    6.9 close                | STP Stage B (no authorisation)
+ 11-23T12:25 Bollinger bounce 5m  buy   13097.2 stop    12  -12.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T12:30 session sweep        buy     13098 stop    12  -12.0 stopped by IG        | C2 STP alignment + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T12:40 slow grind           sell  13091.4 stop    15   20.0 take profit hit at I | safety: one trade per strategy / direction limit
+ 11-23T12:40 Bollinger bounce 5m  sell  13091.8 stop    12    7.6 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-23T12:45 level reversal       sell    13086 stop  19.9   20.0 take profit hit at I | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-23T12:55 range trade          buy   13079.1 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-23T13:00 Bollinger bounce 5m  buy   13082.7 stop    12  -12.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T13:10 Bollinger bounce 5m  sell  13071.6 stop    12   26.9 close                | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-23T13:40 slow grind           sell  13069.3 stop    15    8.1 close                | safety: one trade per strategy / direction limit
+ 11-23T14:25 Bollinger bounce 5m  buy   13077.3 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T14:25 level reversal       buy   13077.3 stop  19.8  -19.8 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T14:25 New York open revers buy   13076.7 stop    12  -12.0 stopped by IG        | entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T14:35 EMA pullback         sell  13067.7 stop    12   30.0 take profit hit at I | safety: one trade per strategy / direction limit
+ 11-23T14:50 level reversal       sell  13055.2 stop  22.2   20.0 take profit hit at I | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-23T15:25 range trade          buy   13036.5 stop    12   -0.4 close                | strategy: analyser state
+ 11-23T15:30 Bollinger bounce     buy   13042.8 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T15:30 Bollinger bounce 5m  buy   13043.2 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T15:35 EMA pullback         sell  13042.1 stop    12   30.0 take profit hit at I | entry filter: EMA pullback R3/S3
+ 11-23T15:50 Bollinger bounce 5m  sell  13037.6 stop    12   15.4 close                | STP Stage B (no authorisation)
+ 11-23T16:05 range trade          buy   13020.2 stop    12 8.918368308835012 forced close         | safety: Option A (opposite open position) + strategy: analyser state
+ 11-23T16:10 Bollinger bounce     buy   13024.9 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T16:15 slow grind           sell  13017.1 stop    15  -15.0 stopped by IG        | safety: one trade per strategy / direction limit
+ 11-23T16:35 Bollinger bounce     buy   13021.4 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-23T17:00 Bollinger bounce 5m  buy   13020.7 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-23T17:45 EMA pullback         sell  13015.6 stop    12  -12.0 stopped by IG        | entry filter: RSI stretch
+ 11-23T18:00 Bollinger bounce     buy   13015.6 stop    12   12.0 stopped by IG        | STP Stage B (no authorisation) + safety: Option A (opposite open position)
+ 11-23T18:00 Bollinger bounce 5m  buy   13015.8 stop    12   17.8 forced close         | STP Stage B (no authorisation) + safety: Option A (opposite open position)
+ 11-23T19:20 slow grind           buy   13030.5 stop    15    3.1 forced close         | strategy: strategy trend-direction rule
+ 11-23T22:45 EMA pullback         sell  13021.5 stop    12  -12.0 stopped by IG        | entry filter: EMA pullback R3/S3 + safety: trading hours (safety) + strategy: analyser state
+ 11-23T22:45 EMA pullback         sell  13023.4 stop    12  -12.0 stopped by IG        | entry filter: EMA pullback R3/S3 + safety: trading hours (safety) + strategy: analyser state
+ 11-23T22:55 EMA pullback         sell  13024.3 stop    12  -12.0 stopped by IG        | entry filter: EMA pullback R3/S3 + safety: trading hours (safety) + strategy: analyser state
+ 11-23T23:05 Bollinger bounce 5m  buy   13032.9 stop    12    5.0 stopped by IG        | STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-23T23:25 slow grind           buy   13032.6 stop    15    5.0 stopped by IG        | safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-24T01:10 range trade          sell  13038.1 stop    12 -7.066764420479039 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-24T01:15 breakout             buy   13038.2 stop     6   -6.0 stopped by IG        | safety: trading hours (safety)
+ 11-24T03:40 Bollinger bounce 5m  buy   13040.3 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-24T04:30 slow grind           sell  13034.5 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 11-24T05:05 slow grind           buy     13040 stop    15   20.0 take profit hit at I | strategy: analyser state
+ 11-24T05:50 Bollinger bounce 5m  sell  13040.1 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: trading hours (safety)
+ 11-24T07:10 range trade          buy   13033.5 stop    12 17.065523374872498 close                | strategy: analyser state
+ 11-24T07:20 Bollinger bounce 5m  buy   13040.8 stop    12   18.5 close                | STP Stage B (no authorisation) + strategy: analyser state
+ 11-24T07:30 EMA pullback         sell  13035.9 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T08:45 range trade          sell  13046.2 stop    12   -7.8 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T09:05 range trade          sell  13048.5 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T09:45 slow grind           buy     13062 stop    15   20.0 take profit hit at I | entry filter: hourly context + safety: one trade per strategy / direction limit
+ 11-24T10:20 range trade          sell  13062.8 stop    12   -9.3 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T10:35 Bollinger bounce     sell  13061.3 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position)
+ 11-24T10:35 Bollinger bounce 5m  sell  13060.8 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position)
+ 11-24T10:50 Bollinger bounce 5m  buy   13066.7 stop    12   25.7 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: hourly context
+ 11-24T11:10 range trade          sell  13069.8 stop    12  -10.6 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T11:40 range trade          sell  13076.5 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T12:05 range trade          sell  13081.9 stop    12   -9.3 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T12:15 EMA pullback         buy   13085.1 stop    12   30.0 take profit hit at I | safety: one trade per strategy / direction limit
+ 11-24T12:55 range trade          sell  13093.4 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T13:10 range trade          sell  13096.5 stop    12   -7.3 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T13:20 Bollinger bounce     sell  13096.4 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-24T13:30 Bollinger bounce 5m  sell  13093.9 stop    12   -9.9 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-24T13:30 level reversal       sell  13093.9 stop  16.5  -16.5 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-24T14:00 slow grind           buy   13101.7 stop    15   20.0 take profit hit at I | C2 STP alignment + safety: one trade per strategy / direction limit
+ 11-24T14:05 Bollinger bounce 5m  buy   13102.3 stop    12    1.6 close                | C2 STP alignment + STP Stage B (no authorisation)
+ 11-24T14:10 range trade          sell  13098.9 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T14:15 New York open revers sell  13092.6 stop    12  -12.0 stopped by IG        | entry filter: RSI stretch + safety: Option A (opposite open position)
+ 11-24T14:35 level reversal       buy   13105.9 stop  14.8    8.4 forced close         | C2 STP alignment + STP Stage B (no authorisation)
+ 11-24T14:55 range trade          sell  13111.2 stop    12   -1.5 close                | strategy: analyser state
+ 11-24T15:15 Bollinger bounce 5m  sell  13104.3 stop    12   -8.4 close                | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-24T15:25 EMA pullback         buy   13112.4 stop    12  -12.0 stopped by IG        | safety: one trade per strategy / direction limit
+ 11-24T15:40 Bollinger bounce 5m  sell  13105.4 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 11-24T15:50 EMA pullback         buy   13109.5 stop    12    4.8 forced close         | safety: one trade per strategy / direction limit
+ 11-24T16:15 Bollinger bounce 5m  buy   13115.5 stop    12   -8.8 close                | STP Stage B (no authorisation)
+ 11-24T16:35 Bollinger bounce 5m  sell  13108.2 stop    12   -6.6 close                | STP Stage B (no authorisation) + safety: Option A (opposite open position)
+ 11-24T17:05 Bollinger bounce 5m  buy   13113.3 stop    12    0.8 close                | STP Stage B (no authorisation)
+ 11-24T18:15 range trade          sell  13120.2 stop    12   -2.7 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T18:20 Bollinger bounce 5m  sell  13115.6 stop    12   -7.3 close                | safety: Option A (opposite open position)
+ 11-24T18:35 Bollinger bounce 5m  buy   13121.4 stop    12   -5.6 close                | C2 STP alignment + STP Stage B (no authorisation)
+ 11-24T18:45 Bollinger bounce 5m  sell  13117.3 stop    12   -1.6 close                | safety: Option A (opposite open position)
+ 11-24T19:15 Bollinger bounce 5m  buy   13117.4 stop    12   -3.1 forced close         | C2 STP alignment + STP Stage B (no authorisation)
+ 11-24T20:20 range trade          sell  13117.4 stop    12    0.1 forced close         | safety: Option A (opposite open position) + strategy: analyser state
+ 11-24T20:40 EMA pullback         buy   13116.7 stop    12  -12.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-24T20:40 Bollinger bounce 5m  sell  13114.7 stop    12   -1.3 close                | STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 11-24T20:55 range trade          buy   13112.4 stop    12    0.3 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-24T21:15 Bollinger bounce 5m  buy   13114.5 stop    12   -1.8 close                | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 11-24T21:40 Bollinger bounce 5m  sell  13114.2 stop    12  -12.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-24T23:35 slow grind           buy   13111.8 stop    15  -15.0 stopped by IG        | C2 STP alignment + safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-25T00:05 EMA pullback         buy   13113.1 stop    12  -12.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-25T00:25 Bollinger bounce 5m  sell  13109.1 stop    12    0.5 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-25T01:05 range trade          sell  13111.4 stop    12 2.633035059624391 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-25T01:45 slow grind           sell  13104.6 stop    15   20.0 take profit hit at I | strategy: analyser state
+ 11-25T02:00 Bollinger bounce 5m  buy   13107.1 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-25T02:25 range trade          sell  13112.9 stop    12 13.329433505806529 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-25T02:30 Bollinger bounce 5m  sell  13110.1 stop    12   14.3 close                | STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-25T03:40 level reversal       sell  13095.9 stop  10.0   20.0 take profit hit at I | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-25T04:30 Bollinger bounce 5m  buy   13094.3 stop    12  -12.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position) + safety: trading hours (safety)
+ 11-25T04:50 Bollinger bounce 5m  sell  13089.1 stop    12   -2.7 close                | safety: trading hours (safety)
+ 11-25T05:15 range trade          buy   13088.4 stop    12   -8.2 close                | C2 STP alignment + safety: Option A (opposite open position) + safety: trading hours (safety) + strategy: analyser state
+ 11-25T05:20 level reversal       buy   13090.3 stop  11.9  -11.9 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position) + safety: trading hours (safety)
+ 11-25T06:05 Bollinger bounce 5m  sell  13081.7 stop    12    0.3 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-25T06:25 range trade          buy   13078.5 stop    12 -1.8635029567967034 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-25T06:30 Bollinger bounce     buy   13079.1 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-25T06:30 Bollinger bounce 5m  buy   13079.9 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-25T06:35 slow grind           sell  13076.5 stop    15   20.0 take profit hit at I | safety: one trade per strategy / direction limit
+ 11-25T07:55 Bollinger bounce 5m  sell  13073.2 stop    12    5.0 stopped by IG        | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 11-25T07:55 level reversal       sell  13073.2 stop  17.1    5.0 stopped by IG        | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 11-25T09:20 EMA pullback         sell  13074.4 stop    12   10.0 stopped by IG        | strategy: analyser state
+ 11-25T09:40 Bollinger bounce 5m  sell  13061.5 stop    12   -5.8 close                | STP Stage B (no authorisation)
+ 11-25T10:05 range trade          buy   13060.8 stop    12    4.4 close                | strategy: analyser state
+ 11-25T10:10 Bollinger bounce 5m  buy   13063.9 stop    12    1.3 close                | safety: signal consumption (one trade per signal)
+ 11-25T10:20 EMA pullback         sell  13062.5 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position)
+ 11-25T11:00 EMA pullback         sell  13066.7 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position)
+ 11-25T11:00 Bollinger bounce 5m  sell  13066.7 stop    12    1.4 close                | STP Stage B (no authorisation) + safety: Option A (opposite open position)
+ 11-25T11:50 range trade          buy   13060.7 stop    12 8.245660932991958 close                | strategy: analyser state
+ 11-25T12:05 Bollinger bounce 5m  buy   13063.8 stop    12    0.3 close                | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 11-25T12:25 session sweep        buy   13076.3 stop  23.6  -23.6 stopped by IG        | C2 STP alignment
+ 11-25T12:35 range trade          sell  13069.5 stop    12   -2.8 close                | strategy: analyser state
+ 11-25T12:55 Bollinger bounce 5m  sell  13067.5 stop    12   -4.8 close                | strategy: analyser state
+ 11-25T12:55 level reversal       sell  13067.5 stop  16.7  -16.7 stopped by IG        | strategy: analyser state
+ 11-25T13:00 EMA pullback         sell  13066.9 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 11-25T13:25 Bollinger bounce 5m  buy   13070.8 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + strategy: analyser state
+ 11-25T13:30 EMA pullback         sell  13062.6 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 11-25T13:45 EMA pullback         sell  13067.4 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 11-25T14:00 range trade          buy   13064.5 stop    12   -5.9 close                | strategy: analyser state
+ 11-25T14:30 Bollinger bounce 5m  sell  13060.1 stop    12   -3.3 close                | STP Stage B (no authorisation) + strategy: analyser state
+ 11-25T15:00 breakout             sell  13053.7 stop     6   -6.0 stopped by IG        | C2 STP alignment
+ 11-25T15:35 Bollinger bounce 5m  buy   13069.3 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation)
+ 11-25T16:30 Bollinger bounce 5m  buy   13070.2 stop    12   39.7 close                | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-25T16:40 session sweep        buy   13080.1 stop  35.0   29.7 stopped by IG        | entry filter: hourly context + safety: one trade per strategy / direction limit
+ 11-25T17:10 range trade          sell  13103.7 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-25T17:20 level reversal       buy   13116.9 stop  22.1    5.3 forced close         | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-25T17:35 Bollinger bounce 5m  sell  13111.4 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-25T17:35 session sweep        sell  13111.7 stop  12.0  -12.0 stopped by IG        | entry filter: counter-trend tiring
+ 11-25T18:00 slow grind           buy     13119 stop    15    3.2 forced close         | C2 STP alignment
+ 11-25T18:20 Bollinger bounce 5m  buy   13126.4 stop    12   -4.1 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-25T18:40 range trade          sell  13123.2 stop    12   -6.4 close                | strategy: analyser state
+ 11-25T19:10 EMA pullback         buy   13126.8 stop    12   -4.6 forced close         | C2 STP alignment
+ 11-25T19:55 Bollinger bounce 5m  sell  13123.8 stop    12   -1.4 forced close         | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-25T20:35 Bollinger bounce 5m  sell  13120.5 stop    12   16.4 close                | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 11-25T21:00 slow grind           sell  13118.2 stop    15   20.0 take profit hit at I | safety: other: from # UK to midnight# no new slow grind trade + strategy: strategy trend-direction rule
+ 11-25T21:30 range trade          buy   13116.2 stop    12  -12.0 stopped by IG        | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-25T23:05 EMA pullback         buy   13113.3 stop    12  -12.0 stopped by IG        | C2 STP alignment + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-26T01:15 breakout             buy   13115.7 stop     6   -6.0 stopped by IG        | safety: trading hours (safety)
+ 11-26T01:25 range trade          sell    13113 stop    12 5.77071646928063 stopped by IG        | entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-26T01:50 range trade          buy   13108.2 stop    12   -1.4 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-26T02:00 Bollinger bounce 5m  buy   13110.8 stop    12   -4.0 close                | STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 11-26T02:35 slow grind           buy   13115.5 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 11-26T04:05 Bollinger bounce 5m  buy   13100.8 stop    12    5.0 stopped by IG        | safety: trading hours (safety)
+ 11-26T04:25 level reversal       buy   13102.6 stop  11.1    5.0 stopped by IG        | safety: trading hours (safety)
+ 11-26T05:05 slow grind           sell  13100.1 stop    15  -15.0 stopped by IG        | C2 STP alignment + entry filter: hourly context + strategy: analyser state
+ 11-26T05:40 Bollinger bounce 5m  sell  13098.8 stop    12   -6.8 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-26T05:40 level reversal       sell  13098.8 stop  10.2  -10.2 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-26T05:55 breakout             sell  13099.3 stop     6   -6.0 stopped by IG        | C2 STP alignment + safety: trading hours (safety)
+ 11-26T05:55 range trade          buy   13100.5 stop    12 3.3983778599863244 stopped by IG        | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-26T07:50 range trade          sell  13097.4 stop    12   -9.5 close                | C2 STP alignment + entry filter: RSI stretch + safety: Option A (opposite open position) + strategy: analyser state
+ 11-26T08:00 Bollinger bounce 5m  buy   13105.4 stop    12    5.0 stopped by IG        | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-26T08:45 slow grind           buy   13108.9 stop    15   -2.1 forced close         | C2 STP alignment + strategy: analyser state
+ 11-26T09:25 Bollinger bounce 5m  buy   13116.9 stop    12   -9.3 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-26T09:30 range trade          sell  13111.4 stop    12 6.806837311706072 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-26T09:35 Bollinger bounce 5m  sell  13109.1 stop    12    7.0 close                | STP Stage B (no authorisation)
+ 11-26T10:10 EMA pullback         buy   13109.4 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 11-26T11:30 range trade          buy   13099.3 stop    12 11.499747464011039 close                | strategy: analyser state
+ 11-26T11:40 Bollinger bounce 5m  buy   13100.6 stop    12   12.7 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-26T11:40 level reversal       buy   13100.6 stop  10.6   20.0 take profit hit at I | safety: signal consumption (one trade per signal)
+ 11-26T11:45 breakout             sell  13099.5 stop     6   -6.0 stopped by IG        | C2 STP alignment + safety: Option A (opposite open position)
+ 11-26T11:50 Bollinger bounce 5m  sell  13097.9 stop    12   -7.1 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 11-26T11:50 level reversal       sell  13097.9 stop  10.1  -10.1 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 11-26T11:55 slow grind           sell  13096.7 stop    15  -15.0 stopped by IG        | C2 STP alignment + safety: Option A (opposite open position)
+ 11-26T12:50 Bollinger bounce 5m  sell  13104.6 stop    12   -5.8 close                | C2 STP alignment + STP Stage B (no authorisation) + safety: Option A (opposite open position) + strategy: analyser state
+ 11-26T14:20 Bollinger bounce 5m  sell  13114.8 stop    12    0.1 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-26T14:20 session sweep        sell  13116.3 stop  12.0    5.4 stopped by IG        | entry filter: counter-trend tiring
+ 11-26T15:00 EMA pullback         buy     13111 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-26T15:05 Bollinger bounce 5m  buy   13113.2 stop    12   -8.3 close                | safety: signal consumption (one trade per signal)
+ 11-26T15:05 level reversal       buy   13113.2 stop  16.6   -6.4 forced close         | safety: signal consumption (one trade per signal)
+ 11-26T15:15 Bollinger bounce 5m  sell  13106.4 stop    12   -1.4 close                | STP Stage B (no authorisation)
+ 11-26T15:50 Bollinger bounce 5m  buy   13106.3 stop    12   -1.2 close                | safety: signal consumption (one trade per signal)
+ 11-26T16:35 Bollinger bounce 5m  sell  13106.6 stop    12   -0.3 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + strategy: analyser state
+ 11-26T17:05 slow grind           sell  13103.5 stop    15   -6.3 forced close         | C2 STP alignment + strategy: analyser state
+ 11-26T17:55 Bollinger bounce 5m  buy   13105.4 stop    12    1.4 forced close         | safety: signal consumption (one trade per signal)
+ 11-26T19:40 range trade          buy   13106.4 stop    12 0.36554425974760446 forced close         | entry filter: RSI stretch + strategy: analyser state
+ 11-26T20:30 slow grind           buy   13108.3 stop    15  -15.0 stopped by IG        | safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-26T22:55 slow grind           sell  13099.1 stop    15  -15.0 stopped by IG        | C2 STP alignment + safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-27T00:15 Bollinger bounce 5m  sell  13098.9 stop    12   -5.4 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-27T00:30 slow grind           sell  13098.8 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 11-27T00:35 level reversal       sell  13098.7 stop   8.5   -8.5 stopped by IG        | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-27T01:10 Bollinger bounce 5m  buy   13101.6 stop    12   20.9 close                | safety: trading hours (safety)
+ 11-27T01:35 level reversal       buy   13106.3 stop  12.4   20.0 take profit hit at I | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-27T02:20 range trade          sell  13115.9 stop    12  -12.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-27T02:30 slow grind           buy   13119.9 stop    15    5.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 11-27T03:00 Bollinger bounce     sell    13124 stop    12  -12.0 stopped by IG        | safety: trading hours (safety)
+ 11-27T03:20 Bollinger bounce 5m  sell    13124 stop    12    4.0 close                | safety: trading hours (safety)
+ 11-27T03:20 level reversal       sell    13124 stop  12.6   10.0 stopped by IG        | safety: trading hours (safety)
+ 11-27T03:30 EMA pullback         buy   13123.2 stop    12    5.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-27T04:15 range trade          buy   13116.8 stop    12 4.585424692394918 stopped by IG        | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-27T04:25 Bollinger bounce 5m  buy   13118.5 stop    12    5.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-27T04:30 slow grind           sell    13116 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 11-27T06:05 Bollinger bounce 5m  sell  13122.9 stop    12   -2.9 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-27T06:50 range trade          buy   13122.8 stop    12 2.743063652202121 close                | strategy: analyser state
+ 11-27T06:55 Bollinger bounce 5m  buy   13124.3 stop    12   -1.1 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-27T07:15 Bollinger bounce 5m  sell  13124.7 stop    12    0.3 close                | C2 STP alignment + STP Stage B (no authorisation)
+ 11-27T07:40 range trade          buy   13119.1 stop    12 1.1897846713603646 close                | strategy: analyser state
+ 11-27T07:45 Bollinger bounce 5m  buy   13122.9 stop    12   -8.1 close                | safety: signal consumption (one trade per signal)
+ 11-27T08:35 slow grind           sell  13120.9 stop    15  -15.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 11-27T08:40 Bollinger bounce 5m  sell  13116.3 stop    12   -9.1 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-27T08:45 range trade          buy   13120.8 stop    12 1.19500440657593 close                | strategy: analyser state
+ 11-27T08:55 Bollinger bounce 5m  buy   13123.9 stop    12   -4.5 close                | safety: signal consumption (one trade per signal)
+ 11-27T09:10 range trade          sell  13124.8 stop    12 0.8113920563825866 close                | C2 STP alignment + strategy: analyser state
+ 11-27T09:20 Bollinger bounce 5m  sell  13120.9 stop    12   -7.6 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-27T09:45 slow grind           buy   13125.9 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 11-27T09:45 Bollinger bounce 5m  buy     13127 stop    12   -3.9 close                | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 11-27T09:55 range trade          sell  13126.8 stop    12   -3.8 close                | C2 STP alignment + strategy: analyser state
+ 11-27T10:00 Bollinger bounce 5m  sell  13124.6 stop    12   -6.0 close                | C2 STP alignment + STP Stage B (no authorisation)
+ 11-27T10:30 Bollinger bounce 5m  buy   13128.2 stop    12   -2.9 close                | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 11-27T11:00 Bollinger bounce 5m  buy   13131.4 stop    12   -8.9 close                | safety: signal consumption (one trade per signal)
+ 11-27T11:00 level reversal       buy   13131.4 stop  12.6  -12.6 stopped by IG        | safety: signal consumption (one trade per signal)
+ 11-27T11:15 range trade          sell  13130.3 stop    12   -3.9 close                | strategy: analyser state
+ 11-27T11:35 Bollinger bounce 5m  sell  13128.8 stop    12   -4.8 close                | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-27T12:00 Bollinger bounce 5m  buy     13130 stop    12   -7.1 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-27T12:00 range trade          buy     13130 stop    12 -2.1860123532103284 close                | entry filter: RSI stretch + strategy: analyser state
+ 11-27T12:45 EMA pullback         buy   13131.8 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 11-27T13:05 Bollinger bounce 5m  sell  13124.4 stop    12    8.0 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-27T13:35 range trade          buy   13112.6 stop    12    3.7 close                | strategy: analyser state
+ 11-27T13:45 Bollinger bounce 5m  buy   13114.9 stop    12    1.4 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 11-27T13:55 session sweep        buy     13121 stop  14.7  -14.7 stopped by IG        | entry filter: counter-trend tiring
+ 11-27T14:05 Bollinger bounce 5m  sell  13117.8 stop    12   16.1 close                | C2 STP alignment + STP Stage B (no authorisation)
+ 11-27T14:10 level reversal       sell  13113.8 stop  16.5   20.0 take profit hit at I | C2 STP alignment + STP Stage B (no authorisation) + entry filter: hourly context
+ 11-27T15:00 slow grind           sell  13110.3 stop    15   10.0 close                | C2 STP alignment + entry filter: hourly context
+ 11-27T15:25 range trade          buy   13107.5 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 11-27T16:25 range trade          buy   13099.2 stop    12 1.9909033667247362 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-27T16:35 Bollinger bounce 5m  buy   13100.2 stop    12   -1.8 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-27T16:40 level reversal       buy   13101.9 stop  11.0  -11.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-27T17:35 range trade          sell  13104.8 stop    12 7.879131128390372 close                | strategy: analyser state
+ 11-27T17:40 Bollinger bounce 5m  sell  13099.9 stop    12    3.5 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-27T18:05 EMA pullback         sell  13096.1 stop    12   -4.2 forced close         | strategy: analyser state
+ 11-27T19:40 Bollinger bounce 5m  buy   13094.9 stop    12    0.9 forced close         | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 11-27T20:25 slow grind           buy   13096.8 stop    15   -1.0 forced close         | C2 STP alignment + safety: Option A (opposite open position) + safety: one trade per strategy / direction limit + strategy: analyser state
+ 11-27T20:50 EMA pullback         sell  13095.1 stop    12  -12.0 stopped by IG        | entry filter: RSI stretch + safety: other: after # UK on Friday# no EMA pullback trade is hel + safety: trading hours (safety) + strategy: analyser state
+ 11-27T21:10 range trade          buy     13095 stop    12   -1.8 forced close         | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-27T21:25 Bollinger bounce 5m  sell  13093.5 stop    12  -12.0 stopped by IG        | safety: signal consumption (one trade per signal) + safety: trading hours (safety) + strategy: analyser state
+ 11-27T21:30 slow grind           sell    13093 stop    15  -15.0 stopped by IG        | safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-27T21:55 breakout             sell    13089 stop     6   -6.0 stopped by IG        | safety: trading hours (safety)
+ 11-29T22:35 slow grind           buy   13097.4 stop    15  -15.0 stopped by IG        | C2 STP alignment + safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-29T22:55 EMA pullback         sell  13092.5 stop    12  -12.0 stopped by IG        | C2 STP alignment + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-29T23:25 EMA pullback         sell  13095.2 stop    12   10.0 stopped by IG        | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-29T23:30 Bollinger bounce 5m  sell  13092.9 stop    12   -4.1 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-29T23:30 level reversal       sell  13092.9 stop  12.6    5.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-29T23:40 range trade          buy   13092.2 stop    12   -7.0 close                | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-29T23:50 Bollinger bounce 5m  buy   13095.5 stop    12  -10.3 close                | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 11-30T00:25 slow grind           sell  13090.2 stop    15   10.0 close                | C2 STP alignment + strategy: analyser state
+ 11-30T00:25 Bollinger bounce 5m  sell  13090.4 stop    12   10.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 11-30T01:00 level reversal       sell  13080.7 stop  16.7   20.0 take profit hit at I | safety: trading hours (safety)
+ 11-30T01:15 range trade          buy   13077.0 stop    12 6.01617286243416 close                | safety: trading hours (safety) + strategy: analyser state
+ 11-30T02:15 Bollinger bounce 5m  buy   13079.6 stop    12    2.5 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety)
+ 11-30T02:35 range trade          sell  13084.5 stop    12    1.0 close                | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-30T02:40 Bollinger bounce 5m  sell  13083.6 stop    12    0.1 close                | safety: trading hours (safety)
+ 11-30T02:45 EMA pullback         sell  13081.0 stop    12  -12.0 stopped by IG        | C2 STP alignment + safety: trading hours (safety)
+ 11-30T03:45 Bollinger bounce 5m  buy   13082.0 stop    12    1.0 close                | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-30T03:45 level reversal       buy   13082.0 stop   8.4   -8.4 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety)
+ 11-30T04:25 slow grind           buy   13084.8 stop    15  -15.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 11-30T05:05 range trade          sell  13087.6 stop    12    1.3 close                | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 11-30T05:10 Bollinger bounce 5m  sell  13084.5 stop    12   -1.8 close                | safety: trading hours (safety)
+ 11-30T05:35 Bollinger bounce 5m  buy   13084.8 stop    12   -7.2 close                | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 11-30T06:00 slow grind           sell  13083.0 stop    15   10.0 close                | strategy: analyser state
+ 11-30T06:00 Bollinger bounce 5m  sell  13083.0 stop    12    3.3 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + strategy: analyser state
+ 11-30T07:25 Bollinger bounce 5m  buy   13078.2 stop    12   -7.3 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-30T07:40 Bollinger bounce 5m  sell  13072.4 stop    12  -12.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation)
+ 11-30T08:10 Asian range breakout sell  13070.9 stop    12  -12.0 stopped by IG        | C2 STP alignment
+ 11-30T08:30 range trade          buy   13079.2 stop    12 1.5924763256514252 close                | entry filter: RSI stretch + safety: Option A (opposite open position) + strategy: analyser state
+ 11-30T08:35 Bollinger bounce 5m  buy   13079.5 stop    12    2.6 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position) + strategy: analyser state
+ 11-30T08:35 session sweep        buy   13079.6 stop  15.2  -15.2 stopped by IG        | safety: Option A (opposite open position)
+ 11-30T09:10 level reversal       buy   13089.4 stop  20.9  -20.9 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-30T09:20 range trade          sell  13084.7 stop    12 16.59439185619316 close                | C2 STP alignment + strategy: analyser state
+ 11-30T09:25 Bollinger bounce 5m  sell  13083.6 stop    12   18.7 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 11-30T10:15 slow grind           sell  13064.2 stop    15   10.0 close                | C2 STP alignment + strategy: analyser state
+ 11-30T11:35 Bollinger bounce 5m  buy   13063.4 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 11-30T11:40 EMA pullback         sell  13062.6 stop    12   10.0 stopped by IG        | C2 STP alignment + entry filter: EMA pullback R3/S3 + strategy: analyser state
+ 11-30T12:20 Bollinger bounce 5m  sell  13057.2 stop    12    5.0 stopped by IG        | STP Stage B (no authorisation)
+ 11-30T12:40 range trade          buy   13061.5 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 11-30T13:30 slow grind           sell  13045.1 stop    15   10.0 close                | strategy: analyser state
+ 11-30T13:30 Bollinger bounce 5m  sell  13043.3 stop    12   12.9 close                | STP Stage B (no authorisation)
+ 11-30T14:15 EMA pullback         sell  13029.7 stop    12  -12.0 stopped by IG        | entry filter: EMA pullback R3/S3
+ 11-30T14:50 Bollinger bounce     buy     13034 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 11-30T15:10 range trade          buy   13024.1 stop    12   -7.6 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-30T15:15 Bollinger bounce     buy     13028 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-30T15:15 Bollinger bounce 5m  buy   13028.9 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-30T15:35 Bollinger bounce 5m  sell    13024 stop    12   -7.7 close                | STP Stage B (no authorisation)
+ 11-30T16:00 Bollinger bounce     buy   13029.7 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 11-30T16:30 slow grind           sell  13024.4 stop    15  -15.0 stopped by IG        | safety: one trade per strategy / direction limit
+ 11-30T16:50 range trade          buy     13022 stop    12 12.681480140947315 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 11-30T17:05 Bollinger bounce 5m  buy   13025.5 stop    12   13.2 close                | STP Stage B (no authorisation) + safety: Option A (opposite open position) + strategy: analyser state
+ 11-30T18:15 slow grind           buy   13030.8 stop    15    5.0 stopped by IG        | safety: Option A (opposite open position) + safety: one trade per strategy / direction limit + strategy: analyser state
+ 11-30T18:30 range trade          sell  13035.2 stop    12   -5.0 forced close         | strategy: analyser state
+ 11-30T18:35 Bollinger bounce 5m  sell  13033.7 stop    12   -6.5 forced close         | STP Stage B (no authorisation) + strategy: analyser state
+ 11-30T20:40 slow grind           buy     13040 stop    15   10.0 close                | safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 11-30T21:30 Bollinger bounce 5m  buy   13038.8 stop    12  -12.0 stopped by IG        | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 11-30T22:10 breakout             sell  13029.9 stop     6   -6.0 stopped by IG        | safety: trading hours (safety)
+ 11-30T23:00 EMA pullback         sell  13036.6 stop    12  -12.0 stopped by IG        | entry filter: EMA pullback R3/S3 + safety: trading hours (safety) + strategy: analyser state
+ 11-30T23:40 Bollinger bounce 5m  sell  13041.9 stop    12  -11.0 close                | STP Stage B (no authorisation) + safety: trading hours (safety)
+ 12-01T01:05 range trade          buy   13042.9 stop    12   -5.0 close                | safety: trading hours (safety) + strategy: analyser state
+ 12-01T01:35 range trade          buy   13042.2 stop    12 3.3285629448533243 close                | entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 12-01T01:40 Bollinger bounce 5m  buy   13043.2 stop    12    5.3 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 12-01T02:05 breakout             buy   13046.7 stop     6   -6.0 stopped by IG        | C2 STP alignment + safety: trading hours (safety)
+ 12-01T02:45 range trade          sell  13051.8 stop    12   -3.2 close                | safety: trading hours (safety) + strategy: analyser state
+ 12-01T02:55 Bollinger bounce 5m  sell    13050 stop    12   -5.0 close                | safety: trading hours (safety)
+ 12-01T03:15 Bollinger bounce 5m  buy   13053.5 stop    12   -5.8 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: hourly context + safety: trading hours (safety)
+ 12-01T04:00 range trade          sell  13055.6 stop    12   -0.4 close                | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 12-01T04:30 Bollinger bounce 5m  sell  13051.5 stop    12    0.2 close                | safety: trading hours (safety)
+ 12-01T04:50 slow grind           sell  13050.4 stop    15  -15.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 12-01T05:30 Bollinger bounce 5m  buy   13049.8 stop    12   -1.0 close                | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 12-01T05:45 Bollinger bounce 5m  sell  13050.3 stop    12   -3.0 close                | safety: trading hours (safety)
+ 12-01T06:35 Bollinger bounce 5m  buy   13051.8 stop    12   -6.9 close                | safety: signal consumption (one trade per signal)
+ 12-01T07:00 Bollinger bounce 5m  sell  13046.4 stop    12   -6.3 close                | strategy: analyser state
+ 12-01T07:25 Bollinger bounce 5m  buy   13051.2 stop    12   15.1 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 12-01T08:15 range trade          sell  13073.8 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 12-01T08:20 Bollinger bounce 5m  sell  13067.8 stop    12  -12.0 stopped by IG        | safety: signal consumption (one trade per signal)
+ 12-01T08:50 Bollinger bounce 5m  buy   13073.5 stop    12    7.1 close                | STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 12-01T09:00 slow grind           buy   13076.1 stop    15  -15.0 stopped by IG        | C2 STP alignment + safety: Option A (opposite open position)
+ 12-01T09:15 EMA pullback         buy   13075.4 stop    12  -12.0 stopped by IG        | C2 STP alignment + safety: Option A (opposite open position)
+ 12-01T09:30 Bollinger bounce     sell    13078 stop    12  -12.0 stopped by IG        | safety: signal consumption (one trade per signal)
+ 12-01T10:05 level reversal       buy   13085.6 stop  15.0  -15.0 stopped by IG        | safety: signal consumption (one trade per signal)
+ 12-01T10:15 range trade          sell  13083.1 stop    12   -7.9 close                | strategy: analyser state
+ 12-01T10:40 range trade          sell  13084.1 stop    12 25.335002387013915 close                | strategy: analyser state
+ 12-01T10:55 Bollinger bounce     sell  13082.1 stop    12   10.5 stopped by IG        | safety: signal consumption (one trade per signal)
+ 12-01T10:55 Bollinger bounce 5m  sell  13082.1 stop    12   41.4 close                | STP Stage B (no authorisation) + entry filter: RSI stretch
+ 12-01T11:00 level reversal       sell  13078.8 stop  13.1   20.0 take profit hit at I | safety: signal consumption (one trade per signal)
+ 12-01T11:35 slow grind           sell  13067.5 stop    15   10.0 close                | C2 STP alignment + entry filter: hourly context + strategy: strategy trend-direction rule
+ 12-01T13:10 range trade          buy   13056.5 stop    12  -10.4 close                | strategy: analyser state
+ 12-01T13:20 slow grind           sell  13047.9 stop    15   20.0 take profit hit at I | C2 STP alignment + strategy: analyser state
+ 12-01T13:50 range trade          buy   13037.7 stop    12  -12.0 stopped by IG        | strategy: analyser state
+ 12-01T14:30 Bollinger bounce 5m  buy   13039.2 stop    12  -12.3 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 12-01T15:00 slow grind           sell  13027.7 stop    15   10.0 close                | safety: one trade per strategy / direction limit
+ 12-01T15:05 Bollinger bounce 5m  sell  13019.1 stop    12   -3.4 close                | safety: signal consumption (one trade per signal)
+ 12-01T15:05 level reversal       sell  13019.1 stop  27.9   -0.6 forced close         | safety: signal consumption (one trade per signal)
+ 12-01T15:25 range trade          buy   13019.4 stop    12    2.9 close                | strategy: analyser state
+ 12-01T15:30 Bollinger bounce 5m  buy     13021 stop    12    1.3 close                | STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 12-01T15:55 EMA pullback         sell  13026.3 stop    12    6.6 forced close         | safety: one trade per strategy / direction limit
+ 12-01T16:05 Bollinger bounce 5m  sell  13023.8 stop    12    3.3 close                | STP Stage B (no authorisation)
+ 12-01T16:40 Bollinger bounce 5m  buy     13019 stop    12   -6.0 close                | safety: Option A (opposite open position)
+ 12-01T16:40 level reversal       buy     13019 stop  15.1   -2.3 forced close         | safety: Option A (opposite open position)
+ 12-01T17:10 slow grind           sell  13013.9 stop    15   -5.8 forced close         | C2 STP alignment + strategy: analyser state
+ 12-01T17:10 Bollinger bounce 5m  sell  13014.5 stop    12   -5.4 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + strategy: analyser state
+ 12-01T18:10 Bollinger bounce 5m  buy   13018.4 stop    12   -4.4 close                | safety: Option A (opposite open position)
+ 12-01T18:30 Bollinger bounce 5m  sell  13013.7 stop    12   -9.0 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + strategy: analyser state
+ 12-01T18:40 range trade          buy   13016.2 stop    12 0.17094449491459823 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 12-01T19:00 Bollinger bounce 5m  sell  13015.5 stop    12   -3.6 close                | C2 STP alignment + STP Stage B (no authorisation) + strategy: analyser state
+ 12-01T19:35 range trade          buy   13014.8 stop    12    1.9 forced close         | safety: Option A (opposite open position) + strategy: analyser state
+ 12-01T20:05 Bollinger bounce 5m  buy   13017.6 stop    12   -0.9 forced close         | safety: Option A (opposite open position)
+ 12-01T20:30 Bollinger bounce 5m  buy   13018.9 stop    12  -12.5 stopped by IG        | safety: trading hours (safety)
+ 12-01T20:30 level reversal       buy   13018.9 stop   9.9   -9.9 stopped by IG        | safety: trading hours (safety)
+ 12-01T20:35 range trade          sell  13017.8 stop    12 3.6574604217502804 close                | safety: trading hours (safety) + strategy: analyser state
+ 12-01T20:40 Bollinger bounce 5m  sell  13016.4 stop    12    1.0 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: trading hours (safety)
+ 12-01T20:45 slow grind           buy   13017.9 stop    15   10.0 close                | safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 12-01T20:55 EMA pullback         sell    13014 stop    12  -12.0 stopped by IG        | C2 STP alignment + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 12-01T23:00 Bollinger bounce 5m  buy     13017 stop    12  -12.0 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 12-01T23:00 level reversal       buy     13017 stop   9.7   -9.7 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 12-01T23:50 Bollinger bounce 5m  sell  13014.1 stop    12   -1.5 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 12-02T00:25 slow grind           sell  13012.6 stop    15  -15.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 12-02T00:25 level reversal       sell  13012.6 stop  10.0  -10.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 12-02T00:40 range trade          buy   13013.4 stop    12 -1.1729009117005027 close                | safety: trading hours (safety) + strategy: analyser state
+ 12-02T01:30 Bollinger bounce 5m  buy   13015.8 stop    12   -5.8 close                | safety: trading hours (safety) + strategy: analyser state
+ 12-02T01:30 level reversal       buy   13015.8 stop  10.2  -10.2 stopped by IG        | safety: trading hours (safety) + strategy: analyser state
+ 12-02T01:40 range trade          sell    13012 stop    12 -2.0059452336482875 close                | C2 STP alignment + entry filter: RSI stretch + safety: trading hours (safety) + strategy: analyser state
+ 12-02T02:10 Bollinger bounce 5m  buy   13014.1 stop    12   -2.4 close                | safety: trading hours (safety)
+ 12-02T02:20 range trade          sell  13014.6 stop    12    0.7 close                | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 12-02T02:25 Bollinger bounce 5m  sell  13013.2 stop    12   -0.7 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring + safety: trading hours (safety)
+ 12-02T03:35 Bollinger bounce 5m  buy   13012.4 stop    12   -2.2 close                | safety: trading hours (safety)
+ 12-02T03:55 Bollinger bounce 5m  sell  13011.7 stop    12   -4.3 close                | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 12-02T04:10 Bollinger bounce 5m  buy   13014.5 stop    12   -2.7 close                | safety: trading hours (safety)
+ 12-02T05:40 Bollinger bounce 5m  sell  13015.4 stop    12   -1.2 close                | safety: trading hours (safety) + strategy: analyser state
+ 12-02T06:20 Bollinger bounce 5m  buy   13015.1 stop    12    3.1 close                | safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)
+ 12-02T07:10 range trade          buy   13019.1 stop    12  -1.65 close                | entry filter: RSI stretch + strategy: analyser state
+ 12-02T07:25 range trade          sell  13019.8 stop    12   -4.8 close                | C2 STP alignment + safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T07:30 Bollinger bounce 5m  sell  13019.7 stop    12   -4.9 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: counter-trend tiring
+ 12-02T07:40 session sweep        sell  13017.9 stop  12.0  -12.0 stopped by IG        | C2 STP alignment + entry filter: counter-trend tiring + safety: Option A (opposite open position)
+ 12-02T08:25 Bollinger bounce 5m  buy   13023.1 stop    12   -7.4 close                | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 12-02T09:00 Bollinger bounce 5m  sell  13016.7 stop    12   -4.3 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T09:00 level reversal       sell  13016.7 stop  11.7  -11.7 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T09:25 range trade          sell  13019.5 stop    12 0.5958165050471534 close                | C2 STP alignment + safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T10:25 range trade          buy   13017.3 stop    12   -4.0 close                | strategy: analyser state
+ 12-02T10:30 Bollinger bounce 5m  buy   13019.5 stop    12   -6.2 close                | safety: signal consumption (one trade per signal)
+ 12-02T10:45 Bollinger bounce 5m  sell  13014.8 stop    12  -12.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T11:10 Bollinger bounce 5m  buy     13019 stop    12    7.9 close                | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 12-02T11:35 range trade          sell  13029.6 stop    12   -6.1 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T11:50 range trade          sell  13031.3 stop    12 10.365340515892827 close                | safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T12:10 Bollinger bounce 5m  sell  13028.4 stop    12   10.4 close                | safety: signal consumption (one trade per signal)
+ 12-02T13:15 range trade          buy   13027.5 stop    12  -12.0 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T13:35 session sweep        sell    13018 stop    12  -12.0 stopped by IG        | C2 STP alignment
+ 12-02T13:50 slow grind           sell  13016.9 stop    15  -15.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 12-02T13:55 level reversal       sell  13015.7 stop  12.8  -12.8 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + strategy: analyser state
+ 12-02T14:10 range trade          buy   13014.2 stop    12 10.5848625214367 stopped by IG        | safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T14:20 Bollinger bounce 5m  buy   13016.5 stop    12    4.2 stopped by IG        | safety: signal consumption (one trade per signal)
+ 12-02T14:50 Bollinger bounce 5m  buy     13026 stop    12   -5.3 close                | safety: signal consumption (one trade per signal)
+ 12-02T14:55 slow grind           buy   13026.6 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 12-02T15:15 range trade          sell    13024 stop    12 7.1720235617144334 close                | strategy: analyser state
+ 12-02T15:20 Bollinger bounce 5m  sell  13021.6 stop    12   10.0 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 12-02T16:10 session sweep        sell  13018.6 stop  13.0   10.0 stopped by IG        | C2 STP alignment + entry filter: counter-trend tiring
+ 12-02T16:30 range trade          buy   13016.1 stop    12   -6.0 close                | strategy: analyser state
+ 12-02T16:40 slow grind           sell  13012.6 stop    15    5.0 stopped by IG        | C2 STP alignment + strategy: analyser state
+ 12-02T16:45 level reversal       sell  13011.6 stop  11.3   -3.0 forced close         | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch
+ 12-02T17:05 range trade          buy   13007.2 stop    12    5.1 close                | strategy: analyser state
+ 12-02T17:10 Bollinger bounce 5m  buy   13011.9 stop    12    0.4 close                | STP Stage B (no authorisation)
+ 12-02T17:10 level reversal       buy   13011.9 stop  17.5    0.3 forced close         | STP Stage B (no authorisation)
+ 12-02T17:15 EMA pullback         sell  13008.6 stop    12   -6.0 forced close         | strategy: analyser state
+ 12-02T17:20 slow grind           sell  13002.7 stop    15  -15.0 stopped by IG        | strategy: analyser state
+ 12-02T18:30 slow grind           buy     13017 stop    15   -4.8 forced close         | strategy: analyser state
+ 12-02T18:45 Bollinger bounce 5m  sell  13013.8 stop    12    0.7 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position)
+ 12-02T19:10 Bollinger bounce 5m  buy   13011.6 stop    12   -2.4 close                | safety: signal consumption (one trade per signal)
+ 12-02T19:45 Bollinger bounce 5m  sell  13010.7 stop    12   -6.7 close                | C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T20:05 Bollinger bounce 5m  buy   13014.4 stop    12   -2.2 forced close         | safety: signal consumption (one trade per signal) + strategy: analyser state
+ 12-02T20:20 range trade          sell  13013.8 stop    12   -0.8 forced close         | C2 STP alignment + safety: Option A (opposite open position) + strategy: analyser state
+ 12-02T20:55 slow grind           buy     13015 stop    15  -15.0 stopped by IG        | safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 12-02T21:00 EMA pullback         sell  13013.2 stop    12   30.0 take profit hit at I | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
+ 12-02T21:00 Bollinger bounce 5m  sell  13012.7 stop    12   -3.6 close                | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 12-02T21:00 level reversal       sell  13012.7 stop  10.7  -10.7 stopped by IG        | C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety) + strategy: analyser state
+ 12-02T21:40 slow grind           sell  13009.9 stop    15   10.0 close                | C2 STP alignment + safety: other: from # UK to midnight# no new slow grind trade + strategy: analyser state
+ 12-02T23:00 Bollinger bounce 5m  buy   13012.4 stop    12  -12.0 stopped by IG        | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 12-02T23:00 Bollinger bounce 5m  buy   13012.4 stop    12  -12.0 stopped by IG        | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 12-02T23:00 level reversal       buy   13012.4 stop  10.0  -10.0 stopped by IG        | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 12-02T23:05 Bollinger bounce 5m  buy   13012.5 stop    12   -2.3 close                | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 12-02T23:05 level reversal       buy   13012.5 stop   8.9   -8.9 stopped by IG        | safety: signal consumption (one trade per signal) + safety: trading hours (safety)
+ 12-02T23:10 session sweep        buy   13012.9 stop  12.0  -12.0 stopped by IG        | safety: once a day + safety: trading hours (safety)
+ 12-02T23:45 range trade          sell  13015.9 stop    12 23.28619851640622 close                | C2 STP alignment + safety: trading hours (safety) + strategy: analyser state
