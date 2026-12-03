@@ -258,3 +258,97 @@ Limits:
 * The base-rate levels come from 5m candles per UTC day, which can differ slightly from the bot's daily candles.
 * Today's after-the-fact figures are provisional.
 * No hypothetical P&L has been worked out for any alternative rule.
+
+## 8. Addendum: the 10:45 Bollinger bounce 5m SELL in detail
+
+Added at the owner's request on 3 December 2026. Data runs to 12:08 UTC. Evidence only; nothing changed.
+
+The SELL's direction was right, but its stop was a fixed 12 pips that sat inside STP's sell zone. The trade was
+stopped on a brief spike at the ask, then price fell back below its entry within the hour. Three later SELL setups
+were all refused by approved rules.
+
+### 8.1 Entry and stop
+
+| | Price |
+|---|---|
+| Trigger (chart, sell price) | 12977.8, reached 10:45:10 (bid 12977.6 / offer 12978.5) |
+| IG fill | **12977.5** |
+| Stop | **12989.5**: IG's fill + 12 pips, sent to IG as a 12-pip distance |
+| Take profit | 12877.5 (100 pips) |
+| Stopped | 11:07:05 at 12989.5, **−12.0**; best was +2.1 |
+
+A sell's stop at IG triggers on the offer. The 11:05 candle's offer high was 12990.9, which hit 12989.5. The chart
+(sell) high was only 12989.4.
+
+### 8.2 Why it triggered at that point
+
+This is the strategy's fixed sequence, from the trade record:
+
+1. **10:25, pierce:** the high of 12983.1 reached the upper Bollinger band (12982.7), the London high (12981.2) and
+   S2 (12982.4).
+2. **10:35, reversal candle:** O 12982.2, C 12981.7, so the body was 0.5 pips.
+3. **10:40, confirmation:** a close of 12979.1, below the reversal candle's low of 12979.8. This set the trigger
+   1.0 pip under the confirmation candle's low (12978.8), at 12977.8.
+4. **10:45:** price went through 12977.8.
+
+STP authorised it: the 10:25 rejection candle reached the live SELL zone of STP-GBPUSD-20261203-1000-95
+(12981.2–12991.8). That authorisation skipped the analyser-state check (the analyser said consolidation) and the
+hourly-context, RSI and counter-trend filters.
+
+### 8.3 Stop versus STP's zone and invalidation
+
+| Level | Price | Relative to the stop |
+|---|---|---|
+| Entry | 12977.8 | 3.4 pips **below** the zone bottom: the sell came after price had already left the zone |
+| Zone bottom | 12981.2 (12982.4 from 11:00) | |
+| **Stop** | **12989.5** | **inside the zone**, 2.3 pips under its top |
+| Zone top (historical daily swing high) | 12991.8 | |
+| STP invalidation | an hourly close at or above **12994.8** | 5.3 pips above the stop |
+
+The stop is a flat 12 pips (`stop_loss_pips`) for this first-build strategy. It doesn't look at STP's zone or
+invalidation at all. STP's own plan stayed valid the whole time:
+
+* The highest offer after entry was 12991.4 (11:30), never above the zone top.
+* No hourly close came near 12994.8. The 10:00 hour closed 12980.4 and the 11:00 hour 12978.8, back under S2.
+* The SELL recommendation stayed ACTIVE, and STP issued an identical one (1205-96) at 12:05.
+
+The trade was taken out by an intrabar wick into the upper half of STP's own zone. With bid and offer about 1.5 pips
+apart, the stop sat roughly 1 pip above the chart high that hit it.
+
+### 8.4 Premature entry or wrong stop? Both, but mostly the stop
+
+* **Stop:** the trade's reason to exist was STP's zone, but its stop was well inside that zone, short of both the
+  zone top and the invalidation level. A retest of the zone's upper half was enough to stop it while STP's plan stayed
+  intact. Price then fell to 12974.6 by 12:00, below the entry. A stop beyond the zone top would not have been reached
+  by any price so far today. That is a fact about prices since, not a rule tested.
+* **Entry:** it was early. It came on a near-doji reversal and a pullback of only 21% of the rise, with price still
+  above the 5m 21 and 100 EMAs. The rise had not finished: it went on to 12989.4 at 11:05. The later setups came after
+  that high had failed, a better-evidenced point.
+* In the base-rate study (section 6), a 12-pip stop above a rejection at a daily level is hit first 49% of the time.
+  That is about the size of normal noise there.
+
+### 8.5 Why no later SELL opened as price fell
+
+| Time | Idea | Outcome |
+|---|---|---|
+| 11:56:29 | Bollinger bounce 5m SELL and level reversal SELL at 12979.7 | STP authorised them at 1000-95, test 1; **then refused by safety rule 11**: "same signal already traded by Bollinger bounce 5m" |
+| 12:00:13 | the same two at 12977.5 | **STP refused**: STP was not current; its 12:00 hourly run didn't finish until 12:05:04 |
+| 12:05:14 | the same two at 12974.6 | authorised at 1000-95, test 1 again; **refused by rule 11** again |
+
+The reason it is still "test 1":
+
+* The STP signal key is the opportunity plus a test number (OD-32, `stp/authorise.py which_test`). The test number
+  only goes up after an hourly candle closes wholly clear of the zone, which re-arms it.
+* The 10:00 and 11:00 hours both touched the zone, so every rejection since 10:00 counts as the same test. The 10:45
+  trade used up that test.
+* The new, identical opportunity 1205-96 didn't help. Authorisation binds to the oldest opportunity (1000-95), so the
+  key didn't change.
+
+The trend-following SELL strategies (slow grind, EMA pullback) were also unavailable. The analyser has said trend
+**up** (slow grind) since 11:30 and has held it while price fell 15 pips to 12974.6.
+
+The approved rules worked as designed and produced this sequence. The cost came from three of them together:
+
+* the fixed 12-pip stop sitting inside the zone;
+* one trade per STP test, where a test only advances after a fully clear hourly candle;
+* STP being briefly out of date at 12:00 while its hourly run caught up.
