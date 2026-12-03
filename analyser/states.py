@@ -39,6 +39,14 @@ this candle happen at once (they are proof in the price itself):
     every way out of it goes to consolidation: the consolidation reading, 2
     closes back past the 100 EMA, the 24-candle fade and the ranging reading
     (the owner's answers). Emerging trends are unchanged.
+ANALYSER_CONSOLIDATION_FIRST (owner, 3 December 2026; off if left out): where the consolidation reading and the
+ranging reading both pass (bands 6 to 14 pips wide fit both), consolidation wins: consolidation does not move to
+ranging, and every "consolidation or ranging" answer (a fade, the 100 EMA exit with TREND_ENDS_IN_CONSOLIDATION off)
+gives consolidation. Ranging still ends in consolidation as before.
+ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT (owner, 3 December 2026; off if left out): from consolidation a level
+rejection no longer starts an emerging trend; consolidation ends only by a breakout (a close beyond a band) or the
+ranging reading. From ranging a level rejection still starts an emerging trend, and an emerging trend is still
+replaced by an opposite one.
 An emerging trend is cancelled only by persistence_candles closes in a row back
 beyond the level it was rejected at (if it started from a level rejection), or
 back inside the Bollinger bands (if it started from a breakout). While
@@ -206,11 +214,21 @@ class StateMachine:
         return ok, why
 
     def base(self, f: Features) -> tuple[str, str]:
+        if self._on("analyser_consolidation_first"):
+            # ANALYSER_CONSOLIDATION_FIRST (owner, 3 December 2026): where both readings pass, consolidation
+            c, cwhy = self.consolidation(f)
+            if c:
+                return CONSOLIDATION, cwhy
+            r, rwhy = self.ranging(f)
+            return (RANGING, rwhy) if r else (CONSOLIDATION, "no direction any more: watch and wait")
         r, rwhy = self.ranging(f)
         if r:
             return RANGING, rwhy
         c, cwhy = self.consolidation(f)
         return CONSOLIDATION, (cwhy if c else "no direction any more: watch and wait")
+
+    def _on(self, name: str) -> bool:
+        return bool(getattr(getattr(self.s, "switches", None), name, False))
 
     def proof(self, f: Features, d: str, new_extreme: bool) -> tuple[bool, str]:
         m = self.m
@@ -388,8 +406,11 @@ class StateMachine:
             return None
 
         # ---- consolidation and ranging ----------------------------------------------------
-        for e, stp in important_rejection(CONFIRMATION):
-            return self._start_emerging(f, _move(e.direction), f"rejected at a level: {e.note}", stp)
+        # ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT (owner, 3 December 2026): a level rejection no longer ends
+        # consolidation (only a breakout does, or the ranging reading); from ranging it still starts an emerging trend
+        if not (st == CONSOLIDATION and self._on("analyser_consolidation_ends_on_breakout")):
+            for e, stp in important_rejection(CONFIRMATION):
+                return self._start_emerging(f, _move(e.direction), f"rejected at a level: {e.note}", stp)
         if st == CONSOLIDATION and f.upper is not None:
             if f.c > f.upper:
                 return self._start_emerging(f, UP, f"broke out of the consolidation: close {self._p(f.c)} above the "
@@ -409,7 +430,7 @@ class StateMachine:
         r_ok, r_why = self.ranging(f)
         c_ok, c_why = self.consolidation(f)
         target = None
-        if st == CONSOLIDATION and r_ok:
+        if st == CONSOLIDATION and r_ok and not (c_ok and self._on("analyser_consolidation_first")):
             target = (RANGING, NONE, r_why)
         elif st == RANGING and c_ok:
             target = (CONSOLIDATION, NONE, c_why)

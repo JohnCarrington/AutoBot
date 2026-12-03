@@ -387,8 +387,11 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         ok_in = EMA_PULLBACK_TREND_ONLY_IN             # "trend" only, not "emerging trend" (owner, 25 November 2026)
     if strategy in WITHOUT_HINDRANCE:
         pass                                            # not checked against the state (owner, 15 and 16 November 2026)
-    elif _stp_bypassed(settings, strategy, "analyser_state"):
+    elif _stp_bypassed(settings, strategy, "analyser_state") and not (
+            state.state == CONSOLIDATION and switch_on(settings, "stp_keeps_consolidation")):
         pass                                            # STP authorises it instead (OD-05; stp/authorise.py at entry)
+    # STP_KEEPS_CONSOLIDATION (owner, 3 December 2026; off if left out): in consolidation the state check is made for
+    # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
     elif state.state not in ok_in:
         reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
                        + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))

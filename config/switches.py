@@ -32,6 +32,13 @@
   TREND_ENDS_IN_CONSOLIDATION on or off (ON if left out; owner, 24 November 2026): once the analyser calls a trend it
                               stays in trend until consolidation: no possible reversal from a trend, and the 100 EMA,
                               fading and ranging exits go to consolidation (analyser/states.py)
+  ANALYSER_CONSOLIDATION_FIRST on or off (OFF if left out; owner, 3 December 2026, P1): where the consolidation and
+                              the ranging readings both pass, the analyser says consolidation (analyser/states.py)
+  ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT on or off (OFF if left out; owner, 3 December 2026, P2): a level rejection
+                              no longer ends consolidation; only a breakout (or the ranging reading) does
+  STP_KEEPS_CONSOLIDATION     on or off (OFF if left out; owner, 3 December 2026, P3): STP authorisation no longer
+                              replaces the analyser-state check in consolidation: consolidation refuses the 5m
+                              bounce and the level reversal (strategies/common.py)
   COUNTER_TREND_EMERGING      on or off (ON if left out; owner, 24 November 2026): rule 3 also applies when the analyser
                               says "emerging trend", not only "trend"
   COUNTER_TREND_HOURLY_CONFIRMED on or off (ON if left out; owner, 24 November 2026): in rule 3 the hourly histogram past
@@ -191,6 +198,9 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "COUNTER_TREND_TIRING": ("counter_trend_tiring", _on_off),
     "COUNTER_TREND_EMERGING": ("counter_trend_emerging", _on_off),
     "TREND_ENDS_IN_CONSOLIDATION": ("trend_ends_in_consolidation", _on_off),
+    "ANALYSER_CONSOLIDATION_FIRST": ("analyser_consolidation_first", _on_off),
+    "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": ("analyser_consolidation_ends_on_breakout", _on_off),
+    "STP_KEEPS_CONSOLIDATION": ("stp_keeps_consolidation", _on_off),
     "COUNTER_TREND_HOURLY_CONFIRMED": ("counter_trend_hourly_confirmed", _on_off),
     "STRATEGY_RANGE_TRADE": ("range_trade", _on_off),
     "STRATEGY_BREAKOUT": ("breakout", _on_off),
@@ -230,6 +240,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "COUNTER_TREND_EMERGING": "on", "COUNTER_TREND_HOURLY_CONFIRMED": "on",
                             # a trend ends only in consolidation (owner, 24 November 2026): ON
                             "TREND_ENDS_IN_CONSOLIDATION": "on",
+                            # P1, P2 and P3 of the regime investigation (owner, 3 December 2026): all OFF
+                            "ANALYSER_CONSOLIDATION_FIRST": "off", "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": "off",
+                            "STP_KEEPS_CONSOLIDATION": "off",
                             # the STP strategy integration (owner, 24 November 2026, OD-29): all OFF until the
                             # owner's separate activation approval
                             "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off"}
