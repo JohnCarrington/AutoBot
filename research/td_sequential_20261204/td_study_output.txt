@@ -1,0 +1,213 @@
+======================================================================================================================
+P1. TD COUNTS AS A WARNING OF EXHAUSTION, GBPUSD 2024 - 3 Dec 2026 (outcome: Research 6's rule, 24 h)
+    'reversal edge' = signal minus base reversal share among decided outcomes, weighted by the signal's pullback bands
+  15m setup 9            BUY count (down move exhausted)  n=  860 cont  75% rev  23% neither   3%  reversal edge vs base A -0.9 points (over 835 decided signals); vs base B -0.7 points (over 835 decided signals)
+  15m setup 9            SELL count (up move exhausted)   n=  902 cont  75% rev  22% neither   2%  reversal edge vs base A -0.9 points (over 880 decided signals); vs base B -0.6 points (over 880 decided signals)
+  15m setup 9            both                             n= 1762 cont  75% rev  22% neither   3%  reversal edge vs base A -0.9 points (over 1715 decided signals); vs base B -0.7 points (over 1715 decided signals)
+  15m setup 9 perfected  BUY count (down move exhausted)  n=  664 cont  77% rev  20% neither   2%  reversal edge vs base A -2.0 points (over 649 decided signals); vs base B -1.8 points (over 649 decided signals)
+  15m setup 9 perfected  SELL count (up move exhausted)   n=  730 cont  77% rev  21% neither   2%  reversal edge vs base A -1.6 points (over 713 decided signals); vs base B -1.1 points (over 713 decided signals)
+  15m setup 9 perfected  both                             n= 1394 cont  77% rev  21% neither   2%  reversal edge vs base A -1.8 points (over 1362 decided signals); vs base B -1.5 points (over 1362 decided signals)
+  15m countdown 13       BUY count (down move exhausted)  n=  262 cont  65% rev  35% neither   1%  reversal edge vs base A -0.1 points (over 260 decided signals); vs base B +0.5 points (over 260 decided signals)
+  15m countdown 13       SELL count (up move exhausted)   n=  283 cont  69% rev  30% neither   1%  reversal edge vs base A +0.5 points (over 279 decided signals); vs base B +0.1 points (over 279 decided signals)
+  15m countdown 13       both                             n=  545 cont  67% rev  32% neither   1%  reversal edge vs base A +0.2 points (over 539 decided signals); vs base B +0.3 points (over 539 decided signals)
+
+  1h  setup 9            BUY count (down move exhausted)  n=  205 cont  59% rev  39% neither   2%  reversal edge vs base A -0.5 points (over 200 decided signals); vs base B +1.7 points (over 200 decided signals)
+  1h  setup 9            SELL count (up move exhausted)   n=  215 cont  62% rev  37% neither   1%  reversal edge vs base A -0.2 points (over 213 decided signals); vs base B -0.4 points (over 213 decided signals)
+  1h  setup 9            both                             n=  420 cont  60% rev  38% neither   2%  reversal edge vs base A -0.4 points (over 413 decided signals); vs base B +0.6 points (over 413 decided signals)
+  1h  setup 9 perfected  BUY count (down move exhausted)  n=  163 cont  61% rev  37% neither   1%  reversal edge vs base A -0.8 points (over 161 decided signals); vs base B +1.4 points (over 161 decided signals)
+  1h  setup 9 perfected  SELL count (up move exhausted)   n=  166 cont  66% rev  33% neither   1%  reversal edge vs base A +1.4 points (over 165 decided signals); vs base B +1.3 points (over 165 decided signals)
+  1h  setup 9 perfected  both                             n=  329 cont  64% rev  35% neither   1%  reversal edge vs base A +0.2 points (over 326 decided signals); vs base B +1.2 points (over 326 decided signals)
+  1h  countdown 13       BUY count (down move exhausted)  n=   63 cont  43% rev  56% neither   2%  reversal edge vs base A +0.5 points (over 62 decided signals); vs base B +3.3 points (over 62 decided signals)
+  1h  countdown 13       SELL count (up move exhausted)   n=   83 cont  49% rev  48% neither   2%  reversal edge vs base A -0.2 points (over 81 decided signals); vs base B -0.7 points (over 81 decided signals)
+  1h  countdown 13       both                             n=  146 cont  47% rev  51% neither   2%  reversal edge vs base A -0.2 points (over 143 decided signals); vs base B +0.7 points (over 143 decided signals)
+
+  4h  setup 9            BUY count (down move exhausted)  n=   58 cont  36% rev  55% neither   9%  reversal edge vs base A -5.5 points (over 53 decided signals); vs base B -3.8 points (over 53 decided signals)
+  4h  setup 9            SELL count (up move exhausted)   n=   60 cont  38% rev  58% neither   3%  reversal edge vs base A -4.5 points (over 58 decided signals); vs base B -4.1 points (over 58 decided signals)
+  4h  setup 9            both                             n=  118 cont  37% rev  57% neither   6%  reversal edge vs base A -5.0 points (over 111 decided signals); vs base B -3.9 points (over 111 decided signals)
+  4h  setup 9 perfected  BUY count (down move exhausted)  n=   46 cont  41% rev  50% neither   9%  reversal edge vs base A -7.2 points (over 42 decided signals); vs base B -5.5 points (over 42 decided signals)
+  4h  setup 9 perfected  SELL count (up move exhausted)   n=   47 cont  47% rev  51% neither   2%  reversal edge vs base A -6.2 points (over 46 decided signals); vs base B -5.4 points (over 46 decided signals)
+  4h  setup 9 perfected  both                             n=   93 cont  44% rev  51% neither   5%  reversal edge vs base A -6.6 points (over 88 decided signals); vs base B -5.4 points (over 88 decided signals)
+  4h  countdown 13       BUY count (down move exhausted)  n=   15 cont  33% rev  67% neither   0%  reversal edge vs base A +7.7 points (over 15 decided signals); vs base B +9.5 points (over 15 decided signals)
+  4h  countdown 13       SELL count (up move exhausted)   n=   22 cont  41% rev  55% neither   5%  reversal edge vs base A -1.6 points (over 21 decided signals); vs base B -0.2 points (over 21 decided signals)
+  4h  countdown 13       both                             n=   37 cont  38% rev  59% neither   3%  reversal edge vs base A +2.4 points (over 36 decided signals); vs base B +3.6 points (over 36 decided signals)
+
+  by pullback band, both directions (signal | base A same timeframe | base B Research 6 hourly trend points):
+  15m setup9:
+     pullback  0-5   n= 1142 cont  82% rev  15% neither   2% z=-0.8 | A n=36073 cont  81% rev  16% neither   2% | B n= 2416 cont  83% rev  16% neither   2%
+     pullback  5-10  n=  439 cont  68% rev  29% neither   3% z=-0.2 | A n=18192 cont  68% rev  29% neither   3% | B n= 1432 cont  67% rev  30% neither   3%
+     pullback 10-15  n=  119 cont  58% rev  39% neither   3% z=-1.2 | A n= 7193 cont  52% rev  44% neither   3% | B n=  731 cont  52% rev  45% neither   3%
+     pullback 15-20  n=   34 cont  29% rev  71% neither   0% z=+1.0 | A n= 3050 cont  36% rev  60% neither   4% | B n=  417 cont  36% rev  59% neither   5%
+     pullback 20-30  n=   24 cont  17% rev  83% neither   0% z=+0.1 | A n= 2122 cont  17% rev  81% neither   2% | B n=  331 cont  17% rev  81% neither   2%
+     pullback 30-999 n=    4 cont   0% rev 100% neither   0%        | A n= 1072 cont   0% rev 100% neither   0% | B n=  133 cont   0% rev 100% neither   0%
+  15m cd13:
+     pullback  0-5   n=  259 cont  85% rev  14% neither   1% z=-1.1 | A n=36073 cont  81% rev  16% neither   2% | B n= 2416 cont  83% rev  16% neither   2%
+     pullback  5-10  n=  147 cont  63% rev  37% neither   1% z=+1.8 | A n=18192 cont  68% rev  29% neither   3% | B n= 1432 cont  67% rev  30% neither   3%
+     pullback 10-15  n=   58 cont  55% rev  40% neither   5% z=-0.6 | A n= 7193 cont  52% rev  44% neither   3% | B n=  731 cont  52% rev  45% neither   3%
+     pullback 15-20  n=   31 cont  35% rev  65% neither   0% z=+0.2 | A n= 3050 cont  36% rev  60% neither   4% | B n=  417 cont  36% rev  59% neither   5%
+     pullback 20-30  n=   37 cont  19% rev  81% neither   0% z=-0.3 | A n= 2122 cont  17% rev  81% neither   2% | B n=  331 cont  17% rev  81% neither   2%
+     pullback 30-999 n=   13 cont   0% rev 100% neither   0%        | A n= 1072 cont   0% rev 100% neither   0% | B n=  133 cont   0% rev 100% neither   0%
+  1h setup9:
+     pullback  0-5   n=  136 cont  78% rev  21% neither   1% z=+1.3 | A n= 4189 cont  82% rev  16% neither   2% | B n= 2416 cont  83% rev  16% neither   2%
+     pullback  5-10  n=  122 cont  70% rev  30% neither   0% z=-0.6 | A n= 4134 cont  66% rev  31% neither   3% | B n= 1432 cont  67% rev  30% neither   3%
+     pullback 10-15  n=   79 cont  46% rev  51% neither   4% z=+0.8 | A n= 2935 cont  50% rev  46% neither   4% | B n=  731 cont  52% rev  45% neither   3%
+     pullback 15-20  n=   35 cont  49% rev  46% neither   6% z=-1.8 | A n= 1838 cont  34% rev  61% neither   4% | B n=  417 cont  36% rev  59% neither   5%
+     pullback 20-30  n=   37 cont  24% rev  76% neither   0% z=-1.2 | A n= 1977 cont  16% rev  81% neither   2% | B n=  331 cont  17% rev  81% neither   2%
+     pullback 30-999 n=   11 cont   0% rev 100% neither   0% z=+0.1 | A n= 1812 cont   0% rev 100% neither   0% | B n=  133 cont   0% rev 100% neither   0%
+  1h cd13:
+     pullback  0-5   n=   36 cont  81% rev  19% neither   0% z=+0.5 | A n= 4189 cont  82% rev  16% neither   2% | B n= 2416 cont  83% rev  16% neither   2%
+     pullback  5-10  n=   22 cont  55% rev  36% neither   9% z=+0.8 | A n= 4134 cont  66% rev  31% neither   3% | B n= 1432 cont  67% rev  30% neither   3%
+     pullback 10-15  n=   27 cont  52% rev  44% neither   4% z=-0.2 | A n= 2935 cont  50% rev  46% neither   4% | B n=  731 cont  52% rev  45% neither   3%
+     pullback 15-20  n=   20 cont  55% rev  45% neither   0% z=-1.8 | A n= 1838 cont  34% rev  61% neither   4% | B n=  417 cont  36% rev  59% neither   5%
+     pullback 20-30  n=   20 cont  10% rev  90% neither   0% z=+0.8 | A n= 1977 cont  16% rev  81% neither   2% | B n=  331 cont  17% rev  81% neither   2%
+     pullback 30-999 n=   21 cont   0% rev 100% neither   0% z=+0.2 | A n= 1812 cont   0% rev 100% neither   0% | B n=  133 cont   0% rev 100% neither   0%
+  4h setup9:
+     pullback  0-5   n=   18 cont  83% rev  11% neither   6% z=-0.6 | A n=  414 cont  82% rev  17% neither   1% | B n= 2416 cont  83% rev  16% neither   2%
+     pullback  5-10  n=   17 cont  88% rev   6% neither   6% z=-2.3 | A n=  517 cont  63% rev  33% neither   4% | B n= 1432 cont  67% rev  30% neither   3%
+     pullback 10-15  n=   11 cont  45% rev  45% neither   9% z=+0.2 | A n=  477 cont  52% rev  45% neither   3% | B n=  731 cont  52% rev  45% neither   3%
+     pullback 15-20  n=   16 cont  38% rev  50% neither  12% z=-0.6 | A n=  535 cont  34% rev  62% neither   4% | B n=  417 cont  36% rev  59% neither   5%
+     pullback 20-30  n=   23 cont  13% rev  78% neither   9% z=+0.3 | A n=  807 cont  17% rev  81% neither   2% | B n=  331 cont  17% rev  81% neither   2%
+     pullback 30-999 n=   33 cont   0% rev 100% neither   0%        | A n= 1486 cont   0% rev 100% neither   0% | B n=  133 cont   0% rev 100% neither   0%
+  4h cd13:
+     pullback  0-5   n=    8 cont  88% rev  12% neither   0% z=-0.3 | A n=  414 cont  82% rev  17% neither   1% | B n= 2416 cont  83% rev  16% neither   2%
+     pullback  5-10  n=    8 cont  62% rev  38% neither   0% z=+0.2 | A n=  517 cont  63% rev  33% neither   4% | B n= 1432 cont  67% rev  30% neither   3%
+     pullback 10-15  n=    2 cont 100% rev   0% neither   0%        | A n=  477 cont  52% rev  45% neither   3% | B n=  731 cont  52% rev  45% neither   3%
+     pullback 15-20  n=    2 cont   0% rev 100% neither   0%        | A n=  535 cont  34% rev  62% neither   4% | B n=  417 cont  36% rev  59% neither   5%
+     pullback 20-30  n=    8 cont   0% rev  88% neither  12% z=+1.2 | A n=  807 cont  17% rev  81% neither   2% | B n=  331 cont  17% rev  81% neither   2%
+     pullback 30-999 n=    9 cont   0% rev 100% neither   0%        | A n= 1486 cont   0% rev 100% neither   0% | B n=  133 cont   0% rev 100% neither   0%
+  by year (both directions), reversal share among decided:
+     15m setup9  2024 126/606 (21%); 2025 140/598 (23%); 2026 129/511 (25%)
+     15m cd13    2024 47/181 (26%); 2025 68/190 (36%); 2026 61/168 (36%)
+     1h  setup9  2024 51/147 (35%); 2025 55/142 (39%); 2026 53/124 (43%)
+     1h  cd13    2024 23/46 (50%); 2025 29/50 (58%); 2026 23/47 (49%)
+     4h  setup9  2024 20/35 (57%); 2025 25/44 (57%); 2026 22/32 (69%)
+     4h  cd13    2024 5/11 (45%); 2025 7/13 (54%); 2026 10/12 (83%)
+======================================================================================================================
+P2. ADVANCE WARNING: 2384 genuine turning points (30-pip zigzag, hindsight label only)
+    warned = a count in the ending direction completed after the previous turning point and before this turn was
+    confirmed (price 30 pips back); 'ran on' = pips price still went beyond the signal's decision price (0 = signal at
+    or after the extreme); 'after X' = pips back from the extreme at the decision (signal after the extreme)
+  15m setup9  turning points warned 1127/2384 (47%); first warning before the extreme 970 (ran on median 27.6 pips), after it 157 (median 8.8 back); signals 1762, of which inside a leg that turned 1614 (92%)
+  15m cd13    turning points warned 456/2384 (19%); first warning before the extreme 387 (ran on median 25.8 pips), after it 69 (median 7.9 back); signals 545, of which inside a leg that turned 514 (94%)
+  1h  setup9  turning points warned 373/2384 (16%); first warning before the extreme 267 (ran on median 28.1 pips), after it 106 (median 10.2 back); signals 420, of which inside a leg that turned 393 (94%)
+  1h  cd13    turning points warned 137/2384 (6%); first warning before the extreme 109 (ran on median 26.0 pips), after it 28 (median 8.0 back); signals 146, of which inside a leg that turned 138 (95%)
+  4h  setup9  turning points warned 92/2384 (4%); first warning before the extreme 68 (ran on median 30.1 pips), after it 24 (median 16.7 back); signals 118, of which inside a leg that turned 93 (79%)
+  4h  cd13    turning points warned 34/2384 (1%); first warning before the extreme 24 (ran on median 29.0 pips), after it 10 (median 13.5 back); signals 37, of which inside a leg that turned 34 (92%)
+  for scale: Research 6's analyser end call came a median 18.4 pips after the extreme (IQR 10.9-27.5)
+  chance check: the same counts placed on random bars of the same timeframe (same direction test), 5 draws:
+     15m setup9  random placement warns 36-39% of turning points
+     15m cd13    random placement warns 15-16% of turning points
+     1h  setup9  random placement warns 13-14% of turning points
+     1h  cd13    random placement warns 5-5% of turning points
+     4h  setup9  random placement warns 4-4% of turning points
+     4h  cd13    random placement warns 1-1% of turning points
+======================================================================================================================
+P3. DOES A COUNT SEPARATE PULLBACKS FROM REVERSALS? Research 6 analyser end calls of established trends, and its
+    hourly base points, by pullback band, with and without a completed count in the trend's direction
+  15m setup9  end calls, count in episode        with  1046 / without  1848; reversal edge (with - without, matched) -0.3 points (over 1019 decided signals)
+        pullback  0-5   with n=  233 cont  76% rev  20% neither   4% | without n=  369 cont  80% rev  17% neither   3% z=+0.8
+        pullback  5-10  with n=  275 cont  69% rev  28% neither   3% | without n=  511 cont  63% rev  32% neither   5% z=-1.5
+        pullback 10-15  with n=  184 cont  51% rev  46% neither   3% | without n=  322 cont  51% rev  46% neither   3% z=+0.1
+        pullback 15-20  with n=   81 cont  48% rev  51% neither   1% | without n=  231 cont  39% rev  57% neither   4% z=-1.3
+        pullback 20-30  with n=  134 cont  12% rev  87% neither   1% | without n=  258 cont  20% rev  79% neither   1% z=+2.0
+  15m setup9  end calls, count in last 4 bars    with   393 / without  2501; reversal edge (with - without, matched) -2.6 points (over 385 decided signals)
+        pullback  0-5   with n=  127 cont  76% rev  21% neither   2% | without n=  475 cont  79% rev  17% neither   4% z=+0.9
+        pullback  5-10  with n=  120 cont  70% rev  27% neither   3% | without n=  666 cont  65% rev  31% neither   4% z=-1.1
+        pullback 10-15  with n=   72 cont  60% rev  40% neither   0% | without n=  434 cont  49% rev  47% neither   4% z=-1.3
+        pullback 15-20  with n=   21 cont  52% rev  48% neither   0% | without n=  291 cont  41% rev  56% neither   3% z=-0.9
+        pullback 20-30  with n=   32 cont  19% rev  78% neither   3% | without n=  360 cont  17% rev  82% neither   1% z=-0.3
+  15m setup9  base points, count in last 4 bars  with  1030 / without  4430; reversal edge (with - without, matched) -1.9 points (over 1010 decided signals)
+        pullback  0-5   with n=  500 cont  84% rev  15% neither   1% | without n= 1916 cont  83% rev  16% neither   2% z=-0.3
+        pullback  5-10  with n=  307 cont  73% rev  25% neither   3% | without n= 1125 cont  66% rev  32% neither   2% z=-2.3
+        pullback 10-15  with n=  123 cont  56% rev  41% neither   2% | without n=  608 cont  51% rev  45% neither   3% z=-0.9
+        pullback 15-20  with n=   59 cont  27% rev  68% neither   5% | without n=  358 cont  37% rev  58% neither   5% z=+1.5
+        pullback 20-30  with n=   32 cont   6% rev  91% neither   3% | without n=  299 cont  18% rev  80% neither   2% z=+1.7
+  15m cd13    end calls, count in episode        with   277 / without  2617; reversal edge (with - without, matched) +4.2 points (over 271 decided signals)
+        pullback  0-5   with n=   52 cont  73% rev  23% neither   4% | without n=  550 cont  79% rev  18% neither   3% z=+1.0
+        pullback  5-10  with n=   71 cont  65% rev  30% neither   6% | without n=  715 cont  66% rev  31% neither   4% z=-0.1
+        pullback 10-15  with n=   47 cont  47% rev  53% neither   0% | without n=  459 cont  51% rev  45% neither   3% z=+0.8
+        pullback 15-20  with n=   25 cont  32% rev  68% neither   0% | without n=  287 cont  42% rev  54% neither   3% z=+1.1
+        pullback 20-30  with n=   38 cont  11% rev  89% neither   0% | without n=  354 cont  18% rev  81% neither   1% z=+1.2
+  15m cd13    end calls, count in last 4 bars    with    63 / without  2831; reversal edge (with - without, matched) -1.4 points (over 61 decided signals)
+        pullback  0-5   with n=   14 cont  71% rev  29% neither   0% | without n=  588 cont  79% rev  18% neither   3% z=+0.9
+        pullback  5-10  with n=   18 cont  67% rev  22% neither  11% | without n=  768 cont  65% rev  31% neither   4% z=-0.6
+        pullback 10-15  with n=   15 cont  47% rev  53% neither   0% | without n=  491 cont  51% rev  46% neither   3% z=+0.5
+        pullback 15-20  with n=    5 cont  60% rev  40% neither   0% | without n=  307 cont  41% rev  56% neither   3% z=-0.8
+        pullback 20-30  with n=    5 cont  40% rev  60% neither   0% | without n=  387 cont  17% rev  82% neither   1% z=-1.3
+  15m cd13    base points, count in last 4 bars  with   277 / without  5183; reversal edge (with - without, matched) -0.2 points (over 272 decided signals)
+        pullback  0-5   with n=  141 cont  84% rev  15% neither   1% | without n= 2275 cont  83% rev  16% neither   2% z=-0.3
+        pullback  5-10  with n=   76 cont  64% rev  32% neither   4% | without n= 1356 cont  67% rev  30% neither   2% z=+0.4
+        pullback 10-15  with n=   38 cont  50% rev  50% neither   0% | without n=  693 cont  52% rev  44% neither   3% z=+0.5
+        pullback 15-20  with n=   11 cont  45% rev  55% neither   0% | without n=  406 cont  35% rev  59% neither   5% z=-0.5
+        pullback 20-30  with n=    9 cont  33% rev  67% neither   0% | without n=  322 cont  16% rev  81% neither   2% z=-1.3
+  1h  setup9  end calls, count in episode        with   198 / without  2696; reversal edge (with - without, matched) +5.1 points (over 194 decided signals)
+        pullback  0-5   with n=   30 cont  70% rev  27% neither   3% | without n=  572 cont  79% rev  18% neither   3% z=+1.2
+        pullback  5-10  with n=   47 cont  62% rev  36% neither   2% | without n=  739 cont  66% rev  30% neither   4% z=+0.8
+        pullback 10-15  with n=   29 cont  48% rev  48% neither   3% | without n=  477 cont  51% rev  46% neither   3% z=+0.3
+        pullback 15-20  with n=   20 cont  30% rev  65% neither   5% | without n=  292 cont  42% rev  55% neither   3% z=+1.0
+        pullback 20-30  with n=   32 cont  12% rev  88% neither   0% | without n=  360 cont  18% rev  81% neither   1% z=+0.8
+  1h  setup9  end calls, count in last 4 bars    with   232 / without  2662; reversal edge (with - without, matched) +5.1 points (over 226 decided signals)
+        pullback  0-5   with n=   43 cont  72% rev  26% neither   2% | without n=  559 cont  79% rev  18% neither   3% z=+1.3
+        pullback  5-10  with n=   64 cont  61% rev  36% neither   3% | without n=  722 cont  66% rev  30% neither   4% z=+0.9
+        pullback 10-15  with n=   31 cont  42% rev  52% neither   6% | without n=  475 cont  51% rev  46% neither   3% z=+0.8
+        pullback 15-20  with n=   25 cont  32% rev  64% neither   4% | without n=  287 cont  42% rev  55% neither   3% z=+1.0
+        pullback 20-30  with n=   33 cont  18% rev  82% neither   0% | without n=  359 cont  17% rev  81% neither   1% z=-0.1
+  1h  setup9  base points, count in last 4 bars  with   559 / without  4901; reversal edge (with - without, matched) +2.4 points (over 552 decided signals)
+        pullback  0-5   with n=  180 cont  80% rev  19% neither   1% | without n= 2236 cont  83% rev  15% neither   2% z=+1.4
+        pullback  5-10  with n=  142 cont  68% rev  31% neither   1% | without n= 1290 cont  67% rev  30% neither   3% z=+0.1
+        pullback 10-15  with n=   98 cont  47% rev  51% neither   2% | without n=  633 cont  53% rev  44% neither   3% z=+1.3
+        pullback 15-20  with n=   56 cont  41% rev  54% neither   5% | without n=  361 cont  35% rev  60% neither   5% z=-0.9
+        pullback 20-30  with n=   59 cont  14% rev  86% neither   0% | without n=  272 cont  18% rev  80% neither   3% z=+0.8
+  1h  cd13    end calls, count in episode        with   104 / without  2790; reversal edge (with - without, matched) +2.1 points (over 103 decided signals)
+        pullback  0-5   with n=   19 cont  74% rev  21% neither   5% | without n=  583 cont  79% rev  18% neither   3% z=+0.4
+        pullback  5-10  with n=   31 cont  52% rev  48% neither   0% | without n=  755 cont  66% rev  30% neither   4% z=+2.0
+        pullback 10-15  with n=   16 cont  69% rev  31% neither   0% | without n=  490 cont  50% rev  47% neither   3% z=-1.3
+        pullback 15-20  with n=   15 cont  40% rev  60% neither   0% | without n=  297 cont  41% rev  55% neither   3% z=+0.2
+        pullback 20-30  with n=   14 cont  29% rev  71% neither   0% | without n=  378 cont  17% rev  82% neither   1% z=-1.1
+  1h  cd13    end calls, count in last 4 bars    with   102 / without  2792; reversal edge (with - without, matched) +0.3 points (over 101 decided signals)
+        pullback  0-5   with n=   20 cont  70% rev  25% neither   5% | without n=  582 cont  79% rev  18% neither   3% z=+0.8
+        pullback  5-10  with n=   34 cont  62% rev  38% neither   0% | without n=  752 cont  66% rev  30% neither   4% z=+0.8
+        pullback 10-15  with n=   16 cont  62% rev  38% neither   0% | without n=  490 cont  50% rev  46% neither   3% z=-0.8
+        pullback 15-20  with n=   12 cont  42% rev  58% neither   0% | without n=  300 cont  41% rev  55% neither   3% z=+0.1
+        pullback 20-30  with n=   12 cont  33% rev  67% neither   0% | without n=  380 cont  17% rev  82% neither   1% z=-1.5
+  1h  cd13    base points, count in last 4 bars  with   268 / without  5192; reversal edge (with - without, matched) -2.4 points (over 266 decided signals)
+        pullback  0-5   with n=  109 cont  83% rev  17% neither   0% | without n= 2307 cont  83% rev  16% neither   2% z=+0.4
+        pullback  5-10  with n=   74 cont  73% rev  26% neither   1% | without n= 1358 cont  67% rev  30% neither   3% z=-0.9
+        pullback 10-15  with n=   38 cont  58% rev  42% neither   0% | without n=  693 cont  52% rev  45% neither   3% z=-0.5
+        pullback 15-20  with n=   25 cont  36% rev  64% neither   0% | without n=  392 cont  36% rev  59% neither   6% z=+0.2
+        pullback 20-30  with n=   18 cont  33% rev  61% neither   6% | without n=  313 cont  16% rev  82% neither   2% z=-2.0
+  4h  setup9  end calls, count in episode        with    40 / without  2854; reversal edge (with - without, matched) +6.0 points (over 36 decided signals)
+        pullback  0-5   with n=    5 cont  60% rev   0% neither  40% | without n=  597 cont  79% rev  18% neither   3% 
+        pullback  5-10  with n=   12 cont  42% rev  50% neither   8% | without n=  774 cont  66% rev  30% neither   4% z=+1.6
+        pullback 10-15  with n=    3 cont  67% rev  33% neither   0% | without n=  503 cont  51% rev  46% neither   3% 
+        pullback 15-20  with n=    6 cont  33% rev  67% neither   0% | without n=  306 cont  42% rev  55% neither   3% z=+0.5
+        pullback 20-30  with n=    7 cont  14% rev  71% neither  14% | without n=  385 cont  17% rev  82% neither   1% z=+0.1
+  4h  setup9  end calls, count in last 4 bars    with   146 / without  2748; reversal edge (with - without, matched) +1.4 points (over 137 decided signals)
+        pullback  0-5   with n=   25 cont  80% rev  12% neither   8% | without n=  577 cont  78% rev  19% neither   3% z=-0.7
+        pullback  5-10  with n=   43 cont  56% rev  35% neither   9% | without n=  743 cont  66% rev  30% neither   4% z=+0.9
+        pullback 10-15  with n=   26 cont  54% rev  42% neither   4% | without n=  480 cont  51% rev  46% neither   3% z=-0.4
+        pullback 15-20  with n=   18 cont  22% rev  72% neither   6% | without n=  294 cont  43% rev  54% neither   3% z=+1.6
+        pullback 20-30  with n=   19 cont  26% rev  68% neither   5% | without n=  373 cont  17% rev  82% neither   1% z=-1.2
+  4h  setup9  base points, count in last 4 bars  with   305 / without  5155; reversal edge (with - without, matched) +0.2 points (over 294 decided signals)
+        pullback  0-5   with n=  119 cont  82% rev  13% neither   5% | without n= 2297 cont  83% rev  16% neither   1% z=-0.5
+        pullback  5-10  with n=   66 cont  68% rev  32% neither   0% | without n= 1366 cont  67% rev  30% neither   3% z=+0.2
+        pullback 10-15  with n=   42 cont  50% rev  45% neither   5% | without n=  689 cont  52% rev  45% neither   3% z=+0.2
+        pullback 15-20  with n=   33 cont  30% rev  64% neither   6% | without n=  384 cont  36% rev  59% neither   5% z=+0.7
+        pullback 20-30  with n=   29 cont  17% rev  79% neither   3% | without n=  302 cont  17% rev  81% neither   2% z=-0.1
+  4h  cd13    end calls, count in episode        with    21 / without  2873; reversal edge (with - without, matched) +22.8 points (over 21 decided signals)
+        pullback  0-5   with n=    5 cont  60% rev  40% neither   0% | without n=  597 cont  79% rev  18% neither   3% z=+1.2
+        pullback  5-10  with n=    4 cont  25% rev  75% neither   0% | without n=  782 cont  66% rev  30% neither   4% 
+        pullback 10-15  with n=    2 cont   0% rev 100% neither   0% | without n=  504 cont  51% rev  46% neither   3% 
+        pullback 15-20  with n=    2 cont  50% rev  50% neither   0% | without n=  310 cont  41% rev  55% neither   3% 
+        pullback 20-30  with n=    6 cont   0% rev 100% neither   0% | without n=  386 cont  18% rev  81% neither   1% z=+1.1
+  4h  cd13    end calls, count in last 4 bars    with    57 / without  2837; reversal edge (with - without, matched) +13.1 points (over 55 decided signals)
+        pullback  0-5   with n=   14 cont  64% rev  29% neither   7% | without n=  588 cont  79% rev  18% neither   3% z=+1.1
+        pullback  5-10  with n=   10 cont  30% rev  60% neither  10% | without n=  776 cont  66% rev  30% neither   4% z=+2.3
+        pullback 10-15  with n=    5 cont  40% rev  60% neither   0% | without n=  501 cont  51% rev  46% neither   3% z=+0.6
+        pullback 15-20  with n=    9 cont  33% rev  67% neither   0% | without n=  303 cont  42% rev  55% neither   3% z=+0.6
+        pullback 20-30  with n=   11 cont   9% rev  91% neither   0% | without n=  381 cont  18% rev  81% neither   1% z=+0.7
+  4h  cd13    base points, count in last 4 bars  with   128 / without  5332; reversal edge (with - without, matched) +6.6 points (over 126 decided signals)
+        pullback  0-5   with n=   50 cont  84% rev  12% neither   4% | without n= 2366 cont  83% rev  16% neither   1% z=-0.7
+        pullback  5-10  with n=   33 cont  48% rev  52% neither   0% | without n= 1399 cont  68% rev  30% neither   3% z=+2.6
+        pullback 10-15  with n=   23 cont  48% rev  52% neither   0% | without n=  708 cont  52% rev  44% neither   3% z=+0.6
+        pullback 15-20  with n=    7 cont  29% rev  71% neither   0% | without n=  410 cont  36% rev  59% neither   5% z=+0.5
+        pullback 20-30  with n=   11 cont   9% rev  91% neither   0% | without n=  320 cont  17% rev  81% neither   2% z=+0.7

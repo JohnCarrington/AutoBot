@@ -1,0 +1,24 @@
+C1. CONTROL TRADES on ordinary bars, matched on direction and pullback band (bootstrap 10,000 draws)
+  4h cd13 TP20: signals n=27 net +160.7 (+5.95/trade) | all control trades n=2384 -1.30/trade | matched draws: median -38.2, 95th pct +102.8; share >= signals 1.0%
+  4h cd13 EOD: signals n=27 net +14.1 (+0.52/trade) | all control trades n=2384 -1.55/trade | matched draws: median -60.6, 95th pct +151.4; share >= signals 27.5%
+  4h setup9 perfected TP20: signals n=69 net -1.2 (-0.02/trade) | all control trades n=2384 -1.30/trade | matched draws: median -85.4, 95th pct +154.1; share >= signals 28.7%
+  4h setup9 perfected EOD: signals n=69 net -12.7 (-0.18/trade) | all control trades n=2384 -1.55/trade | matched draws: median -114.8, 95th pct +233.3; share >= signals 31.4%
+  4h setup9 TP20: signals n=79 net -47.7 (-0.60/trade) | all control trades n=2384 -1.30/trade | matched draws: median -92.9, 95th pct +163.8; share >= signals 38.7%
+  4h setup9 EOD: signals n=79 net -69.4 (-0.88/trade) | all control trades n=2384 -1.55/trade | matched draws: median -123.8, 95th pct +258.9; share >= signals 40.2%
+  1h cd13 TP20: signals n=108 net -76.9 (-0.71/trade) | all control trades n=10623 -1.04/trade | matched draws: median -114.1, 95th pct +158.9; share >= signals 40.9%
+  1h cd13 EOD: signals n=108 net +254.8 (+2.36/trade) | all control trades n=10623 -1.04/trade | matched draws: median -115.7, 95th pct +298.1; share >= signals 7.0%
+  1h setup9 TP20: signals n=280 net -184.8 (-0.66/trade) | all control trades n=10623 -1.04/trade | matched draws: median -308.2, 95th pct +84.3; share >= signals 30.3%
+  1h setup9 EOD: signals n=280 net -430.2 (-1.54/trade) | all control trades n=10623 -1.04/trade | matched draws: median -316.5, 95th pct +296.9; share >= signals 62.0%
+
+C2. DISTINCT 4h COUNTDOWNS behind Part 3's 4h countdown-13 lines
+  end calls, count in episode    21 points from 21 distinct countdowns (of 37); reversal share 16/21
+  end calls, last 4 bars         57 points from 32 distinct countdowns (of 37); reversal share 37/55
+  base points, last 4 bars       122 points from 34 distinct countdowns (of 37); reversal share 52/120
+
+C3. ADVANCE WARNING: pips price ran beyond the first warning before the extreme, TD counts vs random bars
+  15m setup9  TD: median 27.6 pips (n 970) | random bars: median 30.4 pips
+  15m cd13    TD: median 25.8 pips (n 387) | random bars: median 29.4 pips
+  1h  setup9  TD: median 28.1 pips (n 267) | random bars: median 28.7 pips
+  1h  cd13    TD: median 26.0 pips (n 109) | random bars: median 28.1 pips
+  4h  setup9  TD: median 30.1 pips (n 68) | random bars: median 30.9 pips
+  4h  cd13    TD: median 29.0 pips (n 24) | random bars: median 25.3 pips

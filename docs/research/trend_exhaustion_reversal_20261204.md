@@ -350,3 +350,14 @@ against a 20-pip target.
 
 `episodes.json` (9 MB) and `setups.json` (1.6 MB) are not committed; `episodes.py` and `setups.py` rebuild them in
 minutes from `states.jsonl`.
+
+## Extension: TD Sequential exhaustion counts (owner's request, 4 December 2026)
+
+The owner asked whether TD Sequential exhaustion counts help. No earlier AutoBot research had tested them. The study is in
+`docs/research/td_sequential_exhaustion_20261204.md`.
+
+- **Prediction:** the nine count and the thirteen count, on 15m, 1h and 4h and in both directions, reverse no more often than ordinary bars at the same pullback depth.
+- **Advance warning:** none; price still runs a median 26–30 pips beyond a count, as it does after a random bar.
+- **Pullbacks vs reversals:** a count adds no meaningful separation to the analyser's trend-end calls.
+- **Trading:** no executable rule is robust. The only all-years row is the 4h countdown 13 fade with a 20-pip target: 27 trades, +160.7 pips. It is one of about 84 rows tested, so it is not significant once the number of tests is allowed for.
+- **Recommendation:** unchanged. Build nothing.
