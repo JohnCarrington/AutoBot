@@ -1,0 +1,273 @@
+==============================================================================================================
+PART 1. PRICE PROGRESSION, chart price, Tuesday-Friday (main)
+  days 588; opened at/above P 300 (51%), below 288
+  HYPOTHESIS buy  at S1 (opened above P): touched 121/300 (40%); near miss 3-10 pips 19
+      overshoot beyond S1 after the touch (rest of day): median 27.1, IQR (9.3, 48.2); reached the next level beyond 45/121 (37%); an hourly close beyond S1 92/121 (76%)
+      favourable excursion to 20:30 from S1: median 26.8, IQR (15.6, 44.0)
+      -> P   dist med   26.5: by 20:30 61/121 (50%)   by day end 61/121 (50%)   median minutes 130; adverse excursion before it, median 6.1 (IQR (0.0, 18.8))
+      -> R1  dist med   62.7: by 20:30 17/121 (14%)   by day end 17/121 (14%)   median minutes 180; adverse excursion before it, median 3.5 (IQR (1.6, 18.1))
+      -> R2  dist med   89.8: by 20:30 8/121 (7%)     by day end 9/121 (7%)     median minutes 265.0; adverse excursion before it, median 2.1 (IQR (0.0, 7.5))
+      -> R3  dist med  125.4: by 20:30 4/121 (3%)     by day end 4/121 (3%)     median minutes 405.0; adverse excursion before it, median 4.5 (IQR (1.4, 27.0))
+  control    buy  at S1 (opened below P): touched 146/288 (51%); near miss 3-10 pips 40
+      overshoot beyond S1 after the touch (rest of day): median 25.4, IQR (9.3, 46.4); reached the next level beyond 62/146 (42%); an hourly close beyond S1 117/146 (80%)
+      favourable excursion to 20:30 from S1: median 29.7, IQR (15.0, 53.5)
+      -> P   dist med   41.0: by 20:30 60/146 (41%)   by day end 61/146 (42%)   median minutes 260.0; adverse excursion before it, median 5.3 (IQR (0.2, 13.0))
+      -> R1  dist med   68.9: by 20:30 27/146 (18%)   by day end 27/146 (18%)   median minutes 360; adverse excursion before it, median 6.0 (IQR (0.6, 11.9))
+      -> R2  dist med  110.5: by 20:30 5/146 (3%)     by day end 5/146 (3%)     median minutes 290; adverse excursion before it, median 2.9 (IQR (0.0, 10.1))
+      -> R3  dist med  137.9: by 20:30 1/146 (1%)     by day end 1/146 (1%)     median minutes 560; adverse excursion before it, median 0.0 (IQR (0.0, 0.0))
+  HYPOTHESIS buy  at S2 (opened above P): touched 47/300 (16%); near miss 3-10 pips 13
+      overshoot beyond S2 after the touch (rest of day): median 16.5, IQR (3.1, 46.0); reached the next level beyond 21/47 (45%); an hourly close beyond S2 30/47 (64%)
+      favourable excursion to 20:30 from S2: median 28.1, IQR (18.5, 43.7)
+      -> S1  dist med   29.7: by 20:30 23/47 (49%)    by day end 23/47 (49%)    median minutes 65; adverse excursion before it, median 1.7 (IQR (0.0, 6.6))
+      -> P   dist med   49.5: by 20:30 9/47 (19%)     by day end 9/47 (19%)     median minutes 155; adverse excursion before it, median 4.6 (IQR (0.7, 6.7))
+      -> R1  dist med   80.8: by 20:30 5/47 (11%)     by day end 5/47 (11%)     median minutes 165; adverse excursion before it, median 2.5 (IQR (0.0, 6.7))
+      -> R2  dist med   99.0: by 20:30 2/47 (4%)      by day end 3/47 (6%)      median minutes 372.5; adverse excursion before it, median 7.5 (IQR (0.0, 15.1))
+      -> R3  dist med  130.3: by 20:30 2/47 (4%)      by day end 2/47 (4%)      median minutes 385.0; adverse excursion before it, median 7.5 (IQR (0.0, 15.1))
+  control    buy  at S2 (opened below P): touched 66/288 (23%); near miss 3-10 pips 15
+      overshoot beyond S2 after the touch (rest of day): median 29.7, IQR (10.8, 51.0); reached the next level beyond 28/66 (42%); an hourly close beyond S2 51/66 (77%)
+      favourable excursion to 20:30 from S2: median 26.1, IQR (17.0, 42.1)
+      -> S1  dist med   26.9: by 20:30 38/66 (58%)    by day end 38/66 (58%)    median minutes 50.0; adverse excursion before it, median 5.2 (IQR (1.0, 17.2))
+      -> P   dist med   60.0: by 20:30 7/66 (11%)     by day end 9/66 (14%)     median minutes 95; adverse excursion before it, median 5.2 (IQR (4.2, 19.2))
+      -> R1  dist med   85.4: by 20:30 3/66 (5%)      by day end 3/66 (5%)      median minutes 220; adverse excursion before it, median 5.2 (IQR (0.0, 10.1))
+      -> R2  dist med  120.1: by 20:30 1/66 (2%)      by day end 1/66 (2%)      median minutes 100; adverse excursion before it, median 5.2 (IQR (5.2, 5.2))
+      -> R3  dist med  146.2: by 20:30 0/66 (0%)      by day end 0/66 (0%)      median minutes -; adverse excursion before it, median - (IQR ('-', '-'))
+  HYPOTHESIS sell at R1 (opened below P): touched 113/288 (39%); near miss 3-10 pips 22
+      overshoot beyond R1 after the touch (rest of day): median 19.2, IQR (6.4, 39.0); reached the next level beyond 31/113 (27%); an hourly close beyond R1 77/113 (68%)
+      favourable excursion to 20:30 from R1: median 26.6, IQR (15.3, 45.7)
+      -> P   dist med   27.7: by 20:30 50/113 (44%)   by day end 51/113 (45%)   median minutes 167.5; adverse excursion before it, median 2.2 (IQR (0.0, 16.9))
+      -> S1  dist med   67.8: by 20:30 16/113 (14%)   by day end 16/113 (14%)   median minutes 345.0; adverse excursion before it, median 7.8 (IQR (0.9, 18.8))
+      -> S2  dist med   96.3: by 20:30 8/113 (7%)     by day end 8/113 (7%)     median minutes 387.5; adverse excursion before it, median 1.2 (IQR (0.9, 29.6))
+      -> S3  dist med  135.6: by 20:30 3/113 (3%)     by day end 3/113 (3%)     median minutes 475; adverse excursion before it, median 0.9 (IQR (0.0, 29.6))
+  control    sell at R1 (opened above P): touched 153/300 (51%); near miss 3-10 pips 27
+      overshoot beyond R1 after the touch (rest of day): median 23.1, IQR (9.1, 50.2); reached the next level beyond 71/153 (46%); an hourly close beyond R1 112/153 (73%)
+      favourable excursion to 20:30 from R1: median 27.3, IQR (16.0, 45.6)
+      -> P   dist med   39.7: by 20:30 52/153 (34%)   by day end 52/153 (34%)   median minutes 255.0; adverse excursion before it, median 10.6 (IQR (2.6, 21.2))
+      -> S1  dist med   67.5: by 20:30 26/153 (17%)   by day end 26/153 (17%)   median minutes 422.5; adverse excursion before it, median 10.3 (IQR (2.5, 16.4))
+      -> S2  dist med  108.8: by 20:30 12/153 (8%)    by day end 13/153 (8%)    median minutes 470.0; adverse excursion before it, median 10.4 (IQR (4.3, 23.4))
+      -> S3  dist med  135.0: by 20:30 8/153 (5%)     by day end 8/153 (5%)     median minutes 497.5; adverse excursion before it, median 10.4 (IQR (6.1, 16.4))
+  HYPOTHESIS sell at R2 (opened below P): touched 36/288 (12%); near miss 3-10 pips 6
+      overshoot beyond R2 after the touch (rest of day): median 21.2, IQR (7.0, 46.7); reached the next level beyond 16/36 (44%); an hourly close beyond R2 25/36 (69%)
+      favourable excursion to 20:30 from R2: median 23.5, IQR (13.5, 41.2)
+      -> R1  dist med   30.3: by 20:30 16/36 (44%)    by day end 16/36 (44%)    median minutes 80.0; adverse excursion before it, median 5.2 (IQR (0.0, 21.7))
+      -> P   dist med   54.2: by 20:30 5/36 (14%)     by day end 6/36 (17%)     median minutes 140; adverse excursion before it, median 0.0 (IQR (0.0, 0.9))
+      -> S1  dist med   83.9: by 20:30 3/36 (8%)      by day end 3/36 (8%)      median minutes 150; adverse excursion before it, median 0.0 (IQR (0.0, 10.1))
+      -> S2  dist med  108.3: by 20:30 2/36 (6%)      by day end 2/36 (6%)      median minutes 205.0; adverse excursion before it, median 5.0 (IQR (0.0, 10.1))
+      -> S3  dist med  138.1: by 20:30 1/36 (3%)      by day end 1/36 (3%)      median minutes 335; adverse excursion before it, median 0.0 (IQR (0.0, 0.0))
+  control    sell at R2 (opened above P): touched 72/300 (24%); near miss 3-10 pips 12
+      overshoot beyond R2 after the touch (rest of day): median 22.4, IQR (12.4, 42.8); reached the next level beyond 23/72 (32%); an hourly close beyond R2 58/72 (81%)
+      favourable excursion to 20:30 from R2: median 31.2, IQR (17.5, 51.1)
+      -> R1  dist med   25.1: by 20:30 41/72 (57%)    by day end 42/72 (58%)    median minutes 135; adverse excursion before it, median 12.4 (IQR (1.0, 26.4))
+      -> P   dist med   61.0: by 20:30 15/72 (21%)    by day end 15/72 (21%)    median minutes 310; adverse excursion before it, median 11.8 (IQR (2.6, 15.3))
+      -> S1  dist med   85.8: by 20:30 8/72 (11%)     by day end 8/72 (11%)     median minutes 337.5; adverse excursion before it, median 13.2 (IQR (3.7, 24.0))
+      -> S2  dist med  121.9: by 20:30 5/72 (7%)      by day end 6/72 (8%)      median minutes 345; adverse excursion before it, median 11.8 (IQR (3.7, 14.5))
+      -> S3  dist med  145.1: by 20:30 3/72 (4%)      by day end 3/72 (4%)      median minutes 345; adverse excursion before it, median 11.8 (IQR (2.6, 14.5))
+==============================================================================================================
+PART 1. PRICE PROGRESSION, chart price, Mondays (pivots from the short Sunday candle)
+  days 142; opened at/above P 103 (73%), below 39
+  HYPOTHESIS buy  at S1 (opened above P): touched 75/103 (73%); near miss 3-10 pips 16
+      overshoot beyond S1 after the touch (rest of day): median 19.8, IQR (6.9, 46.8); reached the next level beyond 46/75 (61%); an hourly close beyond S1 56/75 (75%)
+      favourable excursion to 20:30 from S1: median 29.2, IQR (18.1, 55.9)
+      -> P   dist med    8.7: by 20:30 61/75 (81%)    by day end 61/75 (81%)    median minutes 20; adverse excursion before it, median 0.0 (IQR (0.0, 3.5))
+      -> R1  dist med   21.1: by 20:30 45/75 (60%)    by day end 45/75 (60%)    median minutes 260; adverse excursion before it, median 3.6 (IQR (0.0, 10.5))
+      -> R2  dist med   29.6: by 20:30 36/75 (48%)    by day end 37/75 (49%)    median minutes 390.0; adverse excursion before it, median 3.0 (IQR (0.0, 10.8))
+      -> R3  dist med   42.2: by 20:30 29/75 (39%)    by day end 29/75 (39%)    median minutes 520; adverse excursion before it, median 5.1 (IQR (0.0, 10.8))
+  control    buy  at S1 (opened below P): touched 34/39 (87%); near miss 3-10 pips 4
+      overshoot beyond S1 after the touch (rest of day): median 17.4, IQR (8.0, 56.4); reached the next level beyond 26/34 (76%); an hourly close beyond S1 28/34 (82%)
+      favourable excursion to 20:30 from S1: median 35.7, IQR (24.2, 60.1)
+      -> P   dist med   10.3: by 20:30 32/34 (94%)    by day end 32/34 (94%)    median minutes 57.5; adverse excursion before it, median 2.4 (IQR (0.0, 9.8))
+      -> R1  dist med   17.1: by 20:30 26/34 (76%)    by day end 27/34 (79%)    median minutes 242.5; adverse excursion before it, median 6.3 (IQR (0.0, 12.0))
+      -> R2  dist med   27.0: by 20:30 23/34 (68%)    by day end 24/34 (71%)    median minutes 375; adverse excursion before it, median 2.5 (IQR (0.0, 10.7))
+      -> R3  dist med   34.3: by 20:30 19/34 (56%)    by day end 20/34 (59%)    median minutes 455; adverse excursion before it, median 6.3 (IQR (0.0, 12.0))
+  HYPOTHESIS buy  at S2 (opened above P): touched 50/103 (49%); near miss 3-10 pips 13
+      overshoot beyond S2 after the touch (rest of day): median 20.5, IQR (7.3, 43.4); reached the next level beyond 37/50 (74%); an hourly close beyond S2 37/50 (74%)
+      favourable excursion to 20:30 from S2: median 25.9, IQR (14.4, 56.2)
+      -> S1  dist med   10.8: by 20:30 41/50 (82%)    by day end 41/50 (82%)    median minutes 30; adverse excursion before it, median 0.7 (IQR (0.0, 9.2))
+      -> P   dist med   18.5: by 20:30 28/50 (56%)    by day end 29/50 (58%)    median minutes 105.0; adverse excursion before it, median 1.7 (IQR (0.0, 9.4))
+      -> R1  dist med   28.5: by 20:30 20/50 (40%)    by day end 21/50 (42%)    median minutes 297.5; adverse excursion before it, median 2.3 (IQR (0.6, 17.0))
+      -> R2  dist med   37.0: by 20:30 15/50 (30%)    by day end 16/50 (32%)    median minutes 330; adverse excursion before it, median 3.0 (IQR (0.6, 17.7))
+      -> R3  dist med   47.3: by 20:30 14/50 (28%)    by day end 14/50 (28%)    median minutes 440.0; adverse excursion before it, median 2.5 (IQR (0.6, 17.7))
+  control    buy  at S2 (opened below P): touched 28/39 (72%); near miss 3-10 pips 3
+      overshoot beyond S2 after the touch (rest of day): median 13.5, IQR (6.2, 57.6); reached the next level beyond 19/28 (68%); an hourly close beyond S2 21/28 (75%)
+      favourable excursion to 20:30 from S2: median 33.5, IQR (23.4, 55.7)
+      -> S1  dist med    6.8: by 20:30 28/28 (100%)   by day end 28/28 (100%)   median minutes 2.5; adverse excursion before it, median 0.0 (IQR (0.0, 4.7))
+      -> P   dist med   16.6: by 20:30 24/28 (86%)    by day end 24/28 (86%)    median minutes 152.5; adverse excursion before it, median 3.7 (IQR (0.0, 14.4))
+      -> R1  dist med   23.1: by 20:30 16/28 (57%)    by day end 17/28 (61%)    median minutes 235.0; adverse excursion before it, median 6.2 (IQR (2.4, 19.6))
+      -> R2  dist med   33.1: by 20:30 13/28 (46%)    by day end 14/28 (50%)    median minutes 415; adverse excursion before it, median 6.2 (IQR (2.4, 10.4))
+      -> R3  dist med   39.7: by 20:30 11/28 (39%)    by day end 12/28 (43%)    median minutes 520; adverse excursion before it, median 6.2 (IQR (1.4, 10.4))
+  HYPOTHESIS sell at R1 (opened below P): touched 34/39 (87%); near miss 3-10 pips 4
+      overshoot beyond R1 after the touch (rest of day): median 33.7, IQR (15.0, 55.8); reached the next level beyond 30/34 (88%); an hourly close beyond R1 30/34 (88%)
+      favourable excursion to 20:30 from R1: median 24.0, IQR (11.0, 40.1)
+      -> P   dist med    7.1: by 20:30 30/34 (88%)    by day end 30/34 (88%)    median minutes 5.0; adverse excursion before it, median 0.1 (IQR (0.0, 4.6))
+      -> S1  dist med   17.8: by 20:30 22/34 (65%)    by day end 23/34 (68%)    median minutes 225.0; adverse excursion before it, median 5.0 (IQR (0.0, 13.6))
+      -> S2  dist med   25.9: by 20:30 18/34 (53%)    by day end 19/34 (56%)    median minutes 405.0; adverse excursion before it, median 8.3 (IQR (0.0, 15.0))
+      -> S3  dist med   35.6: by 20:30 12/34 (35%)    by day end 12/34 (35%)    median minutes 567.5; adverse excursion before it, median 9.1 (IQR (4.2, 15.4))
+  control    sell at R1 (opened above P): touched 96/103 (93%); near miss 3-10 pips 5
+      overshoot beyond R1 after the touch (rest of day): median 30.4, IQR (11.6, 50.9); reached the next level beyond 74/96 (77%); an hourly close beyond R1 81/96 (84%)
+      favourable excursion to 20:30 from R1: median 28.0, IQR (11.2, 53.4)
+      -> P   dist med   12.1: by 20:30 76/96 (79%)    by day end 77/96 (80%)    median minutes 150.0; adverse excursion before it, median 0.2 (IQR (0.0, 11.5))
+      -> S1  dist med   21.1: by 20:30 55/96 (57%)    by day end 56/96 (58%)    median minutes 395; adverse excursion before it, median 4.1 (IQR (0.0, 14.4))
+      -> S2  dist med   33.4: by 20:30 39/96 (41%)    by day end 39/96 (41%)    median minutes 470; adverse excursion before it, median 6.3 (IQR (0.0, 13.9))
+      -> S3  dist med   42.2: by 20:30 30/96 (31%)    by day end 31/96 (32%)    median minutes 560.0; adverse excursion before it, median 7.2 (IQR (0.0, 14.4))
+  HYPOTHESIS sell at R2 (opened below P): touched 29/39 (74%); near miss 3-10 pips 6
+      overshoot beyond R2 after the touch (rest of day): median 22.6, IQR (8.6, 44.2); reached the next level beyond 23/29 (79%); an hourly close beyond R2 26/29 (90%)
+      favourable excursion to 20:30 from R2: median 24.4, IQR (12.1, 40.7)
+      -> R1  dist med   10.4: by 20:30 25/29 (86%)    by day end 25/29 (86%)    median minutes 75; adverse excursion before it, median 1.1 (IQR (0.0, 8.6))
+      -> P   dist med   16.8: by 20:30 20/29 (69%)    by day end 22/29 (76%)    median minutes 157.5; adverse excursion before it, median 4.0 (IQR (0.8, 11.1))
+      -> S1  dist med   27.4: by 20:30 15/29 (52%)    by day end 16/29 (55%)    median minutes 285; adverse excursion before it, median 3.9 (IQR (1.1, 8.6))
+      -> S2  dist med   33.6: by 20:30 11/29 (38%)    by day end 12/29 (41%)    median minutes 435; adverse excursion before it, median 4.0 (IQR (1.3, 8.6))
+      -> S3  dist med   44.2: by 20:30 8/29 (28%)     by day end 8/29 (28%)     median minutes 482.5; adverse excursion before it, median 5.7 (IQR (1.3, 8.6))
+  control    sell at R2 (opened above P): touched 76/103 (74%); near miss 3-10 pips 8
+      overshoot beyond R2 after the touch (rest of day): median 32.8, IQR (12.5, 47.6); reached the next level beyond 56/76 (74%); an hourly close beyond R2 67/76 (88%)
+      favourable excursion to 20:30 from R2: median 20.9, IQR (10.4, 42.9)
+      -> R1  dist med    7.8: by 20:30 66/76 (87%)    by day end 66/76 (87%)    median minutes 15.0; adverse excursion before it, median 0.0 (IQR (0.0, 3.7))
+      -> P   dist med   18.4: by 20:30 43/76 (57%)    by day end 45/76 (59%)    median minutes 290; adverse excursion before it, median 5.7 (IQR (0.3, 13.3))
+      -> S1  dist med   25.5: by 20:30 31/76 (41%)    by day end 31/76 (41%)    median minutes 365; adverse excursion before it, median 6.6 (IQR (0.3, 18.9))
+      -> S2  dist med   36.7: by 20:30 21/76 (28%)    by day end 21/76 (28%)    median minutes 415; adverse excursion before it, median 5.7 (IQR (0.3, 10.0))
+      -> S3  dist med   43.7: by 20:30 16/76 (21%)    by day end 16/76 (21%)    median minutes 435.0; adverse excursion before it, median 6.7 (IQR (3.7, 11.6))
+==============================================================================================================
+PART 2. ACHIEVABLE TRADING RESULTS (executable rule, IG buy/sell prices, 20:30 close), Tuesday-Friday
+  HYP buy  S1 stop=swing target=P     n= 110 W/L  29/81  WR  26.4% net   -145.4 PF  0.79 DD  247.2  risk med 7.2
+  HYP buy  S1 stop=swing target=R1    n= 112 W/L  22/90  WR  19.6% net    -65.6 PF  0.92 DD  258.7  risk med 7.2
+  HYP buy  S1 stop=swing target=R2    n= 113 W/L  23/90  WR  20.4% net    -57.3 PF  0.93 DD  235.5  risk med 7.3
+  HYP buy  S1 stop=swing target=R3    n= 113 W/L  22/91  WR  19.5% net   -102.3 PF  0.88 DD  215.2  risk med 7.3
+  HYP buy  S1 stop=swing target=R2+R3 n= 113 W/L  22/91  WR  19.5% net    -79.9 PF  0.91 DD  223.7  risk med 7.3
+  ctl buy  S1 stop=swing target=P     n= 131 W/L  31/100 WR  23.7% net    +93.5 PF  1.11 DD  272.3  risk med 7.0
+  ctl buy  S1 stop=swing target=R1    n= 131 W/L  25/106 WR  19.1% net    +52.0 PF  1.05 DD  367.5  risk med 7.0
+  ctl buy  S1 stop=swing target=R2    n= 131 W/L  25/106 WR  19.1% net   +107.1 PF  1.11 DD  276.6  risk med 7.0
+  ctl buy  S1 stop=swing target=R3    n= 131 W/L  25/106 WR  19.1% net   +134.3 PF  1.14 DD  278.4  risk med 7.0
+  ctl buy  S1 stop=swing target=R2+R3 n= 131 W/L  25/106 WR  19.1% net   +120.7 PF  1.13 DD  274.7  risk med 7.0
+  HYP buy  S1 stop=next  target=P     n= 110 W/L  62/48  WR  56.4% net   -240.3 PF  0.82 DD  468.2  risk med 45.3
+  HYP buy  S1 stop=next  target=R1    n= 112 W/L  53/59  WR  47.3% net   -194.0 PF  0.88 DD  483.7  risk med 45.3
+  HYP buy  S1 stop=next  target=R2    n= 113 W/L  53/60  WR  46.9% net   -235.3 PF  0.86 DD  463.9  risk med 45.7
+  HYP buy  S1 stop=next  target=R3    n= 113 W/L  52/61  WR  46.0% net   -337.4 PF   0.8 DD  565.2  risk med 45.7
+  HYP buy  S1 stop=next  target=R2+R3 n= 113 W/L  52/61  WR  46.0% net   -286.4 PF  0.83 DD  514.2  risk med 45.7
+  ctl buy  S1 stop=next  target=P     n= 131 W/L  66/65  WR  50.4% net   -154.0 PF  0.92 DD  516.6  risk med 35.9
+  ctl buy  S1 stop=next  target=R1    n= 131 W/L  57/74  WR  43.5% net    -99.4 PF  0.95 DD  529.1  risk med 35.9
+  ctl buy  S1 stop=next  target=R2    n= 131 W/L  55/76  WR  42.0% net   -271.2 PF  0.88 DD  576.1  risk med 35.9
+  ctl buy  S1 stop=next  target=R3    n= 131 W/L  55/76  WR  42.0% net   -244.0 PF  0.89 DD  554.1  risk med 35.9
+  ctl buy  S1 stop=next  target=R2+R3 n= 131 W/L  55/76  WR  42.0% net   -257.6 PF  0.88 DD  565.1  risk med 35.9
+  HYP buy  S2 stop=swing target=P     n=  42 W/L  11/30  WR  26.2% net   +149.6 PF  1.69 DD   61.4  risk med 6.7
+  HYP buy  S2 stop=swing target=R1    n=  42 W/L  11/30  WR  26.2% net   +200.0 PF  1.92 DD   61.4  risk med 6.7
+  HYP buy  S2 stop=swing target=R2    n=  42 W/L  11/30  WR  26.2% net   +141.7 PF  1.65 DD   61.4  risk med 6.7
+  HYP buy  S2 stop=swing target=R3    n=  42 W/L  11/30  WR  26.2% net   +141.7 PF  1.65 DD   61.4  risk med 6.7
+  HYP buy  S2 stop=swing target=R2+R3 n=  42 W/L  11/30  WR  26.2% net   +141.7 PF  1.65 DD   61.4  risk med 6.7
+  ctl buy  S2 stop=swing target=P     n=  59 W/L  14/45  WR  23.7% net    -89.1 PF  0.78 DD  198.6  risk med 7.2
+  ctl buy  S2 stop=swing target=R1    n=  60 W/L  14/46  WR  23.3% net    -60.4 PF  0.86 DD  226.2  risk med 7.2
+  ctl buy  S2 stop=swing target=R2    n=  60 W/L  14/46  WR  23.3% net    -35.7 PF  0.92 DD  226.2  risk med 7.2
+  ctl buy  S2 stop=swing target=R3    n=  60 W/L  14/46  WR  23.3% net    -77.6 PF  0.82 DD  226.2  risk med 7.2
+  ctl buy  S2 stop=swing target=R2+R3 n=  60 W/L  14/46  WR  23.3% net    -56.6 PF  0.87 DD  226.2  risk med 7.2
+  HYP buy  S2 stop=next  target=P     n=  42 W/L  23/18  WR  54.8% net   +114.4 PF  1.25 DD  102.3  risk med 28.6
+  HYP buy  S2 stop=next  target=R1    n=  42 W/L  23/18  WR  54.8% net   +165.6 PF  1.36 DD   99.5  risk med 28.6
+  HYP buy  S2 stop=next  target=R2    n=  42 W/L  23/18  WR  54.8% net   +107.3 PF  1.23 DD   99.5  risk med 28.6
+  HYP buy  S2 stop=next  target=R3    n=  42 W/L  23/18  WR  54.8% net   +107.3 PF  1.23 DD   99.5  risk med 28.6
+  HYP buy  S2 stop=next  target=R2+R3 n=  42 W/L  23/18  WR  54.8% net   +107.3 PF  1.23 DD   99.5  risk med 28.6
+  ctl buy  S2 stop=next  target=P     n=  59 W/L  25/34  WR  42.4% net   -487.7 PF  0.51 DD  564.6  risk med 43.5
+  ctl buy  S2 stop=next  target=R1    n=  60 W/L  25/35  WR  41.7% net   -459.0 PF  0.55 DD  584.1  risk med 43.5
+  ctl buy  S2 stop=next  target=R2    n=  60 W/L  25/35  WR  41.7% net   -434.3 PF  0.57 DD  584.1  risk med 43.5
+  ctl buy  S2 stop=next  target=R3    n=  60 W/L  25/35  WR  41.7% net   -476.2 PF  0.53 DD  584.1  risk med 43.5
+  ctl buy  S2 stop=next  target=R2+R3 n=  60 W/L  25/35  WR  41.7% net   -455.2 PF  0.55 DD  584.1  risk med 43.5
+  HYP sell R1 stop=swing target=P     n= 107 W/L  22/85  WR  20.6% net   -162.5 PF   0.7 DD  238.9  risk med 5.3
+  HYP sell R1 stop=swing target=S1    n= 107 W/L  16/90  WR  15.0% net   -178.1 PF  0.68 DD  258.3  risk med 5.3
+  HYP sell R1 stop=swing target=S2    n= 107 W/L  16/90  WR  15.0% net   -153.1 PF  0.73 DD  255.1  risk med 5.3
+  HYP sell R1 stop=swing target=S3    n= 107 W/L  16/90  WR  15.0% net   -150.5 PF  0.73 DD  244.3  risk med 5.3
+  HYP sell R1 stop=swing target=S2+S3 n= 107 W/L  16/90  WR  15.0% net   -151.8 PF  0.73 DD  244.3  risk med 5.3
+  ctl sell R1 stop=swing target=P     n= 138 W/L  28/110 WR  20.3% net    +33.4 PF  1.04 DD  189.3  risk med 5.5
+  ctl sell R1 stop=swing target=S1    n= 138 W/L  24/114 WR  17.4% net   +140.3 PF  1.18 DD  153.0  risk med 5.5
+  ctl sell R1 stop=swing target=S2    n= 138 W/L  22/116 WR  15.9% net    +88.3 PF  1.11 DD  125.0  risk med 5.5
+  ctl sell R1 stop=swing target=S3    n= 138 W/L  22/116 WR  15.9% net    +82.0 PF   1.1 DD  125.0  risk med 5.5
+  ctl sell R1 stop=swing target=S2+S3 n= 138 W/L  22/116 WR  15.9% net    +85.1 PF  1.11 DD  125.0  risk med 5.5
+  HYP sell R1 stop=next  target=P     n= 107 W/L  58/49  WR  54.2% net   -146.0 PF  0.88 DD  394.7  risk med 46.5
+  HYP sell R1 stop=next  target=S1    n= 107 W/L  48/58  WR  44.9% net   -203.1 PF  0.86 DD  493.3  risk med 46.5
+  HYP sell R1 stop=next  target=S2    n= 107 W/L  47/59  WR  43.9% net   -132.7 PF  0.91 DD  484.9  risk med 46.5
+  HYP sell R1 stop=next  target=S3    n= 107 W/L  47/59  WR  43.9% net   -112.9 PF  0.92 DD  502.5  risk med 46.5
+  HYP sell R1 stop=next  target=S2+S3 n= 107 W/L  47/59  WR  43.9% net   -122.8 PF  0.92 DD  493.7  risk med 46.5
+  ctl sell R1 stop=next  target=P     n= 138 W/L  65/73  WR  47.1% net   -459.3 PF  0.78 DD  600.3  risk med 34.3
+  ctl sell R1 stop=next  target=S1    n= 138 W/L  61/77  WR  44.2% net   -220.5 PF   0.9 DD  496.9  risk med 34.3
+  ctl sell R1 stop=next  target=S2    n= 138 W/L  60/78  WR  43.5% net   -247.7 PF  0.88 DD  553.7  risk med 34.3
+  ctl sell R1 stop=next  target=S3    n= 138 W/L  60/78  WR  43.5% net   -206.1 PF   0.9 DD  544.4  risk med 34.3
+  ctl sell R1 stop=next  target=S2+S3 n= 138 W/L  60/78  WR  43.5% net   -227.0 PF  0.89 DD  549.2  risk med 34.3
+  HYP sell R2 stop=swing target=P     n=  32 W/L   7/25  WR  21.9% net   -118.0 PF  0.48 DD  137.6  risk med 6.3
+  HYP sell R2 stop=swing target=S1    n=  32 W/L   7/25  WR  21.9% net    -89.1 PF  0.61 DD  137.6  risk med 6.3
+  HYP sell R2 stop=swing target=S2    n=  32 W/L   7/25  WR  21.9% net    -68.1 PF   0.7 DD  137.6  risk med 6.3
+  HYP sell R2 stop=swing target=S3    n=  32 W/L   7/25  WR  21.9% net    -37.9 PF  0.83 DD  137.6  risk med 6.3
+  HYP sell R2 stop=swing target=S2+S3 n=  32 W/L   7/25  WR  21.9% net    -53.0 PF  0.77 DD  137.6  risk med 6.3
+  ctl sell R2 stop=swing target=P     n=  67 W/L  11/56  WR  16.4% net    -41.8 PF  0.91 DD  162.2  risk med 6.1
+  ctl sell R2 stop=swing target=S1    n=  67 W/L  11/56  WR  16.4% net    -55.5 PF  0.87 DD  168.0  risk med 6.1
+  ctl sell R2 stop=swing target=S2    n=  67 W/L  10/57  WR  14.9% net    -62.4 PF  0.86 DD  162.2  risk med 6.1
+  ctl sell R2 stop=swing target=S3    n=  67 W/L  10/57  WR  14.9% net    -74.8 PF  0.83 DD  162.2  risk med 6.1
+  ctl sell R2 stop=swing target=S2+S3 n=  67 W/L  10/57  WR  14.9% net    -68.6 PF  0.85 DD  162.2  risk med 6.1
+  HYP sell R2 stop=next  target=P     n=  32 W/L  13/19  WR  40.6% net   -203.9 PF  0.54 DD  313.6  risk med 32.2
+  HYP sell R2 stop=next  target=S1    n=  32 W/L  13/19  WR  40.6% net   -135.0 PF  0.69 DD  283.4  risk med 32.2
+  HYP sell R2 stop=next  target=S2    n=  32 W/L  13/19  WR  40.6% net    -97.2 PF  0.78 DD  262.4  risk med 32.2
+  HYP sell R2 stop=next  target=S3    n=  32 W/L  13/19  WR  40.6% net    -72.6 PF  0.83 DD  247.1  risk med 32.2
+  HYP sell R2 stop=next  target=S2+S3 n=  32 W/L  13/19  WR  40.6% net    -84.9 PF  0.81 DD  247.3  risk med 32.2
+  ctl sell R2 stop=next  target=P     n=  67 W/L  27/40  WR  40.3% net     +6.3 PF  1.01 DD  179.0  risk med 43.6
+  ctl sell R2 stop=next  target=S1    n=  67 W/L  26/41  WR  38.8% net   -151.9 PF  0.83 DD  225.7  risk med 43.6
+  ctl sell R2 stop=next  target=S2    n=  67 W/L  25/42  WR  37.3% net   -155.8 PF  0.83 DD  225.7  risk med 43.6
+  ctl sell R2 stop=next  target=S3    n=  67 W/L  25/42  WR  37.3% net   -168.2 PF  0.81 DD  225.7  risk med 43.6
+  ctl sell R2 stop=next  target=S2+S3 n=  67 W/L  25/42  WR  37.3% net   -162.0 PF  0.82 DD  225.7  risk med 43.6
+
+The owner's intended version (half at R2/S2, half at R3/S3), aligned days, by year and with Mondays:
+  buy  S1 stop=swing 2024: n45 -78.9 | 2025: n38 -18.4 | 2026: n30 +17.4 | Mondays n57 -47.6 PF 0.84
+  buy  S1 stop=next  2024: n45 -40.5 | 2025: n38 +2.3 | 2026: n30 -248.2 | Mondays n57 -45.2 PF 0.92
+  buy  S2 stop=swing 2024: n18 +99.4 | 2025: n14 +93.0 | 2026: n10 -50.7 | Mondays n41 -38.2 PF 0.83
+  buy  S2 stop=next  2024: n18 +44.4 | 2025: n14 +147.8 | 2026: n10 -84.9 | Mondays n41 -70.7 PF 0.83
+  sell R1 stop=swing 2024: n36 -43.0 | 2025: n29 +56.9 | 2026: n42 -165.7 | Mondays n24 -99.2 PF 0.29
+  sell R1 stop=next  2024: n36 +177.4 | 2025: n29 -110.8 | 2026: n42 -189.4 | Mondays n24 -283.2 PF 0.25
+  sell R2 stop=swing 2024: n11 -33.4 | 2025: n8 -66.2 | 2026: n13 +46.6 | Mondays n22 -93.8 PF 0.26
+  sell R2 stop=next  2024: n11 +51.2 | 2025: n8 -71.7 | 2026: n13 -64.4 | Mondays n22 +41.7 PF 1.19
+
+Combined hypothesis book (all four setups, aligned days, Tuesday-Friday), by stop and target family:
+  stop=swing target P      n= 291 W/L  69/221 WR  23.7% net   -276.3 PF  0.84 DD  489.9
+  stop=swing target first  n= 293 W/L  56/235 WR  19.1% net   -132.8 PF  0.93 DD  323.9
+  stop=swing target second n= 294 W/L  57/235 WR  19.4% net   -136.8 PF  0.92 DD  326.1
+  stop=swing target third  n= 294 W/L  56/236 WR  19.0% net   -149.0 PF  0.92 DD  376.7
+  stop=swing target pair   n= 294 W/L  56/236 WR  19.0% net   -143.0 PF  0.92 DD  347.5
+        2024: n= 110 W/L  24/85  WR  21.8% net    -55.9 PF  0.92 DD  294.4
+        2025: n=  89 W/L  20/68  WR  22.5% net    +65.3 PF  1.12 DD  261.8
+        2026: n=  95 W/L  12/83  WR  12.6% net   -152.4 PF  0.74 DD  227.0
+  stop=next  target P      n= 291 W/L 156/134 WR  53.6% net   -475.8 PF  0.86 DD  907.8
+  stop=next  target first  n= 293 W/L 137/154 WR  46.8% net   -366.5 PF  0.91 DD 1045.5
+  stop=next  target second n= 294 W/L 136/156 WR  46.3% net   -357.9 PF  0.91 DD 1088.7
+  stop=next  target third  n= 294 W/L 135/157 WR  45.9% net   -415.6 PF   0.9 DD 1178.2
+  stop=next  target pair   n= 294 W/L 135/157 WR  45.9% net   -386.8 PF   0.9 DD 1133.5
+        2024: n= 110 W/L  57/52  WR  51.8% net   +232.5 PF  1.17 DD  530.6
+        2025: n=  89 W/L  44/44  WR  49.4% net    -32.4 PF  0.97 DD  455.2
+        2026: n=  95 W/L  34/61  WR  35.8% net   -586.9 PF  0.61 DD  770.3
+==============================================================================================================
+Q5. Entry-zone behaviour: owner's version (half R2/S2 + half R3/S3), swing stop, aligned days, Tue-Fri, all four setups
+  all n= 294 W/L  56/236 WR  19.0% net   -143.0 PF  0.92 DD  347.5
+  overshoot beyond the level before confirming (pips):
+     < -2.1   n=  96 W/L  12/83  WR  12.5% net   -232.0 PF  0.54 DD  249.2
+     -2.1-0.3    n=  99 W/L  18/81  WR  18.2% net   +210.0 PF  1.44 DD   99.7
+     >= 0.3   n=  99 W/L  26/72  WR  26.3% net   -121.0 PF  0.86 DD  370.7
+  5-minute candles from touch to the close back inside:
+     < 0      n=   0 W/L   0/0   WR     0% net     +0.0 PF   inf DD    0.0
+     0-0      n=   0 W/L   0/0   WR     0% net     +0.0 PF   inf DD    0.0
+     >= 0     n= 294 W/L  56/236 WR  19.0% net   -143.0 PF  0.92 DD  347.5
+  pips moved towards the level in the hour before the touch:
+     < 16.3   n=  97 W/L  10/87  WR  10.3% net   -172.3 PF  0.66 DD  232.7
+     16.3-30.4   n=  99 W/L  20/79  WR  20.2% net    +39.4 PF  1.06 DD  218.1
+     >= 30.4  n=  98 W/L  26/70  WR  26.5% net    -10.1 PF  0.99 DD  121.9
+  touch time (UK hour):
+     < 10.33  n=  98 W/L  13/85  WR  13.3% net   -189.7 PF  0.74 DD  279.3
+     10.33-14.42  n=  98 W/L  19/78  WR  19.4% net    +80.5 PF  1.13 DD  116.9
+     >= 14.42 n=  98 W/L  24/73  WR  24.5% net    -33.8 PF  0.93 DD  198.7
+  open's distance from P in the trade's favour:
+     < 5.5    n=  98 W/L  17/80  WR  17.3% net    -34.7 PF  0.94 DD  177.4
+     5.5-12.7   n=  98 W/L  14/84  WR  14.3% net   -153.2 PF  0.75 DD  330.5
+     >= 12.7  n=  98 W/L  25/72  WR  25.5% net    +44.9 PF  1.07 DD  144.8
+  previous day's range:
+     < 52.6   n=  96 W/L  14/81  WR  14.6% net    +15.0 PF  1.03 DD  182.2
+     52.6-70.6   n=  99 W/L  19/80  WR  19.2% net   -177.1 PF  0.73 DD  194.5
+     >= 70.6  n=  99 W/L  23/75  WR  23.2% net    +19.1 PF  1.03 DD  171.1
+  day's range before the entry:
+     < 48.6   n=  98 W/L  13/85  WR  13.3% net    -34.9 PF  0.93 DD  123.3
+     48.6-69.0   n=  97 W/L  15/81  WR  15.5% net   -181.2 PF  0.73 DD  311.5
+     >= 69.0  n=  99 W/L  28/70  WR  28.3% net    +73.1 PF  1.11 DD  148.6
+  stop distance:
+     < 5.2    n=  98 W/L  13/85  WR  13.3% net     +2.7 PF  1.01 DD  117.4
+     5.2-8.2    n=  98 W/L  15/83  WR  15.3% net     +2.1 PF   1.0 DD  142.6
+     >= 8.2   n=  98 W/L  28/68  WR  28.6% net   -147.8 PF  0.85 DD  377.9
+  hourly close beyond the level before confirming: yes n=  20 W/L   7/13  WR  35.0% net    -79.5 PF  0.69 DD  155.7
+                                                 no  n= 274 W/L  49/223 WR  17.9% net    -63.5 PF  0.96 DD  258.9

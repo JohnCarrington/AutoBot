@@ -1,0 +1,58 @@
+baseline replay window 23 Nov - 2 Dec: 7 candidate entries
+  2026-11-23T13:00 buy  at S1 entry 13082.9 sim pips -20.3 (stop/stop)
+     baseline trades: none
+     baseline ideas:  [('Bollinger bounce 5m', 'refused'), ('range trade', 'refused'), ('session sweep', 'refused')]
+     live trades:     [('12:30', 'session sweep', '-13.5'), ('13:00', 'Bollinger bounce 5m', '-12.0')]
+  2026-11-23T13:50 buy  at S2 entry 13066.9 sim pips -5.4 (stop/stop)
+     baseline trades: none
+     baseline ideas:  [('range trade', 'refused')]
+     live trades:     none
+  2026-11-24T14:40 sell at R1 entry 13112.9 sim pips -3.4 (stop/stop)
+     baseline trades: none
+     baseline ideas:  [('New York open reversal', 'refused'), ('range trade', 'refused')]
+     live trades:     none
+  2026-11-25T14:45 buy  at S1 entry 13052.4 sim pips +71.3 (20:30/20:30)
+     baseline trades: [('15:05', 'session sweep', '+47.8')]
+     baseline ideas:  [('Bollinger bounce 5m', 'refused'), ('session sweep', 'refused')]
+     live trades:     [('15:05', 'session sweep', '61.4')]
+  2026-11-27T07:35 sell at R1 entry 13118.4 sim pips -14.1 (stop/stop)
+     baseline trades: none
+     baseline ideas:  [('Bollinger bounce 5m', 'refused'), ('level reversal', 'refused')]
+     live trades:     none
+  2026-11-27T11:05 sell at R2 entry 13132.5 sim pips -3.3 (stop/stop)
+     baseline trades: none
+     baseline ideas:  [('Bollinger bounce 5m', 'refused'), ('level reversal', 'refused'), ('range trade', 'refused')]
+     live trades:     none
+  2026-12-01T09:35 sell at R1 entry 13081.5 sim pips -5.1 (stop/stop)
+     baseline trades: none
+     baseline ideas:  [('Bollinger bounce', 'refused'), ('range trade', 'refused')]
+     live trades:     none
+live window 9 Nov - 3 Dec: 14 candidate entries
+  2026-11-10T14:10 buy  at S1 entry 13389.2 sim pips -7.6 (stop/stop)
+     live trades:     none
+  2026-11-10T16:00 buy  at S2 entry 13335.5 sim pips -7.0 (stop/stop)
+     live trades:     none
+  2026-11-16T06:05 buy  at S1 entry 13209.6 sim pips -7.3 (stop/stop)
+     live trades:     none
+  2026-11-16T06:40 buy  at S2 entry 13202.9 sim pips -6.8 (stop/stop)
+     live trades:     none
+  2026-11-17T16:15 sell at R1 entry 13210.7 sim pips -4.3 (stop/stop)
+     live trades:     [('16:35', 'Bollinger bounce', '-12.0')]
+  2026-11-18T07:10 buy  at S1 entry 13176.5 sim pips -5.7 (stop/stop)
+     live trades:     none
+  2026-11-18T16:20 buy  at S2 entry 13144.7 sim pips -5.0 (stop/stop)
+     live trades:     none
+  2026-11-23T13:00 buy  at S1 entry 13082.9 sim pips -20.3 (stop/stop)
+     live trades:     [('12:30', 'session sweep', '-13.5'), ('13:00', 'Bollinger bounce 5m', '-12.0')]
+  2026-11-23T13:50 buy  at S2 entry 13066.9 sim pips -5.4 (stop/stop)
+     live trades:     none
+  2026-11-24T14:40 sell at R1 entry 13112.9 sim pips -3.4 (stop/stop)
+     live trades:     none
+  2026-11-25T14:45 buy  at S1 entry 13052.4 sim pips +71.3 (20:30/20:30)
+     live trades:     [('15:05', 'session sweep', '61.4')]
+  2026-11-27T07:35 sell at R1 entry 13118.4 sim pips -14.1 (stop/stop)
+     live trades:     none
+  2026-11-27T11:05 sell at R2 entry 13132.5 sim pips -3.3 (stop/stop)
+     live trades:     none
+  2026-12-01T09:35 sell at R1 entry 13081.5 sim pips -5.1 (stop/stop)
+     live trades:     none
