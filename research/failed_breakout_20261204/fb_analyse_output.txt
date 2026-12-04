@@ -1,0 +1,75 @@
+======================================================================================================================
+Q1. HOW OFTEN A BREAKOUT OF A STRUCTURAL LEVEL FAILS (5-min close beyond the 3-pip zone; failed = a close back
+    through the whole zone before price gets 20 pips beyond the level; 24 h), GBPUSD 2024 - 3 Dec 2026
+  TURN  n= 3425 failed 1945/3389  (57.4%)  sustained 1444 unresolved  36 | wick-only probes (no close beyond)  2869 | up n= 1616 failed  907/1600  (56.7%) | down n= 1809 failed 1038/1789  (58.0%)
+  PDHL  n=  389 failed  243/389   (62.5%)  sustained  146 unresolved   0 | wick-only probes (no close beyond)   639 | up n=  250 failed  162/250   (64.8%) | down n=  139 failed   81/139   (58.3%)
+  ASIA  n=  823 failed  472/818   (57.7%)  sustained  346 unresolved   5 | wick-only probes (no close beyond)   911 | up n=  430 failed  253/429   (59.0%) | down n=  393 failed  219/389   (56.3%)
+  LON   n=  476 failed  283/471   (60.1%)  sustained  188 unresolved   5 | wick-only probes (no close beyond)   580 | up n=  245 failed  143/243   (58.8%) | down n=  231 failed  140/228   (61.4%)
+  R2S2  n=  308 failed  163/305   (53.4%)  sustained  142 unresolved   3 | wick-only probes (no close beyond)   280 | up n=  173 failed   94/172   (54.7%) | down n=  135 failed   69/133   (51.9%)
+  RN00  n= 1408 failed  811/1399  (58.0%)  sustained  588 unresolved   9 | wick-only probes (no close beyond)  1014 | up n=  717 failed  417/715   (58.3%) | down n=  691 failed  394/684   (57.6%)
+  SHAM  n= 6680 failed 3859/6594  (58.5%)  sustained 2735 unresolved  86 | wick-only probes (no close beyond)  4717 | up n= 3310 failed 1931/3272  (59.0%) | down n= 3370 failed 1928/3322  (58.0%)
+  ALL STRUCTURAL n= 5113 failed 2943/5067  (58.1%)   vs SHAM n= 6680 failed 3859/6594  (58.5%) z=-0.5
+  by year: 2024 n= 1717 failed  986/1704  (57.9%) sham 57.8% | 2025 n= 1936 failed 1102/1917  (57.5%) sham 57.0% | 2026 n= 1460 failed  855/1446  (59.1%) sham 61.2%
+  failed breakouts: minutes to the reclaim median 45 (IQR 20-95); furthest beyond the level before failing median 9.3 pips (IQR 6.5-13.1); within 1 hour 63%
+  merged (several levels within 5 pips broken together): n= 2588 failed 1367/2549  (53.6%) vs single n= 2525 failed 1576/2518  (62.6%)
+  for scale: a driftless random walk from a close 3-6 pips beyond the level reaches L-3 before L+20 about 60-70% of the time
+======================================================================================================================
+Q2. WHAT IS KNOWN AT THE BREAKOUT CLOSE, AND WHAT CAN BE SEEN LATER (failure share; structural | SHAM control)
+  close beyond the level at the breakout (pips):
+     3-4                                n= 1674 failed 1120/1660  (67.5%) z=+9.5  | sham n= 2298 failed 1530/2259  (67.7%) z=+11.0
+     4-6                                n= 1956 failed 1220/1935  (63.0%) z=+5.6  | sham n= 2496 failed 1547/2469  (62.7%) z=+5.3
+     6-10                               n= 1073 failed  530/1064  (49.8%) z=-6.2  | sham n= 1357 failed  670/1339  (50.0%) z=-7.1
+     10-99                              n=  407 failed   73/405   (18.0%) z=-17.0 | sham n=  527 failed  112/525   (21.3%) z=-18.0
+  breakout candle body in the break direction (pips):
+     -99-2                              n=  727 failed  481/719   (66.9%) z=+5.2  | sham n= 1116 failed  727/1096  (66.3%) z=+5.7
+     2-4                                n= 1257 failed  806/1241  (64.9%) z=+5.6  | sham n= 1837 failed 1176/1802  (65.3%) z=+6.8
+     4-8                                n= 1865 failed 1111/1851  (60.0%) z=+2.1  | sham n= 2294 failed 1348/2272  (59.3%) z=+1.0
+     8-99                               n= 1255 failed  545/1247  (43.7%) z=-11.8 | sham n= 1419 failed  607/1410  (43.0%) z=-13.3
+  move in the hour before (pips, break direction):
+     -99-5                              n=  760 failed  465/754   (61.7%) z=+2.2  | sham n= 2173 failed 1316/2144  (61.4%) z=+3.3
+     5-10                               n= 1100 failed  702/1076  (65.2%) z=+5.4  | sham n= 1201 failed  756/1179  (64.1%) z=+4.3
+     10-20                              n= 1748 failed 1081/1736  (62.3%) z=+4.4  | sham n= 1746 failed 1058/1717  (61.6%) z=+3.0
+     20-999                             n= 1505 failed  695/1501  (46.3%) z=-11.0 | sham n= 1560 failed  729/1554  (46.9%) z=-10.6
+  UK time:
+     Asia <07                           n=  666 failed  423/666   (63.5%) z=+3.0  | sham n=  898 failed  561/898   (62.5%) z=+2.6
+     London 07-12                       n= 1697 failed  990/1697  (58.3%) z=+0.3  | sham n= 1875 failed 1078/1871  (57.6%) z=-0.9
+     New York 12-17                     n= 1932 failed 1016/1925  (52.8%) z=-6.0  | sham n= 2613 failed 1418/2605  (54.4%) z=-5.4
+     late 17+                           n=  818 failed  514/779   (66.0%) z=+4.9  | sham n= 1294 failed  802/1220  (65.7%) z=+5.7
+  analyser at the breakout:
+     trend/emerging WITH the break      n= 4282 failed 2460/4249  (57.9%) z=-0.6  | sham n= 4329 failed 2487/4275  (58.2%) z=-0.8
+     trend/emerging AGAINST             n=  366 failed  193/360   (53.6%) z=-1.8  | sham n= 1547 failed  881/1529  (57.6%) z=-0.8
+     consolidation / ranging            n=  465 failed  290/458   (63.3%) z=+2.4  | sham n=  804 failed  491/790   (62.2%) z=+2.2
+  the day's move (vs the 00:00 UK open):
+     break with the day                 n= 4880 failed 2798/4840  (57.8%) z=-1.8  | sham n= 4615 failed 2600/4558  (57.0%) z=-3.7
+     break against the day              n=  233 failed  145/227   (63.9%) z=+1.8  | sham n= 2065 failed 1259/2036  (61.8%) z=+3.7
+  100 EMA:
+     close beyond the 100 EMA in the break direction n= 5070 failed 2921/5024  (58.1%) z=+0.9  | sham n= 5262 failed 3003/5191  (57.9%) z=-2.1
+     not                                n=   43 failed   22/43    (51.2%) z=-0.9  | sham n= 1418 failed  856/1403  (61.0%) z=+2.1
+  earlier touches of the zone:
+     1                                  n= 2329 failed 1340/2312  (58.0%) z=-0.2  | sham n= 3242 failed 1816/3214  (56.5%) z=-3.2
+     2                                  n= 1186 failed  684/1177  (58.1%) z=+0.0  | sham n= 1423 failed  848/1401  (60.5%) z=+1.7
+     3+                                 n= 1598 failed  919/1578  (58.2%) z=+0.2  | sham n= 2015 failed 1195/1979  (60.4%) z=+2.0
+  first break of the level:
+     first                              n= 2595 failed 1487/2578  (57.7%) z=-0.6  | sham n= 3479 failed 1962/3450  (56.9%) z=-2.9
+     re-break after a failure           n= 2518 failed 1456/2489  (58.5%) z=+0.6  | sham n= 3201 failed 1897/3144  (60.3%) z=+2.9
+  previous day's range:
+     0-70                               n= 2908 failed 1693/2892  (58.5%) z=+0.8  | sham n= 3642 failed 2102/3606  (58.3%) z=-0.4
+     70-100                             n= 1307 failed  751/1288  (58.3%) z=+0.2  | sham n= 1808 failed 1065/1780  (59.8%) z=+1.3
+     100-999                            n=  898 failed  499/887   (56.3%) z=-1.2  | sham n= 1230 failed  692/1208  (57.3%) z=-1.0
+  LATER INFORMATION (only usable after it is known):
+  hourly close of the breakout's hour beyond the zone (events not resolved within the hour):
+     hourly close beyond                n= 1445 failed  751/1413  (53.1%) z=-4.4  | sham n= 1987 failed 1000/1917  (52.2%) z=-6.7
+     hourly close back inside           n=  527 failed  335/513   (65.3%) z=+3.5  | sham n=  694 failed  438/678   (64.6%) z=+3.4
+  conditional on how far price has already gone beyond the level without failing (failure share of the rest):
+     reached  3 pips beyond: n= 5113 failed 2943/5067  (58.1%) | sham n= 6680 failed 3859/6594  (58.5%)
+     reached  5 pips beyond: n= 4830 failed 2664/4788  (55.6%) | sham n= 6274 failed 3458/6193  (55.8%)
+     reached  8 pips beyond: n= 3944 failed 1788/3912  (45.7%) | sham n= 5142 failed 2336/5071  (46.1%)
+     reached 10 pips beyond: n= 3444 failed 1292/3416  (37.8%) | sham n= 4519 failed 1730/4465  (38.7%)
+     reached 12 pips beyond: n= 3075 failed  924/3048  (30.3%) | sham n= 3994 failed 1220/3955  (30.8%)
+     reached 15 pips beyond: n= 2643 failed  499/2623  (19.0%) | sham n= 3386 failed  627/3362  (18.6%)
+  conditional on time without resolution (failure share of the rest):
+     unresolved after  15 min: n= 3952 failed 2322/3906  (59.4%) | sham n= 5203 failed 3024/5117  (59.1%)
+     unresolved after  30 min: n= 3077 failed 1776/3031  (58.6%) | sham n= 4080 failed 2305/3994  (57.7%)
+     unresolved after  60 min: n= 1973 failed 1087/1927  (56.4%) | sham n= 2682 failed 1439/2596  (55.4%)
+     unresolved after 120 min: n= 1004 failed  524/958   (54.7%) | sham n= 1439 failed  726/1353  (53.7%)
+     unresolved after 240 min: n=  434 failed  191/388   (49.2%) | sham n=  632 failed  282/546   (51.6%)

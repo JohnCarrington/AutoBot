@@ -1,0 +1,143 @@
+======================================================================================================================
+Q3. RECLAIM ENTRIES AGAINST FAILED BREAKOUTS, 2024 - 3 Dec 2026 (structural levels; R2S2/RN00 apart)
+ structural (TURN, PDHL, ASIA, LON)
+  E1 stop SS exit TP20                         n=2411 W/L 1025/1383 WR  42.5% net  -2772.3 PF  0.86 DD 3049.8 med risk 16.5
+        2024: n849 -500.4 PF 0.93 | 2025: n888 -1247.1 PF 0.84 | 2026: n674 -1024.8 PF 0.82
+        BUY: n=1209 W/L 523/685 WR  43.3% net  -1578.7 PF  0.85 DD 1645.4 | SELL: n=1202 W/L 502/698 WR  41.8% net  -1193.6 PF  0.88 DD 1660.8
+  E1 stop SS exit TRAIL                        n=2411 W/L 1214/1191 WR  50.4% net  -1884.5 PF  0.89 DD 2037.7 med risk 16.5
+        2024: n849 -916.6 PF 0.85 | 2025: n888 +29.0 PF 1.0 | 2026: n674 -996.9 PF 0.79
+        BUY: n=1209 W/L 609/597 WR  50.4% net  -1164.4 PF  0.87 DD 1180.2 | SELL: n=1202 W/L 605/594 WR  50.3% net   -720.1 PF  0.91 DD 1055.3
+  E1 stop SS exit EOD                          n=2411 W/L 807/1599 WR  33.5% net  -2042.7 PF  0.91 DD 2352.3 med risk 16.5
+        2024: n849 -935.7 PF 0.89 | 2025: n888 -686.3 PF 0.93 | 2026: n674 -420.7 PF 0.93
+        BUY: n=1209 W/L 415/792 WR  34.3% net  -1055.6 PF  0.91 DD 1573.4 | SELL: n=1202 W/L 392/807 WR  32.6% net   -987.1 PF  0.91 DD 1464.5
+  E1 stop LR exit TP20                         n=2411 W/L 1141/1266 WR  47.3% net  -3041.9 PF  0.87 DD 3787.8 med risk 21.5
+        2024: n849 -46.6 PF 0.99 | 2025: n888 -1694.4 PF 0.81 | 2026: n674 -1300.9 PF 0.79
+        BUY: n=1209 W/L 574/633 WR  47.5% net  -1904.7 PF  0.84 DD 2168.5 | SELL: n=1202 W/L 567/633 WR  47.2% net  -1137.2 PF   0.9 DD 1921.4
+  E1 stop LR exit TRAIL                        n=2411 W/L 1335/1069 WR  55.4% net  -1674.0 PF  0.91 DD 2065.4 med risk 21.5
+        2024: n849 -496.3 PF 0.92 | 2025: n888 -94.1 PF 0.99 | 2026: n674 -1083.6 PF 0.79
+        BUY: n=1209 W/L 665/540 WR  55.0% net  -1190.5 PF  0.88 DD 1353.2 | SELL: n=1202 W/L 670/529 WR  55.7% net   -483.5 PF  0.95 DD 1173.1
+  E1 stop LR exit EOD                          n=2411 W/L 910/1495 WR  37.7% net  -2658.9 PF   0.9 DD 3601.2 med risk 21.5
+        2024: n849 -577.8 PF 0.94 | 2025: n888 -1194.1 PF 0.89 | 2026: n674 -887.0 PF 0.88
+        BUY: n=1209 W/L 463/743 WR  38.3% net  -1556.9 PF  0.89 DD 2240.8 | SELL: n=1202 W/L 447/752 WR  37.2% net  -1102.0 PF  0.92 DD 2100.0
+  E2 stop SS exit TP20                         n=1285 W/L 597/686 WR  46.5% net  -1006.1 PF  0.91 DD 1350.6 med risk 20.2
+        2024: n449 -409.2 PF 0.9 | 2025: n488 -161.2 PF 0.96 | 2026: n348 -435.7 PF 0.86
+        BUY: n= 663 W/L 315/347 WR  47.5% net   -493.0 PF  0.91 DD  772.6 | SELL: n= 622 W/L 282/339 WR  45.3% net   -513.1 PF  0.91 DD  930.1
+  E2 stop SS exit TRAIL                        n=1285 W/L 707/576 WR  55.0% net  -1000.6 PF  0.89 DD 1238.0 med risk 20.2
+        2024: n449 -391.4 PF 0.88 | 2025: n488 -73.9 PF 0.98 | 2026: n348 -535.3 PF 0.79
+        BUY: n= 663 W/L 377/285 WR  56.9% net   -451.7 PF  0.91 DD  560.0 | SELL: n= 622 W/L 330/291 WR  53.1% net   -548.9 PF  0.88 DD  906.6
+  E2 stop SS exit EOD                          n=1285 W/L 474/809 WR  36.9% net  -1557.9 PF  0.88 DD 2003.6 med risk 20.2
+        2024: n449 -632.1 PF 0.87 | 2025: n488 -617.7 PF 0.88 | 2026: n348 -308.1 PF 0.91
+        BUY: n= 663 W/L 251/411 WR  37.9% net  -1049.1 PF  0.85 DD 1375.0 | SELL: n= 622 W/L 223/398 WR  35.9% net   -508.8 PF  0.92 DD 1000.1
+  E2 stop LR exit TP20                         n=1285 W/L 643/640 WR  50.0% net  -1173.2 PF   0.9 DD 1634.0 med risk 25.2
+        2024: n449 -275.8 PF 0.93 | 2025: n488 -324.6 PF 0.93 | 2026: n348 -572.8 PF 0.83
+        BUY: n= 663 W/L 339/323 WR  51.1% net   -540.3 PF  0.91 DD  920.6 | SELL: n= 622 W/L 304/317 WR  48.9% net   -632.9 PF   0.9 DD 1123.0
+  E2 stop LR exit TRAIL                        n=1285 W/L 757/526 WR  58.9% net   -803.2 PF  0.92 DD 1153.1 med risk 25.2
+        2024: n449 -146.5 PF 0.96 | 2025: n488 -27.9 PF 0.99 | 2026: n348 -628.8 PF 0.77
+        BUY: n= 663 W/L 403/259 WR  60.8% net   -294.5 PF  0.94 DD  565.1 | SELL: n= 622 W/L 354/267 WR  56.9% net   -508.7 PF   0.9 DD 1027.2
+  E2 stop LR exit EOD                          n=1285 W/L 519/764 WR  40.4% net  -1662.3 PF  0.89 DD 2389.6 med risk 25.2
+        2024: n449 -216.5 PF 0.96 | 2025: n488 -823.3 PF 0.86 | 2026: n348 -622.5 PF 0.84
+        BUY: n= 663 W/L 276/386 WR  41.6% net  -1121.9 PF  0.85 DD 1637.6 | SELL: n= 622 W/L 243/378 WR  39.1% net   -540.4 PF  0.92 DD 1258.5
+ reference (R2S2, RN00)
+  E1 stop SS exit TP20                         n= 719 W/L 323/395 WR  44.9% net   -261.4 PF  0.96 DD  690.7 med risk 17.1
+        2024: n219 +298.2 PF 1.18 | 2025: n291 -531.1 PF 0.8 | 2026: n209 -28.5 PF 0.98
+        BUY: n= 348 W/L 177/170 WR  50.9% net   +524.1 PF  1.21 DD  276.7 | SELL: n= 371 W/L 146/225 WR  39.4% net   -785.5 PF  0.77 DD  997.5
+  E1 stop SS exit TRAIL                        n= 719 W/L 359/358 WR  49.9% net   -471.2 PF  0.91 DD  859.9 med risk 17.1
+        2024: n219 +346.6 PF 1.26 | 2025: n291 -569.0 PF 0.75 | 2026: n209 -248.8 PF 0.83
+        BUY: n= 348 W/L 189/157 WR  54.3% net   +396.8 PF  1.18 DD  295.0 | SELL: n= 371 W/L 170/201 WR  45.8% net   -868.0 PF   0.7 DD  950.5
+  E1 stop SS exit EOD                          n= 719 W/L 252/466 WR  35.0% net    -67.9 PF  0.99 DD  749.1 med risk 17.1
+        2024: n219 +185.1 PF 1.09 | 2025: n291 -51.7 PF 0.98 | 2026: n209 -201.3 PF 0.9
+        BUY: n= 348 W/L 139/208 WR  39.9% net   +749.5 PF  1.23 DD  231.0 | SELL: n= 371 W/L 113/258 WR  30.5% net   -817.4 PF  0.79 DD  906.5
+  E1 stop LR exit TP20                         n= 719 W/L 349/369 WR  48.5% net   -574.9 PF  0.91 DD  928.1 med risk 22.1
+        2024: n219 +185.6 PF 1.1 | 2025: n291 -678.5 PF 0.77 | 2026: n209 -82.0 PF 0.95
+        BUY: n= 348 W/L 192/155 WR  55.2% net   +538.4 PF   1.2 DD  300.1 | SELL: n= 371 W/L 157/214 WR  42.3% net  -1113.3 PF  0.71 DD 1365.6
+  E1 stop LR exit TRAIL                        n= 719 W/L 387/329 WR  53.8% net   -711.4 PF  0.87 DD 1055.6 med risk 22.1
+        2024: n219 +220.5 PF 1.15 | 2025: n291 -679.2 PF 0.73 | 2026: n209 -252.7 PF 0.84
+        BUY: n= 348 W/L 204/141 WR  58.6% net   +395.0 PF  1.17 DD  325.4 | SELL: n= 371 W/L 183/188 WR  49.3% net  -1106.4 PF  0.66 DD 1189.2
+  E1 stop LR exit EOD                          n= 719 W/L 273/445 WR  38.0% net   -687.4 PF  0.92 DD 1087.5 med risk 22.1
+        2024: n219 -33.6 PF 0.98 | 2025: n291 -252.9 PF 0.93 | 2026: n209 -400.9 PF 0.83
+        BUY: n= 348 W/L 151/196 WR  43.4% net   +633.1 PF  1.17 DD  364.2 | SELL: n= 371 W/L 122/249 WR  32.9% net  -1320.5 PF  0.71 DD 1400.4
+  E2 stop SS exit TP20                         n= 376 W/L 179/196 WR  47.6% net   -391.9 PF  0.89 DD  614.9 med risk 20.9
+        2024: n124 -24.1 PF 0.98 | 2025: n155 -370.0 PF 0.77 | 2026: n97 +2.2 PF 1.0
+        BUY: n= 201 W/L 100/101 WR  49.8% net    -84.2 PF  0.95 DD  385.2 | SELL: n= 175 W/L  79/95  WR  45.1% net   -307.7 PF  0.82 DD  372.6
+  E2 stop SS exit TRAIL                        n= 376 W/L 196/179 WR  52.1% net   -248.2 PF  0.91 DD  544.6 med risk 20.9
+        2024: n124 +277.1 PF 1.35 | 2025: n155 -412.7 PF 0.7 | 2026: n97 -112.6 PF 0.84
+        BUY: n= 201 W/L 109/92  WR  54.2% net    +57.8 PF  1.04 DD  387.3 | SELL: n= 175 W/L  87/87  WR  49.7% net   -306.0 PF  0.78 DD  351.2
+  E2 stop SS exit EOD                          n= 376 W/L 143/231 WR  38.0% net   -796.6 PF  0.81 DD 1039.3 med risk 20.9
+        2024: n124 +80.7 PF 1.07 | 2025: n155 -567.1 PF 0.71 | 2026: n97 -310.2 PF 0.72
+        BUY: n= 201 W/L  81/120 WR  40.3% net   -273.2 PF  0.88 DD  547.1 | SELL: n= 175 W/L  62/111 WR  35.4% net   -523.4 PF  0.74 DD  594.5
+  E2 stop LR exit TP20                         n= 376 W/L 190/185 WR  50.5% net   -555.6 PF  0.86 DD  701.0 med risk 25.9
+        2024: n124 -129.0 PF 0.89 | 2025: n155 -373.4 PF 0.78 | 2026: n97 -53.2 PF 0.94
+        BUY: n= 201 W/L 106/95  WR  52.7% net   -113.4 PF  0.94 DD  393.0 | SELL: n= 175 W/L  84/90  WR  48.0% net   -442.2 PF  0.76 DD  499.4
+  E2 stop LR exit TRAIL                        n= 376 W/L 209/166 WR  55.6% net   -354.9 PF  0.89 DD  635.8 med risk 25.9
+        2024: n124 +217.8 PF 1.25 | 2025: n155 -446.3 PF 0.7 | 2026: n97 -126.4 PF 0.83
+        BUY: n= 201 W/L 114/87  WR  56.7% net    -13.1 PF  0.99 DD  403.0 | SELL: n= 175 W/L  95/79  WR  54.3% net   -341.8 PF  0.77 DD  401.5
+  E2 stop LR exit EOD                          n= 376 W/L 152/222 WR  40.4% net  -1146.6 PF  0.76 DD 1313.6 med risk 25.9
+        2024: n124 -70.1 PF 0.95 | 2025: n155 -644.4 PF 0.71 | 2026: n97 -432.1 PF 0.65
+        BUY: n= 201 W/L  86/115 WR  42.8% net   -419.6 PF  0.83 DD  635.3 | SELL: n= 175 W/L  66/107 WR  37.7% net   -727.0 PF  0.69 DD  759.9
+ CONTROL: SHAM prices (structural levels shifted 15-35 pips)
+  E1 stop SS exit TP20                         n=3035 W/L 1310/1723 WR  43.2% net  -3758.5 PF  0.86 DD 3871.0 med risk 16.5
+        2024: n1046 -652.5 PF 0.92 | 2025: n1076 -2017.8 PF 0.79 | 2026: n913 -1088.2 PF 0.86
+        BUY: n=1514 W/L 666/847 WR  44.0% net  -1739.8 PF  0.87 DD 1739.8 | SELL: n=1521 W/L 644/876 WR  42.3% net  -2018.7 PF  0.84 DD 2449.2
+  E1 stop SS exit TRAIL                        n=3035 W/L 1536/1498 WR  50.6% net  -1782.5 PF  0.92 DD 2273.8 med risk 16.5
+        2024: n1046 +216.8 PF 1.03 | 2025: n1076 -1345.8 PF 0.84 | 2026: n913 -653.5 PF 0.9
+        BUY: n=1514 W/L 771/742 WR  50.9% net  -1041.0 PF  0.91 DD 1094.6 | SELL: n=1521 W/L 765/756 WR  50.3% net   -741.5 PF  0.93 DD 1676.7
+  E1 stop SS exit EOD                          n=3035 W/L 1027/2004 WR  33.8% net  -1996.9 PF  0.93 DD 2594.7 med risk 16.5
+        2024: n1046 -186.0 PF 0.98 | 2025: n1076 -1410.8 PF 0.88 | 2026: n913 -400.1 PF 0.95
+        BUY: n=1514 W/L 528/984 WR  34.9% net   -532.5 PF  0.97 DD 1227.3 | SELL: n=1521 W/L 499/1020 WR  32.8% net  -1464.4 PF   0.9 DD 3051.5
+  E1 stop LR exit TP20                         n=3035 W/L 1443/1588 WR  47.5% net  -4154.7 PF  0.86 DD 4497.6 med risk 21.5
+        2024: n1046 -439.3 PF 0.95 | 2025: n1076 -2464.9 PF 0.78 | 2026: n913 -1250.5 PF 0.85
+        BUY: n=1514 W/L 728/784 WR  48.1% net  -2050.1 PF  0.86 DD 2099.2 | SELL: n=1521 W/L 715/804 WR  47.0% net  -2104.6 PF  0.85 DD 2702.5
+  E1 stop LR exit TRAIL                        n=3035 W/L 1675/1357 WR  55.2% net  -1649.9 PF  0.93 DD 2214.9 med risk 21.5
+        2024: n1046 +175.2 PF 1.02 | 2025: n1076 -1372.1 PF 0.85 | 2026: n913 -453.0 PF 0.93
+        BUY: n=1514 W/L 839/673 WR  55.4% net   -877.2 PF  0.93 DD  919.0 | SELL: n=1521 W/L 836/684 WR  55.0% net   -772.7 PF  0.93 DD 1975.8
+  E1 stop LR exit EOD                          n=3035 W/L 1152/1876 WR  38.0% net  -2361.9 PF  0.93 DD 3466.4 med risk 21.5
+        2024: n1046 +95.1 PF 1.01 | 2025: n1076 -1878.6 PF 0.85 | 2026: n913 -578.4 PF 0.94
+        BUY: n=1514 W/L 588/922 WR  38.8% net   -942.5 PF  0.95 DD 1439.3 | SELL: n=1521 W/L 564/954 WR  37.1% net  -1419.4 PF  0.91 DD 3586.4
+  E2 stop SS exit TP20                         n=1578 W/L 728/846 WR  46.1% net  -1855.7 PF  0.87 DD 2108.9 med risk 20.0
+        2024: n538 -186.1 PF 0.96 | 2025: n546 -1001.8 PF 0.8 | 2026: n494 -667.8 PF 0.85
+        BUY: n= 780 W/L 365/415 WR  46.8% net   -882.8 PF  0.88 DD 1066.3 | SELL: n= 798 W/L 363/431 WR  45.5% net   -972.9 PF  0.86 DD 1444.3
+  E2 stop SS exit TRAIL                        n=1578 W/L 834/738 WR  52.9% net  -1370.6 PF  0.89 DD 1765.8 med risk 20.0
+        2024: n538 +352.2 PF 1.09 | 2025: n546 -1064.0 PF 0.75 | 2026: n494 -658.8 PF 0.83
+        BUY: n= 780 W/L 418/360 WR  53.6% net   -724.0 PF  0.88 DD  936.2 | SELL: n= 798 W/L 416/378 WR  52.1% net   -646.6 PF  0.89 DD 1334.3
+  E2 stop SS exit EOD                          n=1578 W/L 574/1000 WR  36.4% net  -1884.6 PF  0.89 DD 2146.5 med risk 20.0
+        2024: n538 -333.7 PF 0.94 | 2025: n546 -1141.6 PF 0.82 | 2026: n494 -409.3 PF 0.92
+        BUY: n= 780 W/L 294/486 WR  37.7% net   -569.4 PF  0.93 DD  847.0 | SELL: n= 798 W/L 280/514 WR  35.1% net  -1315.2 PF  0.84 DD 2095.2
+  E2 stop LR exit TP20                         n=1578 W/L 781/793 WR  49.5% net  -2027.2 PF  0.87 DD 2467.3 med risk 25.0
+        2024: n538 -153.9 PF 0.97 | 2025: n546 -1176.2 PF 0.79 | 2026: n494 -697.1 PF 0.85
+        BUY: n= 780 W/L 395/385 WR  50.6% net   -817.7 PF  0.89 DD  999.9 | SELL: n= 798 W/L 386/408 WR  48.4% net  -1209.5 PF  0.84 DD 1714.3
+  E2 stop LR exit TRAIL                        n=1578 W/L 892/680 WR  56.5% net  -1238.9 PF   0.9 DD 1754.5 med risk 25.0
+        2024: n538 +425.6 PF 1.1 | 2025: n546 -1040.1 PF 0.77 | 2026: n494 -624.4 PF 0.84
+        BUY: n= 780 W/L 449/329 WR  57.6% net   -438.2 PF  0.93 DD  627.2 | SELL: n= 798 W/L 443/351 WR  55.5% net   -800.7 PF  0.87 DD 1515.6
+  E2 stop LR exit EOD                          n=1578 W/L 623/951 WR  39.5% net  -1962.7 PF  0.89 DD 2487.1 med risk 25.0
+        2024: n538 -294.4 PF 0.95 | 2025: n546 -1246.6 PF 0.82 | 2026: n494 -421.7 PF 0.92
+        BUY: n= 780 W/L 319/461 WR  40.9% net   -669.3 PF  0.93 DD  927.6 | SELL: n= 798 W/L 304/490 WR  38.1% net  -1293.4 PF  0.86 DD 2329.6
+
+ by level family, E1 stop SS exit TRAIL / TP20:
+  TURN  TRAIL n=1560 W/L 780/778 WR  50.0% net  -1524.4 PF  0.87 DD 1709.9
+  TURN  TP20  n=1560 W/L 657/902 WR  42.1% net  -2270.8 PF  0.83 DD 2581.4
+  PDHL  TRAIL n= 148 W/L  84/63  WR  56.8% net   +190.2 PF   1.2 DD  186.1
+  PDHL  TP20  n= 148 W/L  72/75  WR  48.6% net   +207.9 PF  1.19 DD   94.0
+  ASIA  TRAIL n= 447 W/L 222/225 WR  49.7% net   -404.1 PF  0.88 DD  457.6
+  ASIA  TP20  n= 447 W/L 185/262 WR  41.4% net   -639.3 PF  0.84 DD  693.1
+  LON   TRAIL n= 256 W/L 128/125 WR  50.0% net   -146.2 PF  0.91 DD  317.6
+  LON   TP20  n= 256 W/L 111/144 WR  43.4% net    -70.1 PF  0.96 DD  322.2
+  R2S2  TRAIL n= 127 W/L  60/66  WR  47.2% net   -259.2 PF  0.74 DD  341.9
+  R2S2  TP20  n= 127 W/L  52/75  WR  40.9% net   -262.9 PF  0.77 DD  362.7
+  RN00  TRAIL n= 592 W/L 299/292 WR  50.5% net   -212.0 PF  0.95 DD  668.3
+  RN00  TP20  n= 592 W/L 271/320 WR  45.8% net     +1.5 PF   1.0 DD  545.8
+  SHAM  TRAIL n=3035 W/L 1536/1498 WR  50.6% net  -1782.5 PF  0.92 DD 2273.8
+  SHAM  TP20  n=3035 W/L 1310/1723 WR  43.2% net  -3758.5 PF  0.86 DD 3871.0
+
+Q4. EXCURSIONS FROM THE E1 RECLAIM ENTRY (closing side, pips), structural levels
+  CONTROL sham, all              n=3036  to the furthest point at entry: median 15.5 (IQR 12.2-19.9)
+      to 20:30: adverse median 19.4 (IQR 9.3-36.7), favourable median 17.1 (IQR 7.2-36.6); price beyond the furthest point again 1701 (56%)
+      first 4 hours: adverse median 15.7, favourable median 13.5; favourable >= 20 45%, >= 30 31%; favourable 20 before adverse 12? see trades
+  all                            n=2411  to the furthest point at entry: median 15.5 (IQR 12.1-19.7)
+      to 20:30: adverse median 19.0 (IQR 8.8-36.8), favourable median 17.7 (IQR 7.0-37.3); price beyond the furthest point again 1342 (56%)
+      first 4 hours: adverse median 14.9, favourable median 13.6; favourable >= 20 46%, >= 30 32%; favourable 20 before adverse 12? see trades
+  BUYs (failed breakdowns)       n=1209  to the furthest point at entry: median 16.6 (IQR 13.1-20.8)
+      to 20:30: adverse median 19.7 (IQR 8.7-36.3), favourable median 17.3 (IQR 6.6-37.2); price beyond the furthest point again 661 (55%)
+      first 4 hours: adverse median 15.3, favourable median 13.1; favourable >= 20 45%, >= 30 31%; favourable 20 before adverse 12? see trades
+  SELLs (failed breakouts up)    n=1202  to the furthest point at entry: median 14.3 (IQR 11.3-18.9)
+      to 20:30: adverse median 18.3 (IQR 9.0-38.0), favourable median 18.3 (IQR 7.5-37.3); price beyond the furthest point again 681 (57%)
+      first 4 hours: adverse median 14.7, favourable median 14.1; favourable >= 20 47%, >= 30 32%; favourable 20 before adverse 12? see trades

@@ -1,0 +1,14 @@
+PDHL reclaim trades against matched SHAM draws (10,000 draws, matched on BUY/SELL)
+  E1 SS TP20  PDHL n=148 net  +207.9 | sham draws median  -188.0, 95th  +152.2; share >= PDHL 2.8%
+  E1 SS TRAIL PDHL n=148 net  +190.2 | sham draws median   -85.7, 95th  +281.5; share >= PDHL 10.7%
+  E1 SS EOD   PDHL n=148 net  -153.1 | sham draws median  -123.7, 95th  +417.6; share >= PDHL 53.8%
+  E1 LR TP20  PDHL n=148 net  +278.3 | sham draws median  -198.6, 95th  +167.2; share >= PDHL 1.7%
+  E1 LR TRAIL PDHL n=148 net  +262.6 | sham draws median   -82.2, 95th  +308.4; share >= PDHL 7.2%
+  E1 LR EOD   PDHL n=148 net  -160.3 | sham draws median  -131.3, 95th  +443.8; share >= PDHL 53.3%
+  E2 SS TP20  PDHL n= 84 net  +108.3 | sham draws median  -103.0, 95th  +170.0; share >= PDHL 10.6%
+  E2 SS TRAIL PDHL n= 84 net  +212.9 | sham draws median   -77.6, 95th  +195.8; share >= PDHL 4.0%
+  E2 SS EOD   PDHL n= 84 net   +71.3 | sham draws median  -117.0, 95th  +295.9; share >= PDHL 21.7%
+  E2 LR TP20  PDHL n= 84 net  +169.2 | sham draws median  -114.8, 95th  +185.2; share >= PDHL 6.1%
+  E2 LR TRAIL PDHL n= 84 net  +350.1 | sham draws median   -74.2, 95th  +215.3; share >= PDHL 0.9%
+  E2 LR EOD   PDHL n= 84 net  +148.5 | sham draws median  -119.3, 95th  +327.8; share >= PDHL 15.6%
+positive rows: 17 of 84 (family x entry x stop x exit)

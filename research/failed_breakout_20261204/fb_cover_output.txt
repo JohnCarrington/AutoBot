@@ -1,0 +1,109 @@
+ideas: 175511 (02 Jan 2024 - 04 Dec 2026)
+======================================================================================================================
+Q5/Q6. RECLAIM TRADES: ALREADY CAPTURED BY AN EXISTING REVERSAL STRATEGY, OR ADDITIONAL
+ structural E1 SS TP20: 2411 trades; captured by an allowed idea 2162 (90%), only blocked ideas 234, none 15
+  captured (allowed idea)                              n=2162 W/L 945/1214 WR  43.7% net  -1773.4 PF   0.9 DD 2180.5
+        2024: n759 -270.6 | 2025: n806 -699.8 | 2026: n597 -803.0 || BUY: n1105 -1167.2 PF 0.88 | SELL: n1057 -606.2 PF 0.93
+  only blocked ideas                                   n= 234 W/L  79/155 WR  33.8% net   -793.6 PF  0.62 DD  869.0
+        2024: n84 -133.2 | 2025: n79 -504.2 | 2026: n71 -156.2 || BUY: n96 -307.3 PF 0.64 | SELL: n138 -486.3 PF 0.6
+  ADDITIONAL (no existing idea)                        n=  15 W/L   1/14  WR   6.7% net   -205.3 PF  0.03 DD  205.3
+ structural E1 SS TRAIL: 2411 trades; captured by an allowed idea 2162 (90%), only blocked ideas 234, none 15
+  captured (allowed idea)                              n=2162 W/L 1110/1046 WR  51.3% net   -920.7 PF  0.94 DD 1062.1
+        2024: n759 -619.7 | 2025: n806 +443.5 | 2026: n597 -744.5 || BUY: n1105 -659.2 PF 0.92 | SELL: n1057 -261.5 PF 0.96
+  only blocked ideas                                   n= 234 W/L 102/132 WR  43.6% net   -776.7 PF  0.56 DD  847.3
+        2024: n84 -200.3 | 2025: n79 -386.0 | 2026: n71 -190.4 || BUY: n96 -404.6 PF 0.47 | SELL: n138 -372.1 PF 0.63
+  ADDITIONAL (no existing idea)                        n=  15 W/L   2/13  WR  13.3% net   -187.1 PF  0.06 DD  187.1
+ structural E1 LR TRAIL: 2411 trades; captured by an allowed idea 2162 (90%), only blocked ideas 234, none 15
+  captured (allowed idea)                              n=2162 W/L 1220/935 WR  56.4% net   -530.0 PF  0.97 DD 1158.6
+        2024: n759 -141.6 | 2025: n806 +409.7 | 2026: n597 -798.1 || BUY: n1105 -575.9 PF 0.93 | SELL: n1057 +45.9 PF 1.01
+  only blocked ideas                                   n= 234 W/L 113/121 WR  48.3% net   -900.2 PF  0.55 DD 1003.1
+        2024: n84 -229.5 | 2025: n79 -465.3 | 2026: n71 -205.4 || BUY: n96 -484.0 PF 0.45 | SELL: n138 -416.2 PF 0.63
+  ADDITIONAL (no existing idea)                        n=  15 W/L   2/13  WR  13.3% net   -243.8 PF  0.05 DD  243.8
+ structural E2 LR TRAIL: 1285 trades; captured by an allowed idea 1183 (92%), only blocked ideas 101, none 1
+  captured (allowed idea)                              n=1183 W/L 709/472 WR  59.9% net   -351.8 PF  0.96 DD  780.5
+        2024: n413 -11.3 | 2025: n454 +172.4 | 2026: n316 -512.9 || BUY: n616 +12.5 PF 1.0 | SELL: n567 -364.3 PF 0.92
+  only blocked ideas                                   n= 101 W/L  48/53  WR  47.5% net   -431.6 PF  0.52 DD  473.3
+        2024: n35 -115.4 | 2025: n34 -200.3 | 2026: n32 -115.9 || BUY: n46 -287.2 PF 0.39 | SELL: n55 -144.4 PF 0.66
+  ADDITIONAL (no existing idea)                        n=   1 W/L   0/1   WR   0.0% net    -19.8 PF   0.0 DD   19.8
+
+ PDHL only E1 SS TP20: 148 trades; captured by an allowed idea 129 (87%), only blocked ideas 18, none 1
+  captured (allowed idea)                              n= 129 W/L  64/64  WR  49.6% net   +199.8 PF  1.21 DD  106.4
+        2024: n50 +74.5 | 2025: n47 +109.9 | 2026: n32 +15.4 || BUY: n48 +50.1 PF 1.14 | SELL: n81 +149.7 PF 1.25
+  only blocked ideas                                   n=  18 W/L   8/10  WR  44.4% net    +29.0 PF  1.22 DD   54.0
+  ADDITIONAL (no existing idea)                        n=   1 W/L   0/1   WR   0.0% net    -20.9 PF   0.0 DD   20.9
+ PDHL only E1 SS TRAIL: 148 trades; captured by an allowed idea 129 (87%), only blocked ideas 18, none 1
+  captured (allowed idea)                              n= 129 W/L  75/53  WR  58.1% net   +250.8 PF  1.31 DD  170.4
+        2024: n50 -33.4 | 2025: n47 +177.2 | 2026: n32 +107.0 || BUY: n48 +19.1 PF 1.06 | SELL: n81 +231.7 PF 1.48
+  only blocked ideas                                   n=  18 W/L   9/9   WR  50.0% net    -39.7 PF  0.66 DD   58.1
+  ADDITIONAL (no existing idea)                        n=   1 W/L   0/1   WR   0.0% net    -20.9 PF   0.0 DD   20.9
+ PDHL only E1 LR TRAIL: 148 trades; captured by an allowed idea 129 (87%), only blocked ideas 18, none 1
+  captured (allowed idea)                              n= 129 W/L  83/44  WR  64.3% net   +328.4 PF   1.4 DD  117.9
+        2024: n50 +78.2 | 2025: n47 +159.3 | 2026: n32 +90.9 || BUY: n48 +97.0 PF 1.35 | SELL: n81 +231.4 PF 1.43
+  only blocked ideas                                   n=  18 W/L  10/8   WR  55.6% net    -39.9 PF   0.7 DD   73.3
+  ADDITIONAL (no existing idea)                        n=   1 W/L   0/1   WR   0.0% net    -25.9 PF   0.0 DD   25.9
+ PDHL only E2 LR TRAIL: 84 trades; captured by an allowed idea 75 (89%), only blocked ideas 9, none 0
+  captured (allowed idea)                              n=  75 W/L  55/20  WR  73.3% net   +376.1 PF  1.98 DD   49.5
+        2024: n29 +47.2 | 2025: n31 +264.6 | 2026: n15 +64.3 || BUY: n31 +191.9 PF 3.04 | SELL: n44 +184.2 PF 1.64
+  only blocked ideas                                   n=   9 W/L   5/4   WR  55.6% net    -26.0 PF  0.65 DD   66.4
+  ADDITIONAL (no existing idea)                        n=   0 W/L   0/0   WR   0.0% net     +0.0 PF   inf DD    0.0
+
+ SHAM control E1 SS TP20: 3035 trades; captured by an allowed idea 2123 (70%), only blocked ideas 874, none 38
+  captured (allowed idea)                              n=2123 W/L 955/1166 WR  45.0% net  -1726.8 PF   0.9 DD 2180.0
+        2024: n742 +220.0 | 2025: n769 -1172.6 | 2026: n612 -774.2 || BUY: n1068 -836.0 PF 0.91 | SELL: n1055 -890.8 PF 0.9
+  only blocked ideas                                   n= 874 W/L 348/526 WR  39.8% net  -1693.3 PF  0.78 DD 1693.3
+        2024: n290 -729.2 | 2025: n297 -727.9 | 2026: n287 -236.2 || BUY: n429 -814.2 PF 0.78 | SELL: n445 -879.1 PF 0.78
+  ADDITIONAL (no existing idea)                        n=  38 W/L   7/31  WR  18.4% net   -338.4 PF  0.27 DD  346.4
+        2024: n14 -143.3 | 2025: n10 -117.3 | 2026: n14 -77.8 || BUY: n17 -89.6 PF 0.53 | SELL: n21 -248.8 PF 0.09
+ SHAM control E1 SS TRAIL: 3035 trades; captured by an allowed idea 2123 (70%), only blocked ideas 874, none 38
+  captured (allowed idea)                              n=2123 W/L 1106/1016 WR  52.1% net   -389.5 PF  0.97 DD 1166.8
+        2024: n742 +619.9 | 2025: n769 -569.7 | 2026: n612 -439.7 || BUY: n1068 -369.0 PF 0.95 | SELL: n1055 -20.5 PF 1.0
+  only blocked ideas                                   n= 874 W/L 421/453 WR  48.2% net  -1062.2 PF  0.84 DD 1139.0
+        2024: n290 -252.0 | 2025: n297 -681.7 | 2026: n287 -128.5 || BUY: n429 -558.9 PF 0.83 | SELL: n445 -503.3 PF 0.85
+  ADDITIONAL (no existing idea)                        n=  38 W/L   9/29  WR  23.7% net   -330.8 PF  0.23 DD  330.8
+        2024: n14 -151.1 | 2025: n10 -94.4 | 2026: n14 -85.3 || BUY: n17 -113.1 PF 0.35 | SELL: n21 -217.7 PF 0.14
+ SHAM control E1 LR TRAIL: 3035 trades; captured by an allowed idea 2123 (70%), only blocked ideas 874, none 38
+  captured (allowed idea)                              n=2123 W/L 1202/919 WR  56.6% net   -113.2 PF  0.99 DD 1260.1
+        2024: n742 +723.9 | 2025: n769 -576.3 | 2026: n612 -260.8 || BUY: n1068 -131.5 PF 0.98 | SELL: n1055 +18.3 PF 1.0
+  only blocked ideas                                   n= 874 W/L 462/411 WR  52.9% net  -1181.2 PF  0.83 DD 1319.2
+        2024: n290 -365.5 | 2025: n297 -734.6 | 2026: n287 -81.1 || BUY: n429 -602.9 PF 0.83 | SELL: n445 -578.3 PF 0.84
+  ADDITIONAL (no existing idea)                        n=  38 W/L  11/27  WR  28.9% net   -355.5 PF  0.24 DD  355.5
+        2024: n14 -183.2 | 2025: n10 -61.2 | 2026: n14 -111.1 || BUY: n17 -142.8 PF 0.3 | SELL: n21 -212.7 PF 0.18
+ SHAM control E2 LR TRAIL: 1578 trades; captured by an allowed idea 1149 (73%), only blocked ideas 420, none 9
+  captured (allowed idea)                              n=1149 W/L 658/487 WR  57.3% net   -524.1 PF  0.94 DD 1297.9
+        2024: n412 +600.8 | 2025: n403 -652.5 | 2026: n334 -472.4 || BUY: n570 -209.2 PF 0.95 | SELL: n579 -314.9 PF 0.93
+  only blocked ideas                                   n= 420 W/L 229/189 WR  54.5% net   -714.6 PF  0.79 DD  714.6
+        2024: n124 -167.7 | 2025: n141 -373.8 | 2026: n155 -173.1 || BUY: n205 -214.6 PF 0.87 | SELL: n215 -500.0 PF 0.73
+  ADDITIONAL (no existing idea)                        n=   9 W/L   5/4   WR  55.6% net     -0.2 PF   1.0 DD   38.6
+
+  structural reclaim trades captured, by strategy (a trade may have several): Bollinger bounce 5m 1379; session sweep 1342; Bollinger bounce 742; level reversal 651; New York open reversal 139; range trade 36
+
+  the other way round: existing reversal-type ideas (allowed, one per strategy and direction per hour) at a failed
+  structural breakout (between the breakout and an hour after the reclaim, the reclaim direction)
+     session sweep             1914 ideas; at a failed structural breakout 1167 (61%)
+     level reversal            3541 ideas; at a failed structural breakout 775 (22%)
+     Bollinger bounce          1537 ideas; at a failed structural breakout 669 (44%)
+     Bollinger bounce 5m       4096 ideas; at a failed structural breakout 1551 (38%)
+     New York open reversal     276 ideas; at a failed structural breakout 113 (41%)
+     range trade                328 ideas; at a failed structural breakout 40 (12%)
+======================================================================================================================
+Q7. BREAKOUT STRATEGIES: DO FAILED BREAKOUTS DRIVE THEIR LOSSES? (historical ideas allowed by their own checks)
+  breakout: n=1183 W/L 280/903 WR  23.7% net  -1526.6 PF  0.71 DD 1573.6
+        2024: n422 -317.6 | 2025: n415 -577.5 | 2026: n346 -631.5 || BUY: n= 571 W/L 144/427 WR  25.2% net   -454.2 PF  0.82 DD  690.0 | SELL: n= 612 W/L 136/476 WR  22.2% net  -1072.4 PF  0.62 DD 1090.4
+     breakout SUSTAINED  n= 276 W/L 174/102 WR  63.0% net  +2525.2 PF  5.13 DD   48.0
+     breakout FAILED     n= 886 W/L  99/787 WR  11.2% net  -4048.0 PF  0.14 DD 4048.0
+     breakout UNRESOLVED n=  21 W/L   7/14  WR  33.3% net     -3.8 PF  0.89 DD   19.6
+     losing pips from failed breakouts: -4706.0 of -5351.9 (88%); losing trades 787/903
+     exit at the reclaim (counterfactual, known then): n=1183 W/L 261/922 WR  22.1% net  -1442.1 PF  0.71 DD 1506.7
+  Asian range breakout: n= 447 W/L 204/243 WR  45.6% net   -570.6 PF   0.8 DD  668.4
+        2024: n159 -218.7 | 2025: n150 -32.4 | 2026: n138 -319.5 || BUY: n= 232 W/L 103/129 WR  44.4% net   -303.3 PF   0.8 DD  368.6 | SELL: n= 215 W/L 101/114 WR  47.0% net   -267.3 PF   0.8 DD  341.6
+     breakout SUSTAINED  n= 119 W/L 104/15  WR  87.4% net  +1216.2 PF  9.49 DD   24.0
+     breakout FAILED     n= 328 W/L 100/228 WR  30.5% net  -1786.8 PF  0.34 DD 1800.2
+     breakout UNRESOLVED n=   0 W/L   0/0   WR   0.0% net     +0.0 PF   inf DD    0.0
+     losing pips from failed breakouts: -2727.6 of -2870.9 (95%); losing trades 228/243
+     exit at the reclaim (counterfactual, known then): n= 447 W/L 144/303 WR  32.2% net   -544.7 PF  0.75 DD  625.3
+======================================================================================================================
+LIVE (9 Nov - 3 Dec, older code) AND 6e50e66 REPLAY TRADES at failed structural breakouts
+  live   reversal-type  at a failed structural breakout: n=  23 W/L  13/9   WR  56.5% net    +80.4 PF  2.57 DD   16.4 | other: n=  61 W/L  20/41  WR  32.8% net   -214.0 PF  0.52 DD  291.8
+  live   breakout-type  at a failed structural breakout: n=   5 W/L   1/4   WR  20.0% net    -31.0 PF  0.14 DD   31.0 | other: n=  17 W/L   6/11  WR  35.3% net    +68.6 PF  1.76 DD   30.0
+  replay reversal-type  at a failed structural breakout: n=   8 W/L   5/2   WR  62.5% net    +14.8 PF  2.59 DD    5.0 | other: n=  16 W/L  11/5   WR  68.8% net    +90.2 PF  3.99 DD   21.4
+  replay breakout-type  at a failed structural breakout: n=   3 W/L   1/2   WR  33.3% net     -7.0 PF  0.42 DD   12.0 | other: n=   5 W/L   4/1   WR  80.0% net    +73.5 PF 13.25 DD    6.0
