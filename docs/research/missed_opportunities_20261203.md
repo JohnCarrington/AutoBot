@@ -237,5 +237,10 @@ The owner recorded a decision on these findings and closed the investigation:
 
 * **Every admission rule is kept.** No rule, strategy, stop, management or production setting changes.
 * **Nothing is implemented.** Production stays at `6e50e66`.
-* **The investigation is closed.** The optional signal-priority follow-up (5m bounce versus level reversal) has not
-  been commissioned and is not in progress.
+* **The investigation is closed.**
+* **Observe the bounce/level-reversal signal priority during live DEMO trading.** When the 5m bounce and the level
+  reversal share an STP signal, the bounce takes it first. Record the cases on the live demo. No implementation is
+  authorised.
+
+*Correction, 4 December 2026:* the first version of this decision said the signal-priority follow-up had not been
+commissioned. The owner's decision includes observing it on the live demo, as above.
