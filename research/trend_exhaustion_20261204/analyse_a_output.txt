@@ -1,0 +1,75 @@
+====================================================================================================
+Q1. THE ANALYSER'S TREND-END CALLS, 2024 - 3 Dec 2026 (6e50e66 analyser, production switches)
+   outcome from the call: CONTINUED = beyond the old extreme by >3 pips first; REVERSED = 30 pips back from the
+   old extreme first (the bot's own trend scale); NEITHER within 24 h
+  established trends ('trend' state reached), end calls: n= 2894  continued   50%  reversed   47%  neither   3%
+      closes back past the 100 EMA                                   n= 1072  continued   32%  reversed   67%  neither   1%
+      faded: nothing new for 24 candles                              n=  262  continued   24%  reversed   69%  neither   6%
+      the consolidation reading (ran out of steam)                   n= 1412  continued   68%  reversed   29%  neither   4%
+      the ranging reading (went flat)                                n=  148  continued   54%  reversed   44%  neither   2%
+      trend type slow grind                                          n= 2891  continued   50%  reversed   47%  neither   3%
+      trend type strong push                                         n=    3  continued   67%  reversed   33%  neither   0%
+  emerging trends that never became 'trend', end calls: n=10605  continued   71%  reversed   27%  neither   3%
+      emerging trend cancelled (back past its level / bands)         n= 2846  continued   66%  reversed   31%  neither   3%
+      faded: nothing new for 24 candles                              n=   36  continued   44%  reversed   50%  neither   6%
+      opposite emerging trend (rejection / breakout the other way)   n= 4192  continued   67%  reversed   31%  neither   2%
+      the consolidation reading                                      n= 3531  continued   79%  reversed   18%  neither   3%
+  by year (established): 2024 n=  972  continued   52%  reversed   44%  neither   3%; 2025 n= 1057  continued   46%  reversed   52%  neither   2%; 2026 n=  865  continued   52%  reversed   45%  neither   3%
+
+  base rate: every finished hourly candle inside a 'trend' state (the same outcome rule, extreme so far):
+      n= 5460  continued   65%  reversed   33%  neither   2%
+  matched on the pullback from the extreme at the decision (end calls of established trends vs hourly base):
+      pullback  0-5   pips: calls n=  602  continued   78%  reversed   18%  neither   3%  | base n= 2416  continued   83%  reversed   16%  neither   2%
+      pullback  5-10  pips: calls n=  786  continued   66%  reversed   31%  neither   4%  | base n= 1432  continued   67%  reversed   30%  neither   3%
+      pullback 10-15  pips: calls n=  506  continued   51%  reversed   46%  neither   3%  | base n=  731  continued   52%  reversed   45%  neither   3%
+      pullback 15-20  pips: calls n=  312  continued   41%  reversed   55%  neither   3%  | base n=  417  continued   36%  reversed   59%  neither   5%
+      pullback 20-30  pips: calls n=  392  continued   17%  reversed   81%  neither   1%  | base n=  331  continued   17%  reversed   81%  neither   2%
+      pullback 30-999 pips: calls n=  296  continued    0%  reversed  100%  neither   0%  | base n=  133  continued    0%  reversed  100%  neither   0%
+
+  LAG AND MISSES: 2385 genuine turning points (30-pip zigzag on the chart price, hindsight) in the period
+      the analyser's state at the turning point: in the ending trend's direction 1886; already the new direction 271; consolidation / ranging 228
+      of which 'trend' in the ending direction: 1188
+      when the analyser was in the ending direction, its end call came a median 18.4 pips (IQR 10.9-27.5) and 50 minutes after the extreme (1644 turning points)
+
+====================================================================================================
+Q2. WHAT DISTINGUISHES A PULLBACK FROM EXHAUSTION / REVERSAL (established-trend end calls; hourly base where available)
+   end calls:
+      rule 3 hourly MACD tiring (on the trend)         tiring                 n=  465  continued   45%  reversed   51%  neither   4%
+      rule 3 hourly MACD tiring (on the trend)         not tiring             n= 2420  continued   51%  reversed   47%  neither   3%
+      hourly close past the last hourly swing          broken                 n=   43  continued   58%  reversed   42%  neither   0%
+      hourly close past the last hourly swing          not broken             n= 2842  continued   50%  reversed   47%  neither   3%
+      both                                             tiring and broken      n=   15  continued   53%  reversed   47%  neither   0%
+   hourly base:
+      rule 3 hourly MACD tiring (on the trend)         tiring                 n=  561  continued   58%  reversed   38%  neither   4%
+      rule 3 hourly MACD tiring (on the trend)         not tiring             n= 4876  continued   66%  reversed   32%  neither   2%
+      hourly close past the last hourly swing          broken                 n=   15  continued   73%  reversed   27%  neither   0%
+      hourly close past the last hourly swing          not broken             n= 5422  continued   65%  reversed   33%  neither   2%
+      both                                             tiring and broken      n=    3  continued   67%  reversed   33%  neither   0%
+   end calls only:
+      close past the 5m 100 EMA at the call            past                   n= 1083  continued   31%  reversed   67%  neither   1%
+      close past the 5m 100 EMA at the call            not past               n= 1811  continued   61%  reversed   35%  neither   4%
+      5m RSI 3 at the call (on the trend's side)       stretched back (<30 up/>70 down) n= 1204  continued   34%  reversed   64%  neither   1%
+      5m RSI 3 at the call (on the trend's side)       30-70                  n= 1395  continued   59%  reversed   37%  neither   4%
+      5m RSI 3 at the call (on the trend's side)       still with the trend   n=  295  continued   67%  reversed   28%  neither   4%
+      the trend's move before the call (pips)          < 12.4                 n=  960  continued   64%  reversed   33%  neither   3%
+      the trend's move before the call (pips)          12.4-25.1              n=  969  continued   53%  reversed   45%  neither   2%
+      the trend's move before the call (pips)          >= 25.1                n=  965  continued   33%  reversed   64%  neither   3%
+      minutes since the extreme                        < 35                   n=  790  continued   59%  reversed   38%  neither   3%
+      minutes since the extreme                        35-70                  n= 1089  continued   56%  reversed   42%  neither   2%
+      minutes since the extreme                        >= 70                  n= 1015  continued   36%  reversed   60%  neither   4%
+      UK time of the call                              < 8.58                 n=  955  continued   63%  reversed   37%  neither   0%
+      UK time of the call                              8.58-15.58             n=  962  continued   43%  reversed   57%  neither   1%
+      UK time of the call                              >= 15.58               n=  977  continued   44%  reversed   48%  neither   8%
+      old trend direction                              up                     n= 1463  continued   51%  reversed   46%  neither   3%
+      old trend direction                              down                   n= 1431  continued   49%  reversed   49%  neither   2%
+
+Q2 CONTROLLED: reversal rate WITHIN the same pullback band (end calls of established trends; base where marked)
+   closed past the 5m 100 EMA                                   5-10: yes   37% (n 164) no   29% (n 622) | 10-15: yes   49% (n 168) no   45% (n 338) | 15-20: yes   56% (n 198) no   54% (n 114) | 20-30: yes   81% (n 293) no   83% (n 99)
+   5m RSI 3 stretched back against the trend                    5-10: yes   33% (n 214) no   30% (n 572) | 10-15: yes   48% (n 214) no   45% (n 292) | 15-20: yes   58% (n 206) no   51% (n 106) | 20-30: yes   82% (n 282) no   81% (n 110)
+   rule 3 hourly MACD tiring                                    5-10: yes   27% (n 117) no   31% (n 669) | 10-15: yes   44% (n 87) no   47% (n 419) | 15-20: yes   57% (n 63) no   55% (n 249) | 20-30: yes   82% (n 71) no   81% (n 321)
+   70+ minutes since the extreme                                5-10: yes   31% (n 210) no   30% (n 576) | 10-15: yes   43% (n 205) no   48% (n 301) | 15-20: yes   56% (n 137) no   55% (n 175) | 20-30: yes   83% (n 208) no   79% (n 184)
+   trend move 25+ pips before the call                          5-10: yes   31% (n 181) no   30% (n 605) | 10-15: yes   45% (n 165) no   46% (n 341) | 15-20: yes   60% (n 96) no   53% (n 216) | 20-30: yes   85% (n 203) no   78% (n 189)
+   call 08:35-15:45 UK                                          5-10: yes   30% (n 233) no   31% (n 553) | 10-15: yes   48% (n 199) no   45% (n 307) | 15-20: yes   55% (n 135) no   56% (n 177) | 20-30: yes   82% (n 192) no   81% (n 200)
+   ended by the 100 EMA or the fade (not consolidation/ranging) 5-10: yes   37% (n 194) no   29% (n 592) | 10-15: yes   50% (n 218) no   43% (n 288) | 15-20: yes   57% (n 235) no   52% (n 77) | 20-30: yes   82% (n 360) no   78% (n 32)
+   BASE: rule 3 hourly MACD tiring                              5-10: yes   27% (n 144) no   31% (n 1280) | 10-15: yes   41% (n 99) no   45% (n 630) | 15-20: yes   52% (n 58) no   60% (n 358) | 20-30: yes   78% (n 51) no   81% (n 278)
+   turning points with the analyser in the ending direction: end call within 30 pips of the extreme in 1317 of 1644 (80%); within 10 pips 353; no end call before the next turning point 242

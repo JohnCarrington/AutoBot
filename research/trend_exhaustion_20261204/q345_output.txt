@@ -1,0 +1,50 @@
+turning points (30-pip zigzag) 25 Oct - 3 Dec: 57
+====================================================================================================
+6e50e66 replay, 23 Nov - 2 Dec (production switches)
+  Q3 trend-direction trades: n=  26 W/L  19/7   WR  73.1% net   +249.2 PF  4.87 DD   33.4
+     AFTER EXHAUSTION (the leg had turned)    n=   2 W/L   1/1   WR  50.0% net     +2.8 PF  1.47 DD    6.0
+        Asian range breakout 1 +8.8; breakout 1 -6.0
+        by analyser state at entry: trend 2 +2.8
+     WITH THE RUNNING LEG                     n=  24 W/L  18/6   WR  75.0% net   +246.4 PF  5.22 DD   33.4
+        Asian range breakout 2 +15.7; EMA pullback 4 +70.6; breakout 4 +48.0; slow grind 14 +112.1
+        by analyser state at entry: emerging trend 4 +3.0; trend 20 +243.4
+  Q4 reversal-type trades: n=  24 W/L  16/7   WR  66.7% net   +105.0 PF  3.66 DD   21.4
+     IN THE NEW LEG                           n=  18 W/L  12/5   WR  66.7% net    +93.9 PF  5.05 DD   13.1
+        Bollinger bounce 2 +16.1; Bollinger bounce 5m 14 +21.8; session sweep 2 +56.0
+        by analyser state at entry: consolidation 1 +8.2; emerging trend 6 +47.5; trend 11 +38.2
+     PREMATURE (the faded leg kept going)     n=   6 W/L   4/2   WR  66.7% net    +11.1 PF  1.68 DD   13.2
+        Bollinger bounce 2 -5.4; Bollinger bounce 5m 3 +20.8; session sweep 1 -4.3
+        by analyser state at entry: emerging trend 3 +3.8; trend 3 +7.3
+====================================================================================================
+live bot, 9 Nov - 3 Dec (older code; owner closes left out)
+  Q3 trend-direction trades: n=  77 W/L  23/54  WR  29.9% net   -143.9 PF  0.76 DD  315.1
+     AFTER EXHAUSTION (the leg had turned)    n=  10 W/L   1/9   WR  10.0% net    -84.4 PF  0.08 DD   91.8
+        Asian range breakout 2 -4.6; EMA pullback 1 -5.7; breakout 3 -24.0; slow grind 4 -50.1
+        by analyser state at entry: consolidation none 1 -12.0; emerging trend down 1 -6.0; emerging trend up 1 -12.0; trend down 1 -15.0; trend up 6 -39.4
+     WITH THE RUNNING LEG                     n=  67 W/L  22/45  WR  32.8% net    -59.5 PF  0.88 DD  269.1
+        Asian range breakout 5 +11.1; EMA pullback 27 -142.8; breakout 12 +55.1; slow grind 23 +17.1
+        by analyser state at entry:  1 -15.0; emerging trend down 19 -43.9; emerging trend up 6 -32.3; trend down 27 +26.3; trend up 14 +5.4
+  Q4 reversal-type trades: n=  76 W/L  32/43  WR  42.1% net    -91.0 PF  0.79 DD  215.6
+     IN THE NEW LEG                           n=  37 W/L  21/15  WR  56.8% net   +151.2 PF  2.05 DD   68.0
+        Bollinger bounce 4 +37.2; Bollinger bounce 5m 12 -17.3; level reversal 15 +10.9; session sweep 6 +120.4
+        by analyser state at entry: consolidation none 5 +8.1; emerging trend down 10 +12.2; emerging trend up 7 +54.0; trend down 5 +60.6; trend up 10 +16.3
+     PREMATURE (the faded leg kept going)     n=  39 W/L  11/28  WR  28.2% net   -242.2 PF  0.18 DD  246.5
+        Bollinger bounce 18 -98.5; Bollinger bounce 5m 12 -56.6; New York open reversal 1 -12.0; level reversal 5 -64.8; session sweep 3 -10.3
+        by analyser state at entry: consolidation none 1 -12.0; emerging trend down 6 -46.8; emerging trend up 3 -16.9; possible reversal down 4 -38.5; possible reversal up 5 -47.9; trend down 14 -63.3; trend up 6 -16.8
+====================================================================================================
+6e50e66 refused ideas (Research 2 simulation, 448 rows), by the same classes
+  unique refused setups inside trading hours: 325
+  refused trend-direction AFTER EXHAUSTION (the leg had turned)    n=  26 W/L   1/25  WR   3.8% net   -281.5 PF  0.03 DD  281.5
+        refused by (a setup may have several gates): strategy: analyser state 20 -225.9; C2 STP alignment 11 -106.7; safety: other: from # UK to midnight# no new  5 -50.0; safety: Option A 4 -40.0; safety: one trade per strategy / direction li 3 -31.0; entry filter: RSI stretch 1 -12.0
+  refused trend-direction WITH THE RUNNING LEG                     n=  60 W/L  35/25  WR  58.3% net   +149.5 PF   1.5 DD  128.3
+        refused by (a setup may have several gates): strategy: analyser state 34 +26.7; C2 STP alignment 23 -8.9; safety: one trade per strategy / direction li 13 +147.5; safety: Option A 7 -67.0; safety: other: from # UK to midnight# no new  6 +15.0; entry filter: hourly context 5 +45.0; entry filter: EMA pullback R3/S3 3 +28.0
+  refused reversal-type   IN THE NEW LEG                           n=  91 W/L  46/45  WR  50.5% net   +238.5 PF  1.73 DD   78.0
+        refused by (a setup may have several gates): STP Stage B 56 +230.1; C2 STP alignment 26 +5.1; safety: signal consumption 23 +21.6; entry filter: RSI stretch 22 +159.0; strategy: analyser state 21 -70.2; safety: Option A 19 -62.4; entry filter: counter-trend tiring 10 -32.7
+  refused reversal-type   PREMATURE (the faded leg kept going)     n=  79 W/L  16/63  WR  20.3% net   -547.4 PF   0.1 DD  550.3
+        refused by (a setup may have several gates): STP Stage B 45 -385.2; safety: Option A 29 -278.5; entry filter: counter-trend tiring 28 -294.1; safety: signal consumption 20 -16.8; C2 STP alignment 14 -125.9; entry filter: RSI stretch 11 -95.3; strategy: analyser state 8 -23.6
+  gate 'counter-trend tiring': 38 setups -326.8; IN THE NEW LEG 10 -32.7; PREMATURE (the faded leg kept going) 28 -294.1; refused by it (and STP Stage B) alone: 14 -82.4
+  gate 'RSI stretch': 39 setups +40.3; IN THE NEW LEG 22 +159.0; AFTER EXHAUSTION (the leg had turned) 1 -12.0; PREMATURE (the faded leg kept going) 11 -95.3; None 5 -11.4; refused by it (and STP Stage B) alone: 11 +136.1
+====================================================================================================
+Q5. GENUINE REVERSALS (30-pip turning points) AND THE EXISTING TRADES IN THE NEW LEG
+  6e50e66 replay 2026-11-23 to 2026-12-03: 9 turning points (median new leg 83.1 pips); a trade in the new leg's direction during the leg: 8 (8 by a reversal-type strategy); those trades 41, +320.3 pips
+  live bot 2026-11-09 to 2026-12-04: 26 turning points (median new leg 70.6 pips); a trade in the new leg's direction during the leg: 23 (17 by a reversal-type strategy); those trades 97, +114.1 pips
