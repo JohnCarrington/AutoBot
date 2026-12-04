@@ -1,7 +1,17 @@
 # Research 6: trend exhaustion and reversal (4 December 2026)
 
+Status: CLOSED (owner, 4 December 2026). No implementation.
+
 Owner's brief, 4 December 2026. Evidence only. No strategy, setting or production change was made or proposed for
 implementation. Production baseline: `6e50e66`, with its own switches read from production's `.env` (read only).
+
+## Decision (owner, 4 December 2026)
+
+**Status: CLOSED.** The owner accepted the Research 6 recommendation:
+- Existing functionality is retained unchanged.
+- Nothing is implemented.
+- The 4h TD Sequential countdown 13 results (fade, 3-pip stop beyond the extreme, 20-pip target: 27 trades, +160.7 pips, PF 2.83, 2024 to 3 Dec 2026) are kept for future reference only.
+- No indicator and no monitoring mechanism is to be built for them.
 
 ## Summary
 

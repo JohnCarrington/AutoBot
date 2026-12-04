@@ -1,7 +1,17 @@
 # Research 6 extension: TD Sequential exhaustion counts (GBPUSD, 4 December 2026)
 
+Status: CLOSED (owner, 4 December 2026). No implementation.
+
 Evidence only. Nothing implemented, deployed or changed in production. Production baseline 6e50e66.
 Branch `research/trend-exhaustion-20261204`; scripts in `research/td_sequential_20261204/`.
+
+## Decision (owner, 4 December 2026)
+
+**Status: CLOSED.** The owner accepted the Research 6 recommendation:
+- Existing functionality is retained unchanged.
+- Nothing is implemented.
+- The 4h TD Sequential countdown 13 results (fade, 3-pip stop beyond the extreme, 20-pip target: 27 trades, +160.7 pips, PF 2.83, 2024 to 3 Dec 2026) are kept for future reference only.
+- No indicator and no monitoring mechanism is to be built for them.
 
 ## 0. Has TD Sequential been tested before?
 
@@ -255,7 +265,7 @@ These samples are too small to read in either direction. A count requirement wou
 ## 7. Recommendation
 
 - **Build nothing.** Do not add TD Sequential counts to entries, exits, gates or reversal confirmation. Keep the existing gates.
-- **One optional, evidence-only follow-up.** The 4h countdown 13 fade with TP20 could be logged as a hypothesis and re-tested on data after 3 December 2026. It produces about 9 signals a year, so a meaningful verdict would take a long time. It should not be built on the present evidence.
+- **Owner decision (4 Dec):** the 4h countdown 13 results are kept for reference only; no indicator or monitoring is to be built.
 
 ## Files
 
