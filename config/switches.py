@@ -211,6 +211,11 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": ("analyser_consolidation_ends_on_breakout", _on_off),
     "STP_KEEPS_CONSOLIDATION": ("stp_keeps_consolidation", _on_off),
     "OPPOSITE_POSITION_RULE": ("opposite_position_rule", _opposite_rule),
+    # architecture coherence (owner, 4 December 2026; docs/design/architecture_coherence_20261204): all OFF
+    "STP_TREND_PHASE": ("stp_trend_phase", _on_off),
+    "STP_TURNING_AREAS": ("stp_turning_areas", _on_off),
+    "STP_PHASE_ADMISSION": ("stp_phase_admission", _on_off),
+    "TREND_DAY_FOLLOWS_PHASE": ("trend_day_follows_phase", _on_off),
     "COUNTER_TREND_HOURLY_CONFIRMED": ("counter_trend_hourly_confirmed", _on_off),
     "STRATEGY_RANGE_TRADE": ("range_trade", _on_off),
     "STRATEGY_BREAKOUT": ("breakout", _on_off),
@@ -255,6 +260,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_KEEPS_CONSOLIDATION": "off",
                             # opposite-position research, options A ("all") and B ("stp") (3 December 2026): OFF
                             "OPPOSITE_POSITION_RULE": "off",
+                            # architecture coherence, D-1..D-7 with CL-1 and CL-2 (owner, 4 December 2026): all OFF;
+                            # STP_TURNING_AREAS and STP_PHASE_ADMISSION need STP_TREND_PHASE (its market assessment)
+                            "STP_TREND_PHASE": "off", "STP_TURNING_AREAS": "off", "STP_PHASE_ADMISSION": "off",
+                            "TREND_DAY_FOLLOWS_PHASE": "off",
                             # the STP strategy integration (owner, 24 November 2026, OD-29): all OFF until the
                             # owner's separate activation approval
                             "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off"}

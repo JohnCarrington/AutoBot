@@ -498,3 +498,25 @@ They bring their own safety rule 10, **once a day**:
 
 The New York open reversal also stays out on a day with big news at 13:30 UK. Their pivot rule is not added (a later
 step). Nothing else from main came with them.
+
+## Architecture coherence (owner, 4 December 2026): one STP market assessment
+
+Approved design, decisions D-1..D-7 with clarifications CL-1 and CL-2, plan and acceptance tests:
+`docs/design/architecture_coherence_20261204/`. Four switches, all **off if left out**:
+- `STP_TREND_PHASE`;
+- `STP_TURNING_AREAS`;
+- `STP_PHASE_ADMISSION`;
+- `TREND_DAY_FOLLOWS_PHASE`.
+
+See `docs/SETTINGS.md` for each.
+
+- **STP publishes one market assessment** (`planner/phase.py`, `planner/destination.py`):
+  - a global phase from market evidence only;
+  - a destination held per impulse;
+  - its next destination and termination candidate;
+  - the turning areas.
+- **The analyser** still decides which strategy family may trade (its rules are unchanged).
+- **STP decides whether the move still has room:**
+  - the phase suspends with-trend entries for every strategy alike;
+  - room against each trade's own stop is judged per trade, in the STP alignment check (`stp/alignment.py`), and never sets the phase.
+- **Unchanged:** the strategies, Stage B, the safety rules and the Trade Manager.

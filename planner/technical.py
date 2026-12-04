@@ -271,6 +271,8 @@ class Context:
     near: Decimal                 # the 3-pip touch rule
     beyond: Decimal               # the 3-pip confirmed-break rule
     buffer: Decimal               # the stop buffer
+    market: dict | None = None    # STP_TREND_PHASE (C-4): the planner's market assessment (planner/phase.py)
+    target_zones: list | None = None  # STP_TREND_PHASE (C-4): the zones rebuilt without "so far" levels, for targets
 
     @property
     def price(self) -> Decimal:
@@ -298,7 +300,7 @@ def targets(ctx: Context, trade: str, entry_low: Decimal, entry_high: Decimal, d
     sell = trade == SELL
     p0 = ctx.price
     cands = []
-    for z in ctx.zones:
+    for z in (ctx.target_zones if ctx.target_zones is not None else ctx.zones):
         if sell and z.high < entry_low and z.high < p0:
             cands.append((z.high, f"{z.klass} zone {plain(z.low)}-{plain(z.high)} ({', '.join(label(m) for m in z.members[:4])})", z))
         elif not sell and z.low > entry_high and z.low > p0:
@@ -306,6 +308,10 @@ def targets(ctx: Context, trade: str, entry_low: Decimal, entry_high: Decimal, d
     for p, why in dynamic:
         if p is not None and ((sell and p < entry_low and p < p0) or (not sell and p > entry_high and p > p0)):
             cands.append((_q(p), why, None))
+    held = _held_target(ctx, trade, entry_low, entry_high)
+    if held is not None:            # STP_TREND_PHASE (C-4): a with-trend target is the planner's held destination
+        cands = [c for c in cands if (c[0] < held[0] if sell else c[0] > held[0])]   # nearer ones give way to it
+        cands.append(held)
     if not cands:
         return None, None
     cands.sort(key=lambda x: -x[0] if sell else x[0])
@@ -313,6 +319,26 @@ def targets(ctx: Context, trade: str, entry_low: Decimal, entry_high: Decimal, d
     ext = [c for c in cands[1:] if c[2] is not None and CLASS_RANK[c[2].klass] >= CLASS_RANK["Moderate"]
            and ((c[0] < t1[0]) if sell else (c[0] > t1[0]))]
     return (t1[0], t1[1]), ((ext[0][0], ext[0][1]) if ext else None)
+
+
+def _held_target(ctx: Context, trade: str, entry_low: Decimal, entry_high: Decimal):
+    """STP_TREND_PHASE (owner, 4 December 2026; architecture coherence C-4, D-1): for a trade in the trend's direction,
+    the planner's room reference (the held destination while pending, else the next destination) when it lies
+    beyond the entry zone and the price; as a target candidate (price, basis, None). None otherwise."""
+    ma = ctx.market
+    if not ma or ma.get("trend") not in ("BEARISH", "BULLISH") or (ma["trend"] == "BEARISH") != (trade == SELL):
+        return None
+    ref = ma.get("room_reference")
+    if not ref:
+        return None
+    edge = Decimal(str(ref["edge"]))
+    sell = trade == SELL
+    if (sell and edge < entry_low and edge < ctx.price) or (not sell and edge > entry_high and edge > ctx.price):
+        d = ma.get("destination") or {}
+        which = "STP destination" if d.get("status") == "pending" else "STP next destination"
+        return (edge, f"{which} {ref['class']} zone {ref['low']}-{ref['high']} ({', '.join(ref.get('levels', [])[:4])})"
+                + (f", held since {d.get('projected_utc')}" if d.get("projected_utc") else ""), None)
+    return None
 
 
 def _opposite_zone(ctx: Context, trade: str, low: Decimal, high: Decimal) -> str:
@@ -659,7 +685,7 @@ def conditional_scenarios(settings: Any, cands: Sequence[Opportunity], price: De
     return result
 
 
-def forecast(settings: Any, snap: Snapshot, existing: Any, plan: dict) -> dict:
+def forecast(settings: Any, snap: Snapshot, existing: Any, plan: dict, market: dict | None = None) -> dict:
     """The technical forecast at the snapshot's time. `plan` is the existing STP plan at the same time (context only:
     its 4-hour direction and condition are used as evidence, never changed)."""
     t = settings.stp_technical
@@ -690,7 +716,11 @@ def forecast(settings: Any, snap: Snapshot, existing: Any, plan: dict) -> dict:
     beyond = Decimal(settings.planner.break_beyond_pips) * ppp(settings)
     buffer = max(beyond, Decimal(str(t.stop_buffer_range_share)) * read.avg_range)
     rng = find_range(settings, snap, read, half)
-    ctx = Context(settings, snap, read, plan, zs, rng, half, near, beyond, buffer)
+    on_ = getattr(getattr(settings, "switches", None), "stp_trend_phase", False)
+    # C-4: targets from the same map with the running "so far" levels left out (the levels, not whole zones: review)
+    tz = zones(settings, [lv for lv in lmap if "(so far)" not in lv.name], snap.adr, snap.h1.candles, snap.price) \
+        if on_ else None
+    ctx = Context(settings, snap, read, plan, zs, rng, half, near, beyond, buffer, market if on_ else None, tz)
     h1_trend = "flat" if read.flat else ("falling" if read.ema_slope < 0 else "rising")
     out["chart"] = {
         "h1_close": plain(read.close), f"h1_ema{read.ema_period}": plain(_q(read.ema)), "h1_ema_slope_per_candle": plain(_q(read.ema_slope)),
@@ -737,7 +767,8 @@ def _bias(plan: dict, read: ChartRead, rng: Range | None) -> str:
     return f"4-hour {h4}; H1 EMA{read.ema_period} {h1}; H1 structure {read.structure}; {cond}"
 
 
-def technical_at(settings: Any, store: Any, as_of: datetime, calendar: list | None = None) -> dict:
+def technical_at(settings: Any, store: Any, as_of: datetime, calendar: list | None = None,
+                 market: dict | None = None) -> dict:
     """The technical forecast at `as_of` from the candle store (finished candles only). Writes nothing."""
     from levels.current import build
     from planner.assess import assess
@@ -745,7 +776,7 @@ def technical_at(settings: Any, store: Any, as_of: datetime, calendar: list | No
     snap = snapshot(settings, store, as_of)
     existing = build(settings, store, as_of)
     plan = assess(settings, snap, existing, calendar or [], None).as_dict()
-    return forecast(settings, snap, existing, plan)
+    return forecast(settings, snap, existing, plan, market)
 
 
 def describe(f: dict) -> list[str]:
@@ -800,8 +831,14 @@ def write(settings: Any, store: Any, now: datetime) -> dict | None:
     from housekeeping.files import safe_write
     if not settings.stp_technical.enabled:
         return None
-    f = technical_at(settings, store, now)
     folder = Path(settings.planner.folder) / settings.market.pair
+    market = None
+    if getattr(getattr(settings, "switches", None), "stp_trend_phase", False):   # the tracker's assessment (C-4)
+        try:
+            market = json.loads((folder / "current.json").read_text()).get("market_assessment")
+        except (OSError, ValueError):
+            market = None
+    f = technical_at(settings, store, now, market=market)
     safe_write(folder / "technical.json", (json.dumps(f, indent=1, default=str) + "\n").encode())
     hist = folder / "technical.jsonl"
     last = None

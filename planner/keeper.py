@@ -428,6 +428,8 @@ class Keeper:
                 if c.end <= now and c.start >= fives_since:
                     self.five_minute(c)
         validated = parse_iso(self.state["validated_h1_end"]) if self.state.get("validated_h1_end") else None
+        from planner.phase import on, tracker_step
+        tracker_step(self, now)                         # STP_TREND_PHASE (owner, 4 December 2026); off: removes any left
         rollover = self.state.get("last_replan_uk_day") != now.astimezone(UK).date().isoformat()
         if h1_end is not None and (validated is None or h1_end > validated or rollover):
             if validated is not None:

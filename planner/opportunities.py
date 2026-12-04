@@ -286,9 +286,34 @@ class OpportunityKeeper(Keeper):
                 plan = self.planner(self.s, self.store, now, self.calendar) if self.calendar is not None else \
                     self.planner(self.s, self.store, now)
             else:
-                plan = self.planner(self.s, self.store, now, self.calendar, trade=t)
+                extra = self._horizon(t)
+                plan = self.planner(self.s, self.store, now, self.calendar, trade=t, **extra)
             out.append(plan.as_dict())
         return out
+
+    def _horizon(self, trade: str) -> dict:
+        """STP_TURNING_AREAS (owner, 4 December 2026; architecture coherence C-3): for the plan against the trend, the
+        trend's termination candidate from the market assessment (planner/phase.py) as the reachability horizon."""
+        from planner.phase import on
+        ma = self.state.get("market_assessment") or {}
+        tc = ma.get("termination_candidate")
+        if not (on(self.s) and on(self.s, "stp_turning_areas")) or not tc or ma.get("trend") is None:
+            return {}
+        if (ma["trend"] == "BEARISH") != (trade == "BUY"):
+            return {}
+        return {"horizon": {"price": tc["far_edge"], "what": f"the termination candidate {tc['low']}-{tc['high']} "
+                            f"({tc['class']})"}}
+
+    def _turning_areas(self, plans: list[dict]) -> None:
+        """The counter-trend plan's entry zone, published in the market assessment (reporting)."""
+        ma = self.state.get("market_assessment")
+        if ma is None:
+            return
+        ma["turning_areas"] = [{"trade": p.get("trade"), "low": p["entry_zone"]["low"], "high": p["entry_zone"]["high"],
+                                "class": p["entry_zone"].get("class"), "as_of_utc": p.get("as_of_utc")}
+                               for p in plans if p.get("relation_to_h4") == "against" and p.get("entry_zone")
+                               and p.get("no_recommendation") is None]
+        self.state["market"]["assessment"] = ma
 
     def replan(self, now: datetime, rollover: bool = False) -> list[dict]:
         plans = self._plans(now)
@@ -371,6 +396,8 @@ class OpportunityKeeper(Keeper):
         validated = parse_iso(self.state["validated_h1_end"]) if self.state.get("validated_h1_end") else None
         uk_day = now.astimezone(UK).date().isoformat()
         rollover = self.state.get("last_replan_uk_day") not in (None, uk_day)
+        from planner.phase import on, tracker_step
+        tracker_step(self, now)                         # STP_TREND_PHASE: before the re-plan; off: removes any left
         if h1_end is not None and (validated is None or h1_end > validated or rollover):
             if validated is not None:
                 for c in self.store.read_range("1h", validated, h1_end):
@@ -384,7 +411,9 @@ class OpportunityKeeper(Keeper):
                         self.four_hour(c)
             if h4:
                 self.state["h4_checked_until"] = _iso(h4[-1].end)
-            self.replan(now, rollover=rollover)
+            plans = self.replan(now, rollover=rollover)
+            if on(self.s):
+                self._turning_areas(plans)
             self.state["validated_h1_end"] = _iso(h1_end)
             self.state["last_replan_uk_day"] = uk_day
         five = [c for c in self.store.read_range("5m", now - timedelta(days=4), now) if c.end <= now]

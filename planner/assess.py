@@ -278,20 +278,50 @@ def condition(settings: Any, snap: Snapshot, st: Structure, d1: Structure, h1_sw
     return INDETERMINATE, ev + ["the evidence does not fit one condition"], facts
 
 
-def choose_zone(settings: Any, zs: list[Zone], price: Decimal, bear: bool, last_opp: Any, adr: Decimal) -> tuple[list, list]:
+def condition_on(settings: Any, snap: Snapshot, frame: Any, found: list, bear: bool, d1: Structure) -> tuple[str, list[str], dict]:
+    """The condition recipes above, unchanged, on another timeframe's finished candles (STP_TREND_PHASE; owner,
+    4 December 2026; architecture coherence WP-1): `frame` (planner/measure.py Frame, e.g. the snapshot's hourly) in
+    place of the 4-hour, its own swings `found` (on frame.candles) for the impulse and the correction tests, and the
+    direction given by the 4-hour structure (`bear`). The same settings (macd_weakening_candles, the RSI lines,
+    no_new_extreme_hourly_candles). The 4-hour call above is not touched. The labels it returns follow condition()'s
+    own order; planner/phase.py reads the recipes' facts (exhaustion, continuation)."""
+    import dataclasses
+    st = structure(settings, frame.candles, frame.timeframe, found)
+    if not (st.highs if bear else st.lows):
+        return INDETERMINATE, [f"no {frame.timeframe} swing {'high' if bear else 'low'} to start an impulse from"], {}
+    st = dataclasses.replace(st, sequence=DOWN if bear else UP, broken=None)
+    alt = dataclasses.replace(snap, h4=frame, h1=frame)
+    try:
+        return condition(settings, alt, st, d1, found)
+    except (IndexError, KeyError) as e:                 # too few candles or indicators on that timeframe
+        return INDETERMINATE, [f"condition not worked out on {frame.timeframe} ({type(e).__name__})"], {}
+
+
+def choose_zone(settings: Any, zs: list[Zone], price: Decimal, bear: bool, last_opp: Any, adr: Decimal,
+                horizon: dict | None = None) -> tuple[list, list]:
     """Reachability of every candidate entry zone and which qualify (D-14 modified, D-15, D-16; FC-03).
     Returns (looked, good): each (zone, reachability, distance in points, info), nearest first; `good` sorted best
-    first: the strongest class, then the nearer. Distance and ADR are recorded only."""
+    first: the strongest class, then the nearer. Distance and ADR are recorded only.
+    `horizon` (STP_TURNING_AREAS; owner, 4 December 2026, architecture coherence C-3): for a plan against the 4-hour
+    direction, the trend's termination candidate (planner/destination.py) as {"price": its far edge, "what": words}.
+    A zone is then UNLIKELY only when it lies beyond the further of that far edge and the last 4-hour swing: STP sees
+    turning areas beyond the 4-hour extreme down to (up to) the trend's own termination candidate. Never nearer than
+    the last 4-hour swing, so nothing reachable before is lost. Minimum class, NEAR, EXTENDED unchanged (D-4)."""
     near = Decimal(settings.rejection.near_level_within_pips) * ppp(settings)
     cands = [z for z in zs if z.low >= price - near or z.low <= price <= z.high] if bear else \
         [z for z in zs if z.high <= price + near or z.low <= price <= z.high]
     cands = sorted(cands, key=lambda z: abs((z.low if bear else z.high) - price))
     min_rank = CLASS_RANK[settings.planner.min_entry_class]
     looked, good = [], []
+    limit, beyond_what = last_opp.price, f"beyond the last 4-hour swing {last_opp.kind} {plain(last_opp.price)}"
+    if horizon is not None:
+        h = Decimal(str(horizon["price"]))
+        if (bear and h > limit) or (not bear and h < limit):
+            limit, beyond_what = h, f"beyond the turning-area horizon {plain(h)} ({horizon.get('what', '')})"
     for z in cands:
         inside = z.low <= price <= z.high
         dist = Decimal(0) if inside else max(Decimal(0), (z.low - price) if bear else (price - z.high))
-        if (bear and z.low > last_opp.price) or (not bear and z.high < last_opp.price):
+        if (bear and z.low > limit) or (not bear and z.high < limit):
             reach = UNLIKELY
         elif inside or dist <= near:
             reach = NEAR
@@ -304,7 +334,7 @@ def choose_zone(settings: Any, zs: list[Zone], price: Decimal, bear: bool, last_
         if CLASS_RANK[z.klass] < min_rank:
             why.append(f"{z.klass} is below the minimum class {settings.planner.min_entry_class}")
         if reach not in (NEAR, PLAUSIBLE):
-            why.append({UNLIKELY: f"beyond the last 4-hour swing {last_opp.kind} {plain(last_opp.price)}",
+            why.append({UNLIKELY: beyond_what,
                         EXTENDED: "a Major zone lies in between"}[reach])
         info = {"reachability": reach, "distance_pips": plain(pips(settings, dist)),
                 "distance_adr": plain((dist / adr).quantize(Decimal("0.01"))), "tests": z.tests,
@@ -352,7 +382,7 @@ def _zone_dict(z: Zone, extra: dict) -> dict:
 
 
 def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list | None = None,
-           five_minute_rule: dict | None = None, trade: str | None = None) -> Plan:
+           five_minute_rule: dict | None = None, trade: str | None = None, horizon: dict | None = None) -> Plan:
     """The plan from a snapshot (planner/measure.py) and the existing levels list (levels/current.py) at its time.
     `trade` "SELL" or "BUY" (STP_BIDIRECTIONAL; owner, 24 November 2026; OD-06, OD-16, OD-17): the plan for that
     direction with every approved criterion unchanged (zone class, reachability before the last 4-hour swing in that
@@ -428,7 +458,10 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
     plan.structure = structure_snapshot(lmap, zs, h4_found, d1_found, h1_found)
     price = snap.price
     # candidate entry zones: above price (or containing it) for a sell; below (or containing) for a buy
-    looked, good = choose_zone(settings, zs, price, bear, last_opp, snap.adr)
+    # STP_TURNING_AREAS (C-3): the horizon applies only to a plan against the 4-hour direction
+    against = trade is not None and dirn in (BEARISH, BULLISH) and ((dirn == BEARISH) == (trade == "BUY"))
+    looked, good = choose_zone(settings, zs, price, bear, last_opp, snap.adr,
+                               **({"horizon": horizon} if horizon is not None and against else {}))
     if not good:
         plan.candidates = [_zone_dict(z, i) for z, _, _, i in looked]
         plan.no_recommendation = ("no defensible entry zone: no " + ("resistance" if bear else "support")
@@ -624,7 +657,8 @@ def observations(settings: Any, snap: Snapshot, st: Structure, d1: Structure, ex
     return o
 
 
-def plan_at(settings: Any, store: Any, as_of: datetime, calendar: list | None = None, trade: str | None = None) -> Plan:
+def plan_at(settings: Any, store: Any, as_of: datetime, calendar: list | None = None, trade: str | None = None,
+            horizon: dict | None = None) -> Plan:
     """The plan at `as_of`, from the candle store and the existing levels as they stood then."""
     from analyser.direction import decide
     from analyser.indicators import last_candles
@@ -642,4 +676,4 @@ def plan_at(settings: Any, store: Any, as_of: datetime, calendar: list | None = 
         rule = {"side": d.side, "reason": d.reason}
     except Exception:                                    # noqa: BLE001  (context only)
         rule = None
-    return assess(settings, snap, existing, calendar, rule, trade=trade)
+    return assess(settings, snap, existing, calendar, rule, trade=trade, **({"horizon": horizon} if horizon else {}))

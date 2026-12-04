@@ -131,6 +131,7 @@ class Trading:
             price=d.price, pips=d.pips, why=d.why, order_sender=getattr(sent, "what", None))
         # Johnny's slow-grind trend day (owner, 21 November 2026; strategies/entry_filters.py): its start and cancel
         # are recorded; while it is on, the RSI stretch does not apply to trades in its direction
+        self._td_exemption: dict = {}                       # TREND_DAY_FOLLOWS_PHASE: the last recorded state
         self.trend_watch = entry_filters.TrendDayWatch(settings, record=lambda kind, t, **d: self._trend_record(kind, t, d))
         self.meta: dict = {}                                # reference -> what the records and messages need
         self._changes_seen = 0
@@ -194,6 +195,46 @@ class Trading:
         trades = [t for ref, t in self.manager.trades.items() if t.open and (refs is None or ref in refs)]
         self.trend_watch.on_bar(bar, trades)
 
+    def _trend_exemption(self, t: datetime, trend: str | None, record: bool = True) -> str | None:
+        """TREND_DAY_FOLLOWS_PHASE (owner, 4 December 2026; architecture coherence D-5, option B): the trend day's
+        RSI stretch (2b) exemption applies only while STP's market phase (stp/alignment.py) is HEALTHY in the trend
+        day's direction. Returns the trend day's direction where the exemption applies, else None (rule 2b applies
+        again). Each lapse and return is recorded once ("trend-day exemption lapsed" / "returned"). With the switch
+        (or STP_TREND_PHASE) off, or STP's file missing, not current or without an assessment: the trend day as
+        before (the exemption kept)."""
+        sw = self.s.switches
+        if trend is None or not (getattr(sw, "trend_day_follows_phase", False) and getattr(sw, "stp_trend_phase", False)):
+            return trend
+        try:
+            from stp.alignment import market_phase_now      # the same phase the STP alignment check reads
+            src = getattr(self.runner, "stp", None)
+            state = src.state_at(self.now()) if src is not None else None
+            ma = market_phase_now(self.s, self.store, state, self.now(), None if self.replay else self._last_tick)
+            if ma is None:
+                return trend
+        except Exception:                                   # noqa: BLE001  review R1: never stops trading
+            log.exception("Trend-day exemption: STP's market assessment could not be read; the trend day as before.")
+            return trend
+        want = "BEARISH" if trend == "sell" else "BULLISH"
+        healthy = ma.get("phase") == "HEALTHY" and ma.get("trend") == want
+        key = (str(self.trend_watch.day), trend)
+        now_state = "applies" if healthy else "lapsed"
+        if record and self._td_exemption.get(key, "applies") != now_state:
+            self._td_exemption[key] = now_state
+            self.book.decision("trend-day exemption " + ("returned" if healthy else "lapsed"), t, direction=trend,
+                               phase=ma.get("phase"), trend=ma.get("trend"), assessment_utc=ma.get("assessment_utc"),
+                               why=(f"STP phase {ma.get('phase')} in the {want} trend: the {trend} trend day's RSI "
+                                    "stretch exemption " + ("applies again" if healthy else
+                                                            "lapses: rule 2b applies again")))
+        return trend if healthy else None
+
+    def _trend_status(self, now: datetime) -> dict | None:
+        """The trend day for the dashboard; with TREND_DAY_FOLLOWS_PHASE on, whether its exemption applies now."""
+        st = self.trend_watch.status(now)
+        if st is not None and getattr(self.s.switches, "trend_day_follows_phase", False):
+            st = st | {"exemption": self._td_exemption.get((str(self.trend_watch.day), st["direction"]), "applies")}
+        return st
+
     def _trend_record(self, kind: str, t: datetime, data: dict) -> None:
         self.book.decision(kind, t, **data)
         log.info("Slow-grind %s: %s", kind, data.get("why", ""))
@@ -213,6 +254,10 @@ class Trading:
                 continue
             if r.get("kind") in kinds:
                 rows.append(r)
+            elif r.get("kind") in ("trend-day exemption lapsed", "trend-day exemption returned") and \
+                    r.get("time_utc", "")[:10] == now.strftime("%Y-%m-%d"):   # TREND_DAY_FOLLOWS_PHASE: not twice
+                self._td_exemption[(str(now.astimezone(self.trend_watch.uk).date()), r.get("direction"))] = \
+                    "lapsed" if r["kind"].endswith("lapsed") else "applies"
         self.trend_watch.restore(rows, now)
         if self.trend_watch.direction is not None:
             log.info("Slow-grind trend day restored: %s since %s.", self.trend_watch.direction, self.trend_watch.started)
@@ -260,6 +305,8 @@ class Trading:
             rej = analyser_rejections(self.tracker.watcher, c.start)
             before = [ref for ref, t in self.manager.trades.items() if t.open and t.opened_at <= c.start]
             self._trend_watch(Bar.of(c), before)
+            if self._trend_on():                            # D-5: a lapse or return recorded when it happens
+                self._trend_exemption(c.start, self.trend_watch.direction_at(c.start))
             self.manager.on_bar(Bar.of(c), band, rej, watching if k == len(new) - 1 else frozenset(), only=before,
                                 finished=True)
             self._after_bars()
@@ -343,23 +390,28 @@ class Trading:
                                idea_time=idea.time, entry_price=idea.entry_price, opportunity=sv.opportunity["id"],
                                signal=sv.signal)
         # STP structural alignment (owner, 1 December 2026; stp/alignment.py): every strategy, while Stage B is on
+        ax: dict = {}                       # STP_TREND_PHASE: the market assessment used, in the decision records (C-7)
         if getattr(self.s.switches, "stp_authorises_entries", False):
             from stp.alignment import check as stp_alignment
             al = stp_alignment(self.s, self.store, idea, self.now(), getattr(self.runner, "stp", None),
                                None if self.replay else self.partial, None if self.replay else self._last_tick,
                                authorised=stp_gated(self.s, idea.strategy))
+            if getattr(al, "assessment", None):
+                ax = {"stp_assessment": al.assessment}
             if not al.allowed:
                 self.book.decision("STP alignment refused", self.now(), strategy=idea.strategy, direction=idea.direction,
-                                   idea_time=idea.time, entry_price=idea.entry_price, why="; ".join(al.reasons))
+                                   idea_time=idea.time, entry_price=idea.entry_price, why="; ".join(al.reasons), **ax)
                 log.info("%s %s at %s refused by STP alignment: %s", idea.strategy, idea.direction, idea.entry_price,
                          "; ".join(al.reasons))
                 r = Result(False, "STP alignment refused", reasons=list(al.reasons))
                 self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
-                                   reference=r.reference, reasons=r.reasons, level=r.level)
+                                   reference=r.reference, reasons=r.reasons, level=r.level, **ax)
                 return r
             idea.steps.append(al.note)
         # the entry filters (owner, 21 November 2026): every trade, once, here, just before it opens
         trend = self.trend_watch.direction_at(idea.time) if self._trend_on() else None
+        if trend is not None and trend == idea.direction:
+            trend = self._trend_exemption(idea.time, trend)     # TREND_DAY_FOLLOWS_PHASE (D-5); unchanged if off
         v = entry_filters.check(self.s, MemoStore(self.store), idea, trend=trend, **({"bypass": bypass} if bypass else {}))
         if not v.allowed:
             self.book.decision("entry filter refused", self.now(), strategy=idea.strategy, direction=idea.direction,
@@ -369,7 +421,7 @@ class Trading:
                      idea.entry_price, v.rule, v.why)
             r = Result(False, "entry filter refused", reasons=[f"{v.rule}: {v.why}"])
             self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
-                               reference=r.reference, reasons=r.reasons, level=r.level)
+                               reference=r.reference, reasons=r.reasons, level=r.level, **ax)
             return r
         if v.checked:
             idea.steps.append("entry filters: " + "; ".join(v.checked))
@@ -377,7 +429,7 @@ class Trading:
         r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=day,
                               recovery=recovery_of(idea, td))
         self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
-                           reference=r.reference, reasons=r.reasons, level=r.level)
+                           reference=r.reference, reasons=r.reasons, level=r.level, **ax)
         return r
 
     def _unbooked_recoveries(self) -> None:
@@ -742,7 +794,7 @@ class Trading:
                 "price": None if tick is None else {"bid": str(tick.sell), "offer": str(tick.buy),
                                                     "time_utc": tick.time.strftime("%Y-%m-%dT%H:%M:%SZ")},
                 "open_trades": trades,
-                "trend_day": self.trend_watch.status(now) if self._trend_on() else None,
+                "trend_day": self._trend_status(now) if self._trend_on() else None,
                 "today": {"trades": today.trades, "wins": today.wins, "losses": today.losses,
                           "pips": str(today.pips), "gbp": str(today.gbp)},
                 "warnings": warnings}

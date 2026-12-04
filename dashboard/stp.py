@@ -517,10 +517,32 @@ def overview(settings: Any, now: datetime) -> dict:
     out["technical"] = technical(st, p, prices)
     if isinstance(st.get("opportunities"), list):          # STP_OPPORTUNITIES (owner, 24 November 2026; WP-5)
         out["opportunities"] = opportunities(st, prices, mode(settings)["authorises_entries"])
+    if isinstance(st.get("market_assessment"), dict):     # STP_TREND_PHASE (owner, 4 December 2026; C-7)
+        out["market"] = market(st, prices)
     out["recent"] = [{"id": x["id"], "trade": x["trade"], "zone": prices.zone(*x["zone"]), "status": x["status"],
                       "why": prices.text(x.get("why")), "created_utc": x.get("created_utc"), "ended_utc": x.get("ended_utc")}
                      for x in st.get("recent") or [] if isinstance(x, dict) and x.get("zone")]
     return out
+
+
+def market(st: dict, prices: Prices) -> dict:
+    """STP's market assessment (planner/phase.py), read only: the one phase every strategy reads, the destination
+    chain, the turning areas and the destination record (the tracker's recent destination events)."""
+    ma = st["market_assessment"]
+    z = lambda d: None if not d else {"zone": prices.zone(d["low"], d["high"]), "class": d.get("class"),  # noqa: E731
+                                      "levels": [prices.text(x) for x in d.get("levels") or []]}
+    d = ma.get("destination") or {}
+    return {"assessment_utc": ma.get("assessment_utc"), "phase": ma.get("phase"), "trend": ma.get("trend"),
+            "direction": ma.get("direction"), "evidence": [prices.text(x) for x in ma.get("phase_evidence") or []],
+            "destination": None if not d else (z(d.get("zone")) or {}) | {
+                "status": d.get("status"), "projected_utc": d.get("projected_utc"), "reached_utc": d.get("reached_utc")},
+            "next_destination": z(ma.get("next_destination")), "termination_candidate": z(ma.get("termination_candidate")),
+            "turning_areas": [{"trade": t.get("trade"), "zone": prices.zone(t["low"], t["high"]), "class": t.get("class")}
+                              for t in ma.get("turning_areas") or []],
+            "record": [{"event": e.get("event"), "time_utc": e.get("time_utc"), "phase": e.get("phase"),
+                        "zone": prices.zone(e["zone"]["low"], e["zone"]["high"]) if e.get("zone") else None,
+                        "why": prices.text("; ".join(e["why"]) if isinstance(e.get("why"), list) else e.get("why"))}
+                       for e in reversed((st.get("market") or {}).get("recent_events") or [])]}
 
 
 def opportunities(st: dict, prices: Prices, authorising: bool = True) -> list[dict]:

@@ -140,6 +140,7 @@
       ex.appendChild(b);
     }
     renderOpportunities();
+    renderMarket();
     renderPlan();
     renderTech();
   }
@@ -167,6 +168,28 @@
       t.appendChild(r);
     });
     box.appendChild(t);
+  }
+
+  // STP_TREND_PHASE (owner, 4 December 2026): the market phase every strategy reads, and the destination chain
+  function renderMarket() {
+    let box = $q(".stp-marketbox");
+    const m = S.ov.market;
+    if (!m) { if (box) box.remove(); return; }
+    if (!box) { box = el("div", "stp-oppbox stp-marketbox"); const ex = $q(".stp-explainbox"); ex.parentNode.insertBefore(box, ex.nextSibling); }
+    box.textContent = "";
+    box.appendChild(el("h3", "", "STP market phase: " + (m.phase || "–") + (m.trend ? " (" + m.trend + ")" : "")));
+    box.appendChild(el("div", "stp-note", "One assessment for every strategy, " + (m.assessment_utc ? when(m.assessment_utc) : "–") + ". " + (m.evidence || []).slice(0, 1).join("")));
+    const t = el("table", "stp-table");
+    const row = (k, v) => { const r = el("tr"); r.appendChild(el("th", "", k)); r.appendChild(el("td", "", v)); t.appendChild(r); };
+    const zs = (d) => d ? d.zone + " (" + (d.class || "") + ")" : "–";
+    const d = m.destination;
+    row("Destination", d ? zs(d) + " · " + d.status + (d.projected_utc ? " · projected " + when(d.projected_utc) : "") + (d.reached_utc ? " · reached " + when(d.reached_utc) : "") : "none held");
+    row("Next destination", zs(m.next_destination));
+    row("Termination candidate", zs(m.termination_candidate));
+    row("Turning areas", (m.turning_areas || []).map((x) => x.trade + " " + x.zone + " (" + (x.class || "") + ")").join("; ") || "–");
+    box.appendChild(t);
+    if ((m.evidence || []).length > 1) { const det = el("details"); det.appendChild(el("summary", "", "Evidence")); (m.evidence || []).forEach((x) => det.appendChild(el("div", "stp-note", x))); box.appendChild(det); }
+    if ((m.record || []).length) { const det = el("details"); det.appendChild(el("summary", "", "Destination and phase record")); m.record.forEach((e) => det.appendChild(el("div", "stp-note", (e.time_utc ? when(e.time_utc) : "") + " · " + e.event + (e.phase ? " " + e.phase : "") + (e.zone ? " " + e.zone : "") + (e.why ? ": " + e.why : "")))); box.appendChild(det); }
   }
 
   function renderPlan() {
