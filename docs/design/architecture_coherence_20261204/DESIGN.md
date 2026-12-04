@@ -1,4 +1,9 @@
-# Architecture coherence: remediation design (for approval)
+# Architecture coherence: remediation design (rev 2, decisions approved)
+
+**Rev 2, 4 December 2026.**
+- The owner approved D-1 to D-7 as recommended, with two clarifications, CL-1 and CL-2 (`DECISION_REGISTER.md`).
+- This revision builds them in.
+- Implementation is not yet started: the plan is in `IMPLEMENTATION_PLAN.md`.
 
 Owner's brief, 4 December 2026. This is a design only: nothing is implemented, deployed or switched.
 
@@ -20,16 +25,18 @@ Owner's brief, 4 December 2026. This is a design only: nothing is implemented, d
 So the trend strategies sold at the forecaster's own target, while the planner's reachability rule stopped the bounce strategies from buying there.
 
 **The proposal: one structural assessment, published by STP and read at the existing decision points.** It adds:
-1. **A trend phase:** HEALTHY → APPROACHING EXHAUSTION → EXHAUSTED → CORRECTING → REVERSED. It is built from STP's existing condition recipes (CONTINUATION, EXHAUSTION, CORRECTION_LIKELY, CORRECTION_ACTIVE, REVERSAL_RISK). These are applied to the hourly chart as well as the 4-hour, and combined with where price is against the projected destination.
+1. **One market phase, the same for every strategy:** HEALTHY, APPROACHING_EXHAUSTION, DESTINATION_REACHED, EXHAUSTED, CORRECTING, REVERSED.
+   - It is built from STP's existing condition recipes (CONTINUATION, EXHAUSTION, CORRECTION_LIKELY, CORRECTION_ACTIVE, REVERSAL_RISK), applied on the hourly chart as well as the 4-hour, together with whether the projected destination has been reached.
+   - **Reaching a destination suspends with-trend entries while continuation is assessed. It does not mean the trend is exhausted (CL-1).**
 2. **A projected destination,** owned by the planner and held for the life of the impulse. The forecaster stops using "today's low so far" as a target.
 3. **Turning areas:** counter-trend candidate zones found up to the trend's own destination, not only before the last 4-hour swing. This lets STP see support beyond the H4 extreme.
 
 **The phase is read only where checks already happen:**
-- **The STP alignment check (C2):** stop with-trend entries once the trend is approaching exhaustion.
+- **The STP alignment check (C2):** suspends with-trend entries in the phases listed in section 2. Separately, it checks each trade's own room to the destination against its own stop. That check is per trade and never sets the market phase (CL-2).
 - **The slow-grind trend day:** its exemption from the RSI stretch check holds only while the phase is HEALTHY.
 - **Stage B:** unchanged. It can now authorise counter-trend entries at turning areas.
 
-No new strategy, no new gate and no new numerical threshold. The one new comparison, room to the destination against the strategy's own stop, uses each strategy's existing stop (decision D-3).
+No new strategy, no new gate and no new numerical threshold. The per-trade room comparison uses each strategy's existing stop (D-3, CL-2).
 
 **What it would have done today** (section 6):
 - refused the 09:29 sell at 12925.4 (−15.0);
@@ -62,28 +69,40 @@ The quality of the destination is the main limit: the result depends on D-1 (wit
 
 ## 2. STP's structural assessment, read by every strategy
 
-STP publishes one **structural assessment** in its existing `current.json`, written on every planner run and caught up on each 5-minute close by the tracker's existing catch-up. It holds:
+STP publishes one **market assessment** per run, identified by its time, in its existing `current.json`.
+- It is written on every planner run and caught up on each 5-minute close by the tracker's existing catch-up.
+- Every strategy reads the same assessment (CL-2).
+- Decision records cite its time, so two ideas at the same moment are judged against the same assessment.
 
 | Field | Content | Source (existing) |
 |---|---|---|
 | `direction` | BEARISH / BULLISH / INDETERMINATE | `direction()` |
 | `impulse` | start swing, extreme so far, time | `condition()` facts |
-| `destination` | the projected zone for the current impulse, its class and levels, and whether it has been reached (STP's 3-pip touch rule) | the forecaster's existing target choice (the nearest zone beyond the impulse, any class), with "so far" levels excluded (D-1) |
-| `phase` | HEALTHY / APPROACHING_EXHAUSTION / EXHAUSTED / CORRECTING / REVERSED, with its evidence | section 5 |
+| `destination` | the intermediate destination: the nearest zone of any class beyond the impulse, "so far" levels excluded (D-1); held for the impulse (D-2), with its projection time and status (pending / reached / replaced / invalidated) | the forecaster's existing target choice, moved into the planner |
+| `termination_candidate` | the first zone in the chain that meets STP's counter-trend criteria: Moderate or better (D-4), reachable, with a Major counter-trend destination | the planner's existing counter-trend plan |
+| `next_destination` | the next zone in the chain beyond the destination | as `destination` |
+| `phase` | section 5, with its evidence | section 5 |
 | `turning_areas` | counter-trend candidate zones (section 3) | `zones()`, `choose_zone()` |
 
-**How it is read: no new gate.** It is read at the existing C2 call in `Trading._place`, which becomes the structural admission check. The rules are:
-- **A with-trend idea, from any strategy:**
-  - refused when the phase is APPROACHING_EXHAUSTION or EXHAUSTED;
-  - refused when its own room to the destination (entry to the near edge of the destination zone) is smaller than its own stop (D-3).
-  - Reason recorded, for example: "STP destination 12912.6 is 12.8 pips away, less than the slow grind's own 15-pip stop: the move is approaching exhaustion".
-- **A counter-trend idea:** unchanged. Stage B decides for the gated strategies; the analyser state, rule 1 and rule 3 decide for the others.
-- **The existing C2 rule** (no entry into an unresolved opposing zone) stays as it is. It now has turning areas to work with.
-- **Fail-open stays.** Stale STP refuses nothing here, as now.
+**How it is read: no new gate.** It is read at the existing C2 call in `Trading._place`. Two separate things are checked there, in this order:
+1. **Market phase (global, the same for every strategy).** A with-trend idea is suspended when the phase is APPROACHING_EXHAUSTION, DESTINATION_REACHED or EXHAUSTED, or (in the old direction) REVERSED.
+   - Reason recorded, for example: "STP phase DESTINATION_REACHED (12912.6 reached 10:15): with-trend entries suspended pending the continuation assessment".
+2. **Trade admission (per trade, CL-2).** In HEALTHY, CORRECTING and INDETERMINATE, a with-trend idea is refused when its own room is smaller than its own stop.
+   - Room is measured from the entry to the near edge of the room reference: the destination while pending, else `next_destination`.
+   - Reason recorded, for example: "room to STP destination 12912.6 is 12.8 pips, less than the slow grind's own 15-pip stop".
+   - The same market can admit one strategy and refuse another: on 4 Dec at 09:29, a 12-pip-stop EMA pullback with 12.8 pips of room would have been admitted.
+   - The result never changes the phase.
 
-**The destination is held, not re-derived (D-2).**
-- Projected when an impulse is confirmed (a new extreme with CONTINUATION).
-- Kept until it is reached (touch rule), the impulse is invalidated, or a new impulse begins: a new extreme beyond the destination with CONTINUATION, giving a new projection.
+**Unchanged:**
+- A counter-trend idea: Stage B decides for the gated strategies; the analyser state, rule 1 and rule 3 decide for the others.
+- The existing C2 rule (no entry into an unresolved opposing zone). It now has turning areas to work with.
+- Fail-open: stale STP refuses nothing here, as now.
+
+**The destination is held, not re-derived (D-2):**
+- Projected when an impulse is confirmed: a new extreme with CONTINUATION.
+- Reached by STP's existing 3-pip touch rule. It then waits for the continuation assessment (section 5).
+- Replaced by `next_destination` only when continuation is confirmed.
+- Invalidated when the impulse ends (CORRECTING beyond the impulse start, or REVERSED).
 - Today's high or low "so far" stays a level in the map. It is never a destination.
 
 ## 3. Turning areas beyond the H4 extremes
@@ -116,56 +135,79 @@ STP publishes one **structural assessment** in its existing `current.json`, writ
 - Each lapse and return is recorded in `decisions.jsonl` and shown on the dashboard.
 
 The same principle covers the analyser:
-- **The analyser keeps its states unchanged.** A "trend, slow grind" state still allows the slow grind and the EMA pullback (DESIGN 2.2). C2 refuses their entries while the phase says the trend is approaching exhaustion or exhausted.
+- **The analyser keeps its states unchanged.** A "trend, slow grind" state still allows the slow grind and the EMA pullback (DESIGN 2.2). C2 suspends their entries while the phase is APPROACHING_EXHAUSTION, DESTINATION_REACHED or EXHAUSTED, and refuses an individual entry whose own room is smaller than its own stop.
 - **The analyser decides which strategy family may trade. STP decides whether the move still has room.**
 - No analyser rule changes.
 
-## 5. Healthy, approaching exhaustion, exhaustion and confirmed reversal
+## 5. One market phase: healthy, approaching exhaustion, destination reached, exhausted, correcting, reversed
 
-**All of these are existing definitions.** "1h recipe" means STP's existing 4h recipe run on finished hourly candles with the same settings (`planner.macd_weakening_candles` 3, `indicators.rsi_lower_line` 30, `planner.no_new_extreme_hourly_candles` 3).
+**All of these are existing definitions.** "1h recipe" means STP's existing 4h recipe run on finished hourly candles, using the existing hourly swings and the same settings (`planner.macd_weakening_candles` 3, `indicators.rsi_lower_line` 30, `planner.no_new_extreme_hourly_candles` 3). "Tiring" is rule 3's existing hourly MACD definition.
 
-| Phase | Enters when (any) | Leaves when | With-trend entries | Counter-trend entries |
+**The phase is global.** It never depends on a strategy's stop or any other per-trade quantity (CL-2). It is worked out in this order of precedence, and the first that holds is the phase:
+
+| # | Phase | Holds when | With-trend entries | Counter-trend entries |
 |---|---|---|---|---|
-| **HEALTHY** | a new impulse extreme with CONTINUATION (4h), and the destination is ahead | any condition below | allowed (room ≥ own stop) | as now (Stage B / rule 3) |
-| **APPROACHING EXHAUSTION** | the room to the destination is smaller than the strategy's own stop (D-3); or the hourly rule 3 "tiring" test is true while new extremes still print | a new impulse beyond the destination with CONTINUATION (back to HEALTHY), or a condition below | **refused** | Stage B at turning areas |
-| **EXHAUSTED** | the destination is reached (touch rule); or the EXHAUSTION or CORRECTION_LIKELY recipe holds on 1h or 4h | a new impulse (HEALTHY), or a condition below | **refused** | Stage B at turning areas |
-| **CORRECTING** | CORRECTION_ACTIVE (4h planner); or the analyser has ended the trend (100 EMA reclaim / consolidation) | the impulse resumes with a new extreme and CONTINUATION (HEALTHY), or REVERSED | as the analyser allows; C2 as now | STP corrective-reversal opportunities (existing) |
-| **REVERSED** | REVERSAL_RISK (4h MACD crossing, or a daily break); or STP's 4h structure break of the last opposite swing (existing D-20 break) | a new structure in the other direction | the old direction refused; the new direction starts at HEALTHY once STP confirms | |
+| 1 | **REVERSED** | REVERSAL_RISK (4h MACD crossing or a daily break), or STP's 4h structure break of the last opposite swing (existing D-20 break) | old direction suspended; the new direction starts once STP confirms it | |
+| 2 | **CORRECTING** | 4h CORRECTION_ACTIVE, or the analyser has ended the trend (trend to consolidation / 100 EMA reclaim) | as the analyser allows, with the per-trade room check | STP corrective-reversal opportunities (existing) |
+| 3 | **EXHAUSTED** | the EXHAUSTION or CORRECTION_LIKELY recipe on 4h or 1h | **suspended** | as now; turning areas eligible |
+| 4 | **DESTINATION_REACHED** | the held destination reached (touch rule) and continuation not yet confirmed | **suspended** (CL-1: not exhaustion) | as now; turning areas eligible |
+| 5 | **APPROACHING_EXHAUSTION** | the hourly tiring test while the impulse is still making new extremes | **suspended** | as now |
+| 6 | **HEALTHY** | 4h CONTINUATION with the held destination pending | allowed, with the per-trade room check | as now |
+| 7 | INDETERMINATE | none of the above, or data not ready | per-trade room check only, if a destination exists | as now |
+
+**Turning areas** (section 3) are published by the planner's existing two-way plan in every phase. The phase does not gate them.
+
+**The continuation assessment after a destination is reached (CL-1)**
+
+| What happens next | Evidence (existing rules) | Phase becomes | Destination |
+|---|---|---|---|
+| Momentum confirms through the zone | a confirmed close beyond the zone (existing zone-break rule, D-20) **and** the 1h CONTINUATION recipe | HEALTHY | `next_destination` becomes the destination |
+| Momentum fails at the zone | the 1h or 4h EXHAUSTION / CORRECTION_LIKELY recipe | EXHAUSTED | held |
+| Pause: neither | no confirmed break, no recipe | stays DESTINATION_REACHED | held |
+| Price moves back away | CORRECTION_ACTIVE, or the analyser ends the trend | CORRECTING | held |
+
+**Temporary correction or genuine exhaustion?** This is not predicted. Both suspend or limit with-trend entries until one of two things happens:
+- the impulse resumes (a new extreme with CONTINUATION), which shows a correction: HEALTHY, with a new destination;
+- the structure breaks, which shows a reversal: REVERSED.
 
 **Why both location and momentum are needed** (`hourly_phase.py`):
 - The 1h exhaustion recipe fired overnight, 3 Dec 22:00 to 4 Dec 04:00, near 12955–12960.
-- Hourly momentum then rebuilt from 05:00 to 09:00: the histogram went −0.28 → −0.94 and RSI 3 fell to 3.7. So momentum alone showed the morning leg as healthy.
+- Hourly momentum then rebuilt from 05:00 to 09:00: the histogram went −0.28 → −0.94 and RSI 3 fell to 3.7.
 - The first hourly "tiring" bar came only at 11:00, after the low.
-- The warning in that leg was location: the move reaching STP's destination. That is also how PIA First placed its 06:13 buy, as a limit order at a level calculated in advance.
+- In the morning leg, the per-trade room was the only warning before the losing sells.
 
 ## 6. Today under the proposal, using only what was known at each point
 
-The destination and the phase are as STP would hold them. The phase is worked out from the recorded planner and forecaster output and `hourly_phase.py`.
+The destination and phase are as STP would hold them. They are worked out from the recorded planner and forecaster output and `hourly_phase.py`.
 
-| Time | Known then | Phase / destination | Effect |
+| Time | Known then | Phase (global) | Effect |
 |---|---|---|---|
-| 3 Dec 22:00–23:00 | 1h recipe EXHAUSTION at a new low of 12958.6; planner: "primary destination 12960.3 already reached" | **EXHAUSTED** (3 Dec leg) | |
-| 01:08 slow grind SELL 12955.8 | forecaster destination 12950 (Moderate zone 12938.7–12950); room 5.8 < stop 15; planner CORRECTION_ACTIVE | CORRECTING (after EXHAUSTED) | **refused** (actual +8.7, a winner lost) |
-| 05:35–06:00 | broke 12951.5 (previous day low, 2026 low); 06:00 planner CONTINUATION; forecaster destination 12912.6 (daily S2); hourly momentum rebuilding | **HEALTHY**, destination 12912.6 (Minor zone; D-1) | the trend day starts at 06:00; its 2b exemption applies (HEALTHY) |
+| 3 Dec 22:00–23:00 | 1h EXHAUSTION recipe at a new low of 12958.6; 22:55 the held destination 12960.3 reached (planner, 23:00); planner CORRECTION_ACTIVE since 20:00 | **CORRECTING** (precedence 2 over 3 and 4) | |
+| 01:08 slow grind SELL 12955.8 | destination 12960.3 reached, so the room reference is `next_destination` 12950 (zone 12938.7–12950); room 5.8 < own stop 15 | CORRECTING | **refused per trade** (actual +8.7, a winner lost) |
+| 05:35–06:00 | broke 12951.5 (previous day low, 2026 low); 06:00 planner CONTINUATION, a new impulse; destination 12912.6 (daily S2, Minor; D-1), next 12900; termination candidate 12869.9–12873.6 (Moderate) | **HEALTHY** | |
+| trend day | the 01:08 trade does not exist, so no trend day at 06:00. The 07:45 slow grind is briefly +0.3 at 07:50 (buy low 12936.0), so the trend day starts about 07:50 | HEALTHY | 2b exemption applies (HEALTHY) |
 | 07:10 Asian range breakout 12944.9 | room 32.3 ≥ 12 | HEALTHY | allowed (actual +5.0) |
-| 07:40 EMA pullback 12936.8 | room 24.2 ≥ 12; 1h histogram falling (not tiring) | HEALTHY | allowed (actual −12.0) |
+| 07:40 EMA pullback 12936.8 | room 24.2 ≥ 12 (no trend day yet; RSI 3 61.3, so 2b passes anyway) | HEALTHY | allowed (actual −12.0) |
 | 07:45 slow grind 12936.3 | room 23.7 ≥ 15 | HEALTHY | allowed (actual −15.0) |
-| 08:50 EMA pullback 12940.9 | destination held at 12912.6 (D-2); room 28.3 ≥ 12; still HEALTHY, so the 2b exemption still applies (RSI 3 23.6) | HEALTHY | allowed (actual −12.0). Under the forecaster's moving target (12931.8), room 9.1 < 12 would have refused it (D-2) |
-| 09:15 Bollinger bounce BUY 12932.9 | rejection candle 09:00 (low 12922.5); the turning area at 09:00 holds only Minor levels near 12925 (below the minimum Moderate class) and the Moderate 12912.6 zone (7 pips away) | HEALTHY | still refused by Stage B |
-| **09:29 slow grind SELL 12925.4** | room to 12912.6 = 12.8 < own stop 15 | **APPROACHING EXHAUSTION** (for this strategy) | **refused** (actual −15.0) |
-| 10:00 | 1h low 12917.3, within 4.7 of the destination (touch rule 3: not reached); turning area: Moderate zone 12912.6–12922.5 eligible (section 3); counter-trend Major destination 12989.9–13000 exists | APPROACHING; STP publishes a counter-trend BUY opportunity, WAITING | |
-| 10:30 Bollinger bounce BUY 12930.2 / bounce 5m 12931.2 | rejection candles 10:20 (low 12918.1) and 10:05 (low 12917.7) inside the zone | | **authorised by Stage B** (rule 3 bypassed, as approved in OD-05) |
-| 11:00 (closes 12:00) | first hourly "tiring" bar; 11:35 analyser trend ended | **CORRECTING** | with-trend sells as the analyser allows |
-| 13:00–14:17 | planner CORRECTION_ACTIVE; Non-Farm Payrolls rally to 13006.9; STP SELL 12989.9–13000 live | CORRECTING | the 14:17 STP-authorised bounce 5m SELL is **unchanged** (actual −12.0) |
+| 08:50 EMA pullback 12940.9 | room 28.3 ≥ 12; trend day on and HEALTHY, so the 2b exemption applies (RSI 3 23.6) | HEALTHY | allowed (actual −12.0) |
+| 09:15 Bollinger bounce BUY 12932.9 | rejection candle low 12922.5; the Moderate zone 12912.6 is not reached (the Minor 12925.1 is below the minimum class) | HEALTHY | still refused by Stage B |
+| **09:29 slow grind SELL 12925.4** | room 12.8 < own stop 15. The global phase is unaffected: a 12-pip-stop strategy would have been admitted (CL-2) | HEALTHY | **refused per trade** (actual −15.0) |
+| 10:00 | low 12917.3, 4.7 from 12912.6 (touch rule 3: still pending); the Moderate zone 12912.6–12922.5 becomes the termination candidate and a turning area; STP publishes a counter-trend BUY, WAITING, destination 12989.9–13000 | HEALTHY | |
+| 10:30 Bollinger bounce BUY 12930.2 / bounce 5m 12931.2 | rejection candles 10:20 (low 12918.1) and 10:05 (low 12917.7) inside the zone | HEALTHY | **authorised by Stage B** |
+| 11:35 | the analyser ends the trend (100 EMA reclaim) | **CORRECTING** | trend-day exemption lapses (recorded) |
+| 12:00 | first hourly tiring bar (11:00) | CORRECTING (precedence) | |
+| 13:00–14:17 | planner CORRECTION_ACTIVE; Non-Farm Payrolls rally; STP SELL 12989.9–13000 live | CORRECTING | the 14:17 STP-authorised bounce 5m SELL **unchanged** (actual −12.0) |
+
+**DESTINATION_REACHED did not occur on 4 Dec.** The destination 12912.6 was missed by 4.7 pips. It is covered by synthetic acceptance tests.
 
 **Today's trades under the proposal:**
-- refused: 09:29 (−15.0) and 01:08 (+8.7);
-- added: the 10:30 bounce BUYs, outcome not evaluated (no profitability test was requested);
+- refused per trade: 09:29 (−15.0) and 01:08 (+8.7);
+- added: the 10:30 bounce BUYs, outcome not evaluated;
 - unchanged: 07:10, 07:40, 07:45, 08:50 and 14:17.
 
-**The four losing morning sells and the 14:17 sell are not explained by exhaustion on any existing measure.** No numerical threshold was added to catch them.
+**The four morning losses and the 14:17 loss are not explained by exhaustion on any existing measure.** No threshold was added to catch them.
 
-**How much depends on the destination.** With PIA's 12925 as the destination (pivot midpoints are not in our level map; D-6), the room would have been 11.2 (07:40) and 10.7 (07:45), both under their own stops. That illustrates the dependence; it is not a proposal.
+**How much depends on the destination.** With PIA's 12925 as the destination (pivot midpoints are not in the map; D-6), the room would have been 11.2 (07:40) and 10.7 (07:45), both under their own stops. That illustrates the dependence; it is not a proposal.
 
 ## Required changes (each behind its own switch, off if left out)
 
@@ -175,7 +217,7 @@ The destination and the phase are as STP would hold them. The phase is worked ou
 | C-2 | `planner/assess.py`, `planner/keeper.py` | held destination per impulse (`destination`, `reached`), published in `current.json`; the tracker catch-up marks reached on 5m closes (touch rule) | `STP_TREND_PHASE` |
 | C-3 | `planner/assess.py` `choose_zone` | the counter-trend reachability horizon becomes the with-trend destination (section 3); turning areas published | `STP_TURNING_AREAS` |
 | C-4 | `planner/technical.py` | targets taken from the planner's destination; "so far" levels never a target (observe-only kept) | `STP_TREND_PHASE` |
-| C-5 | `stp/alignment.py` | with-trend refusal on phase / room (section 2); exemptions and fail-open unchanged | `STP_PHASE_ADMISSION` |
+| C-5 | `stp/alignment.py` | with-trend suspension by the global phase, then the per-trade room check (section 2; CL-2); exemptions and fail-open unchanged | `STP_PHASE_ADMISSION` |
 | C-6 | `strategies/entry_filters.py` | the trend-day 2b exemption applies only while phase = HEALTHY in its direction; lapse and return recorded | `TREND_DAY_FOLLOWS_PHASE` |
 | C-7 | `trading/engine.py`, `records`, `dashboard` | every idea's decision record carries the phase, destination and room; dashboard shows the phase | reporting, no switch |
 
@@ -185,51 +227,10 @@ The destination and the phase are as STP would hold them. The phase is worked ou
 - the Trade Manager. Phase-aware exits are a possible later step, not proposed (D-7).
 - Stage B, the opposite-position rule, safety rules and execution integrity.
 
-## Functional acceptance criteria
+## Functional acceptance criteria and implementation plan
 
-**On the 4 December recorded data, decision records only, no profitability.**
+Superseded by `IMPLEMENTATION_PLAN.md` (rev 2), which keeps FA-01..FA-16 updated for CL-1 and CL-2 and adds the tests for them.
 
-| ID | Expected result |
-|---|---|
-| FA-01 | At 06:00 the assessment shows BEARISH, phase HEALTHY, destination 12912.6 (daily S2, Minor zone), not reached |
-| FA-02 | 3 Dec 22:00 and 23:00: phase EXHAUSTED, evidence "1h EXHAUSTION recipe" and "primary destination reached" |
-| FA-03 | 01:08 slow grind SELL refused: "room 5.8 < own stop 15" |
-| FA-04 | 07:10, 07:40, 07:45 and 08:50 sells allowed, with the room recorded (32.3, 24.2, 23.7, 28.3) |
-| FA-05 | **09:29 slow grind SELL refused: "STP destination 12912.6 is 12.8 pips away, less than its own 15-pip stop"** |
-| FA-06 | 10:00: STP publishes a counter-trend BUY WAITING at 12912.6–12922.5, with destination 12989.9–13000 |
-| FA-07 | 10:30 Bollinger bounce BUY and bounce 5m BUY authorised by Stage B; 09:15 still refused (zone not reached) |
-| FA-08 | Trend day: the 2b exemption applies 06:00–09:29 (HEALTHY), lapses when the phase leaves HEALTHY, and each change is recorded |
-| FA-09 | The forecaster's 08:00 and 09:00 targets are the held destination 12912.6, not "today low (so far)" |
-| FA-10 | The 14:17 STP-authorised SELL is unchanged |
+## Decisions
 
-**General criteria:**
-
-| ID | Expected result |
-|---|---|
-| FA-11 | Mirror cases: BULLISH, a buy with too little room to the destination is refused; a sell at a turning area above the high is authorised |
-| FA-12 | A new impulse beyond a reached destination with CONTINUATION returns the phase to HEALTHY, with a new destination |
-| FA-13 | STP stale or missing: nothing refused by C-5, recorded "not checked" (fail-open, as C2) |
-| FA-14 | No look-ahead: unfinished hourly or 4h candles never used; the destination is fixed at projection time |
-| FA-15 | All switches off: the engine replay of 23 Nov–4 Dec is byte-identical to 6e50e66 |
-| FA-16 | The full test suite passes; failing-first tests for FA-03, FA-05, FA-06, FA-08 and FA-09 fail on 6e50e66 |
-
-## Decisions for the owner
-
-Each decision is set out with its options, recommendation and implications in `DECISIONS.md` (4 Dec, later). There, D-1's recommendation is refined to option D: an intermediate destination of any class, plus a Moderate-or-better termination candidate.
-
-| ID | Question | Recommendation |
-|---|---|---|
-| D-1 | Who owns the destination, and what minimum class does it need? Options: the planner (Major only: none existed today); the forecaster's rule (any class: daily S2 12912.6, Minor, at 06:00); Moderate or better (12869.9–12873.6 at 06:00) | One projection computed in the planner with the forecaster's existing any-class rule, excluding "so far" levels. **With a Moderate minimum, 09:29 would not have been refused** (room 51.8) |
-| D-2 | Is the destination held per impulse, or re-derived every hour? | Held (re-derivation re-anchored it to today's low) |
-| D-3 | What counts as "approaching": room smaller than the strategy's own stop, or only the destination touched? | Room smaller than own stop (touch-only would not have refused 09:29) |
-| D-4 | Minimum class for a turning area | The existing Moderate |
-| D-5 | Does the phase also lift the trend day's 2b exemption (C-6)? | Yes |
-| D-6 | Add level families (pivot midpoints, measured legs) to the map? | Not now; decide after the PIA First research |
-| D-7 | Phase-aware exits in the Trade Manager | Out of scope now |
-
-After approval, implementation would follow the established practice:
-1. an isolated branch from 6e50e66;
-2. failing-first tests;
-3. switches off;
-4. independent review;
-5. separate deployment approval.
+All approved by the owner on 4 December 2026, as recommended, with clarifications CL-1 and CL-2. See `DECISION_REGISTER.md`. Options and implications are in `DECISIONS.md`.
