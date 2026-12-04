@@ -1,0 +1,540 @@
+==============================================================================================================
+A. Baseline 6e50e66 replay trades (23 Nov - 2 Dec) | n= 50 W/L  35/14  WR  70.0% net   +354.2 PF  4.41 DD   26.4
+Q1/Q2. Travel at entry and travel / initial stop (median; share with travel below the stop)
+  nearest important level zone (near edge)                   applicable  50; level found  50; median travel  2.85; median ratio  0.25; travel < stop  47
+  nearest important level zone (far edge)                    applicable  50; level found  50; median travel  5.25; median ratio  0.42; travel < stop  44
+  next important zone wholly beyond the entry                applicable  50; level found  50; median travel   5.9; median ratio  0.49; travel < stop  42
+  second important zone beyond the entry                     applicable  50; level found  50; median travel  17.5; median ratio  1.43; travel < stop  15
+  nearest level zone of any kind (near edge)                 applicable  50; level found  50; median travel 1.7000000000000002; median ratio  0.12; travel < stop  50
+  nearest live opposing STP zone (near edge; D-7 measure)    applicable   8; level found   8; median travel  10.4; median ratio  0.87; travel < stop   5
+  agreeing STP opportunity: intermediate destination         applicable  29; level found  29; median travel   6.0; median ratio   0.5; travel < stop  22
+  agreeing STP opportunity: primary destination              applicable  29; level found  29; median travel  25.1; median ratio  2.09; travel < stop   7
+Q3. Relationship between travel / risk and the result
+  nearest important level zone (near edge): Spearman rho +0.200 (permutation p 0.153, n 50)
+     lowest third  (ratio < 0.04)       n= 16 W/L   9/6   WR  56.2% net    +16.7 PF  1.33 DD   31.2
+     middle third  (0.04 - 0.45)        n= 17 W/L  12/5   WR  70.6% net   +159.4 PF  8.74 DD   19.2
+     highest third (ratio >= 0.45)      n= 17 W/L  14/3   WR  82.4% net   +178.1 PF   6.4 DD   15.0
+     reference split travel < stop     n= 47 W/L  33/13  WR  70.2% net   +308.3 PF  4.35 DD   22.9
+                     travel >= stop    n=  3 W/L   2/1   WR  66.7% net    +45.9 PF  4.83 DD   12.0
+  nearest important level zone (far edge): Spearman rho +0.058 (permutation p 0.678, n 50)
+     lowest third  (ratio < 0.28)       n= 16 W/L  11/4   WR  68.8% net    +82.6 PF  3.37 DD   30.6
+     middle third  (0.28 - 0.62)        n= 17 W/L  11/6   WR  64.7% net   +131.1 PF  5.37 DD   13.2
+     highest third (ratio >= 0.62)      n= 17 W/L  13/4   WR  76.5% net   +140.5 PF   4.6 DD   19.8
+     reference split travel < stop     n= 44 W/L  31/12  WR  70.5% net   +306.2 PF  4.56 DD   22.9
+                     travel >= stop    n=  6 W/L   4/2   WR  66.7% net    +48.0 PF  3.67 DD   18.0
+  next important zone wholly beyond the entry: Spearman rho -0.066 (permutation p 0.648, n 50)
+     lowest third  (ratio < 0.37)       n= 16 W/L  12/4   WR  75.0% net   +133.1 PF 10.86 DD    6.1
+     middle third  (0.37 - 0.67)        n= 17 W/L  12/5   WR  70.6% net   +158.4 PF   5.8 DD   24.5
+     highest third (ratio >= 0.67)      n= 17 W/L  11/5   WR  64.7% net    +62.7 PF  2.09 DD   39.3
+     reference split travel < stop     n= 42 W/L  30/11  WR  71.4% net   +311.9 PF  5.62 DD   19.1
+                     travel >= stop    n=  8 W/L   5/3   WR  62.5% net    +42.3 PF  2.16 DD   36.4
+  second important zone beyond the entry: Spearman rho -0.163 (permutation p 0.261, n 50)
+     lowest third  (ratio < 1.14)       n= 16 W/L  12/4   WR  75.0% net   +143.4 PF  6.21 DD   15.0
+     middle third  (1.14 - 1.57)        n= 17 W/L  12/4   WR  70.6% net   +112.8 PF  6.17 DD   14.0
+     highest third (ratio >= 1.57)      n= 17 W/L  11/6   WR  64.7% net    +98.0 PF  2.79 DD   20.5
+     reference split travel < stop     n= 15 W/L  12/3   WR  80.0% net   +150.5 PF  8.38 DD   15.0
+                     travel >= stop    n= 35 W/L  23/11  WR  65.7% net   +203.7 PF  3.44 DD   33.8
+  nearest level zone of any kind (near edge): Spearman rho +0.224 (permutation p 0.108, n 50)
+     lowest third  (ratio < 0.03)       n= 16 W/L   9/6   WR  56.2% net    +20.3 PF   1.4 DD   27.0
+     middle third  (0.03 - 0.27)        n= 17 W/L  14/3   WR  82.4% net   +137.2 PF  7.41 DD   15.0
+     highest third (ratio >= 0.27)      n= 17 W/L  12/5   WR  70.6% net   +196.7 PF  7.11 DD   29.6
+  agreeing STP opportunity: intermediate destination: Spearman rho -0.117 (permutation p 0.538, n 29)
+     lowest third  (ratio < -0.14)       n=  8 W/L   4/4   WR  50.0% net    +11.8 PF  1.28 DD   22.2
+     middle third  (-0.14 - 0.72)        n= 11 W/L   9/2   WR  81.8% net   +113.1 PF 24.08 DD    4.3
+     highest third (ratio >= 0.72)      n= 10 W/L   6/4   WR  60.0% net    +12.9 PF  1.71 DD    7.1
+     reference split travel < stop     n= 22 W/L  15/7   WR  68.2% net   +130.5 PF   3.7 DD   21.4
+                     travel >= stop    n=  7 W/L   4/3   WR  57.1% net     +7.3 PF  1.43 DD    6.0
+  agreeing STP opportunity: primary destination: Spearman rho -0.304 (permutation p 0.097, n 29)
+     lowest third  (ratio < 1.43)       n=  9 W/L   8/1   WR  88.9% net   +108.4 PF 99.55 DD    1.1
+     middle third  (1.43 - 2.64)        n= 10 W/L   6/4   WR  60.0% net    +17.4 PF  1.49 DD   26.9
+     highest third (ratio >= 2.64)      n= 10 W/L   5/5   WR  50.0% net    +12.0 PF  1.42 DD   14.9
+     reference split travel < stop     n=  7 W/L   6/1   WR  85.7% net    +84.2 PF 77.55 DD    1.1
+                     travel >= stop    n= 22 W/L  13/9   WR  59.1% net    +53.6 PF  1.83 DD   21.4
+Q4. By strategy family, strategy, regime and direction (main measure: nearest important zone, near edge)
+  family    continuation             all n= 26 W/L  19/7   WR  73.1% net   +249.2 PF  4.87 DD   37.4 | rho +0.21
+                                     <1  n= 24 W/L  17/7   WR  70.8% net   +191.3 PF  3.97 DD   37.4
+                                     >=1 n=  2 W/L   2/0   WR 100.0% net    +57.9 PF   inf DD    0.0
+  family    reversal                 all n= 24 W/L  16/7   WR  66.7% net   +105.0 PF  3.66 DD   21.4 | rho +0.04
+                                     <1  n= 23 W/L  16/6   WR  69.6% net   +117.0 PF  5.25 DD    9.4
+                                     >=1 n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  strategy  Bollinger bounce 5m      all n= 17 W/L  11/5   WR  64.7% net    +42.6 PF  2.84 DD    9.4 | rho -0.19
+                                     <1  n= 17 W/L  11/5   WR  64.7% net    +42.6 PF  2.84 DD    9.4
+  strategy  slow grind               all n= 14 W/L  10/4   WR  71.4% net   +112.1 PF  3.42 DD   31.4 | rho +0.18
+                                     <1  n= 13 W/L   9/4   WR  69.2% net   +104.2 PF  3.25 DD   31.4
+                                     >=1 n=  1 W/L   1/0   WR 100.0% net     +7.9 PF   inf DD    0.0
+  strategy  breakout                 all n=  5 W/L   2/3   WR  40.0% net    +42.0 PF  3.33 DD   12.0 | rho +nan
+                                     <1  n=  4 W/L   1/3   WR  25.0% net     -8.0 PF  0.56 DD   12.0
+                                     >=1 n=  1 W/L   1/0   WR 100.0% net    +50.0 PF   inf DD    0.0
+  strategy  Bollinger bounce         all n=  4 W/L   3/1   WR  75.0% net    +10.7 PF  1.89 DD   12.0 | rho +nan
+                                     <1  n=  3 W/L   3/0   WR 100.0% net    +22.7 PF   inf DD    0.0
+                                     >=1 n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  strategy  EMA pullback             all n=  4 W/L   4/0   WR 100.0% net    +70.6 PF   inf DD    0.0 | rho +nan
+                                     <1  n=  4 W/L   4/0   WR 100.0% net    +70.6 PF   inf DD    0.0
+  strategy  session sweep            all n=  3 W/L   2/1   WR  66.7% net    +51.7 PF 13.02 DD    4.3 | rho +nan
+                                     <1  n=  3 W/L   2/1   WR  66.7% net    +51.7 PF 13.02 DD    4.3
+  strategy  Asian range breakout     all n=  3 W/L   3/0   WR 100.0% net    +24.5 PF   inf DD    0.0 | rho +nan
+                                     <1  n=  3 W/L   3/0   WR 100.0% net    +24.5 PF   inf DD    0.0
+  regime    trend                    all n= 36 W/L  27/8   WR  75.0% net   +291.7 PF   4.7 DD   36.4 | rho +0.17
+                                     <1  n= 33 W/L  25/7   WR  75.8% net   +245.8 PF  4.68 DD   24.4
+                                     >=1 n=  3 W/L   2/1   WR  66.7% net    +45.9 PF  4.83 DD   12.0
+  regime    emerging trend           all n= 13 W/L   7/6   WR  53.8% net    +54.3 PF  3.16 DD   14.2 | rho -0.08
+                                     <1  n= 13 W/L   7/6   WR  53.8% net    +54.3 PF  3.16 DD   14.2
+  regime    consolidation            all n=  1 W/L   1/0   WR 100.0% net     +8.2 PF   inf DD    0.0 | rho +nan
+                                     <1  n=  1 W/L   1/0   WR 100.0% net     +8.2 PF   inf DD    0.0
+  direction sell                     all n= 29 W/L  19/9   WR  65.5% net   +131.4 PF  2.65 DD   26.4 | rho +0.26
+                                     <1  n= 27 W/L  18/8   WR  66.7% net   +135.5 PF  3.01 DD   17.0
+                                     >=1 n=  2 W/L   1/1   WR  50.0% net     -4.1 PF  0.66 DD   12.0
+  direction buy                      all n= 21 W/L  16/5   WR  76.2% net   +222.8 PF 10.09 DD   17.1 | rho +0.25
+                                     <1  n= 20 W/L  15/5   WR  75.0% net   +172.8 PF  8.05 DD   17.1
+                                     >=1 n=  1 W/L   1/0   WR 100.0% net    +50.0 PF   inf DD    0.0
+==============================================================================================================
+B. Setups refused at the baseline, simulated (23 Nov - 2 Dec) | n=448 W/L 169/279 WR  37.7% net   -820.5 PF  0.66 DD  986.1
+Q1/Q2. Travel at entry and travel / initial stop (median; share with travel below the stop)
+  nearest important level zone (near edge)                   applicable 448; level found 448; median travel   1.8; median ratio  0.14; travel < stop 403
+  nearest important level zone (far edge)                    applicable 448; level found 448; median travel  4.75; median ratio  0.38; travel < stop 388
+  next important zone wholly beyond the entry                applicable 448; level found 448; median travel   5.2; median ratio  0.43; travel < stop 361
+  second important zone beyond the entry                     applicable 448; level found 448; median travel  15.2; median ratio  1.23; travel < stop 145
+  nearest level zone of any kind (near edge)                 applicable 448; level found 448; median travel   1.6; median ratio  0.13; travel < stop 419
+  nearest live opposing STP zone (near edge; D-7 measure)    applicable 162; level found 162; median travel   0.0; median ratio   0.0; travel < stop 138
+  agreeing STP opportunity: intermediate destination         applicable 257; level found 257; median travel   8.5; median ratio  0.67; travel < stop 167
+  agreeing STP opportunity: primary destination              applicable 257; level found 257; median travel  20.3; median ratio  1.75; travel < stop  50
+Q3. Relationship between travel / risk and the result
+  nearest important level zone (near edge): Spearman rho -0.036 (permutation p 0.454, n 448)
+     lowest third  (ratio < 0.02)       n=149 W/L  57/92  WR  38.3% net   -185.4 PF  0.75 DD  314.7
+     middle third  (0.02 - 0.36)        n=148 W/L  54/94  WR  36.5% net   -346.9 PF  0.57 DD  376.9
+     highest third (ratio >= 0.36)      n=151 W/L  58/93  WR  38.4% net   -288.2 PF  0.67 DD  352.1
+     reference split travel < stop     n=403 W/L 158/245 WR  39.2% net   -580.1 PF  0.72 DD  736.7
+                     travel >= stop    n= 45 W/L  11/34  WR  24.4% net   -240.4 PF  0.33 DD  273.4
+  nearest important level zone (far edge): Spearman rho -0.043 (permutation p 0.366, n 448)
+     lowest third  (ratio < 0.23)       n=149 W/L  57/92  WR  38.3% net   -211.0 PF  0.74 DD  289.5
+     middle third  (0.23 - 0.55)        n=145 W/L  52/93  WR  35.9% net   -242.4 PF  0.68 DD  345.7
+     highest third (ratio >= 0.55)      n=154 W/L  60/94  WR  39.0% net   -367.2 PF  0.57 DD  407.0
+     reference split travel < stop     n=388 W/L 150/238 WR  38.7% net   -567.1 PF  0.72 DD  723.7
+                     travel >= stop    n= 60 W/L  19/41  WR  31.7% net   -253.4 PF  0.39 DD  286.4
+  next important zone wholly beyond the entry: Spearman rho -0.027 (permutation p 0.552, n 448)
+     lowest third  (ratio < 0.24)       n=147 W/L  57/90  WR  38.8% net   -312.9 PF  0.62 DD  393.3
+     middle third  (0.24 - 0.67)        n=150 W/L  58/92  WR  38.7% net   -126.4 PF  0.83 DD  246.5
+     highest third (ratio >= 0.67)      n=151 W/L  54/97  WR  35.8% net   -381.3 PF  0.56 DD  401.3
+     reference split travel < stop     n=361 W/L 138/223 WR  38.2% net   -607.2 PF  0.68 DD  743.8
+                     travel >= stop    n= 87 W/L  31/56  WR  35.6% net   -213.3 PF  0.59 DD  269.8
+  second important zone beyond the entry: Spearman rho -0.098 (permutation p 0.038, n 448)
+     lowest third  (ratio < 1.02)       n=149 W/L  63/86  WR  42.3% net   -123.9 PF  0.84 DD  253.9
+     middle third  (1.02 - 1.54)        n=148 W/L  62/86  WR  41.9% net   -210.1 PF  0.72 DD  294.9
+     highest third (ratio >= 1.54)      n=151 W/L  44/107 WR  29.1% net   -486.6 PF  0.48 DD  539.6
+     reference split travel < stop     n=145 W/L  63/82  WR  43.4% net    -97.6 PF  0.87 DD  229.3
+                     travel >= stop    n=303 W/L 106/197 WR  35.0% net   -722.9 PF  0.58 DD  837.8
+  nearest level zone of any kind (near edge): Spearman rho -0.051 (permutation p 0.292, n 448)
+     lowest third  (ratio < 0.01)       n=149 W/L  58/91  WR  38.9% net   -159.7 PF  0.79 DD  297.6
+     middle third  (0.01 - 0.29)        n=149 W/L  52/97  WR  34.9% net   -440.2 PF  0.49 DD  481.8
+     highest third (ratio >= 0.29)      n=150 W/L  59/91  WR  39.3% net   -220.7 PF  0.73 DD  302.6
+     reference split travel < stop     n=419 W/L 160/259 WR  38.2% net   -701.8 PF  0.68 DD  858.4
+                     travel >= stop    n= 29 W/L   9/20  WR  31.0% net   -118.7 PF  0.43 DD  154.2
+  nearest live opposing STP zone (near edge; D-7 measure): Spearman rho +0.111 (permutation p 0.165, n 162)
+     lowest third  (ratio < 0.00)       n=  0 W/L   0/0   WR   0.0% net     +0.0 PF   0.0 DD    0.0
+     middle third  (0.00 - 0.35)        n=108 W/L  38/70  WR  35.2% net   -292.5 PF   0.5 DD  396.8
+     highest third (ratio >= 0.35)      n= 54 W/L  30/24  WR  55.6% net    -31.8 PF  0.87 DD  150.7
+     reference split travel < stop     n=138 W/L  56/82  WR  40.6% net   -307.6 PF  0.56 DD  453.6
+                     travel >= stop    n= 24 W/L  12/12  WR  50.0% net    -16.7 PF  0.87 DD   84.3
+  agreeing STP opportunity: intermediate destination: Spearman rho +0.093 (permutation p 0.141, n 257)
+     lowest third  (ratio < 0.31)       n= 84 W/L  25/59  WR  29.8% net   -332.2 PF   0.4 DD  342.2
+     middle third  (0.31 - 1.03)        n= 87 W/L  38/49  WR  43.7% net    -74.0 PF  0.81 DD  160.5
+     highest third (ratio >= 1.03)      n= 86 W/L  34/52  WR  39.5% net   -217.0 PF  0.48 DD  217.0
+     reference split travel < stop     n=167 W/L  61/106 WR  36.5% net   -421.0 PF  0.55 DD  456.6
+                     travel >= stop    n= 90 W/L  36/54  WR  40.0% net   -202.2 PF  0.53 DD  202.2
+  agreeing STP opportunity: primary destination: Spearman rho +0.206 (permutation p 0.002, n 257)
+     lowest third  (ratio < 1.34)       n= 84 W/L  21/63  WR  25.0% net   -467.9 PF  0.25 DD  501.3
+     middle third  (1.34 - 2.29)        n= 87 W/L  44/43  WR  50.6% net    -61.9 PF  0.82 DD   92.9
+     highest third (ratio >= 2.29)      n= 86 W/L  32/54  WR  37.2% net    -93.5 PF  0.76 DD  132.7
+     reference split travel < stop     n= 50 W/L  13/37  WR  26.0% net   -243.6 PF  0.34 DD  270.0
+                     travel >= stop    n=207 W/L  84/123 WR  40.6% net   -379.6 PF  0.62 DD  386.1
+Q4. By strategy family, strategy, regime and direction (main measure: nearest important zone, near edge)
+  family    reversal                 all n=342 W/L 130/212 WR  38.0% net   -565.5 PF  0.66 DD  628.2 | rho -0.02
+                                     <1  n=315 W/L 123/192 WR  39.0% net   -444.0 PF   0.7 DD  506.7
+                                     >=1 n= 27 W/L   7/20  WR  25.9% net   -121.5 PF  0.39 DD  144.2
+  family    continuation             all n=106 W/L  39/67  WR  36.8% net   -255.0 PF  0.66 DD  401.0 | rho -0.03
+                                     <1  n= 88 W/L  35/53  WR  39.8% net   -136.1 PF  0.77 DD  328.0
+                                     >=1 n= 18 W/L   4/14  WR  22.2% net   -118.9 PF  0.27 DD  153.9
+  strategy  Bollinger bounce 5m      all n=174 W/L  63/111 WR  36.2% net   -238.5 PF  0.69 DD  264.7 | rho -0.03
+                                     <1  n=163 W/L  59/104 WR  36.2% net   -202.3 PF   0.7 DD  221.9
+                                     >=1 n= 11 W/L   4/7   WR  36.4% net    -36.2 PF  0.52 DD   62.4
+  strategy  range trade              all n= 96 W/L  43/53  WR  44.8% net    -95.1 PF  0.73 DD  150.0 | rho +0.11
+                                     <1  n= 89 W/L  41/48  WR  46.1% net    -92.6 PF  0.72 DD  147.5
+                                     >=1 n=  7 W/L   2/5   WR  28.6% net     -2.5 PF  0.91 DD   14.9
+  strategy  slow grind               all n= 57 W/L  28/29  WR  49.1% net    -50.6 PF  0.87 DD  180.0 | rho -0.07
+                                     <1  n= 52 W/L  25/27  WR  48.1% net    -33.7 PF   0.9 DD  185.0
+                                     >=1 n=  5 W/L   3/2   WR  60.0% net    -16.9 PF  0.44 DD   21.9
+  strategy  level reversal           all n= 45 W/L  18/27  WR  40.0% net    -42.1 PF  0.86 DD  109.8 | rho -0.02
+                                     <1  n= 42 W/L  18/24  WR  42.9% net     -7.3 PF  0.97 DD   91.7
+                                     >=1 n=  3 W/L   0/3   WR   0.0% net    -34.8 PF   0.0 DD   34.8
+  strategy  EMA pullback             all n= 38 W/L  11/27  WR  28.9% net   -126.4 PF  0.58 DD  226.4 | rho -0.13
+                                     <1  n= 28 W/L  10/18  WR  35.7% net    -48.4 PF  0.75 DD  136.4
+                                     >=1 n= 10 W/L   1/9   WR  10.0% net    -78.0 PF  0.28 DD  108.0
+  strategy  Bollinger bounce         all n= 13 W/L   2/11  WR  15.4% net   -109.5 PF  0.17 DD  120.0 | rho +0.26
+                                     <1  n=  7 W/L   1/6   WR  14.3% net    -61.5 PF  0.15 DD   72.0
+                                     >=1 n=  6 W/L   1/5   WR  16.7% net    -48.0 PF   0.2 DD   48.0
+  strategy  session sweep            all n= 12 W/L   4/8   WR  33.3% net    -56.3 PF   0.5 DD   68.4 | rho +0.21
+                                     <1  n= 12 W/L   4/8   WR  33.3% net    -56.3 PF   0.5 DD   68.4
+  strategy  breakout                 all n=  9 W/L   0/9   WR   0.0% net    -54.0 PF   0.0 DD   54.0 | rho +0.00
+                                     <1  n=  7 W/L   0/7   WR   0.0% net    -42.0 PF   0.0 DD   42.0
+                                     >=1 n=  2 W/L   0/2   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  strategy  Asian range breakout     all n=  2 W/L   0/2   WR   0.0% net    -24.0 PF   0.0 DD   24.0 | rho +nan
+                                     <1  n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+                                     >=1 n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  strategy  New York open reversal   all n=  2 W/L   0/2   WR   0.0% net    -24.0 PF   0.0 DD   24.0 | rho +nan
+                                     <1  n=  2 W/L   0/2   WR   0.0% net    -24.0 PF   0.0 DD   24.0
+  regime    emerging trend           all n=170 W/L  72/98  WR  42.4% net   -184.0 PF  0.75 DD  310.4 | rho -0.11
+                                     <1  n=156 W/L  69/87  WR  44.2% net    -99.2 PF  0.84 DD  262.6
+                                     >=1 n= 14 W/L   3/11  WR  21.4% net    -84.8 PF  0.24 DD   84.8
+  regime    trend                    all n=169 W/L  68/101 WR  40.2% net   -132.1 PF  0.86 DD  238.0 | rho -0.07
+                                     <1  n=147 W/L  61/86  WR  41.5% net    -53.5 PF  0.93 DD  176.9
+                                     >=1 n= 22 W/L   7/15  WR  31.8% net    -78.6 PF  0.53 DD  111.6
+  regime    consolidation            all n=104 W/L  28/76  WR  26.9% net   -464.1 PF  0.32 DD  517.9 | rho +0.11
+                                     <1  n= 95 W/L  27/68  WR  28.4% net   -387.1 PF  0.35 DD  449.3
+                                     >=1 n=  9 W/L   1/8   WR  11.1% net    -77.0 PF  0.06 DD   77.0
+  regime    ranging                  all n=  5 W/L   1/4   WR  20.0% net    -40.3 PF  0.17 DD   40.3 | rho +nan
+                                     <1  n=  5 W/L   1/4   WR  20.0% net    -40.3 PF  0.17 DD   40.3
+  direction sell                     all n=232 W/L  88/144 WR  37.9% net   -287.0 PF  0.77 DD  566.1 | rho -0.02
+                                     <1  n=208 W/L  85/123 WR  40.9% net   -103.7 PF   0.9 DD  343.6
+                                     >=1 n= 24 W/L   3/21  WR  12.5% net   -183.4 PF   0.2 DD  228.8
+  direction buy                      all n=216 W/L  81/135 WR  37.5% net   -533.5 PF  0.55 DD  597.9 | rho -0.06
+                                     <1  n=195 W/L  73/122 WR  37.4% net   -476.5 PF  0.55 DD  540.9
+                                     >=1 n= 21 W/L   8/13  WR  38.1% net    -57.0 PF  0.56 DD   83.5
+==============================================================================================================
+C. Live bot trades 9 Nov - 3 Dec (older code) | n=161 W/L  56/104 WR  34.8% net   -277.5 PF  0.75 DD  406.4
+Q1/Q2. Travel at entry and travel / initial stop (median; share with travel below the stop)
+  nearest important level zone (near edge)                   applicable 161; level found 161; median travel   2.9; median ratio  0.25; travel < stop 139
+  nearest important level zone (far edge)                    applicable 161; level found 161; median travel   5.3; median ratio  0.43; travel < stop 129
+  next important zone wholly beyond the entry                applicable 161; level found 161; median travel   6.8; median ratio  0.53; travel < stop 123
+  second important zone beyond the entry                     applicable 161; level found 161; median travel  18.8; median ratio  1.56; travel < stop  36
+  nearest level zone of any kind (near edge)                 applicable 161; level found 161; median travel   1.9; median ratio  0.14; travel < stop 156
+  nearest live opposing STP zone (near edge; D-7 measure)    applicable  16; level found  16; median travel   0.0; median ratio   0.0; travel < stop  15
+  agreeing STP opportunity: intermediate destination         applicable  38; level found  38; median travel 8.850000000000001; median ratio  0.68; travel < stop  25
+  agreeing STP opportunity: primary destination              applicable  38; level found  38; median travel  19.3; median ratio  1.61; travel < stop  14
+Q3. Relationship between travel / risk and the result
+  nearest important level zone (near edge): Spearman rho +0.087 (permutation p 0.255, n 161)
+     lowest third  (ratio < 0.07)       n= 53 W/L  16/37  WR  30.2% net   -215.2 PF  0.49 DD  274.3
+     middle third  (0.07 - 0.54)        n= 54 W/L  20/34  WR  37.0% net    -10.8 PF  0.97 DD  135.2
+     highest third (ratio >= 0.54)      n= 54 W/L  20/33  WR  37.0% net    -51.5 PF  0.84 DD  145.6
+     reference split travel < stop     n=139 W/L  52/86  WR  37.4% net   -183.7 PF   0.8 DD  344.9
+                     travel >= stop    n= 22 W/L   4/18  WR  18.2% net    -93.8 PF  0.47 DD  146.0
+  nearest important level zone (far edge): Spearman rho +0.087 (permutation p 0.259, n 161)
+     lowest third  (ratio < 0.23)       n= 51 W/L  16/35  WR  31.4% net   -199.4 PF   0.5 DD  227.4
+     middle third  (0.23 - 0.69)        n= 56 W/L  20/35  WR  35.7% net    -44.0 PF  0.88 DD  180.8
+     highest third (ratio >= 0.69)      n= 54 W/L  20/34  WR  37.0% net    -34.1 PF   0.9 DD  119.7
+     reference split travel < stop     n=129 W/L  46/82  WR  35.7% net   -216.7 PF  0.76 DD  381.0
+                     travel >= stop    n= 32 W/L  10/22  WR  31.2% net    -60.9 PF  0.71 DD  127.8
+  next important zone wholly beyond the entry: Spearman rho +0.007 (permutation p 0.925, n 161)
+     lowest third  (ratio < 0.38)       n= 53 W/L  16/37  WR  30.2% net   -109.2 PF  0.72 DD  125.5
+     middle third  (0.38 - 0.80)        n= 54 W/L  20/33  WR  37.0% net    -55.3 PF  0.84 DD  150.7
+     highest third (ratio >= 0.80)      n= 54 W/L  20/34  WR  37.0% net   -113.0 PF  0.69 DD  228.0
+     reference split travel < stop     n=123 W/L  47/75  WR  38.2% net   -102.1 PF  0.87 DD  235.0
+                     travel >= stop    n= 38 W/L   9/29  WR  23.7% net   -175.4 PF  0.42 DD  261.7
+  second important zone beyond the entry: Spearman rho -0.065 (permutation p 0.434, n 161)
+     lowest third  (ratio < 1.31)       n= 53 W/L  20/33  WR  37.7% net    -28.1 PF  0.93 DD   93.5
+     middle third  (1.31 - 2.12)        n= 54 W/L  21/32  WR  38.9% net    -76.6 PF  0.76 DD  209.5
+     highest third (ratio >= 2.12)      n= 54 W/L  15/39  WR  27.8% net   -172.8 PF  0.56 DD  222.3
+     reference split travel < stop     n= 36 W/L  15/21  WR  41.7% net    +59.5 PF  1.26 DD   45.4
+                     travel >= stop    n=125 W/L  41/83  WR  32.8% net   -337.0 PF  0.61 DD  430.3
+  nearest level zone of any kind (near edge): Spearman rho +0.107 (permutation p 0.169, n 161)
+     lowest third  (ratio < 0.03)       n= 53 W/L  17/36  WR  32.1% net   -172.2 PF  0.57 DD  250.9
+     middle third  (0.03 - 0.33)        n= 54 W/L  20/34  WR  37.0% net    -78.7 PF  0.79 DD  161.6
+     highest third (ratio >= 0.33)      n= 54 W/L  19/34  WR  35.2% net    -26.6 PF  0.92 DD  134.8
+     reference split travel < stop     n=156 W/L  56/99  WR  35.9% net   -223.5 PF  0.79 DD  396.4
+                     travel >= stop    n=  5 W/L   0/5   WR   0.0% net    -54.0 PF   0.0 DD   54.0
+  nearest live opposing STP zone (near edge; D-7 measure): Spearman rho +0.230 (permutation p 0.389, n 16)
+     lowest third  (ratio < 0.00)       n=  0 W/L   0/0   WR   0.0% net     +0.0 PF   0.0 DD    0.0
+     middle third  (0.00 - 0.13)        n= 10 W/L   2/8   WR  20.0% net    -77.2 PF  0.14 DD   85.7
+     highest third (ratio >= 0.13)      n=  6 W/L   3/3   WR  50.0% net     -6.9 PF  0.77 DD   28.3
+     reference split travel < stop     n= 15 W/L   4/11  WR  26.7% net    -85.5 PF  0.29 DD  114.0
+                     travel >= stop    n=  1 W/L   1/0   WR 100.0% net     +1.4 PF   inf DD    0.0
+  agreeing STP opportunity: intermediate destination: Spearman rho +0.032 (permutation p 0.839, n 38)
+     lowest third  (ratio < 0.13)       n= 12 W/L   5/7   WR  41.7% net    -18.1 PF  0.75 DD   60.1
+     middle third  (0.13 - 1.00)        n= 13 W/L   6/7   WR  46.2% net    +57.3 PF  2.37 DD   23.2
+     highest third (ratio >= 1.00)      n= 13 W/L   5/7   WR  38.5% net    -22.0 PF  0.54 DD   25.8
+     reference split travel < stop     n= 25 W/L  11/14  WR  44.0% net    +39.2 PF  1.35 DD   49.8
+                     travel >= stop    n= 13 W/L   5/7   WR  38.5% net    -22.0 PF  0.54 DD   25.8
+  agreeing STP opportunity: primary destination: Spearman rho +0.118 (permutation p 0.472, n 38)
+     lowest third  (ratio < 0.94)       n= 12 W/L   5/7   WR  41.7% net    +19.4 PF  1.26 DD   37.2
+     middle third  (0.94 - 2.27)        n= 13 W/L   5/8   WR  38.5% net    -12.4 PF  0.79 DD   28.5
+     highest third (ratio >= 2.27)      n= 13 W/L   6/6   WR  46.2% net    +10.2 PF  1.34 DD   16.4
+     reference split travel < stop     n= 14 W/L   6/8   WR  42.9% net     +9.5 PF  1.11 DD   48.8
+                     travel >= stop    n= 24 W/L  10/13  WR  41.7% net     +7.7 PF   1.1 DD   27.9
+Q4. By strategy family, strategy, regime and direction (main measure: nearest important zone, near edge)
+  family    reversal                 all n= 84 W/L  33/50  WR  39.3% net   -133.6 PF  0.73 DD  231.0 | rho +0.01
+                                     <1  n= 73 W/L  31/41  WR  42.5% net    -69.7 PF  0.83 DD  185.5
+                                     >=1 n= 11 W/L   2/9   WR  18.2% net    -63.9 PF  0.24 DD   63.9
+  family    continuation             all n= 77 W/L  23/54  WR  29.9% net   -143.9 PF  0.76 DD  268.6 | rho +0.16
+                                     <1  n= 66 W/L  21/45  WR  31.8% net   -114.0 PF  0.78 DD  226.6
+                                     >=1 n= 11 W/L   2/9   WR  18.2% net    -29.9 PF  0.68 DD   82.5
+  strategy  EMA pullback             all n= 28 W/L   5/23  WR  17.9% net   -148.5 PF  0.45 DD  192.6 | rho +0.05
+                                     <1  n= 23 W/L   5/18  WR  21.7% net    -88.5 PF  0.58 DD  144.6
+                                     >=1 n=  5 W/L   0/5   WR   0.0% net    -60.0 PF   0.0 DD   60.0
+  strategy  slow grind               all n= 27 W/L  11/16  WR  40.7% net    -33.0 PF  0.84 DD  112.4 | rho +0.19
+                                     <1  n= 24 W/L  10/14  WR  41.7% net    -25.1 PF  0.86 DD   89.9
+                                     >=1 n=  3 W/L   1/2   WR  33.3% net     -7.9 PF  0.65 DD   22.5
+  strategy  Bollinger bounce 5m      all n= 24 W/L   7/16  WR  29.2% net    -73.9 PF  0.37 DD   86.1 | rho -0.18
+                                     <1  n= 21 W/L   7/13  WR  33.3% net    -49.6 PF  0.46 DD   74.1
+                                     >=1 n=  3 W/L   0/3   WR   0.0% net    -24.3 PF   0.0 DD   24.3
+  strategy  Bollinger bounce         all n= 22 W/L   9/13  WR  40.9% net    -61.3 PF   0.5 DD   66.1 | rho -0.04
+                                     <1  n= 20 W/L   9/11  WR  45.0% net    -37.3 PF  0.62 DD   42.1
+                                     >=1 n=  2 W/L   0/2   WR   0.0% net    -24.0 PF   0.0 DD   24.0
+  strategy  level reversal           all n= 20 W/L   9/11  WR  45.0% net    -53.9 PF  0.68 DD  118.7 | rho +0.17
+                                     <1  n= 18 W/L   8/10  WR  44.4% net    -44.4 PF  0.71 DD  109.2
+                                     >=1 n=  2 W/L   1/1   WR  50.0% net     -9.5 PF  0.47 DD   17.8
+  strategy  breakout                 all n= 15 W/L   3/12  WR  20.0% net    +31.1 PF  1.35 DD   30.0 | rho +0.26
+                                     <1  n= 12 W/L   2/10  WR  16.7% net     -6.9 PF  0.91 DD   54.0
+                                     >=1 n=  3 W/L   1/2   WR  33.3% net    +38.0 PF  4.17 DD   12.0
+  strategy  session sweep            all n=  9 W/L   7/2   WR  77.8% net   +110.1 PF  7.19 DD   13.5 | rho +0.35
+                                     <1  n=  8 W/L   6/2   WR  75.0% net    +98.2 PF  6.52 DD   13.5
+                                     >=1 n=  1 W/L   1/0   WR 100.0% net    +11.9 PF   inf DD    0.0
+  strategy  range trade              all n=  8 W/L   1/7   WR  12.5% net    -42.6 PF  0.21 DD   42.6 | rho +0.37
+                                     <1  n=  5 W/L   1/4   WR  20.0% net    -24.6 PF  0.32 DD   24.6
+                                     >=1 n=  3 W/L   0/3   WR   0.0% net    -18.0 PF   0.0 DD   18.0
+  strategy  Asian range breakout     all n=  7 W/L   4/3   WR  57.1% net     +6.5 PF  1.18 DD   36.0 | rho +0.81
+                                     <1  n=  7 W/L   4/3   WR  57.1% net     +6.5 PF  1.18 DD   36.0
+  strategy  New York open reversal   all n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0 | rho +nan
+                                     <1  n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  regime    trend                    all n= 83 W/L  35/47  WR  42.2% net    -25.9 PF  0.95 DD  245.5 | rho +0.12
+                                     <1  n= 72 W/L  32/39  WR  44.4% net     -7.9 PF  0.98 DD  199.1
+                                     >=1 n= 11 W/L   3/8   WR  27.3% net    -18.0 PF  0.81 DD   82.5
+  regime    emerging trend           all n= 53 W/L  17/36  WR  32.1% net    -91.7 PF  0.76 DD  218.2 | rho +0.03
+                                     <1  n= 46 W/L  16/30  WR  34.8% net    -45.9 PF  0.86 DD  172.7
+                                     >=1 n=  7 W/L   1/6   WR  14.3% net    -45.8 PF  0.15 DD   45.8
+  regime    possible reversal        all n=  9 W/L   1/8   WR  11.1% net    -86.4 PF   0.0 DD   86.5 | rho +0.37
+                                     <1  n=  9 W/L   1/8   WR  11.1% net    -86.4 PF   0.0 DD   86.5
+  regime    ranging                  all n=  8 W/L   1/7   WR  12.5% net    -42.6 PF  0.21 DD   42.6 | rho +0.37
+                                     <1  n=  5 W/L   1/4   WR  20.0% net    -24.6 PF  0.32 DD   24.6
+                                     >=1 n=  3 W/L   0/3   WR   0.0% net    -18.0 PF   0.0 DD   18.0
+  regime    consolidation            all n=  7 W/L   2/5   WR  28.6% net    -15.9 PF  0.63 DD   30.9 | rho -0.15
+                                     <1  n=  6 W/L   2/4   WR  33.3% net     -3.9 PF  0.87 DD   18.9
+                                     >=1 n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  regime    other                    all n=  1 W/L   0/1   WR   0.0% net    -15.0 PF   0.0 DD   15.0 | rho +nan
+                                     <1  n=  1 W/L   0/1   WR   0.0% net    -15.0 PF   0.0 DD   15.0
+  direction sell                     all n= 91 W/L  36/54  WR  39.6% net     -0.7 PF   1.0 DD  230.3 | rho -0.07
+                                     <1  n= 77 W/L  34/42  WR  44.2% net   +101.0 PF  1.23 DD  184.8
+                                     >=1 n= 14 W/L   2/12  WR  14.3% net   -101.7 PF  0.18 DD  104.0
+  direction buy                      all n= 70 W/L  20/50  WR  28.6% net   -276.8 PF  0.48 DD  418.3 | rho +0.30
+                                     <1  n= 62 W/L  18/44  WR  29.0% net   -284.7 PF   0.4 DD  364.3
+                                     >=1 n=  8 W/L   2/6   WR  25.0% net     +7.9 PF  1.15 DD   54.0
+==============================================================================================================
+A+B. Every executable setup at the baseline (taken or refused) | n=498 W/L 204/293 WR  41.0% net   -466.3 PF  0.82 DD  697.2
+Q1/Q2. Travel at entry and travel / initial stop (median; share with travel below the stop)
+  nearest important level zone (near edge)                   applicable 498; level found 498; median travel   1.9; median ratio  0.15; travel < stop 450
+  nearest important level zone (far edge)                    applicable 498; level found 498; median travel   4.8; median ratio  0.39; travel < stop 432
+  next important zone wholly beyond the entry                applicable 498; level found 498; median travel  5.25; median ratio  0.44; travel < stop 403
+  second important zone beyond the entry                     applicable 498; level found 498; median travel 15.45; median ratio  1.25; travel < stop 160
+  nearest level zone of any kind (near edge)                 applicable 498; level found 498; median travel   1.6; median ratio  0.13; travel < stop 469
+  nearest live opposing STP zone (near edge; D-7 measure)    applicable 170; level found 170; median travel   0.0; median ratio   0.0; travel < stop 143
+  agreeing STP opportunity: intermediate destination         applicable 286; level found 286; median travel  8.05; median ratio  0.65; travel < stop 189
+  agreeing STP opportunity: primary destination              applicable 286; level found 286; median travel 20.95; median ratio  1.76; travel < stop  57
+Q3. Relationship between travel / risk and the result
+  nearest important level zone (near edge): Spearman rho -0.008 (permutation p 0.860, n 498)
+     lowest third  (ratio < 0.02)       n=165 W/L  65/99  WR  39.4% net   -184.0 PF  0.77 DD  313.3
+     middle third  (0.02 - 0.38)        n=167 W/L  67/100 WR  40.1% net   -185.3 PF  0.78 DD  290.1
+     highest third (ratio >= 0.38)      n=166 W/L  72/94  WR  43.4% net    -97.0 PF  0.89 DD  253.0
+     reference split travel < stop     n=450 W/L 191/258 WR  42.4% net   -271.8 PF  0.87 DD  532.1
+                     travel >= stop    n= 48 W/L  13/35  WR  27.1% net   -194.5 PF  0.48 DD  227.5
+  nearest important level zone (far edge): Spearman rho -0.032 (permutation p 0.473, n 498)
+     lowest third  (ratio < 0.23)       n=166 W/L  68/97  WR  41.0% net   -134.7 PF  0.84 DD  236.4
+     middle third  (0.23 - 0.56)        n=166 W/L  65/101 WR  39.2% net    -99.2 PF  0.87 DD  307.5
+     highest third (ratio >= 0.56)      n=166 W/L  71/95  WR  42.8% net   -232.5 PF  0.74 DD  353.0
+     reference split travel < stop     n=432 W/L 181/250 WR  41.9% net   -260.9 PF  0.88 DD  529.6
+                     travel >= stop    n= 66 W/L  23/43  WR  34.8% net   -205.4 PF  0.53 DD  238.4
+  next important zone wholly beyond the entry: Spearman rho -0.026 (permutation p 0.563, n 498)
+     lowest third  (ratio < 0.26)       n=166 W/L  69/97  WR  41.6% net   -219.0 PF  0.74 DD  365.9
+     middle third  (0.26 - 0.67)        n=163 W/L  69/94  WR  42.3% net    +51.2 PF  1.07 DD  194.7
+     highest third (ratio >= 0.67)      n=169 W/L  66/102 WR  39.1% net   -298.6 PF  0.68 DD  318.6
+     reference split travel < stop     n=403 W/L 168/234 WR  41.7% net   -295.3 PF  0.85 DD  568.3
+                     travel >= stop    n= 95 W/L  36/59  WR  37.9% net   -171.0 PF  0.69 DD  227.1
+  second important zone beyond the entry: Spearman rho -0.098 (permutation p 0.020, n 498)
+     lowest third  (ratio < 1.03)       n=166 W/L  75/91  WR  45.2% net     +4.5 PF  1.01 DD  225.5
+     middle third  (1.03 - 1.55)        n=165 W/L  73/91  WR  44.2% net   -109.8 PF  0.86 DD  252.2
+     highest third (ratio >= 1.55)      n=167 W/L  56/111 WR  33.5% net   -361.1 PF  0.63 DD  414.1
+     reference split travel < stop     n=160 W/L  75/85  WR  46.9% net    +52.9 PF  1.07 DD  188.8
+                     travel >= stop    n=338 W/L 129/208 WR  38.2% net   -519.2 PF  0.71 DD  634.1
+  nearest level zone of any kind (near edge): Spearman rho -0.029 (permutation p 0.527, n 498)
+     lowest third  (ratio < 0.01)       n=165 W/L  68/96  WR  41.2% net   -123.4 PF  0.84 DD  261.3
+     middle third  (0.01 - 0.28)        n=165 W/L  66/99  WR  40.0% net   -280.8 PF  0.68 DD  372.9
+     highest third (ratio >= 0.28)      n=168 W/L  70/98  WR  41.7% net    -62.2 PF  0.93 DD  224.8
+     reference split travel < stop     n=469 W/L 195/273 WR  41.6% net   -347.6 PF  0.85 DD  600.6
+                     travel >= stop    n= 29 W/L   9/20  WR  31.0% net   -118.7 PF  0.43 DD  154.2
+  nearest live opposing STP zone (near edge; D-7 measure): Spearman rho +0.152 (permutation p 0.042, n 170)
+     lowest third  (ratio < 0.00)       n=  0 W/L   0/0   WR   0.0% net     +0.0 PF   0.0 DD    0.0
+     middle third  (0.00 - 0.37)        n=113 W/L  42/71  WR  37.2% net   -278.1 PF  0.53 DD  403.8
+     highest third (ratio >= 0.37)      n= 57 W/L  34/23  WR  59.6% net    +13.4 PF  1.06 DD  116.8
+     reference split travel < stop     n=143 W/L  61/82  WR  42.7% net   -270.8 PF  0.61 DD  448.5
+                     travel >= stop    n= 27 W/L  15/12  WR  55.6% net     +6.1 PF  1.05 DD   61.7
+  agreeing STP opportunity: intermediate destination: Spearman rho +0.053 (permutation p 0.382, n 286)
+     lowest third  (ratio < 0.29)       n= 95 W/L  34/61  WR  35.8% net   -232.3 PF  0.58 DD  262.3
+     middle third  (0.29 - 1.00)        n= 94 W/L  42/52  WR  44.7% net    -58.2 PF  0.86 DD  193.5
+     highest third (ratio >= 1.00)      n= 97 W/L  40/57  WR  41.2% net   -194.9 PF  0.56 DD  194.9
+     reference split travel < stop     n=189 W/L  76/113 WR  40.2% net   -290.5 PF   0.7 DD  361.8
+                     travel >= stop    n= 97 W/L  40/57  WR  41.2% net   -194.9 PF  0.56 DD  194.9
+  agreeing STP opportunity: primary destination: Spearman rho +0.152 (permutation p 0.013, n 286)
+     lowest third  (ratio < 1.35)       n= 95 W/L  31/64  WR  32.6% net   -356.5 PF  0.43 DD  437.6
+     middle third  (1.35 - 2.38)        n= 95 W/L  49/46  WR  51.6% net     -9.6 PF  0.97 DD   92.9
+     highest third (ratio >= 2.38)      n= 96 W/L  36/60  WR  37.5% net   -119.4 PF  0.73 DD  143.1
+     reference split travel < stop     n= 57 W/L  19/38  WR  33.3% net   -159.4 PF  0.57 DD  218.4
+                     travel >= stop    n=229 W/L  97/132 WR  42.4% net   -326.0 PF  0.69 DD  332.5
+Q4. By strategy family, strategy, regime and direction (main measure: nearest important zone, near edge)
+  family    reversal                 all n=366 W/L 146/219 WR  39.9% net   -460.5 PF  0.73 DD  523.2 | rho -0.02
+                                     <1  n=338 W/L 139/198 WR  41.1% net   -327.0 PF  0.78 DD  389.7
+                                     >=1 n= 28 W/L   7/21  WR  25.0% net   -133.5 PF  0.37 DD  156.2
+  family    continuation             all n=132 W/L  58/74  WR  43.9% net     -5.8 PF  0.99 DD  364.0 | rho +0.05
+                                     <1  n=112 W/L  52/60  WR  46.4% net    +55.2 PF  1.08 DD  322.6
+                                     >=1 n= 20 W/L   6/14  WR  30.0% net    -61.0 PF  0.62 DD   96.0
+  strategy  Bollinger bounce 5m      all n=191 W/L  74/116 WR  38.7% net   -195.9 PF  0.75 DD  230.5 | rho -0.04
+                                     <1  n=180 W/L  70/109 WR  38.9% net   -159.7 PF  0.77 DD  180.1
+                                     >=1 n= 11 W/L   4/7   WR  36.4% net    -36.2 PF  0.52 DD   62.4
+  strategy  range trade              all n= 96 W/L  43/53  WR  44.8% net    -95.1 PF  0.73 DD  150.0 | rho +0.11
+                                     <1  n= 89 W/L  41/48  WR  46.1% net    -92.6 PF  0.72 DD  147.5
+                                     >=1 n=  7 W/L   2/5   WR  28.6% net     -2.5 PF  0.91 DD   14.9
+  strategy  slow grind               all n= 71 W/L  38/33  WR  53.5% net    +61.5 PF  1.14 DD  191.4 | rho +0.04
+                                     <1  n= 65 W/L  34/31  WR  52.3% net    +70.5 PF  1.18 DD  196.4
+                                     >=1 n=  6 W/L   4/2   WR  66.7% net     -9.0 PF   0.7 DD   15.0
+  strategy  level reversal           all n= 45 W/L  18/27  WR  40.0% net    -42.1 PF  0.86 DD  109.8 | rho -0.02
+                                     <1  n= 42 W/L  18/24  WR  42.9% net     -7.3 PF  0.97 DD   91.7
+                                     >=1 n=  3 W/L   0/3   WR   0.0% net    -34.8 PF   0.0 DD   34.8
+  strategy  EMA pullback             all n= 42 W/L  15/27  WR  35.7% net    -55.8 PF  0.82 DD  174.6 | rho -0.08
+                                     <1  n= 32 W/L  14/18  WR  43.8% net    +22.2 PF  1.11 DD  114.6
+                                     >=1 n= 10 W/L   1/9   WR  10.0% net    -78.0 PF  0.28 DD  108.0
+  strategy  Bollinger bounce         all n= 17 W/L   5/12  WR  29.4% net    -98.8 PF  0.31 DD  109.9 | rho -0.01
+                                     <1  n= 10 W/L   4/6   WR  40.0% net    -38.8 PF  0.46 DD   60.4
+                                     >=1 n=  7 W/L   1/6   WR  14.3% net    -60.0 PF  0.17 DD   60.0
+  strategy  session sweep            all n= 15 W/L   6/9   WR  40.0% net     -4.6 PF  0.96 DD   60.2 | rho +0.31
+                                     <1  n= 15 W/L   6/9   WR  40.0% net     -4.6 PF  0.96 DD   60.2
+  strategy  breakout                 all n= 14 W/L   2/12  WR  14.3% net    -12.0 PF  0.83 DD   50.0 | rho +0.06
+                                     <1  n= 11 W/L   1/10  WR   9.1% net    -50.0 PF  0.17 DD   50.0
+                                     >=1 n=  3 W/L   1/2   WR  33.3% net    +38.0 PF  4.17 DD    6.0
+  strategy  Asian range breakout     all n=  5 W/L   3/2   WR  60.0% net     +0.5 PF  1.02 DD   12.0 | rho +nan
+                                     <1  n=  4 W/L   3/1   WR  75.0% net    +12.5 PF  2.04 DD   12.0
+                                     >=1 n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  strategy  New York open reversal   all n=  2 W/L   0/2   WR   0.0% net    -24.0 PF   0.0 DD   24.0 | rho +nan
+                                     <1  n=  2 W/L   0/2   WR   0.0% net    -24.0 PF   0.0 DD   24.0
+  regime    trend                    all n=205 W/L  95/109 WR  46.3% net   +159.6 PF  1.15 DD  167.0 | rho -0.01
+                                     <1  n=180 W/L  86/93  WR  47.8% net   +192.3 PF  1.22 DD  145.9
+                                     >=1 n= 25 W/L   9/16  WR  36.0% net    -32.7 PF  0.82 DD   94.6
+  regime    emerging trend           all n=183 W/L  79/104 WR  43.2% net   -129.7 PF  0.83 DD  307.9 | rho -0.11
+                                     <1  n=169 W/L  76/93  WR  45.0% net    -44.9 PF  0.93 DD  260.1
+                                     >=1 n= 14 W/L   3/11  WR  21.4% net    -84.8 PF  0.24 DD   84.8
+  regime    consolidation            all n=105 W/L  29/76  WR  27.6% net   -455.9 PF  0.33 DD  509.7 | rho +0.13
+                                     <1  n= 96 W/L  28/68  WR  29.2% net   -378.9 PF  0.36 DD  441.1
+                                     >=1 n=  9 W/L   1/8   WR  11.1% net    -77.0 PF  0.06 DD   77.0
+  regime    ranging                  all n=  5 W/L   1/4   WR  20.0% net    -40.3 PF  0.17 DD   40.3 | rho +nan
+                                     <1  n=  5 W/L   1/4   WR  20.0% net    -40.3 PF  0.17 DD   40.3
+  direction sell                     all n=261 W/L 107/153 WR  41.0% net   -155.6 PF  0.88 DD  473.3 | rho +0.01
+                                     <1  n=235 W/L 103/131 WR  43.8% net    +31.8 PF  1.03 DD  312.2
+                                     >=1 n= 26 W/L   4/22  WR  15.4% net   -187.5 PF  0.23 DD  232.9
+  direction buy                      all n=237 W/L  97/140 WR  40.9% net   -310.7 PF  0.75 DD  505.2 | rho -0.02
+                                     <1  n=215 W/L  88/127 WR  40.9% net   -303.7 PF  0.72 DD  433.7
+                                     >=1 n= 22 W/L   9/13  WR  40.9% net     -7.0 PF  0.95 DD   83.5
+==============================================================================================================
+Zones and continuation: did trades get beyond the nearest important zone's far edge (best excursion)?
+  A continuation  20/25 reached beyond it; of those n= 20 W/L  18/2   WR  90.0% net   +275.7 PF 10.19 DD   30.0
+  A reversal      15/24 reached beyond it; of those n= 15 W/L  13/1   WR  86.7% net   +140.0 PF 234.33 DD    0.6
+  C continuation  36/77 reached beyond it; of those n= 36 W/L  22/14  WR  61.1% net   +276.9 PF  2.66 DD   72.1
+  C reversal      41/84 reached beyond it; of those n= 41 W/L  27/13  WR  65.9% net   +185.6 PF  2.28 DD   53.6
+==============================================================================================================
+Q5. Restricting entries on the baseline book (sample A): refuse when travel / risk < c, for every observed c
+    First-order: removed trades only; later trades unchanged (see limits). Positive delta = better than the baseline.
+  nearest important level zone (near edge)
+     cut-offs tested 36; improving net 0; best c=0.0: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 47 (33 winners +400.2, 13 losers -91.9) -> n=  3 W/L   2/1   WR  66.7% net    +45.9 PF  4.83 DD   12.0
+     chronological test: no cut-off improves the first half (2026-11-23..2026-11-26)
+  nearest important level zone (far edge)
+     cut-offs tested 48; improving net 0; best c=0.0: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 44 (31 winners +392.1, 12 losers -85.9) -> n=  6 W/L   4/2   WR  66.7% net    +48.0 PF  3.67 DD   18.0
+     chronological test: no cut-off improves the first half (2026-11-23..2026-11-26)
+  next important zone wholly beyond the entry
+     cut-offs tested 49; improving net 2; best c=0.027: refuses 1 (0 winners +0.0, 1 losers -6.0) delta +6.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 42 (30 winners +379.4, 11 losers -67.5) -> n=  8 W/L   5/3   WR  62.5% net    +42.3 PF  2.16 DD   36.4
+     chronological test: best on first half c=0.03 (+6.0); on the second half it refuses 0 for +0.0
+  second important zone beyond the entry
+     cut-offs tested 50; improving net 0; best c=0.36: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 15 (12 winners +170.9, 3 losers -20.4) -> n= 35 W/L  23/11  WR  65.7% net   +203.7 PF  3.44 DD   33.8
+     chronological test: no cut-off improves the first half (2026-11-23..2026-11-26)
+  nearest level zone of any kind (near edge)
+     cut-offs tested 35; improving net 0; best c=0.0: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     chronological test: no cut-off improves the first half (2026-11-23..2026-11-26)
+  nearest live opposing STP zone (near edge; D-7 measure)
+     cut-offs tested 9; improving net 0; best c=0.0: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 5 (5 winners +36.8, 0 losers +0.0) -> n= 45 W/L  30/14  WR  66.7% net   +317.4 PF  4.05 DD   26.4
+     chronological test: no cut-off improves the first half (2026-11-23..2026-11-26)
+  agreeing STP opportunity: intermediate destination
+     cut-offs tested 28; improving net 0; best c=-3.5: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 22 (15 winners +178.9, 7 losers -48.4) -> n= 28 W/L  20/7   WR  71.4% net   +223.7 PF  5.03 DD   26.3
+     chronological test: best on first half c=-0.48 (+6.0); on the second half it refuses 3 for -34.2
+  agreeing STP opportunity: primary destination
+     cut-offs tested 30; improving net 0; best c=0.173: refuses 0 (0 winners +0.0, 0 losers +0.0) delta +0.0 DD 26.4
+     reference c=1 (travel < own stop): refuses 7 (6 winners +85.3, 1 losers -1.1) -> n= 43 W/L  29/13  WR  67.4% net   +270.0 PF  3.63 DD   30.1
+     chronological test: no cut-off improves the first half (2026-11-23..2026-11-26)
+==============================================================================================================
+Baseline book by strategy and by trading day (sample A); 'ref' = with the reference restriction travel < stop on the
+nearest important zone (illustration only)
+  Asian range breakout   n=  3 W/L   3/0   WR 100.0% net    +24.5 PF   inf DD    0.0 | ref n=0
+  Bollinger bounce       n=  4 W/L   3/1   WR  75.0% net    +10.7 PF  1.89 DD   12.0 | ref n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  Bollinger bounce 5m    n= 17 W/L  11/5   WR  64.7% net    +42.6 PF  2.84 DD    9.4 | ref n=0
+  EMA pullback           n=  4 W/L   4/0   WR 100.0% net    +70.6 PF   inf DD    0.0 | ref n=0
+  breakout               n=  5 W/L   2/3   WR  40.0% net    +42.0 PF  3.33 DD   12.0 | ref n=  1 W/L   1/0   WR 100.0% net    +50.0 PF   inf DD    0.0
+  session sweep          n=  3 W/L   2/1   WR  66.7% net    +51.7 PF 13.02 DD    4.3 | ref n=0
+  slow grind             n= 14 W/L  10/4   WR  71.4% net   +112.1 PF  3.42 DD   31.4 | ref n=  1 W/L   1/0   WR 100.0% net     +7.9 PF   inf DD    0.0
+  2026-11-23             n=  9 W/L   7/1   WR  77.8% net    +95.5 PF  7.37 DD   15.0 | ref n=  1 W/L   1/0   WR 100.0% net     +7.9 PF   inf DD    0.0
+  2026-11-24             n=  8 W/L   8/0   WR 100.0% net   +137.5 PF   inf DD    0.0 | ref n=  1 W/L   1/0   WR 100.0% net    +50.0 PF   inf DD    0.0
+  2026-11-25             n=  9 W/L   7/2   WR  77.8% net    +94.5 PF  9.59 DD    6.0 | ref n=0
+  2026-11-26             n=  3 W/L   3/0   WR 100.0% net    +17.8 PF   inf DD    0.0 | ref n=0
+  2026-11-27             n=  6 W/L   2/4   WR  33.3% net     -7.3 PF  0.53 DD   14.2 | ref n=0
+  2026-11-30             n=  6 W/L   3/3   WR  50.0% net     +2.3 PF  1.08 DD   15.6 | ref n=0
+  2026-12-01             n=  4 W/L   2/2   WR  50.0% net     +1.2 PF  1.06 DD   21.4 | ref n=  1 W/L   0/1   WR   0.0% net    -12.0 PF   0.0 DD   12.0
+  2026-12-02             n=  5 W/L   3/2   WR  60.0% net    +12.7 PF  2.23 DD    6.0 | ref n=0
+==============================================================================================================
+Individual baseline trades (sample A): travel in pips (ratio to the stop)
+  2026-11-23T01:45 slow grind           buy  trend          stop 15.0 pips  +20.0 | imp   4.1(0.3) far   4.1(0.3) next   4.1(0.3) any   4.1(0.3) oppSTP   4.1(0.3) inter    -    prim    -    [R2]
+  2026-11-23T09:05 Bollinger bounce     sell emerging trend stop 12.0 pips   +5.0 | imp   6.0(0.5) far   8.8(0.7) next   6.0(0.5) any   6.0(0.5) oppSTP    -    inter   6.0(0.5) prim   6.0(0.5) [london_session_high+turning_high+turning_low]
+  2026-11-23T10:00 Bollinger bounce 5m  sell trend          stop 12.0 pips   +0.0 | imp   0.0(0.0) far   0.0(0.0) next   8.1(0.7) any   0.0(0.0) oppSTP    -    inter    -    prim    -    [R2+london_session_low]
+  2026-11-23T10:55 slow grind           sell trend          stop 15.0 pips  +20.0 | imp   2.1(0.1) far   5.8(0.4) next   2.1(0.1) any   2.1(0.1) oppSTP    -    inter    -    prim    -    [R1+london_session_low+round_number+turning_low]
+  2026-11-23T12:40 Bollinger bounce 5m  sell trend          stop 12.0 pips   +7.6 | imp   0.5(0.0) far   4.2(0.4) next   0.5(0.0) any   0.5(0.0) oppSTP    -    inter   7.7(0.6) prim   7.7(0.6) [new_york_session_low+pivot]
+  2026-11-23T13:05 slow grind           sell trend          stop 15.0 pips  +20.0 | imp   2.6(0.2) far   2.6(0.2) next   2.6(0.2) any   2.6(0.2) oppSTP    -    inter   2.6(0.2) prim   2.6(0.2) [previous_day_low+turning_low]
+  2026-11-23T14:20 EMA pullback         sell trend          stop 12.0 pips  +30.0 | imp   7.6(0.6) far   7.6(0.6) next   7.6(0.6) any   7.6(0.6) oppSTP    -    inter    -    prim    -    [S2]
+  2026-11-23T15:50 slow grind           sell trend          stop 15.0 pips   +7.9 | imp  30.1(2.0) far  30.1(2.0) next  30.1(2.0) any   0.5(0.0) oppSTP    -    inter    -    prim    -    [round_number]
+  2026-11-23T16:45 slow grind           sell trend          stop 15.0 pips  -15.0 | imp  13.8(0.9) far  13.8(0.9) next  13.8(0.9) any   1.3(0.1) oppSTP    -    inter    -    prim    -    [round_number]
+  2026-11-24T07:15 session sweep        buy  consolidation  stop 13.9 pips   +8.2 | imp  11.5(0.8) far  11.5(0.8) next  11.5(0.8) any   2.3(0.2) oppSTP  36.5(2.6) inter    -    prim    -    [round_number]
+  2026-11-24T08:55 breakout             buy  trend          stop  6.0 pips  +50.0 | imp  11.6(1.9) far  11.6(1.9) next  11.6(1.9) any   3.2(0.5) oppSTP    -    inter    -    prim    -    [pivot]
+  2026-11-24T08:55 slow grind           buy  trend          stop 15.0 pips  +10.0 | imp  11.2(0.7) far  11.2(0.7) next  11.2(0.7) any   2.8(0.2) oppSTP    -    inter    -    prim    -    [pivot]
+  2026-11-24T08:55 Asian range breakout buy  trend          stop 12.0 pips  +10.7 | imp  11.6(1.0) far  11.6(1.0) next  11.6(1.0) any   3.2(0.3) oppSTP    -    inter    -    prim    -    [pivot]
+  2026-11-24T12:10 EMA pullback         buy  trend          stop 12.0 pips  +30.0 | imp   5.3(0.4) far   9.9(0.8) next   5.3(0.4) any   5.3(0.4) oppSTP    -    inter    -    prim    -    [london_session_high+london_session_low+new_york_session_high+turning_low]
+  2026-11-24T12:35 slow grind           buy  trend          stop 15.0 pips  +20.0 | imp   0.0(0.0) far   4.6(0.3) next  10.0(0.7) any   0.0(0.0) oppSTP    -    inter    -    prim    -    [london_session_high+london_session_low+new_york_session_high+turning_low]
+  2026-11-24T15:20 EMA pullback         buy  trend          stop 12.0 pips   +8.0 | imp   7.8(0.7) far  12.8(1.1) next   7.8(0.7) any   7.8(0.7) oppSTP  29.2(2.4) inter    -    prim    -    [R1+new_york_session_high+turning_low]
+  2026-11-24T17:20 slow grind           buy  trend          stop 15.0 pips   +0.6 | imp   0.4(0.0) far   5.4(0.4) next   0.4(0.0) any   0.4(0.0) oppSTP   3.9(0.3) inter    -    prim    -    [R1+new_york_session_high+turning_low]
+  2026-11-25T03:35 slow grind           sell trend          stop 15.0 pips  +20.0 | imp   3.5(0.2) far   3.5(0.2) next   3.5(0.2) any   3.5(0.2) oppSTP    -    inter    -    prim    -    [turning_low]
+  2026-11-25T06:05 Bollinger bounce 5m  sell trend          stop 12.0 pips   +0.3 | imp   1.0(0.1) far   4.7(0.4) next   1.0(0.1) any   1.0(0.1) oppSTP    -    inter   1.0(0.1) prim  31.7(2.6) [new_york_session_low+turning_low]
+  2026-11-25T07:00 slow grind           sell trend          stop 15.0 pips  +20.0 | imp   4.2(0.3) far   4.2(0.3) next   4.2(0.3) any   4.2(0.3) oppSTP    -    inter  -5.0(-0.3) prim  25.7(1.7) [turning_low]
+  2026-11-25T07:40 Asian range breakout sell emerging trend stop 12.0 pips   +5.0 | imp   0.0(0.0) far   2.0(0.2) next   5.8(0.5) any   0.0(0.0) oppSTP    -    inter  -1.7(-0.1) prim  29.0(2.4) [new_york_session_low+turning_low]
+  2026-11-25T08:05 breakout             sell emerging trend stop  6.0 pips   -6.0 | imp   0.1(0.0) far   3.5(0.6) next   0.1(0.0) any   0.1(0.0) oppSTP    -    inter  -9.1(-1.5) prim  21.6(3.6) [london_session_low+turning_low]
+  2026-11-25T10:10 Bollinger bounce     buy  trend          stop 12.0 pips   +6.6 | imp   8.7(0.7) far   8.7(0.7) next   8.7(0.7) any   8.7(0.7) oppSTP  21.3(1.8) inter   8.7(0.7) prim  19.8(1.7) [turning_low]
+  2026-11-25T15:05 session sweep        buy  emerging trend stop 18.4 pips  +47.8 | imp   9.5(0.5) far   9.5(0.5) next   9.5(0.5) any   9.5(0.5) oppSTP    -    inter   9.5(0.5) prim   9.5(0.5) [turning_low]
+  2026-11-25T17:00 Bollinger bounce 5m  buy  trend          stop 12.0 pips   +5.8 | imp   0.0(0.0) far   0.0(0.0) next  11.0(0.9) any   0.0(0.0) oppSTP    -    inter    -    prim    -    [new_york_session_high+round_number+turning_low]
+  2026-11-25T20:05 Bollinger bounce 5m  sell trend          stop 12.0 pips   -5.0 | imp   1.1(0.1) far   5.1(0.4) next   1.1(0.1) any   1.1(0.1) oppSTP    -    inter  17.2(1.4) prim  27.2(2.3) [turning_high+turning_low]
+  2026-11-26T06:00 Bollinger bounce 5m  buy  emerging trend stop 12.0 pips   +5.0 | imp   0.0(0.0) far   0.8(0.1) next  12.9(1.1) any   0.0(0.0) oppSTP   0.0(0.0) inter  12.9(1.1) prim  25.1(2.1) [round_number+turning_low]
+  2026-11-26T11:40 Bollinger bounce 5m  buy  trend          stop 12.0 pips  +12.7 | imp   0.0(0.0) far   2.4(0.2) next  14.5(1.2) any   0.0(0.0) oppSTP    -    inter  12.4(1.0) prim  26.7(2.2) [round_number+turning_low]
+  2026-11-26T14:20 Bollinger bounce 5m  sell trend          stop 12.0 pips   +0.1 | imp  11.8(1.0) far  14.8(1.2) next  11.8(1.0) any  11.8(1.0) oppSTP  11.8(1.0) inter  11.8(1.0) prim  11.8(1.0) [round_number+turning_low]
+  2026-11-27T06:55 Bollinger bounce 5m  buy  emerging trend stop 12.0 pips   -1.1 | imp   4.3(0.4) far   4.9(0.4) next   4.3(0.4) any   4.3(0.4) oppSTP    -    inter  11.2(0.9) prim  11.2(0.9) [turning_high]
+  2026-11-27T10:00 breakout             buy  emerging trend stop  6.0 pips   -6.0 | imp   2.2(0.4) far   3.9(0.7) next   2.2(0.4) any   2.2(0.4) oppSTP    -    inter   9.1(1.5) prim   9.1(1.5) [london_session_high+turning_high]
+  2026-11-27T12:00 Bollinger bounce 5m  buy  emerging trend stop 12.0 pips   -7.1 | imp   4.6(0.4) far   5.7(0.5) next   4.6(0.4) any   4.6(0.4) oppSTP    -    inter    -    prim    -    [R2+london_session_high+turning_low]
+  2026-11-27T15:10 Bollinger bounce 5m  sell trend          stop 12.0 pips   +4.8 | imp   0.0(0.0) far   0.0(0.0) next   3.5(0.3) any   0.0(0.0) oppSTP    -    inter  -0.8(-0.1) prim   3.5(0.3) [new_york_session_low+pivot]
+  2026-11-27T16:05 slow grind           sell trend          stop 15.0 pips   -1.4 | imp   1.1(0.1) far   5.9(0.4) next   1.1(0.1) any   1.1(0.1) oppSTP    -    inter    -    prim    -    [S1+london_session_low+new_york_session_low+previous_day_low+turning_low]
+  2026-11-27T17:40 Bollinger bounce 5m  sell emerging trend stop 12.0 pips   +3.5 | imp   3.1(0.3) far   6.9(0.6) next   3.1(0.3) any   3.1(0.3) oppSTP    -    inter  15.8(1.3) prim  22.4(1.9) [S1+london_session_low+new_york_session_low+previous_day_low+turning_low]
+  2026-11-30T06:25 Bollinger bounce 5m  sell emerging trend stop 12.0 pips   -0.6 | imp   0.0(0.0) far   2.1(0.2) next   4.9(0.4) any   0.0(0.0) oppSTP    -    inter  -1.7(-0.1) prim  41.8(3.5) [S2+turning_low]
+  2026-11-30T07:15 slow grind           sell trend          stop 15.0 pips  -15.0 | imp   0.0(0.0) far   2.1(0.1) next  19.9(1.3) any   0.0(0.0) oppSTP    -    inter  -7.2(-0.5) prim  36.3(2.4) [S3+turning_low]
+  2026-11-30T09:25 Bollinger bounce 5m  sell trend          stop 12.0 pips  +18.7 | imp   2.6(0.2) far   6.6(0.5) next   2.6(0.2) any   2.6(0.2) oppSTP    -    inter   2.8(0.2) prim  46.3(3.9) [S2+turning_low]
+  2026-11-30T13:20 breakout             sell emerging trend stop  6.0 pips  +10.0 | imp   0.0(0.0) far   0.5(0.1) next   3.2(0.5) any   0.0(0.0) oppSTP    -    inter -21.0(-3.5) prim  30.9(5.1) [round_number+turning_low]
+  2026-11-30T14:00 Bollinger bounce 5m  sell trend          stop 12.0 pips   +4.2 | imp   7.5(0.6) far   7.5(0.6) next   7.5(0.6) any   0.0(0.0) oppSTP    -    inter -36.9(-3.1) prim  15.0(1.2) [turning_low]
+  2026-11-30T14:55 slow grind           sell trend          stop 15.0 pips  -15.0 | imp   0.0(0.0) far   1.4(0.1) next   6.7(0.4) any   0.0(0.0) oppSTP    -    inter    -    prim    -    [new_york_session_low+turning_low]
+  2026-12-01T08:20 Bollinger bounce     sell trend          stop 12.0 pips  -12.0 | imp  15.9(1.3) far  19.6(1.6) next  15.9(1.3) any   6.6(0.5) oppSTP    -    inter  -1.9(-0.2) prim  50.0(4.2) [round_number+turning_low]
+  2026-12-01T14:00 slow grind           sell trend          stop 15.0 pips  +20.0 | imp   7.1(0.5) far   7.6(0.5) next   7.1(0.5) any   1.2(0.1) oppSTP    -    inter -36.8(-2.5) prim  15.1(1.0) [turning_low]
+  2026-12-01T14:05 Bollinger bounce 5m  sell trend          stop 12.0 pips   -9.4 | imp   0.0(0.0) far   4.2(0.4) next  14.4(1.2) any   0.0(0.0) oppSTP    -    inter  -2.2(-0.2) prim  17.1(1.4) [new_york_session_low+turning_low]
+  2026-12-01T15:45 EMA pullback         sell trend          stop 12.0 pips   +2.6 | imp   5.4(0.5) far   5.4(0.5) next   5.4(0.5) any   5.4(0.5) oppSTP    -    inter    -    prim    -    [turning_low]
+  2026-12-02T06:20 Bollinger bounce 5m  buy  emerging trend stop 12.0 pips   +3.1 | imp   0.0(0.0) far   1.8(0.1) next  12.0(1.0) any   0.0(0.0) oppSTP    -    inter  12.0(1.0) prim  56.4(4.7) [turning_low]
+  2026-12-02T07:35 breakout             buy  trend          stop  6.0 pips   -6.0 | imp   4.6(0.8) far   8.2(1.4) next   4.6(0.8) any   4.6(0.8) oppSTP    -    inter   7.7(1.3) prim  52.1(8.7) [london_session_high+turning_low]
+  2026-12-02T07:35 Asian range breakout buy  trend          stop 12.0 pips   +8.8 | imp   4.6(0.4) far   8.2(0.7) next   4.6(0.4) any   4.6(0.4) oppSTP    -    inter   7.7(0.6) prim  52.1(4.3) [london_session_high+turning_low]
+  2026-12-02T12:00 Bollinger bounce     sell trend          stop 12.0 pips  +11.1 | imp   1.0(0.1) far   1.5(0.1) next   1.0(0.1) any   1.0(0.1) oppSTP   9.0(0.8) inter    -    prim    -    [turning_low]
+  2026-12-02T17:45 session sweep        buy  emerging trend stop 16.5 pips   -4.3 | imp   0.0(0.0) far   0.4(0.0) next  10.6(0.6) any   0.0(0.0) oppSTP    -    inter  10.6(0.6) prim  55.0(3.3) [turning_low]
