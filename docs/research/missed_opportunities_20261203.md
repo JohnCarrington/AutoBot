@@ -3,6 +3,8 @@
 Owner's brief, 3 December 2026. Evidence only: no rule, strategy, stop, management or production setting was changed.
 Baseline: production `6e50e66` with production's own switches. That means C1, C2, P1, P3 and Option A on, and P2 off.
 
+**Status: CLOSED. The owner recorded a decision on 4 December 2026; see Decision at the end.**
+
 ## Summary
 
 * **The admission rules refused 1,824 of the 1,878 ideas the strategies produced** (23 Nov–2 Dec). After
@@ -228,3 +230,12 @@ on their own.
   * `out.json`: the audited replay's trades (identical to the Option A replay).
   * `chain.log` and `watch_shadow.txt`.
 * Sandbox and data snapshot: `/home/autobot/research/missed_opportunities_20261203/` (not committed).
+
+## Decision (owner, 4 December 2026)
+
+The owner recorded a decision on these findings and closed the investigation:
+
+* **Every admission rule is kept.** No rule, strategy, stop, management or production setting changes.
+* **Nothing is implemented.** Production stays at `6e50e66`.
+* **The investigation is closed.** The optional signal-priority follow-up (5m bounce versus level reversal) has not
+  been commissioned and is not in progress.
