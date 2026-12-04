@@ -1,0 +1,72 @@
+Q1 (context): STP state at entry, by sample (STP journal from 17 Nov 20:24; samples A/B 23 Nov-2 Dec, C 18 Nov-3 Dec)
+  A baseline 6e50e66 replay trades: n= 50 W/L  35/14  WR  70.0% net   +354.2 PF  4.41 DD   26.4
+     contested  n=  3 W/L   3/0   WR 100.0% net    +28.5 PF   inf DD    0.0
+     two-way    n=  4 W/L   2/2   WR  50.0% net     -8.9 PF  0.43 DD   15.6
+     one-way    n= 26 W/L  19/7   WR  73.1% net   +170.4 PF  4.75 DD   21.4
+     none       n= 17 W/L  11/5   WR  64.7% net   +164.2 PF  4.84 DD   25.2
+       contested, same zone        n=  3 W/L   3/0   WR 100.0% net    +28.5 PF   inf DD    0.0
+  B refused setups at the baseline (simulated): n=448 W/L 169/279 WR  37.7% net   -820.5 PF  0.66 DD  986.1
+     contested  n= 45 W/L  23/22  WR  51.1% net    -21.8 PF  0.88 DD   40.0
+     two-way    n= 33 W/L  17/16  WR  51.5% net    -72.9 PF   0.6 DD  108.5
+     one-way    n=275 W/L  91/184 WR  33.1% net   -658.5 PF  0.56 DD  769.9
+     none       n= 95 W/L  38/57  WR  40.0% net    -67.4 PF  0.88 DD  153.0
+       contested, same zone        n= 44 W/L  22/22  WR  50.0% net    -22.4 PF  0.88 DD   40.0
+       contested, different zones  n=  1 W/L   1/0   WR 100.0% net     +0.6 PF   inf DD    0.0
+  C live bot trades (older code): n= 89 W/L  34/54  WR  38.2% net    -66.8 PF  0.88 DD  161.8
+     contested  n=  4 W/L   2/2   WR  50.0% net     -0.7 PF  0.95 DD    9.2
+     two-way    n=  2 W/L   1/1   WR  50.0% net     -9.9 PF  0.18 DD   12.0
+     one-way    n= 42 W/L  15/26  WR  35.7% net    -51.5 PF  0.78 DD   74.1
+     none       n= 41 W/L  16/25  WR  39.0% net     -4.7 PF  0.98 DD  125.0
+       contested, same zone        n=  4 W/L   2/2   WR  50.0% net     -0.7 PF  0.95 DD    9.2
+
+Q3. Trades and setups AT a contested zone (every one)
+  sample A: 3
+     Bollinger bounce 5m      n=  3 W/L   3/0   WR 100.0% net    +28.5 PF   inf DD    0.0
+     2026-11-26T06:00 Bollinger bounce 5m    buy   13102.2 pips   +5.0 same zone       auth 261126-0000-37 pairs [('261126-0000-37', '261126-0400-38')]
+     2026-11-27T15:10 Bollinger bounce 5m    sell  13106.5 pips   +4.8 same zone       auth 261127-1500-59 pairs [('261127-1500-60', '261127-1500-59')]
+     2026-11-30T09:25 Bollinger bounce 5m    sell  13083.6 pips  +18.7 same zone       auth 261128-1430-64 pairs [('261129-2200-65', '261128-1430-64')]
+  sample C: 4
+     Bollinger bounce 5m      n=  4 W/L   2/2   WR  50.0% net     -0.7 PF  0.95 DD    9.2
+     2026-11-26T06:01 Bollinger bounce 5m    buy   13102.2 pips   +4.5 same zone       auth              pairs [('261126-0000-37', '261126-0400-38')]
+     2026-11-26T06:30 Bollinger bounce 5m    sell  13100.3 pips   -7.3 same zone       auth              pairs [('261126-0000-37', '261126-0400-38')]
+     2026-11-26T12:51 Bollinger bounce 5m    sell  13104.6 pips   -6.4 same zone       auth              pairs [('261126-0000-37', '261126-0400-38'), ('261126-0000-37', '261126-1200-42'), ('261126-1000-39', '261126-0400-38')]
+     2026-12-02T12:10 Bollinger bounce 5m    sell  13028.4 pips   +8.5 same zone       auth              pairs [('261202-1200-91', '261202-1200-90')]
+  sample B: 45
+     Bollinger bounce 5m      n= 23 W/L  12/11  WR  52.2% net    +39.3 PF  1.72 DD   17.2
+     level reversal           n=  7 W/L   3/4   WR  42.9% net    -34.5 PF  0.37 DD   44.3
+     range trade              n=  7 W/L   5/2   WR  71.4% net     +6.4 PF  1.39 DD   16.5
+     slow grind               n=  5 W/L   2/3   WR  40.0% net    -25.0 PF  0.44 DD   25.0
+     EMA pullback             n=  2 W/L   1/1   WR  50.0% net     -2.0 PF  0.83 DD   12.0
+     breakout                 n=  1 W/L   0/1   WR   0.0% net     -6.0 PF   0.0 DD    6.0
+     refused by safety: trading hours (safety)                                                                                 n=  9 W/L   7/2   WR  77.8% net    +40.4 PF  9.42 DD    4.6
+     refused by C2 STP alignment + safety: trading hours (safety) + strategy: analyser state                                   n=  5 W/L   4/1   WR  80.0% net     +8.7 PF  2.24 DD    7.0
+     refused by safety: trading hours (safety) + strategy: analyser state                                                      n=  4 W/L   1/3   WR  25.0% net     -8.2 PF  0.55 DD   17.0
+     refused by C2 STP alignment + strategy: analyser state                                                                    n=  4 W/L   2/2   WR  50.0% net     -3.4 PF  0.89 DD   15.0
+     refused by safety: signal consumption (one trade per signal) + safety: trading hours (safety)                             n=  3 W/L   0/3   WR   0.0% net    -18.5 PF   0.0 DD   18.5
+     refused by safety: signal consumption (one trade per signal)                                                              n=  3 W/L   1/2   WR  33.3% net    -11.5 PF  0.47 DD   21.9
+     refused by safety: one trade per strategy / direction limit + safety: signal consumption (one trade per signal)           n=  2 W/L   2/0   WR 100.0% net    +23.7 PF   inf DD    0.0
+     refused by C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch + safety: trading hours (safety) n=  2 W/L   1/1   WR  50.0% net     +0.9 PF  1.22 DD    4.1
+     refused by C2 STP alignment + STP Stage B (no authorisation) + safety: trading hours (safety)                             n=  2 W/L   1/1   WR  50.0% net     -7.4 PF  0.12 DD    8.4
+     refused by strategy: analyser state                                                                                       n=  2 W/L   1/1   WR  50.0% net     +3.7 PF  1.59 DD    6.3
+     refused by C2 STP alignment + STP Stage B (no authorisation) + entry filter: RSI stretch                                  n=  2 W/L   1/1   WR  50.0% net     -5.8 PF  0.72 DD   20.9
+     refused by C2 STP alignment + entry filter: hourly context + strategy: analyser state                                     n=  1 W/L   0/1   WR   0.0% net    -15.0 PF   0.0 DD   15.0
+     refused by C2 STP alignment + safety: trading hours (safety)                                                              n=  1 W/L   0/1   WR   0.0% net     -6.0 PF   0.0 DD    6.0
+     refused by C2 STP alignment + entry filter: RSI stretch + safety: Option A (opposite open position) + strategy: analyser  n=  1 W/L   0/1   WR   0.0% net     -9.5 PF   0.0 DD    9.5
+
+Q5. Resolving the conflict: first-order effect on the baseline book (A) plus refused setups (B) that the
+    resolution would admit (only when every gate that refused them is lifted by it). Positive delta = better.
+  no entries at a contested zone, either direction (both recommendations suspended)
+     removes 3: 3 winners +28.5, 0 losers +0.0; adds 0 (+0.0) -> n= 47 W/L  32/14  WR  68.1% net   +325.7 PF  4.13 DD   49.9 delta -28.5
+       - 2026-11-26T06:00 Bollinger bounce 5m    buy    +5.0
+       - 2026-11-27T15:10 Bollinger bounce 5m    sell   +4.8
+       - 2026-11-30T09:25 Bollinger bounce 5m    sell  +18.7
+  keep only STP's dominant direction (BEARISH -> SELL, BULLISH -> BUY; NEUTRAL unresolved)
+     removes 1: 1 winners +5.0, 0 losers +0.0; adds 0 (+0.0) -> n= 49 W/L  34/14  WR  69.4% net   +349.2 PF  4.36 DD   26.4 delta -5.0
+       - 2026-11-26T06:00 Bollinger bounce 5m    buy    +5.0
+  the older recommendation wins
+     removes 0: 0 winners +0.0, 0 losers +0.0; adds 0 (+0.0) -> n= 50 W/L  35/14  WR  70.0% net   +354.2 PF  4.41 DD   26.4 delta +0.0
+  the newer recommendation wins
+     removes 2: 2 winners +23.7, 0 losers +0.0; adds 0 (+0.0) -> n= 48 W/L  33/14  WR  68.8% net   +330.5 PF  4.18 DD   45.1 delta -23.7
+       - 2026-11-26T06:00 Bollinger bounce 5m    buy    +5.0
+       - 2026-11-30T09:25 Bollinger bounce 5m    sell  +18.7
+  baseline n= 50 W/L  35/14  WR  70.0% net   +354.2 PF  4.41 DD   26.4
