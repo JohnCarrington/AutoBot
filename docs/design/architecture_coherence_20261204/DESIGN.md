@@ -215,6 +215,8 @@ The destination and the phase are as STP would hold them. The phase is worked ou
 
 ## Decisions for the owner
 
+Each decision is set out with its options, recommendation and implications in `DECISIONS.md` (4 Dec, later). There, D-1's recommendation is refined to option D: an intermediate destination of any class, plus a Moderate-or-better termination candidate.
+
 | ID | Question | Recommendation |
 |---|---|---|
 | D-1 | Who owns the destination, and what minimum class does it need? Options: the planner (Major only: none existed today); the forecaster's rule (any class: daily S2 12912.6, Minor, at 06:00); Moderate or better (12869.9–12873.6 at 06:00) | One projection computed in the planner with the forecaster's existing any-class rule, excluding "so far" levels. **With a Moderate minimum, 09:29 would not have been refused** (room 51.8) |
