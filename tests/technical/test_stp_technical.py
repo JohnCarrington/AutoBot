@@ -204,7 +204,7 @@ def test_the_existing_plan_is_identical_with_the_technical_module_present():
     assert plan_at(S, st, t, calendar=[]).as_dict() == before
 
 
-# ---- the real PIA First example time (server only, read only) -------------------------------------------------------------
+# ---- the real external analyst example time (server only, read only) -------------------------------------------------------------
 
 @pytest.fixture(scope="module")
 def real():

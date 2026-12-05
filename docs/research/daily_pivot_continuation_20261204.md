@@ -58,9 +58,9 @@ The owner's hypothesis:
 
 | Earlier work | What it found | Used here |
 |---|---|---|
-| PIA First forecast reconstruction, 17 Nov 07:32 (session transcript; the script was in a scratchpad that no longer exists) | PIA's corrective-rally call matched an oversold, fading 4-hour downtrend. Its 1.3245 resistance sat in a cluster: daily R2 1.32437, H1 swing highs, H1 EMA100, round 1.3250 | PIA's levels are analyst-chosen clusters, not single pivots. Hence pivots are treated as zones here |
-| PIA First weekly pivot, 11 Nov (`owner_rules_20261111.md`) | PIA's 13295 was not the formula weekly pivot (13397.1); it is the analyst's own turning level | No PIA levels are used; IG gives no API access to them |
-| STP vs PIA First's 23 Nov 09:11 buy (branch `research/stp-monday-20261123`) | The day fell; PIA's buy was stopped at −52 | Context only |
+| External analyst forecast reconstruction, 17 Nov 07:32 (session transcript; the script was in a scratchpad that no longer exists) | The external analyst's corrective-rally call matched an oversold, fading 4-hour downtrend. Its 1.3245 resistance sat in a cluster: daily R2 1.32437, H1 swing highs, H1 EMA100, round 1.3250 | The external analyst's levels are analyst-chosen clusters, not single pivots. Hence pivots are treated as zones here |
+| The external analyst weekly pivot, 11 Nov (`owner_rules_20261111.md`) | The external analyst's 13295 was not the formula weekly pivot (13397.1); it is the analyst's own turning level | No external analyst levels are used; IG gives no API access to them |
+| STP vs the external analyst's 23 Nov 09:11 buy (branch `research/stp-monday-20261123`) | The day fell; the external analyst's buy was stopped at −52 | Context only |
 | Trend-day conditions, 8 Nov (`trend_day_conditions_20261108.md`, 504 days) | With classic pivots the day **always opens between S1 and R1** (median gap 0.2 pips). Moves back towards the pivot: median 33 pips | So "opens above P" means P ≤ open < R1. A pullback to S1 or S2 first crosses P |
 | Early day type, 11 Nov (`early_day_type_20261111.md`) | The open's side of the pivot did not tell a trend day's direction (50% and 41% of trend days went back towards it) | Consistent with the findings here |
 | Level reversal pivot rules (13 Nov) and production `6e50e66` | The level reversal trades rejections at S2, R2 and 00 on any day: 20-pip target, 12-pip allowance, stop 6 pips beyond the furthest point | Overlap (Q6) |

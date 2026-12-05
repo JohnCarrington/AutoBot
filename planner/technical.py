@@ -25,7 +25,7 @@ buffer (0.3 of the H1 average range, at least the 3-pip break rule), the range l
 minimum tests (2) and drift limit (the EMA moved less than 0.25 of the range height), the minimum evidence (4) and
 how long a forecast waits for its entry (8 hours, used by the lifecycle replay).
 
-Demonstrated by the PIA First example of 20 November 2026 (08:57): a SELL entered at the H1 EMA20 in a bearish
+Demonstrated by the external analyst example of 20 November 2026 (08:57): a SELL entered at the H1 EMA20 in a bearish
 structure, after a doji from the pullback high, with RSI declining; nearby support at the cluster of recent hourly lows;
 resistance at the pullback high; an extended target at an older level. Hypothesised (not shown by the example, so
 each is a setting): the stop buffer as a share of the H1 average range, the range rules, the breakout rules and the
