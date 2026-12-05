@@ -26,7 +26,7 @@ None mentions TD Sequential, DeMark, a setup or countdown count, or an "exhausti
 
 The bot's observe-only technical forecaster (`planner/assess.py`) does have a condition named `EXHAUSTION`. It means "a new extreme that momentum does not confirm", which is momentum divergence (the STP exhaustion phase), not a count. Research 6 had already found it has no edge.
 
-PIA First's method is unconfirmed. This study tests standard TD Sequential only, and does not assume PIA First uses it (see section 6).
+The external analyst's method is unconfirmed. This study tests standard TD Sequential only, and does not assume the external analyst uses it (see section 6).
 
 ## 1. Method
 
@@ -252,15 +252,15 @@ These samples are too small to read in either direction. A count requirement wou
 
 **Predictive accuracy and trading profitability are separate questions here.** No count predicts reversals better than ordinary bars at the same pullback depth. The only profitable rows depend on the stop and target structure, not on the count's accuracy.
 
-## 6. Today's PIA First BUY (4 Dec, 06:13 UK)
+## 6. The external analyst's BUY (4 Dec, 06:13 UK)
 
 - **No standard TD count completed at or near 06:13 on 15m, 1h or 4h.** At 06:13 the running buy setup counts were 2 on 15m, 1 on 1h and 2 on 4h.
 - **The nearest completed counts** were:
   - a 1h countdown 13 BUY, closed 3 Dec 14:00 UTC (extreme 12951.5);
   - a perfected 1h setup 9 BUY, closed 3 Dec 22:00 UTC (extreme 12960.3).
 - **Price after 06:13:** from 12952.7, price had fallen to 12925.0 by 09:00 UTC and had risen no higher than 12955.1.
-- **PIA First's "exhaustion count" therefore cannot be standard TD Sequential on these timeframes.** It may be a different count, timeframe or method.
-- **Further study would need PIA First's own definition.** Without it, this study cannot test their call; it can only say that standard TD Sequential gives no evidence-based edge on GBPUSD.
+- **The external analyst's "exhaustion count" therefore cannot be standard TD Sequential on these timeframes.** It may be a different count, timeframe or method.
+- **Further study would need the external analyst's own definition.** Without it, this study cannot test their call; it can only say that standard TD Sequential gives no evidence-based edge on GBPUSD.
 
 ## 7. Recommendation
 

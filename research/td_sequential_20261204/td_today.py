@@ -1,4 +1,4 @@
-"""Case check: TD counts on 15m / 1h / 4h around the 4 Dec 2026 selloff and PIA First's 06:13 UK BUY.
+"""Case check: TD counts on 15m / 1h / 4h around the 4 Dec 2026 selloff and the external analyst's 06:13 UK BUY.
 History from the Research 6 dataset; 3-4 Dec from the production candle files (read only)."""
 import csv, sys
 from datetime import datetime, timedelta, timezone
