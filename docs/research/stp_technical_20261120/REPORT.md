@@ -57,7 +57,7 @@ names the nearest credible next opportunity, in either direction.
   and `technical.jsonl` beside the keeper's files. A failure there is logged and never affects the keeper.
 - **New command:** `python -m planner technical --at <time>` prints a forecast and writes nothing.
 
-## 2. The PIA First example (20 Nov 2026, 08:57)
+## 2. The external analyst example (20 Nov 2026, 08:57)
 
 **Shown by the example** (built in as rules):
 - SELL at the H1 EMA20 in a bearish structure;
@@ -79,7 +79,7 @@ Our own data matches every one of these:
 - the breakout rules;
 - the evidence threshold.
 
-No PIA price is used anywhere.
+No external analyst price is used anywhere.
 
 **What STP now says at 08:00 UTC** (real store):
 - **Trade:** PULLBACK SELL, entry zone 1.31040–1.31151 around EMA20 1.31096.
@@ -87,7 +87,7 @@ No PIA price is used anywhere.
 - **Target:** 1.3100, 13.3 pips. **Extended:** 1.30841.
 - **Evidence:** 7 points, listed in example_forecasts.txt.
 
-For comparison, PIA's values were entry 1.31114, stop 1.31161 (4.7 pips), support 1.3078 and extended 1.2981.
+For comparison, the external analyst's values were entry 1.31114, stop 1.31161 (4.7 pips), support 1.3078 and extended 1.2981.
 
 ## 3. Example forecasts (real timestamps)
 
@@ -95,7 +95,7 @@ Full readable forecasts are in `example_forecasts.txt`:
 
 | Time (UTC) | Forecast |
 |---|---|
-| 20 Nov 08:00 | PIA-time pullback SELL |
+| 20 Nov 08:00 | forecast-time pullback SELL |
 | 18 Nov 09:00 | Range-bottom breakout SELL. The existing STP had no recommendation: 4-hour NEUTRAL. |
 | 18 Nov 10:00 | Range-bottom reversal BUY |
 | 17 Nov 19:00 | Failed breakout SELL |
