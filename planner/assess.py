@@ -432,7 +432,7 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
             "candidate_entries": [
                 [plain(entry.low), plain(entry.high)] for entry in potential_entries
             ],
-            # Explicitly record the sequence PIA-style analysis would require.
+            # Explicitly record the sequence external-analyst-style analysis would require.
             # This is a conditional scenario, not a prediction that each leg occurs.
             "journeys": [
                 {

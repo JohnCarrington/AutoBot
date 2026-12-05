@@ -37,7 +37,7 @@ STP's headline-looking numbers are produced by geometry, not by prediction:
   certain, and which comes first is a coin toss. The mirror plan (the same distances, the other way round) does
   exactly as well: 45.8% against 45.4% expected.
 
-What STP is not doing: picking PIA-style S2/S3 or R2/R3 destinations. At most about 22% of primary destinations even
+What STP is not doing: picking external-analyst-style S2/S3 or R2/R3 destinations. At most about 22% of primary destinations even
 contain a daily or weekly S2/S3/R2/R3. Most are clusters of hourly and 4-hour swings, session highs and lows and round
 numbers, with one daily level to qualify as Major. The "Major" bar is met almost everywhere, so the nearest Major zone
 is usually the next zone.
@@ -361,7 +361,7 @@ Factor tables in `results.json` (`factors_*`) report each factor's success rate 
 reached it (D-1 rule).
 
 - 82% of plans' destinations had been touched in the previous 24 hours, and 88% since the last 4-hour swing.
-- So they are not fresh, untested destinations in the PIA sense.
+- So they are not fresh, untested destinations in the external analyst's sense.
 - Plans with a destination touched in the previous 24 h actually did slightly *better* (52.8% vs 44.4% reached
   before invalidation; TEST 53.3% vs 38.9%). This is a description problem, not a cause of failure.
 
@@ -459,7 +459,7 @@ ones. Full figures and command are in section 11.
 
 1. **Do not treat STP's destinations or sequences as forecasts.** This includes any authorisation step. On this
    evidence they are descriptive.
-2. **If the aim is PIA-style journeys, the destination definition is the first thing to revisit (M1).** This is a
+2. **If the aim is external-analyst-style journeys, the destination definition is the first thing to revisit (M1).** This is a
    methodology decision for the owner. The evidence says the current "nearest Major" is about one zone away and
    carries no edge. Any replacement (for example, requiring daily/weekly pivots S2/S3/R2/R3, or a minimum distance in
    ADR) must be specified first and then tested on TEST-period data it was not designed on. It should be judged with
