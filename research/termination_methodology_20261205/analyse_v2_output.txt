@@ -1,0 +1,49 @@
+decisions 577, with zone 565; moves 297
+
+A. PROJECTED END vs ACTUAL END (error in ADR; hit = actual end within +/-0.1 ADR of the projection)
+all decisions with a zone              n   565 | zone: median |err| 0.55 ADR, hit 12.2% (beyond  58%, short  29%) | ends at extreme: 0.68, 16.1% | median-remaining: 0.47, 10.8% | shuffled distance: hit 13.5% [11.2%-15.9%]
+in impulse 1                           n   206 | zone: median |err| 0.61 ADR, hit  8.7% (beyond  50%, short  42%) | ends at extreme: 0.70, 16.0% | median-remaining: 0.52, 10.7% | shuffled distance: hit 10.1% [6.3%-14.6%]
+in impulse 3                           n   177 | zone: median |err| 0.45 ADR, hit 19.2% (beyond  56%, short  25%) | ends at extreme: 0.48, 19.2% | median-remaining: 0.43,  9.6% | shuffled distance: hit 17.1% [12.4%-22.6%]
+in impulse 5                           n    83 | zone: median |err| 0.57 ADR, hit 10.8% (beyond  71%, short  18%) | ends at extreme: 0.76, 15.7% | median-remaining: 0.59,  4.8% | shuffled distance: hit 12.9% [7.2%-19.3%]
+in impulse 7+                          n    99 | zone: median |err| 0.41 ADR, hit  8.1% (beyond  71%, short  21%) | ends at extreme: 0.74, 11.1% | median-remaining: 0.42, 18.2% | shuffled distance: hit 14.3% [9.1%-20.2%]
+independent sources (2+)               n   275 | zone: median |err| 0.46 ADR, hit 15.3% (beyond  64%, short  21%) | ends at extreme: 0.67, 14.5% | median-remaining: 0.44, 13.1% | shuffled distance: hit 15.1% [12.0%-18.5%]
+structure only (one source)            n   290 | zone: median |err| 0.60 ADR, hit  9.3% (beyond  53%, short  37%) | ends at extreme: 0.68, 17.6% | median-remaining: 0.50,  8.6% | shuffled distance: hit 11.8% [9.0%-15.2%]
+4+ families in the zone                n   121 | zone: median |err| 0.50 ADR, hit  8.3% (beyond  70%, short  21%) | ends at extreme: 0.76, 13.2% | median-remaining: 0.49, 13.2% | shuffled distance: hit 12.8% [7.4%-17.4%]
+all three sources                      n    66 | zone: median |err| 0.42 ADR, hit  9.1% (beyond  67%, short  24%) | ends at extreme: 0.72,  9.1% | median-remaining: 0.39, 15.2% | shuffled distance: hit 15.0% [7.6%-22.7%]
+
+B. EXHAUSTION READINGS vs MOVE LEFT (remaining extension beyond the current extreme, ADR)
+  all decisions                                n   577  median left 0.67  ends within 0.1 ADR 16.1%  within 0.25 28.8%  more than 1 ADR left 35.7%
+  in impulse 1                                 n   218  median left 0.69  ends within 0.1 ADR 16.1%  within 0.25 27.1%  more than 1 ADR left 36.2%
+  in impulse 3                                 n   177  median left 0.48  ends within 0.1 ADR 19.2%  within 0.25 36.7%  more than 1 ADR left 35.6%
+  in impulse 5                                 n    83  median left 0.76  ends within 0.1 ADR 15.7%  within 0.25 25.3%  more than 1 ADR left 42.2%
+  in impulse 7+                                n    99  median left 0.74  ends within 0.1 ADR 11.1%  within 0.25 21.2%  more than 1 ADR left 29.3%
+  move so far 0-1 ADR                          n 0
+  move so far 1-2 ADR                          n   460  median left 0.68  ends within 0.1 ADR 17.0%  within 0.25 29.3%  more than 1 ADR left 38.3%
+  move so far 2-3 ADR                          n    67  median left 0.59  ends within 0.1 ADR 13.4%  within 0.25 29.9%  more than 1 ADR left 31.3%
+  move so far 3-99 ADR                         n    50  median left 0.73  ends within 0.1 ADR 12.0%  within 0.25 22.0%  more than 1 ADR left 18.0%
+  week range >= 95% of AWR                     n   125  median left 0.68  ends within 0.1 ADR 20.8%  within 0.25 30.4%  more than 1 ADR left 39.2%
+  week range < 60% of AWR                      n   290  median left 0.71  ends within 0.1 ADR 13.1%  within 0.25 25.5%  more than 1 ADR left 34.1%
+  day range >= 1 ADR                           n   184  median left 0.56  ends within 0.1 ADR 20.1%  within 0.25 31.0%  more than 1 ADR left 35.3%
+  last impulse slower than previous            n   156  median left 0.55  ends within 0.1 ADR 16.7%  within 0.25 33.3%  more than 1 ADR left 30.8%
+  last impulse faster than previous            n   203  median left 0.74  ends within 0.1 ADR 15.8%  within 0.25 27.1%  more than 1 ADR left 38.9%
+  1h RSI divergence                            n   214  median left 0.67  ends within 0.1 ADR 13.1%  within 0.25 28.5%  more than 1 ADR left 35.0%
+  1h MACD histogram divergence                 n   242  median left 0.67  ends within 0.1 ADR 14.0%  within 0.25 27.3%  more than 1 ADR left 36.4%
+  1h ATR contracting into the extreme          n   223  median left 0.62  ends within 0.1 ADR 13.9%  within 0.25 28.3%  more than 1 ADR left 32.3%
+  |1h EMA50 displacement| >= 3 ATR             n    73  median left 0.74  ends within 0.1 ADR 16.4%  within 0.25 26.0%  more than 1 ADR left 37.0%
+  |daily EMA20 displacement| >= 1.5 ADR        n   136  median left 0.60  ends within 0.1 ADR 16.2%  within 0.25 29.4%  more than 1 ADR left 30.9%
+  2+ 1h closes outside Bollinger this impulse  n   142  median left 0.70  ends within 0.1 ADR 14.1%  within 0.25 22.5%  more than 1 ADR left 35.9%
+  1h TD setup count >= 9 now                   n    64  median left 0.72  ends within 0.1 ADR 14.1%  within 0.25 25.0%  more than 1 ADR left 37.5%
+  4h TD setup count >= 7 now                   n    55  median left 0.59  ends within 0.1 ADR 20.0%  within 0.25 36.4%  more than 1 ADR left 38.2%
+  1h TD Combo countdown >= 10                  n    66  median left 0.84  ends within 0.1 ADR 12.1%  within 0.25 27.3%  more than 1 ADR left 40.9%
+  4h TD Combo countdown >= 10                  n    65  median left 0.71  ends within 0.1 ADR 18.5%  within 0.25 32.3%  more than 1 ADR left 24.6%
+  0 of 7 maturity readings                     n   139  median left 0.74  ends within 0.1 ADR 12.9%  within 0.25 22.3%  more than 1 ADR left 41.7%
+  1 of 7 maturity readings                     n   127  median left 0.75  ends within 0.1 ADR 15.0%  within 0.25 26.8%  more than 1 ADR left 38.6%
+  2 of 7 maturity readings                     n   132  median left 0.43  ends within 0.1 ADR 25.0%  within 0.25 41.7%  more than 1 ADR left 34.1%
+  3 of 7 maturity readings                     n    94  median left 0.52  ends within 0.1 ADR 17.0%  within 0.25 30.9%  more than 1 ADR left 26.6%
+  4 of 7 maturity readings                     n    45  median left 0.55  ends within 0.1 ADR  8.9%  within 0.25 22.2%  more than 1 ADR left 24.4%
+  5 of 7 maturity readings                     n    25  median left 0.97  ends within 0.1 ADR  4.0%  within 0.25 16.0%  more than 1 ADR left 48.0%
+  6 of 7 maturity readings                     n    11  median left 0.91  ends within 0.1 ADR 18.2%  within 0.25 27.3%  more than 1 ADR left 36.4%
+  7 of 7 maturity readings                     n     4  median left 0.87  ends within 0.1 ADR  0.0%  within 0.25  0.0%  more than 1 ADR left 50.0%
+
+C. CONFIRMATION (decisions whose zone price reached)
+  touched 403 of 565; ended within the zone 16.6%; invalidated (15m close 0.1 ADR beyond) 67.7%

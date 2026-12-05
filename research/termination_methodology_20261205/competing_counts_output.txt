@@ -1,0 +1,37 @@
+A. INTERMEDIATE COUNT from 13503.1 (1 ADR swings): W1 13503.1->13334.0 = 169.1; W2 -> 13458.6 (73.7%, 34.6 h, sharp);
+   W3 13458.6->13010.1 = 448.5 (2.65 x W1: extended); W4 -> 13134.7 (27.8% of W3, 90.5 h, sideways: alternation); W4 high below W1 low (13334.0): no overlap
+   W5 from 13134.7, guideline 'W3 extended -> W5 = W1 or 0.618 W1': [('0.618xW1', 13030.2), ('1.0xW1', 12965.6)]
+   other standard W5 ratios: [('1.272xW1', 12919.6), ('1.618xW1', 12861.1), ('0.382xW1..W3', 12946.4), ('0.618xW1..W3', 12830.0)]
+
+B. SUB-COUNT OF W5 from 13134.7: (i) ->13013.9 = 120.8 (74.8 h); (ii) ->13092.4 = 78.5 (65.0%, 19.5 h);
+   (iii) 13092.4->12951.5 = 140.9 (1.166 x (i), 67.5 h); (iv) ->12990.5 = 39.0 (27.7% of (iii), 3.7 h); (iv) high below (i) low 13013.9: no overlap;
+   (v) in progress from 12990.5 (low so far 12943.1 = 47.4)
+   (v) by the equality guideline: [('0.618x(i)', 12915.8), ('1.0x(i)', 12869.7)]
+   (v) by the (i)-(iii) guideline: [('0.382x(i)..(iii)', 12920.5), ('0.618x(i)..(iii)', 12877.3)]
+   (v) as an extended fifth: [('1.0x(iii)', 12849.6), ('1.618x(iii)', 12762.5)]
+   sub-channel line ((ii)-(iv), parallel through (iii)) 06:00 12909.3, 10:00 12901.2  [recon_waves.py]
+
+C. (iii) STILL IN PROGRESS (0.5 ADR swings: 12951.5->12990.5 = 39.0 < 0.5 ADR 39.5, so no (iv) yet)
+   (iii) from 13092.4: [('1.618x(i)', 12896.9), ('2.618x(i)', 12776.1)] -> then (iv) and (v) still to come
+
+D. LAST SEGMENT AS AN ENDING DIAGONAL from 13018.0: 1 = 61.3, 2 -> 12981.2, 3 = 29.7, 4 -> 12990.5
+   contracting needs 3<1 (yes), 4<2 (24.5 vs 39.0: NO); expanding needs 3>1 (NO) -> neither: rejected by rule
+
+E. HIGHER DEGREE (2 ADR swings): top 13868.5 (27 Jan 26); 10-month range 13135.9-13711.6 (lows 13256.8, 13157.7, 13139.9, 13135.9);
+   Nov: decline from 13503.1 broke the range floor 13135.9 on 18 Nov
+   2025-26 rally 12099.2 -> 13868.5 (1769.3) retracements: [(0.382, 13192.6), (0.5, 12983.9), (0.618, 12775.1)]
+   range breakdown measured move (floor - height): 12560.2
+
+AFTER THE FACT (not used above)
+   low 12917.3 at Fri 04 Dec 10:15
+   (iv) high 12990.5 exceeded (five complete): Fri 04 Dec 13:30
+   (i) low 13013.9 regained: not by end of data
+   13000: Fri 04 Dec 13:30
+   last candle in the data: Fri 04 Dec 21:55 close 12982.7; high after the low 13012.7
+   4h bar 03 20:00: setup 1, Combo 10, Sequential 13
+   4h bar 04 00:00: setup 2, Combo 11, Sequential 13
+   4h bar 04 04:00: setup 3, Combo 12, Sequential 13
+   4h bar 04 08:00: setup 4, Combo 12, Sequential 13
+   4h bar 04 12:00: setup 0, Combo 12, Sequential 13
+   4h bar 04 16:00: setup 0, Combo 12, Sequential 13
+   4h bar 04 20:00: setup 0, Combo 12, Sequential 13

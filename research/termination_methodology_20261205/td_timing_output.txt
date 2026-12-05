@@ -1,0 +1,13 @@
+1h buy SETUP 9 completed at Tue 01 20:00 close 13012.1
+1h seq buy countdown 9 at bar Thu 03 02:00 close 12986.2
+1h combo buy countdown 9 at bar Thu 03 02:00 close 12986.2
+1h seq buy countdown 13 at bar Thu 03 13:00 close 12970.9
+1h buy SETUP 9 completed at Thu 03 21:00 close 12964.1
+1h state at 06:13: {'buy': 1, 'sell': 0} {'buy': 13, 'sell': None} {'buy': 4, 'sell': None} 
+
+4h buy SETUP 9 completed at Mon 30 16:00 close 13040.7
+4h combo buy countdown 9 at bar Tue 01 16:00 close 13014.4
+4h state at 06:13: {'buy': 2, 'sell': 0} {'buy': 13, 'sell': None} {'buy': 11, 'sell': None} 
+
+1h Sequential buy countdown 13 completed at Thu 03 Dec 13:00 close 12970.9
+4h Sequential buy countdown 13 completed at Wed 18 Nov 12:00 close 13148.1

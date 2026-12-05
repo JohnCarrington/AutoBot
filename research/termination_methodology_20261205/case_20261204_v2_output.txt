@@ -1,0 +1,98 @@
+decision candle Fri 04 Dec 06:05 close 12952.6; ADR 79.0, AWR 165.7
+
+== PRIMARY (1 ADR zigzag): last swings confirmed by 06:13:
+   H 13503.1 at Wed 04 Nov 13:10 (confirmed Fri 06 Nov 03:30)
+   L 13334.0 at Sun 08 Nov 21:55 (confirmed Mon 09 Nov 08:15)
+   H 13458.6 at Tue 10 Nov 08:30 (confirmed Tue 10 Nov 14:35)
+   L 13010.1 at Mon 23 Nov 17:45 (confirmed Tue 24 Nov 11:55)
+   H 13134.7 at Fri 27 Nov 12:15 (confirmed Mon 30 Nov 11:20)
+== HIGHER (2 ADR zigzag): last swings confirmed by 06:13:
+   H 13675.5 at Fri 21 Aug 09:10 (confirmed Fri 28 Aug 14:00)
+   L 13135.9 at Wed 14 Oct 15:10 (confirmed Thu 15 Oct 20:55)
+   H 13418.3 at Thu 22 Oct 08:25 (confirmed Wed 28 Oct 07:10)
+   L 13272.5 at Wed 28 Oct 07:15 (confirmed Fri 30 Oct 08:00)
+   H 13503.1 at Wed 04 Nov 13:10 (confirmed Fri 06 Nov 13:30)
+
+== PRIMARY active move: down from 13134.7 at Fri 27 Nov 12:15; wave in progress: 3 (impulse)
+   impulse    13134.7 (Fri 27 Nov 12:15) -> 13013.9 (Mon 30 Nov 15:00): 120.8 pips, 74.8 h
+   correction 13013.9 (Mon 30 Nov 15:00) -> 13092.4 (Tue 01 Dec 10:30): 78.5 pips, 19.5 h, retraces 65.0% of the impulse
+   impulse    13092.4 (Tue 01 Dec 10:30) -> 12943.1 (Fri 04 Dec 05:40): 149.3 pips, 67.2 h
+   Elliott checks: {}
+
+== HIGHER active move: down from 13503.1 at Wed 04 Nov 13:10; wave in progress: 19 (impulse)
+   impulse    13503.1 (Wed 04 Nov 13:10) -> 13453.3 (Wed 04 Nov 16:45): 49.8 pips, 3.6 h
+   correction 13453.3 (Wed 04 Nov 16:45) -> 13500.4 (Thu 05 Nov 07:05): 47.1 pips, 14.3 h, retraces 94.6% of the impulse
+   impulse    13500.4 (Thu 05 Nov 07:05) -> 13445.2 (Thu 05 Nov 12:00): 55.2 pips, 4.9 h
+   correction 13445.2 (Thu 05 Nov 12:00) -> 13486.0 (Thu 05 Nov 17:50): 40.8 pips, 5.8 h, retraces 73.9% of the impulse
+   impulse    13486.0 (Thu 05 Nov 17:50) -> 13334.0 (Sun 08 Nov 21:55): 152.0 pips, 76.1 h
+   correction 13334.0 (Sun 08 Nov 21:55) -> 13458.6 (Tue 10 Nov 08:30): 124.6 pips, 34.6 h, retraces 82.0% of the impulse
+   impulse    13458.6 (Tue 10 Nov 08:30) -> 13312.2 (Tue 10 Nov 16:40): 146.4 pips, 8.2 h
+   correction 13312.2 (Tue 10 Nov 16:40) -> 13355.7 (Wed 11 Nov 02:00): 43.5 pips, 9.3 h, retraces 29.7% of the impulse
+   impulse    13355.7 (Wed 11 Nov 02:00) -> 13168.0 (Tue 17 Nov 01:30): 187.7 pips, 143.5 h
+   correction 13168.0 (Tue 17 Nov 01:30) -> 13227.9 (Tue 17 Nov 18:00): 59.9 pips, 16.5 h, retraces 31.9% of the impulse
+   impulse    13227.9 (Tue 17 Nov 18:00) -> 13119.1 (Thu 19 Nov 03:10): 108.8 pips, 33.2 h
+   correction 13119.1 (Thu 19 Nov 03:10) -> 13171.9 (Thu 19 Nov 10:45): 52.8 pips, 7.6 h, retraces 48.5% of the impulse
+   impulse    13171.9 (Thu 19 Nov 10:45) -> 13077.0 (Fri 20 Nov 02:10): 94.9 pips, 15.4 h
+   correction 13077.0 (Fri 20 Nov 02:10) -> 13128.6 (Fri 20 Nov 13:10): 51.6 pips, 11.0 h, retraces 54.4% of the impulse
+   impulse    13128.6 (Fri 20 Nov 13:10) -> 13071.5 (Sun 22 Nov 21:10): 57.1 pips, 56.0 h
+   correction 13071.5 (Sun 22 Nov 21:10) -> 13142.1 (Mon 23 Nov 08:40): 70.6 pips, 11.5 h, retraces 123.6% of the impulse
+   impulse    13142.1 (Mon 23 Nov 08:40) -> 13010.1 (Mon 23 Nov 17:45): 132.0 pips, 9.1 h
+   correction 13010.1 (Mon 23 Nov 17:45) -> 13134.7 (Fri 27 Nov 12:15): 124.6 pips, 90.5 h, retraces 94.4% of the impulse
+   impulse    13134.7 (Fri 27 Nov 12:15) -> 12943.1 (Fri 04 Dec 05:40): 191.6 pips, 161.4 h
+   Elliott checks: {'w3_not_shortest': True, 'w4_overlaps_w1': True}
+
+== A. PROJECTIONS (current extreme 12943.1; kept if beyond it and within 1.5 ADR = 118.5 pips)
+   wave_htf     W5=0.618xW1              13099.4 (not used: behind the extreme or too far)
+   wave_htf     W5=1.0xW1                13077.6 (not used: behind the extreme or too far)
+   wave_htf     W5=0.618x(W1..W3)        13061.5 (not used: behind the extreme or too far)
+   prop_htf     CD=1.0xAB                13002.7 (not used: behind the extreme or too far)
+   corrext      1.272xcorr               12992.5 (not used: behind the extreme or too far)
+   corrext_htf  1.272xcorr               12976.2 (not used: behind the extreme or too far)
+   prop         CD=1.0xAB                12971.6 (not used: behind the extreme or too far)
+   prop_htf     CD=1.272xAB              12966.8 (not used: behind the extreme or too far)
+   corrext      1.618xcorr               12965.4 (not used: behind the extreme or too far)
+   prop         CD=1.272xAB              12938.7 
+   range        week high - AWR          12935.9 
+   corrext_htf  1.618xcorr               12933.1 
+   prop_htf     CD=1.618xAB              12921.1 
+   wave         W3=1.618xW1              12896.9 
+   prop         CD=1.618xAB              12896.9 
+   range        day high - ADR           12888.8 
+   wave         W3=2.618xW1              12776.1 (not used: behind the extreme or too far)
+
+== TERMINATION ZONE: 12935.9 (zone 12928.0-12943.8); families ['corrext_htf', 'prop', 'range']; sources ['htf', 'range', 'structure']; independent: True
+     member prop CD=1.272xAB 12938.7
+     member range week high - AWR 12935.9
+     member corrext_htf 1.618xcorr 12933.1
+
+== B. EXHAUSTION READINGS at 06:13
+   wave: 3
+   state: impulse
+   n_impulses: 2
+   day_range_adr: 0.3127374018738782
+   week_range_awr: 0.9565479782739881
+   move_adr: 2.4259306153456612
+   impulses_size_hours_speed: [(120.8, 74.8, 1.6), (149.3, 67.2, 2.2)]
+   last_slower: False
+   last_smaller: False
+   rsi_now_prev: (34.4, 26.3)
+   rsi_divergence: True
+   macd_hist_now_prev: (-0.09, -4.85)
+   macd_divergence: True
+   atr_now_prev: (12.2, 13.5)
+   atr_contracting: True
+   rsi1h: 34.4
+   disp_ema50_1h_atr: -3.04
+   disp_ema20_d_adr: -2.09
+   bb_closes_outside_this_impulse: 7
+   bb_last_close_back_inside: False
+   td_1h: {'setup': 1, 'seq_countdown': 13, 'combo_countdown': 4, 'last9_bars_ago': 8}
+   td_4h: {'setup': 2, 'seq_countdown': 13, 'combo_countdown': 11, 'last9_bars_ago': 20}
+
+== 4. AFTER THE FACT (not part of the prediction)
+   the primary move ended at 12917.3 at Fri 04 Dec 10:15
+   touch: Fri 04 Dec 06:30 price 12946.3
+   rejection: Fri 04 Dec 06:40 price 12946.6
+   invalidation: Fri 04 Dec 10:10 price 12919.7
+   structure: Fri 04 Dec 12:10 price 12954.0
+   momentum: Fri 04 Dec 10:55 price 12930.7
