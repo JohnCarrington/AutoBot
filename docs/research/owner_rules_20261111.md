@@ -67,7 +67,7 @@ Wednesday 11 November 2026, UK. Read-only research: **nothing in the bot was cha
   - **Within 5 and 8 pips: −44.3 and −78.1.** The 00s start to count, and the closes take trend trades off their way to their targets: the 27 October breakout sell (+50) and two 26 October EMA pullbacks (+30).
   - **With the hourly MACD histogram on the bounce's side:** +9.3, +9.3 and −19.8 at 3, 5 and 8 pips. **With it moving the bounce's way for 2 hours:** 0, 0 and +1.7; it lets through one bounce in the whole period.
   - **Today, none of the three bounces was near a significant level**, so every version trades exactly as the current rules: the sells were held.
-  - **The weekly pivot is the standard one**, 13397.1 for this week from 2 to 6 November (high 13503.1, low 13341.4, close 13346.9, sell price). PIA First's 13295 for this week is not a weekly pivot in that sense: it is below that week's lowest price, so no (high + low + close) ÷ 3 can give it. PIA First's "pivot" is the analyst's turning level for the trade idea. 13295 sits just under 13300 and 2 to 4 pips from the standard weekly S1 (13291.1 sell, 13297.1 mid).
+  - **The weekly pivot is the standard one**, 13397.1 for this week from 2 to 6 November (high 13503.1, low 13341.4, close 13346.9, sell price). The external analyst's 13295 for this week is not a weekly pivot in that sense: it is below that week's lowest price, so no (high + low + close) ÷ 3 can give it. The external analyst's "pivot" is the analyst's turning level for the trade idea. 13295 sits just under 13300 and 2 to 4 pips from the standard weekly S1 (13291.1 sell, 13297.1 mid).
 
 ## How it was done
 
@@ -3517,7 +3517,7 @@ So no bounce closed anything, and all nine versions trade exactly as the current
 
 Holding is what the owner describes. If every bounce closed the opposite trades (rule 1), the 08:35 bounce would have closed the four sells at +4.9, +0.7, −2.9 and −2.9. Held, they were at +15.1, +10.9, +7.3 and +7.3 at 11:15.
 
-### The weekly pivot: 13397.1, not PIA First's 13295
+### The weekly pivot: 13397.1, not the external analyst's 13295
 
 The standard weekly pivot for this week is (high + low + close) ÷ 3 of the previous Monday-to-Friday week, 2 to 6 November. From the bot's own IG candles:
 
@@ -3530,7 +3530,7 @@ The standard weekly pivot for this week is (high + low + close) ÷ 3 of the prev
 
 - **13295 cannot be that week's standard pivot.** A pivot always lies between the week's low and high, and 13295 is 46 pips below the week's lowest price (13341.4).
 - **It is not another period's standard pivot either.** The week of 26 October gives 13364.2, this week so far 13361.7, and today's daily pivot is about 13372.5.
-- **PIA First's "pivot" is the analyst's turning level for the trade idea.** The preferred direction holds on one side of it and the other scenario on the other side; it is a chosen support or resistance level, not the formula.
+- **The external analyst's "pivot" is the analyst's turning level for the trade idea.** The preferred direction holds on one side of it and the other scenario on the other side; it is a chosen support or resistance level, not the formula.
   - 13295 sits just under the 13300 round number and 2 to 4 pips from the standard weekly S1: 13291.1 on the sell price, 13297.1 on the mid.
-  - This comes from the format of PIA First's published notes (examples on MQL5 from 2019–2020). How it arrives at this week's figure could not be checked, because IG shows its signals only inside its platform.
+  - This comes from the format of the external analyst's published notes (examples on MQL5 from 2019–2020). How it arrives at this week's figure could not be checked, because IG shows its signals only inside its platform.
 - **The replay uses 13397.1.** Even with 13295 as a level, today's 08:35 and 09:50 bounces turned 19 pips from it, outside the widest 8-pip test, so today would not change.

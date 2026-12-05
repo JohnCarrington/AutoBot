@@ -27,7 +27,7 @@ TECHNICAL
 17:00 no opportunity
 18:00 PULLBACK SELL {"entry": null, "stop": null, "targets": {}, "target_before_entry": ["T1 13014.2 at 18:00"], "no_entry": "zone never reached (price 13013.2-13025 from 18:00 to 20:30)"}
 
-PIA 09:11 BUY 13081 stop 13029 target 13222
+Reference forecast 09:11 BUY 13081 stop 13029 target 13222
 {"entry": "12:45", "stop": "15:50", "targets": {"target 13222": null}, "first": "stop (15:50)"}
 day 00:00-20:30: high 13142.1 08:40 low 13010.1 17:45 | 20:25 close 13021.7 18:45
    09:10 open 13124.6

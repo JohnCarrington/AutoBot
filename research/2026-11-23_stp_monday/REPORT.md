@@ -1,4 +1,4 @@
-# STP on Monday 23 November 2026, against PIA First's 09:11 buy
+# STP on Monday 23 November 2026, against the external analyst's 09:11 buy
 
 Read only. Nothing in the bot, its settings or its data was changed. Server: the new AutoBot server, /opt/autobot
 (not AutoBot 161). UK time is UTC in November, so every time below is both. Prices are GBPUSD in the bot's points
@@ -10,18 +10,18 @@ Read only. Nothing in the bot, its settings or its data was changed. Server: the
 - **STP called the day down, all day.**
   - **The planner:** 6 recommendations, all SELL.
   - **The forecaster:** 16 forecasts, 15 SELL and 1 BUY.
-- **No counter-trend buy near PIA's level.**
-  - **14:00:** the forecaster's only buy was at 13062.0–13071.5, about 10 pips below PIA's 13081 entry.
+- **No counter-trend buy near the external analyst's level.**
+  - **14:00:** the forecaster's only buy was at 13062.0–13071.5, about 10 pips below the external analyst's 13081 entry.
   - **00:00 and 13:00:** it weighed a buy at 13075–13084, but scored it 3, below its minimum of 4, so it never issued it.
 - **It saw 1.3075 as a level, but used it the other way.**
   - **12:00:** the planner made "previous week low 13075" its sell target.
   - **13:00:** once price was below it, the planner sold from it, as resistance.
-- **It saw the momentum signs PIA gave, but read them as a pause in a down trend.**
-  - **00:00 and 13:00:** the planner recorded "exhaustion: a new extreme that momentum does not confirm" (PIA: bullish divergence).
-  - **All six recommendations:** "4-hour MACD … moving towards zero for 3 candles (momentum weakening)" (PIA: weakening bearish momentum).
+- **It saw the momentum signs the external analyst gave, but read them as a pause in a down trend.**
+  - **00:00 and 13:00:** the planner recorded "exhaustion: a new extreme that momentum does not confirm" (the external analyst: bullish divergence).
+  - **All six recommendations:** "4-hour MACD … moving towards zero for 3 candles (momentum weakening)" (the external analyst: weakening bearish momentum).
   - **Its reading:** a "corrective reversal", meaning "UP into resistance, then DOWN". So it sold the bounce rather than buying it.
-- **The price agreed with STP, not PIA.**
-  - **PIA's buy:** filled at 12:45 and never rose above 13086.3. It hit its 13029 stop at 15:50, a loss of 52 pips.
+- **The price agreed with STP, not the external analyst.**
+  - **The external analyst's buy:** filled at 12:45 and never rose above 13086.3. It hit its 13029 stop at 15:50, a loss of 52 pips.
   - **The planner's 6 sells:**
     - 2 entered and reached their target (10:00, 12:00);
     - 2 were dropped because price reached the target before the entry zone (09:00, 13:00);
@@ -124,7 +124,7 @@ forecast. The 4-hour direction is BEARISH at every hour.
 | 17:00:04 | — | none | "the best set-up (failed breakout SELL at 13066.0-13071.5) has 3 evidence points, below the minimum 4" | | | |
 | 18:00:12 | pullback | SELL | 13070.5–13081.5 (H1 EMA20 13076.0) | 13087.6 | 13014.2 / 13000 | 6 |
 
-**The 09:00 forecast, nearest to PIA's 09:11 call, in its own words:**
+**The 09:00 forecast, nearest to the external analyst's 09:11 call, in its own words:**
 - "the 4-hour direction (existing STP) is BEARISH";
 - the Major zone 13127.3–13135.6 "is Major";
 - "tested 8 times before";
@@ -153,12 +153,12 @@ Score 4, reward-to-risk 0.3. Its stated alternative: "If instead an H1 candle cl
 | 15:00 | reversal BUY | 13043.1–13052.5 | 2 |
 | 18:00 | reversal BUY | 13009.7–13014.2 | 0 |
 
-## 3. Against PIA First (about 09:11: BUY 1.3081, stop 1.3029, target 1.3222, support 1.3075)
+## 3. Against the external analyst (about 09:11: BUY 1.3081, stop 1.3029, target 1.3222, support 1.3075)
 
 **Did STP find a counter-trend buy?**
-- **Not at PIA's level or time.** At 09:00 and 10:00 both parts of STP said SELL.
-- **The only counter-trend buy came at 14:00,** at 13062.0–13071.5, 10–19 pips below PIA's entry. Its first target was 13075, PIA's support.
-- **It nearly issued one at 13:00:** a reversal BUY at 13075.0–13084.1, around PIA's level, scored 3 against the minimum of 4.
+- **Not at the external analyst's level or time.** At 09:00 and 10:00 both parts of STP said SELL.
+- **The only counter-trend buy came at 14:00,** at 13062.0–13071.5, 10–19 pips below the external analyst's entry. Its first target was 13075, the external analyst's support.
+- **It nearly issued one at 13:00:** a reversal BUY at 13075.0–13084.1, around the external analyst's level, scored 3 against the minimum of 4.
 
 **Did it see support near 1.3075?** Yes, as a level: 13075 appears in 13 of the forecaster's 19 Monday forecasts and in 3 of the planner's Monday events. But STP used it for selling, not buying:
 - **00:00 and 12:00:** in the planner's target zone for a sell (13075–13084.1).
@@ -166,9 +166,9 @@ Score 4, reward-to-risk 0.3. Its stated alternative: "If instead an H1 candle cl
 - **13:00:** the forecaster's 3-point buy candidate.
 - **14:00:** the forecaster's target for its counter-trend buy.
 
-**Did it see the reversal, or call the day down?** It called the day down. It saw the same momentum evidence as PIA:
-- "a new extreme that momentum does not confirm", PIA's bullish divergence;
-- "momentum weakening", PIA's weakening bearish momentum.
+**Did it see the reversal, or call the day down?** It called the day down. It saw the same momentum evidence as the external analyst:
+- "a new extreme that momentum does not confirm", the external analyst's bullish divergence;
+- "momentum weakening", the external analyst's weakening bearish momentum.
 
 By its rules that means "EXHAUSTION" or "CORRECTION_ACTIVE" inside a BEARISH 4-hour direction: a bounce into resistance to sell, not a buy. Neither part of STP mentions "divergence" by that word.
 
@@ -213,7 +213,7 @@ The checks use the bot's own IG 5-minute candles in `data/candles/GBPUSD`. The s
 | 16:00 | SELL | no | zone never reached; T1 at 16:00 without it | |
 | 18:00 | SELL | no | zone not reached by 18:45 | |
 
-**PIA First's buy, on the same candles:**
+**The external analyst's buy, on the same candles:**
 - **Fill:** the 13081 buy filled at 12:45, on the buy price (that candle's buy low was 13067.1).
 - **After the fill:** price never got above 13086.3.
 - **Stop:** 13029 was hit at 15:50 (sell low 13028.1). That's −52 pips.
@@ -224,7 +224,7 @@ The checks use the bot's own IG 5-minute candles in `data/candles/GBPUSD`. The s
 - **Prices:**
   - One 5-minute candle can't show what came first inside it, so I name the cases where that matters (08:00, 14:00).
   - The planner's own "reached" allows 3 pips, so its records quote that; the forecaster checks use a strict touch.
-  - The checks use the chart (sell) price. The spread is about 1.5 pips, and only PIA's fill uses the buy price.
+  - The checks use the chart (sell) price. The spread is about 1.5 pips, and only the external analyst's fill uses the buy price.
 - **Day not finished:** the day ran on after this was written, so the outcomes stop at the 18:45 candle.
 - **One day only:** this is one day and says nothing about STP's record in general.
-- **PIA's call:** I have PIA's call only as quoted in the brief (about 09:11). There is no PIA record on this server.
+- **The external analyst's call:** I have the external analyst's call only as quoted in the brief (about 09:11). There is no external analyst record on this server.
