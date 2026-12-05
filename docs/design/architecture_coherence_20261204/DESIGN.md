@@ -1,5 +1,7 @@
 # Architecture coherence: remediation design (rev 2, decisions approved)
 
+**Status, 5 December 2026: implementation preserved, not activated.** The owner recorded the decisions in `IMPLEMENTATION_REPORT.md` section 7. All four switches stay off, further architectural implementation and testing are suspended, and production remains on 6e50e66. No deployment is authorised.
+
 **Rev 2, 4 December 2026.**
 - The owner approved D-1 to D-7 as recommended, with two clarifications, CL-1 and CL-2 (`DECISION_REGISTER.md`).
 - This revision builds them in.
@@ -9,7 +11,7 @@ Owner's brief, 4 December 2026. This is a design only: nothing is implemented, d
 
 - Baseline: production 6e50e66.
 - The research queue stays suspended.
-- The PIA First methodology work continues separately and is waiting for the owner's forecast library.
+- The trend termination price projection and exhaustion measurement investigation continues separately.
 - Evidence scripts are in this folder:
   - `hourly_phase.py`: hourly MACD, RSI 3 and Bollinger, using the bot's own `prices/indicators.py`;
   - `sells.py`: the evidence at each entry.
@@ -44,7 +46,7 @@ No new strategy, no new gate and no new numerical threshold. The per-trade room 
 - refused the overnight 01:08 sell (+8.7, a winner);
 - **not** prevented the 07:40, 07:45 and 08:50 sells (−39.0). Those came in a leg that every existing measure showed as healthy, 24–28 pips above STP's destination.
 
-The quality of the destination is the main limit: the result depends on D-1 (with a Moderate minimum the 09:29 sell would also have been allowed). That is where the PIA First work may help (D-6).
+The quality of the destination is the main limit: the result depends on D-1 (with a Moderate minimum the 09:29 sell would also have been allowed). That is where the separate investigation into trend termination price projection and exhaustion measurement may help (D-6).
 
 ## 1. Who decides what today (6e50e66)
 
@@ -57,7 +59,7 @@ The quality of the destination is the main limit: the result depends on D-1 (wit
 | **C2 alignment** (`stp/alignment.py`) | every strategy: refused if the entry reaches or passes a live opposing STP zone not yet ended. Stage B-authorised trades exempt. Fails open when STP is stale | STP opportunities | `Trading._place` |
 | **Entry filters** (`strategies/entry_filters.py`) | rule 1 hourly context; rule 2b RSI stretch (slow grind and breakouts exempt; off in the trend-day direction); rule 3 counter-trend tiring; EMA pullback S3/R3 | 5m and 1h indicators, analyser state, the slow-grind trend day | `Trading._place` |
 | **Strategies** | the trigger: when, the entry price, the stop and the target | analyser state, candles, levels | engine |
-| **Trade manager** (`trade_manager/manager.py`) | exits: scheduled close, IG stop, profit lock, trails, emerging ladder, take profit, range-trade level close | trade record, candles, analyser rejection part | order sender. Reads no STP |
+| **Trade manager** (`trade_manager/manager.py`) | exits: scheduled close, broker stop, profit lock, trails, emerging ladder, take profit, range-trade level close | trade record, candles, analyser rejection part | order sender. Reads no STP |
 
 **The inconsistencies today exposed:**
 - **I-1. Destination unused.** STP's destination is never read by trading. Trend-following entries can open at or beyond STP's own target. The 09:29 sell at 12925.4 had 0.3 pips to the forecaster's 12925.1.
@@ -123,7 +125,7 @@ STP publishes one **market assessment** per run, identified by its time, in its 
 **STP can then publish a WAITING counter-trend opportunity at the turning area.** Stage B authorises a bounce only when the strategy's own rejection candle reaches it, as now.
 
 **Not proposed now:**
-- New level families, such as pivot midpoints or measured legs. They wait for the PIA First research (D-6).
+- New level families, such as pivot midpoints or measured legs. They wait for the separate investigation into trend termination price projection and exhaustion measurement (D-6).
 - A change to the 40-pip swing threshold. The 39.0-pip miss on 12951.5 no longer matters once the horizon is the destination.
 
 ## 4. Trend classifications reassessed continuously
@@ -207,7 +209,7 @@ The destination and phase are as STP would hold them. They are worked out from t
 
 **The four morning losses and the 14:17 loss are not explained by exhaustion on any existing measure.** No threshold was added to catch them.
 
-**How much depends on the destination.** With PIA's 12925 as the destination (pivot midpoints are not in the map; D-6), the room would have been 11.2 (07:40) and 10.7 (07:45), both under their own stops. That illustrates the dependence; it is not a proposal.
+**How much depends on the destination.** With an external forecast's 12925 as the destination (pivot midpoints are not in the map; D-6), the room would have been 11.2 (07:40) and 10.7 (07:45), both under their own stops. That illustrates the dependence; it is not a proposal.
 
 ## Required changes (each behind its own switch, off if left out)
 

@@ -1,5 +1,7 @@
 # Architecture coherence: decisions D-1 to D-7 and clarifications
 
+**Status, 5 December 2026: implementation preserved, not activated.** The owner recorded the decisions in `IMPLEMENTATION_REPORT.md` section 7. All four switches stay off, further architectural implementation and testing are suspended, and production remains on 6e50e66. No deployment is authorised.
+
 Companion to `DESIGN.md`. Owner's request, 4 December 2026: review each decision individually.
 
 - No implementation, deployment or backtest.
@@ -95,8 +97,8 @@ Companion to `DESIGN.md`. Owner's request, 4 December 2026: review each decision
 
 | Option | Behaviour | Implications |
 |---|---|---|
-| A | Not now; decide after the PIA First research | The destination uses today's level families (pivots, previous day and week, sessions, historical swings, hourly swings, round numbers, moving averages, Bollinger) |
-| B | Add pivot midpoints and Camarilla now | Today 12925.6 (daily S1/S2 midpoint) would have joined the map, and the 07:40 and 07:45 sells would have had too little room. But the research found these levels are no closer to PIA's levels than chance on the forecasts we hold |
+| A | Not now; decide after the separate investigation into trend termination price projection and exhaustion measurement | The destination uses today's level families (pivots, previous day and week, sessions, historical swings, hourly swings, round numbers, moving averages, Bollinger) |
+| B | Add pivot midpoints and Camarilla now | Today 12925.6 (daily S1/S2 midpoint) would have joined the map, and the 07:40 and 07:45 sells would have had too little room. But the research found these levels are no closer to the external forecast levels than chance on the forecasts we hold |
 | C | Add a measured-leg projection family now | The equal-leg projection gave 12925.4 today. The same research caveat applies, and it has more free choices (which legs) |
 
 **Recommendation: A.** The architecture takes new families without change (clarification 4). The evidence to choose one does not exist yet.
@@ -148,7 +150,7 @@ So continuation is judged viable only after it has shown itself: a confirmed bre
 
 The objective is to stop entering in an ending direction, not to buy the turn. So what matters is that the phase stops with-trend entries at the destination or at exhaustion, whichever of the two turns out to be true.
 
-### 4. How do better termination levels from the PIA First work fit in?
+### 4. How do better termination levels from the trend termination investigation fit in?
 
 **The destination and turning areas come from STP's level map** (`levels/current.py` plus `planner/zones.py`). A better level source enters as a new level family:
 1. The levels get a family name and provenance, like the existing families.

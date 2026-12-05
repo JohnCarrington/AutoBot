@@ -1,4 +1,6 @@
-# Architecture coherence: implementation and verification report (for approval; not deployed)
+# Architecture coherence: implementation and verification report (not deployed)
+
+**Status, 5 December 2026: implementation preserved, not activated.** The owner recorded the decisions in `IMPLEMENTATION_REPORT.md` section 7. All four switches stay off, further architectural implementation and testing are suspended, and production remains on 6e50e66. No deployment is authorised.
 
 Branch `impl/architecture-coherence`, built on 6e50e66. Implementation commit 3ea6416. Four switches, all **off if left out**:
 - `STP_TREND_PHASE`
@@ -26,7 +28,7 @@ These were resolved before the implementation; see `FA_RESOLUTION.md`.
 - **FA-03:** confirmed (room 5.8 pips to 12950, refused per trade).
 - **FA-07:** a wording fix only.
 
-## 3. Interaction review (the owner's revised brief): material conflicts. Work stopped pending approval
+## 3. Interaction review (the owner's revised brief): material conflicts (decided 5 December 2026, section 7)
 
 The four switches let each change be judged separately. The trade changes below come from the switches-on replay against the switches-off replay, week to 4 Dec. The switches-off replay matches the live trades.
 
@@ -110,3 +112,19 @@ The four switches let each change be judged separately. The trade changes below 
 - Production is unchanged (6e50e66).
 - The branch is safe with every switch off: proven by the FA-26 identity on two weeks.
 - Nothing is merged.
+
+## 7. Decision (owner, 5 December 2026)
+
+1. **Do not activate the expanded turning-area functionality** (conflict C-1).
+2. **Retain the existing decision against remaining-travel restrictions** (conflict C-2).
+3. **Do not activate phase-based admission restrictions** (conflicts C-3 and C-6).
+4. **Preserve existing Stage B behaviour** (conflict C-4).
+5. **Defer changes to phase precedence and continuation permissions** (conflict C-5).
+
+- **Switches:** all four stay off (`STP_TREND_PHASE`, `STP_TURNING_AREAS`, `STP_PHASE_ADMISSION`, `TREND_DAY_FOLLOWS_PHASE`).
+- **Preserved:** the implementation, verification results and documentation, on `impl/architecture-coherence`.
+- **Suspended:** further architectural implementation and testing. No additional replays are required.
+- **Production:** unchanged on 6e50e66. No deployment is authorised.
+- **Revisit:** the outstanding architectural decisions will be revisited once the separate investigation into trend termination price projection and exhaustion measurement has established a credible analytical methodology.
+
+The decisions are also recorded in `DECISION_REGISTER.md` (PD-1 to PD-5).

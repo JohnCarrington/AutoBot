@@ -501,6 +501,8 @@ step). Nothing else from main came with them.
 
 ## Architecture coherence (owner, 4 December 2026): one STP market assessment
 
+**Not activated (owner, 5 December 2026):** all four switches stay off and further work is suspended (`docs/design/architecture_coherence_20261204/IMPLEMENTATION_REPORT.md` section 7).
+
 Approved design, decisions D-1..D-7 with clarifications CL-1 and CL-2, plan and acceptance tests:
 `docs/design/architecture_coherence_20261204/`. Four switches, all **off if left out**:
 - `STP_TREND_PHASE`;

@@ -2,6 +2,8 @@
 
 **Approved by the owner, 4 December 2026. Implemented on `impl/architecture-coherence`; see IMPLEMENTATION_REPORT.md.**
 
+**Status, 5 December 2026: implementation preserved, not activated.** The owner recorded the decisions in `IMPLEMENTATION_REPORT.md` section 7. All four switches stay off, further architectural implementation and testing are suspended, and production remains on 6e50e66. No deployment is authorised.
+
 | | |
 |---|---|
 | Design | `DESIGN.md` rev 2 |
