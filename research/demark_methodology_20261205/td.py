@@ -16,6 +16,7 @@ DEFAULT = dict(
                             # "v2a": bars 11-13 need only a close below the previous countdown close;
                             # "v2b": bars 11-13 need only close <= low two bars earlier (Version II readings differ)
     aggressive=False,       # P1 "TD Aggressive Sequential": countdown compares low with the low two bars earlier
+    light=False,            # True: skip the per-bar running risk level in the state (speed only; events unchanged)
 )
 
 
@@ -157,9 +158,10 @@ def sequential(B, opt=None):
             cd_bar8_close={s: (C[cd[s]["bars"][7]] if cd[s] and len(cd[s]["bars"]) >= 8 else None) for s in cd},
             cd_tdst={s: (cd[s]["setup"]["tdst"] if cd[s] else None) for s in cd},
             cd_setup={s: (cd[s]["setup"]["i"] if cd[s] else None) for s in cd},
-            cd_risk={s: (risk_level(B, s, cd[s]["first"], i)[0] if cd[s] and cd[s]["first"] is not None else None) for s in cd},
+            cd_risk={s: (risk_level(B, s, cd[s]["first"], i)[0] if not o["light"] and cd[s] and cd[s]["first"] is not None else None) for s in cd},
             combo={s: (cb[s]["count"] if cb[s] else None) for s in cb},
             combo_lastc={s: (cb[s]["lastc"] if cb[s] else None) for s in cb},
+            combo_setup={s: (cb[s]["setup"]["i"] if cb[s] else None) for s in cb},
             tdst={s: (last[s]["tdst"] if last[s] else None) for s in last},
             last_setup={s: (last[s]["i"] if last[s] else None) for s in last},
             pending_perfection={s: (unperf[s]["need"] if unperf[s] else None) for s in unperf}))

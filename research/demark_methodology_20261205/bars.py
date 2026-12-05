@@ -13,6 +13,7 @@ Bars are built causally: a bar is KNOWN only at its close (bucket start + length
 """
 import csv, glob, os
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
 VAL = "/opt/autobot/data/research/stp_validation_store/GBPUSD/5m"
@@ -72,16 +73,51 @@ def _key(t, tf):
     raise ValueError(tf)
 
 
+NY, UK = ZoneInfo("America/New_York"), ZoneInfo("Europe/London")
+
+
+def _key2(t, tf):
+    """Validation conventions (owner's decision 4, 5 Dec 2026), daylight saving handled by the time-zone database:
+      1dfx  FX trading day, 17:00 New York to 17:00 New York (22:00 UTC in winter, 21:00 UTC in US summer time);
+            Sunday-evening trading joins Monday, anything after the Friday close stays with Friday (five bars a week).
+      1duk  AutoBot's own daily candle: midnight to midnight UK time, with its short Sunday candle (prices/calendar.py).
+      1wfx  FX week: Sunday 17:00 New York to Friday 17:00 New York."""
+    if tf in ("1dfx", "1wfx"):
+        ny = t.astimezone(NY)
+        d = (ny + timedelta(hours=7)).date()            # 17:00 New York becomes midnight of the next trading date
+        if d.weekday() == 6: d += timedelta(days=1)
+        if d.weekday() == 5: d -= timedelta(days=1)
+        if tf == "1dfx":
+            p = d - timedelta(days=1)
+            s = datetime(p.year, p.month, p.day, 17, tzinfo=NY).astimezone(UTC)
+            return s, datetime(d.year, d.month, d.day, 17, tzinfo=NY).astimezone(UTC)
+        mon = d - timedelta(days=d.weekday()); sun = mon - timedelta(days=1); fri = mon + timedelta(days=4)
+        return (datetime(sun.year, sun.month, sun.day, 17, tzinfo=NY).astimezone(UTC),
+                datetime(fri.year, fri.month, fri.day, 17, tzinfo=NY).astimezone(UTC))
+    if tf == "1duk":
+        d = t.astimezone(UK).date(); n = d + timedelta(days=1)
+        return (datetime(d.year, d.month, d.day, tzinfo=UK).astimezone(UTC),
+                datetime(n.year, n.month, n.day, tzinfo=UK).astimezone(UTC))
+    raise ValueError(tf)
+
+
 def build(c5, tf):
     """Bars of timeframe tf from 5-minute candles. Each bar: t (start), known (close time), o h l c, and the index
     range of its 5-minute candles."""
     out = []
+    kf = _key2 if tf in ("1dfx", "1duk", "1wfx") else _key
     for i, c in enumerate(c5):
-        s, e = _key(c["t"], tf)
+        s, e = kf(c["t"], tf)
         if out and out[-1]["t"] == s:
             b = out[-1]; b["h"] = max(b["h"], c["h"]); b["l"] = min(b["l"], c["l"]); b["c"] = c["c"]; b["i1"] = i
         else:
             out.append(dict(t=s, known=e, o=c["o"], h=c["h"], l=c["l"], c=c["c"], i0=i, i1=i))
+    if kf is _key2:
+        # a daily or weekly bar that ends at the weekly close is complete when its last candle closes (the Friday
+        # close, or UK Friday 22:00/21:00), not at its nominal end; the last bar of the data keeps its nominal end
+        for k in range(len(out) - 1):
+            b = out[k]; last_end = c5[b["i1"]]["t"] + timedelta(minutes=5)
+            if c5[b["i1"] + 1]["t"] >= b["known"] and last_end < b["known"]: b["known"] = last_end
     return out
 
 
