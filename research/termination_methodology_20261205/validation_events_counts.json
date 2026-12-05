@@ -1,0 +1,12 @@
+{
+ "down": {
+  "groups": 1315,
+  "no_impulse": 867,
+  "no_ref": 65
+ },
+ "up": {
+  "groups": 1405,
+  "no_impulse": 888,
+  "no_ref": 34
+ }
+}

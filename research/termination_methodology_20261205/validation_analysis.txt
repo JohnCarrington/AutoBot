@@ -1,0 +1,122 @@
+rows 1497; preferred-count events 866
+  down: events found 1315, no impulse count 867, no valid projection 65
+  up: events found 1405, no impulse count 888, no valid projection 34
+  preferred events excluded: unresolved at data end 13, no ADR yet (Jan 2024) 12, 4 Dec development case 2
+
+====================================================================================================
+INDEPENDENT VALIDATION 2024-2025
+
+all preferred-count projections: n = 613
+   reference error (pips): median   27.6  mean   71.7  signed median  -10.0 (+ = went further)
+   within 5/10/15/20 pips:  13.9%   23.2%   31.6%   40.3%
+   inside zone  18.8%   median zone width  15.5 pips   invalidated (beyond far edge)  33.8%
+   advance warning: median     70 min,  12.3 pips  (mean   5885 min,  63.4 pips)
+   baseline 1 (ends at current extreme): median   12.3  mean   63.4  within 5/10/15/20:  35.9%   46.5%   54.5%   59.9%
+   baseline 2 (median remaining extension, other years, same degree): median   12.0  mean   57.7  within 5/10/15/20:  16.6%   40.1%   60.7%   66.6%
+   method closer than baseline 1 in  48.3% of events
+
+by year
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   2024             291     27.0      78.4   14.4%  23.4%  32.6%  41.2%  17.2%   12.9  37.8%      13.5      10.8
+   2025             322     28.4      65.7   13.4%  23.0%  30.7%  39.4%  20.2%   19.8  30.1%      11.1      12.4
+
+by direction
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   down             254     25.5      71.1   16.5%  25.2%  33.9%  43.3%  17.3%   14.4  37.8%      14.1      12.8
+   up               359     29.5      72.1   12.0%  21.7%  30.1%  38.2%  19.8%   17.7  30.9%      11.0      11.3
+
+by wave degree (oscillator chart chosen by the 100-150 bar rule)
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   5                298     19.6      53.4   19.1%  31.5%  41.6%  51.3%  21.1%   11.9  31.2%       8.6       9.4
+   15               210     29.9      79.1    9.5%  17.6%  25.7%  33.3%  16.7%   17.4  35.7%      10.9      12.6
+   30                50     30.8      80.7    6.0%  10.0%  20.0%  30.0%  18.0%   24.7  34.0%      15.7      19.6
+   60                35     65.7     153.5    8.6%  11.4%  11.4%  17.1%  14.3%   48.4  45.7%      61.0      43.3
+   240               18     78.5      89.7   11.1%  11.1%  11.1%  16.7%  16.7%   77.8  22.2%      59.8      41.9
+   1440               2    201.6     201.6    0.0%   0.0%   0.0%   0.0%   0.0%  180.4 100.0%     481.5      86.4
+
+by projection branch
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   not extended     253     32.1      78.8    9.5%  19.8%  26.9%  35.2%  24.9%   23.4  24.9%      10.5      11.4
+   w1 extended       21     25.0      29.6    0.0%   4.8%  28.6%  42.9%  14.3%   16.4  19.0%       5.6       9.1
+   w3 extended      295     22.0      63.9   20.3%  30.2%  39.0%  47.5%  15.9%    9.0  43.7%      14.6      12.1
+   w5 extending      44     54.7     103.4    2.3%   4.5%  11.4%  20.5%   4.5%   39.1  25.0%      13.1      13.7
+
+exhaustion: wave-5 momentum divergence on the count's chart at the event
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   divergence       492     25.6      68.4   15.9%  26.2%  34.3%  43.5%  20.5%   14.6  35.8%      13.0      11.5
+   no divergence    121     44.3      85.4    5.8%  10.7%  20.7%  27.3%  11.6%   24.4  25.6%      10.6      13.6
+
+exhaustion: terminal at two degrees (a higher-degree count is in its fifth wave)
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   one degree       495     23.7      66.9   16.4%  25.9%  36.0%  44.8%  15.2%   13.7  37.0%      11.8      12.1
+   two degrees      118     56.5      91.8    3.4%  11.9%  13.6%  21.2%  33.9%   61.0  20.3%      13.3      11.8
+
+exhaustion: both
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   div+1deg         399     21.0      63.3   18.5%  29.6%  39.1%  48.4%  16.8%   12.9  39.1%      12.3      11.4
+   div+2deg          93     54.9      89.9    4.3%  11.8%  14.0%  22.6%  36.6%   59.2  21.5%      14.7      12.0
+   nodiv+1deg        96     33.4      81.8    7.3%  10.4%  22.9%  30.2%   8.3%   19.7  28.1%      11.0      13.6
+   nodiv+2deg        25     68.6      99.1    0.0%  12.0%  12.0%  16.0%  24.0%   90.3  16.0%       8.0       9.7
+
+preferred versus alternate count (434 events with both)
+   preferred reference closer to the actual end:  31.8% (ties  21.7%); alternate closer  46.5%
+   actual end inside preferred zone  19.8%; inside alternate zone   7.6% (alternate judged by its own confirmation:  18.2%)
+   median error: preferred 30.9, alternate 27.1
+
+====================================================================================================
+2026 (to 3 Dec; 4 Dec excluded)
+
+all preferred-count projections: n = 226
+   reference error (pips): median   25.1  mean   47.4  signed median   -7.2 (+ = went further)
+   within 5/10/15/20 pips:  11.5%   22.6%   32.3%   42.9%
+   inside zone  17.7%   median zone width  14.3 pips   invalidated (beyond far edge)  36.7%
+   advance warning: median     80 min,  12.4 pips  (mean   3102 min,  43.0 pips)
+   baseline 1 (ends at current extreme): median   12.4  mean   43.0  within 5/10/15/20:  37.2%   47.3%   54.4%   61.5%
+   baseline 2 (median remaining extension, other years, same degree): median    9.3  mean   38.4  within 5/10/15/20:  18.1%   54.9%   61.9%   65.0%
+   method closer than baseline 1 in  49.6% of events
+
+by year
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   2026             226     25.1      47.4   11.5%  22.6%  32.3%  42.9%  17.7%   14.3  36.7%      12.4       9.3
+
+by direction
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   down             112     27.9      58.2    7.1%  18.8%  29.5%  40.2%  14.3%   15.7  37.5%      12.9       9.6
+   up               114     23.1      36.7   15.8%  26.3%  35.1%  45.6%  21.1%   13.6  36.0%      11.6       8.5
+
+by wave degree (oscillator chart chosen by the 100-150 bar rule)
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   5                125     22.6      41.1   13.6%  27.2%  38.4%  46.4%  16.8%   10.0  38.4%       8.5       7.7
+   15                61     19.8      37.6   13.1%  24.6%  34.4%  50.8%  21.3%   16.5  29.5%      13.4       9.8
+   30                20     38.4      79.6    0.0%   5.0%  15.0%  30.0%  25.0%   24.1  40.0%      23.1      13.9
+   60                15     56.5      67.3    6.7%   6.7%   6.7%  13.3%   6.7%   53.8  46.7%      61.1      53.3
+   240                5    168.9     133.9    0.0%   0.0%   0.0%   0.0%   0.0%   64.6  40.0%      57.0      16.6
+
+by projection branch
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   not extended      97     25.1      45.1    6.2%  18.6%  27.8%  40.2%  25.8%   18.9  25.8%      11.8       8.9
+   w1 extended        4     18.4     114.3    0.0%  25.0%  25.0%  75.0%  25.0%   13.4  50.0%      54.1      43.2
+   w3 extended      116     24.1      47.8   17.2%  27.6%  38.8%  47.4%  10.3%    8.9  48.3%      15.3       9.6
+   w5 extending       9     29.1      37.0    0.0%   0.0%   0.0%   0.0%  22.2%   25.0   0.0%       2.0       8.2
+
+exhaustion: wave-5 momentum divergence on the count's chart at the event
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   divergence       186     22.8      46.4   12.9%  23.7%  34.9%  46.2%  17.7%   11.6  38.2%      10.9       9.1
+   no divergence     40     32.5      51.7    5.0%  17.5%  20.0%  27.5%  17.5%   23.1  30.0%      17.2      10.2
+
+exhaustion: terminal at two degrees (a higher-degree count is in its fifth wave)
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   one degree       208     23.0      45.6   11.5%  23.6%  34.1%  45.7%  16.3%   13.6  38.0%      12.4       9.3
+   two degrees       18     46.1      67.2   11.1%  11.1%  11.1%  11.1%  33.3%   40.5  22.2%      16.5       9.1
+
+exhaustion: both
+   group            n   med err  mean err  <=5    <=10   <=15   <=20   zone   width  inval  base1 med  base2 med
+   div+1deg         169     20.4      44.1   13.0%  24.9%  37.3%  49.7%  16.6%   10.6  39.6%      10.4       9.2
+   div+2deg          17     47.0      69.4   11.8%  11.8%  11.8%  11.8%  29.4%   31.8  23.5%      14.0       9.0
+   nodiv+1deg        39     35.5      52.3    5.1%  17.9%  20.5%  28.2%  15.4%   21.3  30.8%      17.2      10.1
+   nodiv+2deg         1     28.6      28.6    0.0%   0.0%   0.0%   0.0% 100.0%   51.3   0.0%      42.0      34.5
+
+preferred versus alternate count (153 events with both)
+   preferred reference closer to the actual end:  36.6% (ties  11.1%); alternate closer  52.3%
+   actual end inside preferred zone  19.6%; inside alternate zone  10.5% (alternate judged by its own confirmation:  18.3%)
+   median error: preferred 25.9, alternate 21.2
