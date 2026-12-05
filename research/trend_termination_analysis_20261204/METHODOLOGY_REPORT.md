@@ -1,11 +1,11 @@
-# How does PIA First identify where a trend will end? (first findings, 4 Dec 2026)
+# How does the external analyst identify where a trend will end? (first findings, 4 Dec 2026)
 
 Owner's brief, 4 December 2026. Research only: nothing was implemented or changed. The rest of the research queue is suspended, and the Step 3 replay scheduler was stopped before it started.
 
 | File | What it holds |
 |---|---|
-| `pia_forecasts_register.md` | the library on record |
-| `pia_public_research.md` | public sources, every claim with its URL |
+| `reference_forecasts_register.md` | the library on record |
+| `external_analyst_public_research.md` | public sources, every claim with its URL |
 | `at0613.py`, `history.py` | today's reconstruction |
 | `families.py`, `chance.py`, `past.py` | technique tests |
 | `accuracy.py` | turning-level accuracy |
@@ -17,7 +17,7 @@ Prices are on the sell price. 12925 means 1.2925. UK time is UTC.
 **The method cannot be reverse-engineered from the material we hold.**
 
 - **Only five forecasts are on record.** Three have an entry; the rest come from the owner's description or one screenshot. There are no original forecast texts or screenshots on the server.
-- **What PIA says it uses** (its own published ideas, 2019–2024):
+- **What the external analyst says it uses** (its own published ideas, 2019–2024):
   - Elliott five-wave counts;
   - Fibonacci retracements (50 / 61.8 / 78.6%) and extensions (261.8%);
   - "bespoke" support and resistance;
@@ -39,7 +39,7 @@ Prices are on the sell price. 12925 means 1.2925. UK time is UTC.
   Five cases cannot support "remarkably accurate", and cannot rule it out either.
 - **Item 7 (reproducing unseen forecasts blind) cannot be done.** There is no candidate method to test, and too few forecasts.
 
-**To go further, the library is needed.** That means the forecasts the owner has collected since October, in their original wording, with timestamps. The other source is Acuity Trading's Signal Centre data feed (section 1).
+**To go further, the library is needed.** That means the forecasts the owner has collected since October, in their original wording, with timestamps. The other source is the publisher's data feed (section 1).
 
 ## 1. The forecast library
 
@@ -57,7 +57,7 @@ Prices are on the sell price. 12925 means 1.2925. UK time is UTC.
 - all 57 Claude Code transcripts;
 - every branch of the repository;
 - the research sandboxes;
-- the server's files (no PIA images or texts);
+- the server's files (no external analyst images or texts);
 - the artifacts list;
 - the GitHub issues.
 
@@ -65,7 +65,7 @@ Gmail and Google Drive are not connected to this session. IG has no API for sign
 
 **What the publisher's documentation adds**
 
-These come from the Acuity Trading API documentation; Acuity has owned Signal Centre since March 2021.
+These come from the publisher's API documentation; the current publisher has owned the service since March 2021.
 - About 40 ideas a day, mostly published 06:00–08:00 UK.
 - All ideas are intraday and expire at 21:00 UK.
 - Entry, stop and target never change after publication.
@@ -73,15 +73,15 @@ These come from the Acuity Trading API documentation; Acuity has owned Signal Ce
 - "Confidence" is based on trend strength across timeframes, news sentiment and the analysts' recent accuracy.
 - There are manual and automated ideas. Which kind IG shows is not known.
 
-A paid feed from Acuity is the only complete, timestamped source of their history. Taking one up is the owner's decision.
+A paid feed from the publisher is the only complete, timestamped source of their history. Taking one up is the owner's decision.
 
 ## 2. What is public about the organisation and method
 
-The details and URLs are in `pia_public_research.md`.
+The details and URLs are in `external_analyst_public_research.md`.
 
 **The organisation:**
-- PIA First was founded around 2010 and renamed Signal Centre in Nov 2018. It is regulated by the FCA, and Acuity Trading acquired it in 2021.
-- Named staff: an MSTA managing director (Steve O'Hare) and a CFTe/MSTA technical analyst who joined in Dec 2021.
+- The service was founded around 2010 and renamed in Nov 2018. It is regulated by the FCA, and its current publisher acquired it in 2021.
+- Staff named in public sources: an MSTA managing director and a CFTe/MSTA technical analyst who joined in Dec 2021 (names withheld).
 - No public interview or paper explains how levels are chosen.
 
 **How the ideas are worded:**
@@ -117,7 +117,7 @@ Details are in `REPORT.md` sections 1 and 4.
 |---|---|---|
 | Pivots | daily S1/S2 midpoint 12925.6; daily Camarilla L4 12929.1; weekly S2/S3 midpoint 12918.2 | close, but a random level gets as close 18–20% of the time |
 | Measured move | the 3 Dec fall of 65.1 pips from the 12990.5 lower high gives 12925.4 | one of many possible leg pairs |
-| Elliott wave | five waves down from 13092.4: 13000.4, 13035.6, 12951.5, 12990.5, then wave 5. The rules allow a wave-5 end anywhere from about 12903 to 12934 (wave 5 = 0.618 of wave 1 is 12933.6; = wave 3 is 12906.4; = 0.618 of waves 1–3 is 12903.3) | a valid count exists, but it spans 30 pips and other counts are possible. It cannot be tested without PIA's own count |
+| Elliott wave | five waves down from 13092.4: 13000.4, 13035.6, 12951.5, 12990.5, then wave 5. The rules allow a wave-5 end anywhere from about 12903 to 12934 (wave 5 = 0.618 of wave 1 is 12933.6; = wave 3 is 12906.4; = 0.618 of waves 1–3 is 12903.3) | a valid count exists, but it spans 30 pips and other counts are possible. It cannot be tested without the external analyst's own count |
 | Fibonacci retracement / extension | nearest extension 3.5 pips away; no retracement nearby | no better than chance |
 | Historical support | 12907.0 (Oct 2024), 12887.3 (Mar 2025) | 18+ pips away and old |
 | Round numbers | 12925 is a quarter figure; stop 12900 and target 13000 are big figures | |
@@ -151,7 +151,7 @@ Details are in `REPORT.md` sections 1 and 4.
 
 Each level is measured from its first touch until the 21:00 expiry, on the sell price.
 
-| Forecast | Reached? | Reaction in PIA's direction | Went beyond | Result |
+| Forecast | Reached? | Reaction in the external analyst's direction | Went beyond | Result |
 |---|---|---|---|---|
 | 4 Dec BUY 12925 | 09:00 | **87.7** | 7.7 | target first, 13:30: **sustained reversal** |
 | 20 Nov SELL 13111.4 | 09:40 | 33.8 | 17.2 | stop first, 09:45 (its stop is only 4.7 pips): temporary reaction, trade lost |
@@ -163,7 +163,7 @@ Each level is measured from its first touch until the 21:00 expiry, on the sell 
 
 ## 6. Answer to the research question, as far as the evidence goes
 
-How PIA First identifies where a trend will end, before price gets there:
+How the external analyst identifies where a trend will end, before price gets there:
 
 1. **It does not wait for a reversal.** It publishes a limit order at a level in the early morning, valid until 21:00. The "advance" is built into the product.
 2. **It chooses the level with techniques it names but does not define.** These are Elliott counts with Fibonacci projections, "bespoke" support and resistance, and an exhaustion count per timeframe. The levels end up on or near quarter figures. Its own wording ("stalling negative momentum", "bullish divergence") shows it uses a stretched or oversold context as the reason to buy dips rather than sell.
@@ -171,6 +171,6 @@ How PIA First identifies where a trend will end, before price gets there:
 
 ## What is needed to continue
 
-- **The library from the owner:** every PIA forecast since October, ideally the screenshots or copied text with date and time. The fields needed are entry, stop, targets, any "confirmation" or "pivot" level, and the reason text, especially any "exhaustion count" wording and its timeframe.
-- **Optionally, Acuity Trading's Signal Centre data feed:** this gives the complete, timestamped history, including expired ideas. It is a paid decision for the owner.
+- **The library from the owner:** every external analyst forecast since October, ideally the screenshots or copied text with date and time. The fields needed are entry, stop, targets, any "confirmation" or "pivot" level, and the reason text, especially any "exhaustion count" wording and its timeframe.
+- **Optionally, the publisher's data feed:** this gives the complete, timestamped history, including expired ideas. It is a paid decision for the owner.
 - **With 20 or more forecasts:** fix a candidate method on half of them (for example, Elliott and Fibonacci with quarter-figure rounding, or pivot and round-number confluence), then score it blind on the other half, as item 7 asks.

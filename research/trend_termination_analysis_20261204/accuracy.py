@@ -1,4 +1,4 @@
-"""Each recorded PIA turning level: reached before 21:00 UK expiry? reaction after the first touch (sell price):
+"""Each recorded external analyst turning level: reached before 21:00 UK expiry? reaction after the first touch (sell price):
 max move away in the forecast direction and max move beyond, until 21:00."""
 from load import *
 C=[("11 Nov 'pivot' 13295 (bounce expected)","2026-11-11T11:51:00Z",13295,"buy",None,None),

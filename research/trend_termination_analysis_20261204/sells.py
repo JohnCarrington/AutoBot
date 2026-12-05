@@ -1,6 +1,6 @@
 """Evidence available before each SELL opened 4 Dec 2026 (finished candles only)."""
 from load import *
-entries=[("06:13 PIA","2026-12-04T06:13:00Z",None),("07:10 Asian BO","2026-12-04T07:10:01Z",12944.9),("07:40 EMA PB","2026-12-04T07:40:33Z",12936.8),
+entries=[("06:13 reference forecast","2026-12-04T06:13:00Z",None),("07:10 Asian BO","2026-12-04T07:10:01Z",12944.9),("07:40 EMA PB","2026-12-04T07:40:33Z",12936.8),
 ("07:45 slow grind","2026-12-04T07:45:17Z",12936.3),("08:50 EMA PB","2026-12-04T08:50:24Z",12940.9),("09:29 slow grind","2026-12-04T09:29:45Z",12925.4),("14:17 BB 5m","2026-12-04T14:17:06Z",12983.6)]
 allc=five(); ADR=77.4
 def rsi_w(cl,n):

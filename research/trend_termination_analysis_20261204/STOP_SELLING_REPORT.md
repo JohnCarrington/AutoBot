@@ -1,4 +1,4 @@
-# 4 Dec 2026: why AutoBot kept selling into PIA First's turning area
+# 4 Dec 2026: why AutoBot kept selling into the external analyst's turning area
 
 Owner's brief, 4 December 2026. Read-only: nothing in production was changed.
 
@@ -16,7 +16,7 @@ Two things normally hold sells back. Both were inactive today, for reasons insid
 1. **The RSI stretch guard was off for sells all day.** This is rule 2b: no sell when the 5-minute RSI(3) is under 30.
    - At 06:00, the 01:08 slow grind sell was 5.2 pips in profit, so a "slow-grind trend day" started.
    - That switches rule 2b off for sells until 20:30.
-   - 06:00 is 13 minutes before PIA's exhaustion call.
+   - 06:00 is 13 minutes before the external analyst's exhaustion call.
    - In any case, the slow grind and Asian range breakout strategies are always exempt from rule 2b.
 2. **The STP alignment check (C2) had nothing to refuse with.** C2 refuses a sell only when it opens into a live STP BUY zone.
    - STP could not create a BUY zone below the last 4-hour swing low, 13013.9 (`planner/assess.py:294`).
@@ -38,10 +38,10 @@ The analyser's trend-end rule did not fire until 11:35. That was 1 hour 20 minut
 
 - **Total: 7 sells, 2 winners and 5 losers, −52.3 pips, which is −£523 at £10 a pip.**
 - All seven were closed by the bot or by IG. None was an owner close.
-- **The 09:29 slow grind sold at 12925.4, PIA's buy price.**
+- **The 09:29 slow grind sold at 12925.4, the external analyst's buy price.**
 - The 14:17 trade came after the turn. It was an STP-authorised reversal sell at the 12989.9–13000 resistance zone, after the Non-Farm Payrolls rally.
 - No BUY opened today. Three bounce BUYs in the low area were refused by STP: 09:15 at 12932.9, and 10:30 at 12930.2 and 12931.2.
-- **PIA's trade:** the buy limit at 12925 filled at 09:40, and the target of 13000 was reached at 13:30. That is about +75 pips.
+- **The external analyst's trade:** the buy limit at 12925 filled at 09:40, and the target of 13000 was reached at 13:30. That is about +75 pips.
 
 ## 2. What the analyser and STP reported at each entry
 
@@ -104,7 +104,7 @@ This is on finished candles only (`sells.py`). ADR20 is 77.4 pips.
 
 | Entry | 5m RSI(3) | 1h RSI14 | 4h RSI14 | Below the H1 EMA20 | Day range so far | Against the pivots | Room to STP's target |
 |---|---|---|---|---|---|---|---|
-| 06:13 (PIA) | 73.9 | 34.4 | 27.8 | 14.5 | 24.7 (0.32 ADR) | 13.9 above S1 | (40 to S2) |
+| 06:13 (the external analyst) | 73.9 | 34.4 | 27.8 | 14.5 | 24.7 (0.32 ADR) | 13.9 above S1 | (40 to S2) |
 | 07:40 EMA pullback | 61.3 | 31.4 | 27.8 | 27.9 | 36.0 (0.47 ADR) | 1.9 below S1 | 24.2 |
 | 07:45 slow grind | 46.3 | 31.4 | 27.8 | 28.4 | 36.0 (0.47 ADR) | 2.4 below S1 | 23.7 |
 | 08:50 EMA pullback | **23.6** | 29.5 | 23.5 | 21.2 | 36.0 (0.47 ADR) | 2.2 above S1 | **9.1** |
@@ -112,7 +112,7 @@ This is on finished candles only (`sells.py`). ADR20 is 77.4 pips.
 
 **Visible before the losing sells, and worsening entry by entry:**
 - **Already in place at 06:13:** a new 20-month low; daily RSI 28; price 2 ADR below the daily EMA20; the week near its average range.
-- **From 07:40:** each sell was below or at daily S1, which put it in PIA's buy area.
+- **From 07:40:** each sell was below or at daily S1, which put it in the external analyst's buy area.
 - **From 08:50:** the room to STP's own target fell from 24 pips to 9, then to 0.3.
 - **1h RSI** fell to 25 and the 4h RSI to 23.5. Distance below the H1 EMA20 grew to 33 pips.
 - **Two sells had already been stopped** (07:40 and 07:45, at 08:23–08:24) before the 08:50 and 09:29 sells.
@@ -121,7 +121,7 @@ This is on finished candles only (`sells.py`). ADR20 is 77.4 pips.
 
 ## 6. Compared with 06:13
 
-| | 06:13 (PIA) | Losing sells, 07:40–09:29 |
+| | 06:13 (the external analyst) | Losing sells, 07:40–09:29 |
 |---|---|---|
 | Location | 14 above S1; 12925 planned 27 below | at or below S1, reaching 12925 |
 | Daily RSI / 4h RSI | 28 / 28 | same daily; 4h 28 → 23.5 |
@@ -131,7 +131,7 @@ This is on finished candles only (`sells.py`). ADR20 is 77.4 pips.
 | Sells stopped today | 0 | 0 → 2 |
 | AutoBot's verdict | trend day started (06:00); STP CONTINUATION | trend down; all checks passed |
 
-PIA read the 06:13 conditions as "stretched, wait lower to buy". Every condition PIA could see at 06:13 was still there, and stronger, at each losing sell. AutoBot read the same conditions as a trend day and continuation. The difference is not in the data. It is that AutoBot has no rule that treats location and stretch as a reason to stop entering in the trend's direction.
+The external analyst read the 06:13 conditions as "stretched, wait lower to buy". Every condition the external analyst could see at 06:13 was still there, and stronger, at each losing sell. AutoBot read the same conditions as a trend day and continuation. The difference is not in the data. It is that AutoBot has no rule that treats location and stretch as a reason to stop entering in the trend's direction.
 
 ## Findings for the owner (no changes made)
 

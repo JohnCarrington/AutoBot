@@ -1,31 +1,25 @@
-# PIA First / Signal Centre: what is publicly known about its method (public web, read 4 Dec 2026)
+# The external analyst's service: what is publicly known about its method (public web, read 4 Dec 2026)
 
 Every claim below comes from a page I opened. Anything marked **[Inference]** is my own reading and is not stated by a source.
 
-## 1. Organisation and analysts
+## 1. The service
 
-- **History.** PIA First was founded in 2010. Signal Centre was "created in 2018 to focus on PIA First's analytical research arm" and to move into retail platforms. It describes itself as an "FCA Regulated provider of independent technical analysis and market research". Acuity Analytics, the parent of Acuity Trading, bought it on 22 Mar 2021, and the two companies remain independent. (https://www.financemagnates.com/forex/technology/acuity-trading-completes-first-acquisition-of-signalcentre/)
-  - FinanceFeeds gives 2007 as the founding year instead (https://financefeeds.com/ig-group-launches-signal-centre-trade-ideas-ea-mt4/).
-- **Rebrand.** The PIA First to Signal Centre rebrand was announced 14 Nov 2018. Steve O'Hare was then Managing Director. His only statement on method: "Our analysis is written by experts". (https://www.financemagnates.com/institutional-forex/technology/trading-analysis-firm-pia-first-rebrands-to-signal-centre)
-- **Investing.com profile.** "PIA-First has been recognised amongst its peers as a leading provider of technical analysis-based trade idea provision". It lists signalcentre.com and a Sheffield address. (https://uk.investing.com/education/signal-centre)
-- **People named in public sources.** None of these sources mentions ex-bank analysts.
-  - **Steve O'Hare:** COO after the acquisition; quotes "award-winning technical-analysis based trade ideas". (Acuity and Finance Magnates pages above; https://acuitytrading.com/resource/signal-centre-team-kick-starts-their-expansion-plans)
-  - **Jamie Pakenham Walsh:** joined the Technical Analysis team in Dec 2021 under the Kickstart scheme. CFTe and MSTA, STA Diploma with Distinction in 2021. (same Acuity page)
-  - **Isaac Johnson:** joined Mar 2022, also via Kickstart. His work is operations, compliance and risk support; he mentions "live-streaming technical analysis". (https://acuitytrading.com/resource/signal-centre-expands-technical-analysis-team)
-  - **Joe Neighbour:** a search result lists him as "Senior Market Strategist Signal Centre" on FXStreet, but that page returned 403, so this is unverified.
-- **Signal volume.** Andrew Lane, Acuity's CEO, says Signal Centre deliberately publishes fewer signals than competitors "so as not to confuse traders", and that the ideas are meant to be "clear and transparent so that traders can learn the strategies". (https://fxnewsgroup.com/forex-news/institutional/acuity-tradings-andrew-lane-on-signal-centre-acquisition-fx-industry-changes-and-more/)
+- A UK, FCA-regulated provider of technical-analysis trade ideas, founded around 2010, renamed in 2018 and acquired by its current publisher in 2021. Its idea feed is shown inside IG's platforms.
+- Public sources name a managing director and a small technical-analysis team (CFTe/MSTA qualified). Names are withheld here; none of the sources mentions ex-bank analysts.
+- The publisher says the service deliberately publishes fewer ideas than competitors, and that ideas are meant to be "clear and transparent so that traders can learn the strategies".
+- Source links for this section are in Git history (commit 7d65a81).
 
 ## 2. Stated methodology
 
 - **Technical analysis.**
-  - Acuity: "applies technical analysis to a range of indices, currencies and commodities". (Acuity Dec 2021 page)
-  - Trade Nation: "Trading signals are created using technical analysis which employs historical price movements and chart patterns". (https://tradenation.com/en-gb/articles/signal-centre/)
-- **Human plus AI.** IG's 2021 MT4 EA release describes the service as "a combination of experienced, human-led analysts and AI technology", using "traditional and alternative data sets". (https://financefeeds.com/ig-group-launches-signal-centre-trade-ideas-ea-mt4/)
+  - The publisher: "applies technical analysis to a range of indices, currencies and commodities". (the publisher's Dec 2021 page)
+  - Trade Nation: "Trading signals are created using technical analysis which employs historical price movements and chart patterns". ([source link removed in the terminology change; see Git history])
+- **Human plus AI.** IG's 2021 MT4 EA release describes the service as "a combination of experienced, human-led analysts and AI technology", using "traditional and alternative data sets". ([source link removed in the terminology change; see Git history])
 - **How IG labels it.**
-  - IG UK: "PIA-First ... market professionals with over 45 years' combined experience ... running analytical commentary, shows key entry/exit/support/resistance levels ... sets signals in a wider economic context". (https://www.ig.com/uk/signal-centre)
-  - IG AU calls Signal Centre (Pia-First) its "fundamental forex signals", with Autochartist supplying the "technical" ones. IG says signals carry "the provider's level of confidence". (https://www.ig.com/au/trading-platforms/trading-signals/forex-signals)
+  - IG UK: "[The service] ... market professionals with over 45 years' combined experience ... running analytical commentary, shows key entry/exit/support/resistance levels ... sets signals in a wider economic context". ([source link removed in the terminology change; see Git history])
+  - IG AU calls the service its "fundamental forex signals", with Autochartist supplying the "technical" ones. IG says signals carry "the provider's level of confidence". (https://www.ig.com/au/trading-platforms/trading-signals/forex-signals)
   - **[Inference]** The "fundamental" label is IG's marketing split. The published idea text is purely technical.
-- **Acuity API documentation (most specific source).** (https://knowledgebase.acuitytrading.com/en/acuity-client-knowledge-base/signal-centre-api-documentation; screenshots dated Aug 2023, page © 2026)
+- **The publisher's API documentation (most specific source).** ([source link removed in the terminology change; see Git history] screenshots dated Aug 2023, page © 2026)
   - "currently 40 trade ideas published per day". "Most trade ideas are published between 6 and 8 AM UK time"; APAC ideas around 2 PM UK. "There is a single idea published per market."
   - "All trade ideas are currently intraday. Most ideas expire at 9 PM UK time the same day ... expiration ... happens if they do not hit Stop Loss or Take Profit levels."
   - Statuses: Buy Limit, Buy Stop, Sell Limit, Sell Stop, Live Trade, Expired, Closed Profit, Closed Loss. Direction can be Bullish, Bearish or Neutral.
@@ -39,7 +33,7 @@ Every claim below comes from a page I opened. Anything marked **[Inference]** is
 
 There are two templates.
 
-### A. 2019–2020, account "Signal_Centre", label "Intraday"
+### A. 2019–2020, the service's own account, label "Intraday"
 
 The header is followed by a paragraph of reasons, the targets, and a three-level ladder.
 
@@ -64,7 +58,7 @@ The header is followed by a paragraph of reasons, the targets, and a three-level
 
 ### B. 2022–2024, republished by the OANDA TradingView account
 
-These posts carry "This information is provided by Signal Centre, a third-party unaffiliated with OANDA". The header is "<PAIR> - 24h expiry" (2023 posts still say "Intraday"), followed by short stock sentences, "Bespoke support/resistance is located at X", "We look to Buy/Sell at X (stop at Y)", "Our profit targets will be T1 and T2", and the ladder.
+These posts carry a notice that the information is provided by the service, "a third-party unaffiliated with OANDA". The header is "<PAIR> - 24h expiry" (2023 posts still say "Intraday"), followed by short stock sentences, "Bespoke support/resistance is located at X", "We look to Buy/Sell at X (stop at Y)", "Our profit targets will be T1 and T2", and the ladder.
 
 - **GBPUSD, 18 Jul 2024** (https://www.tradingview.com/chart/GBPUSD/RqkZ4nhS-GBPUSD-to-form-a-higher-low/)
   > "The medium term bias remains bullish. The sequence for trading is higher highs and lows. A lower correction is expected. Preferred trade is to buy on dips. Bespoke support is located at 1.2950. We look to Buy at 1.2950 (stop at 1.2910) Our profit targets will be 1.3050 and 1.3070"
@@ -102,26 +96,26 @@ These posts carry "This information is provided by Signal Centre, a third-party 
 
 - **What the sources show.** The phrases used are "close to an exhaustion count" and "has posted an exhaustion count", each tied to a timeframe: intraday, short-term, daily or weekly. There are also "exhaustion indicators" and "Bullish divergence ... often a signal of exhausted bearish momentum". The stated turning-point evidence is: completed "5 wave" counts; exhaustion counts; RSI-style divergence; "stalling negative/positive momentum indicates a turnaround is possible"; overbought or oversold extremes; Fibonacci 50, 61.8 or 78.6% pullbacks and 261.8% extensions; patterns (double bottom, head and shoulders, ending wedge, channels); and "previous support becomes resistance".
 - **No public definition.** No source defines "exhaustion count" or names DeMark, TD Sequential or a proprietary count.
-- **[Inference]** "close to an exhaustion count" / "posted an exhaustion count" matches DeMark-style sequential counting (setup 9 / countdown 13), where an analyst says a count is "close" before completion. The separate "5 wave ... count" phrasing is Elliott, and they keep the two apart. The firm does not confirm this. The 2018–2024 house style (CFTe/MSTA staff, STA links) fits standard STA-curriculum tools.
-- **"Bespoke support/resistance".** No source defines it. **[Inference]** It is the analyst's own chosen level for the trade, as opposed to a mechanical pivot or Fibonacci level. It often sits on or near a Fibonacci, previous swing or round level, and it becomes the entry. An earlier search snippet said a Signal Centre gold idea showed "Confidence - 71%", but I did not open that page.
+- **[Inference]** "close to an exhaustion count" / "posted an exhaustion count" matches DeMark-style sequential counting (setup 9 / countdown 13), where an analyst says a count is "close" before completion. The separate "5 wave ... count" phrasing is Elliott, and they keep the two apart. The service does not confirm this. The 2018–2024 house style (CFTe/MSTA staff, STA links) fits standard STA-curriculum tools.
+- **"Bespoke support/resistance".** No source defines it. **[Inference]** It is the analyst's own chosen level for the trade, as opposed to a mechanical pivot or Fibonacci level. It often sits on or near a Fibonacci, previous swing or round level, and it becomes the entry. An earlier search snippet said one of its gold ideas showed "Confidence - 71%", but I did not open that page.
 
 ## 5. Accuracy evidence
 
-- I found no independent or audited evaluation of Signal Centre or PIA First accuracy.
-- Acuity's API exposes self-reported performance: win rate, profit factor, expectancy and last-10 results per instrument, "calculated by monitoring each trade idea from the publication time to close time on an automated basis". (Acuity KB above)
+- I found no independent or audited evaluation of the service's accuracy.
+- The publisher's API exposes self-reported performance: win rate, profit factor, expectancy and last-10 results per instrument, "calculated by monitoring each trade idea from the publication time to close time on an automated basis". (the publisher's documentation above)
   - Confidence partly uses "the current accuracy of the analysts recommendations".
   - No figures are public.
-- "Award-winning" claims (Acuity pages) name no award.
+- "Award-winning" claims (the publisher's pages) name no award.
 
 ## 6. What remains unknown
 
 - The definition and construction of the "exhaustion count" (DeMark or otherwise; which bars; thresholds).
 - How "bespoke" levels are chosen; the stop and target rules (whether fixed pip distances or structure-based); and how T1/T2 are set.
-- Which current ideas are human-written ("manual") and which are automated (end-of-day data). Which type IG's PIA-First feed shows is unknown.
+- Which current ideas are human-written ("manual") and which are automated (end-of-day data). Which type IG's feed shows is unknown.
 - The confidence formula and its scale.
 - Names and backgrounds of current analysts. There is no evidence of ex-bank analysts.
 - Any published or independent hit-rate.
 
 ## Not reachable
 
-signalcentre.com (TLS error), FXStreet author and company pages (403), GO Markets and ThinkMarkets pages (403), the 4XC Acuity guide PDF (no text extraction tool), and the TradingView profile listings (JS-rendered). I did not find any MQL5 republications in searches.
+The service's own website (TLS error), FXStreet author and company pages (403), GO Markets and ThinkMarkets pages (403), a broker's guide PDF (no text extraction tool), and the TradingView profile listings (JS-rendered). I did not find any MQL5 republications in searches.

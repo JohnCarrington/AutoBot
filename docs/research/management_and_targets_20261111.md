@@ -51,7 +51,7 @@ Wednesday 11 November 2026, morning UK. Read-only research: **nothing in the bot
   - It went **half way back on 4 of the 17 Mondays and all the way back on none**.
   - It went further on, in Friday's direction, than it came back on 10 of them, and closed further on than Friday's close on 10.
   - The most recent, Monday 9 November, went 89% of the way back, the most of all.
-- **PIA First signals cannot be read through the bot's dealing interface.** IG's REST and streaming API references have no signals, research or analyst endpoint. IG offers the signals (PIA First and Autochartist) only inside its web platform and mobile app.
+- **Third-party analyst signals cannot be read through the bot's dealing interface.** IG's REST and streaming API references have no signals, research or analyst endpoint. IG offers the signals (Autochartist and a second provider) only inside its web platform and mobile app.
 
 ## How it was done
 
@@ -595,7 +595,7 @@ The replay, stop first (the target first is the same). "Not taken" means the saf
 
 Safety rule 9 refuses reversal trades against "the direction that reclaims" a big Friday on the Monday. Over these Mondays, price more often carried on in Friday's direction than reclaimed it, though 17 Mondays is a small sample.
 
-## Can the bot read IG's PIA First signals?
+## Can the bot read IG's third-party signals?
 
 **No, not through the dealing interface the bot uses, with or without logging in again.** The answer below comes from IG's public pages only; nothing was logged into or called.
 
@@ -609,17 +609,17 @@ Safety rule 9 refuses reversal trades against "the direction that reclaims" a bi
   - indicative costs and charges;
   - general (application settings).
   
-  None returns signals, analyst recommendations, research or news. The words "signal", "PIA" and "Autochartist" do not appear. The nearest thing, client sentiment, is the share of IG clients long and short, not an analyst's view.
+  None returns signals, analyst recommendations, research or news. The words "signal", the provider's name and "Autochartist" do not appear. The nearest thing, client sentiment, is the share of IG clients long and short, not an analyst's view.
 - **IG's streaming API reference** (https://labs.ig.com/streaming-api-reference.html) has subscriptions for prices, the account, trade confirmations and position updates, and chart candles and ticks. It has nothing for signals.
 - **How IG says signals are delivered** (https://www.ig.com/uk/trading-platforms/trading-signals):
-  - "Our signals come directly from two third-party providers, Autochartist and PIA-First";
+  - "Our signals come directly from two third-party providers, Autochartist and a second third-party provider";
   - "You can get signals on your mobile devices with the IG Trading app, and on desktop with the IG Trading platform";
   - "Select 'signals' from the left-hand menu to view them."
   
-  The forex signals page (https://www.ig.com/en/trading-platforms/trading-signals/forex-signals) says the fundamental signals are "provided by Signal Centre (Pia-First)", viewed "through the IG trading platform, available on desktop or the mobile app".
+  The forex signals page (https://www.ig.com/en/trading-platforms/trading-signals/forex-signals) says the fundamental signals are "provided by a third-party signals provider", viewed "through the IG trading platform, available on desktop or the mobile app".
 - **IG's API pages** (https://www.ig.com/en/trading-platforms/trading-apis) describe live prices, historical prices, account data and trade execution, and say nothing about signals.
 
 **Not checked:**
 - IG's current API agreement could not be found, and its API FAQ page did not load (an error at IG's end).
 - The web platform must get the signals from somewhere inside IG, but that interface is not documented for clients. Using it would mean copying an unsupported, undocumented interface, which may breach IG's terms.
-- PIA First (Signal Centre) or Autochartist may sell their own feed directly, which would be a separate account with them.
+- The external analyst's service or Autochartist may sell their own feed directly, which would be a separate account with them.

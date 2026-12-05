@@ -1,0 +1,33 @@
+candles used end at 04 Dec 06:10 UTC (last close 12952.6); nothing later is read
+
+A. DAILY PIVOT S1/S2 MIDPOINT, by day definition and price side
+   midpoint = (S1+S2)/2 = L - (H-C)/2
+   UK/UTC midnight day 3 Dec (bot's)    sell: H 13016.6 (03 00:00) L 12951.5 (03 09:10) C 12964.9 (at 04 00:00) -> S1 12938.7 S2 12912.6 mid 12925.6; known from 04 Dec 00:00
+   UK/UTC midnight day 3 Dec (bot's)    buy: H 13018.1 (03 00:00) L 12953.0 (03 09:10) C 12966.4 (at 04 00:00) -> S1 12940.2 S2 12914.1 mid 12927.1; known from 04 Dec 00:00
+   UK/UTC midnight day 3 Dec (bot's)    mid (approx.): S1/S2 midpoint 12926.4
+   New York close day (22:00 UTC)       sell: H 13018.0 (02 23:55) L 12951.5 (03 09:10) C 12964.1 (at 03 22:00) -> S1 12937.7 S2 12911.4 mid 12924.5; known from 03 Dec 22:00
+   New York close day (22:00 UTC)       buy: H 13024.4 (02 22:35) L 12953.0 (03 09:10) C 12976.5 (at 03 22:00) -> S1 12944.9 S2 12913.2 mid 12929.0; known from 03 Dec 22:00
+   New York close day (22:00 UTC)       mid (approx.): S1/S2 midpoint 12926.8
+
+B. EQUAL LEG: which points, when they were fixed, and whether any objective swing rule produces them
+   leg A->B used: 13016.6 -> 12951.5 = the 3 Dec UK-day high (00:00) and low (09:10): its daily RANGE, 65.1
+   C = highest high after B and before 06:13: 12990.5 at 03 12:50; D = C - range = 12925.4
+   C was confirmed (price fell 47.4 from it, broke B at 05:35) before 06:13; D not yet reached (low so far 12943.1)
+   true high of that bounce: 13018.0 at 02 18:30 (the 3 Dec day high is the 00:00 open bar)
+
+   Zigzag swings (5m highs/lows) from 1 Dec, and the equal leg each scale gives at 06:13:
+   thr   10: ...12978.8H 12958.6L 12972.2H 12955.5L 12967.5H 12943.1L | A 12972.2 B 12955.5 C 12967.5: equal leg 12950.8, 1.272x 12946.3, 1.618x 12940.5
+   thr   15: ...12970.9L 12990.5H 12960.3L 12985.6H 12962.0L 12978.8H | A 12985.6 B 12962.0 C 12978.8: equal leg 12955.2, 1.272x 12948.8, 1.618x 12940.6
+   thr 17.5: ...12951.5L 12989.9H 12970.9L 12990.5H 12960.3L 12985.6H | A 12990.5 B 12960.3 C 12985.6: equal leg 12955.4, 1.272x 12947.2, 1.618x 12936.7
+   thr   20: ...12956.7L 12981.2H 12951.5L 12990.5H 12960.3L 12985.6H | A 12990.5 B 12960.3 C 12985.6: equal leg 12955.4, 1.272x 12947.2, 1.618x 12936.7
+   thr   25: ...13007.4L 13035.6H 12951.5L 12990.5H 12960.3L 12985.6H | A 12990.5 B 12960.3 C 12985.6: equal leg 12955.4, 1.272x 12947.2, 1.618x 12936.7
+   thr   30: ...13037.5L 13092.4H 12951.5L 12990.5H | A 13092.4 B 12951.5 C 12990.5: equal leg 12849.6, 1.272x 12811.3, 1.618x 12762.5
+   thr   35: ...13037.5L 13092.4H 12951.5L 12990.5H | A 13092.4 B 12951.5 C 12990.5: equal leg 12849.6, 1.272x 12811.3, 1.618x 12762.5
+   thr   39: ...13037.5L 13092.4H 12951.5L 12990.5H | A 13092.4 B 12951.5 C 12990.5: equal leg 12849.6, 1.272x 12811.3, 1.618x 12762.5
+   thr   40: ...13037.5L 13092.4H | no confirmed A-B-C
+   thr   50: ...13037.5L 13092.4H | no confirmed A-B-C
+
+C. ALL MEASURED-MOVE CANDIDATES AN ANALYST COULD FORM AT 06:13 (swings of thr 15-50 above, plus the day-range leg)
+   near 12925: thr 15 A 13065.2 B 13010.2 C 12978.8 x1.0 -> 12923.8
+   33 distinct levels between 12850 and 12943: [12852.6, 12866.0, 12877.5, 12878.6, 12879.6, 12881.0, 12889.8, 12891.6, 12900.6, 12900.8, 12901.5, 12903.4, 12906.0, 12908.8, 12911.7, 12917.5, 12921.6, 12923.8, 12929.9, 12930.7, 12933.1, 12933.6, 12933.8, 12934.8, 12936.2, 12936.7, 12937.5, 12938.7, 12939.9, 12940.4, 12940.6, 12940.9, 12941.0]
+   within 3 pips of 12925: [12923.8]

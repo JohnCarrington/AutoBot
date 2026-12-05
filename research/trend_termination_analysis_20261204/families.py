@@ -1,5 +1,5 @@
-"""For each PIA level: nearest candidate from each technique family, known before issue; and how often a random level
-at a similar distance from price gets as close (chance). Families fixed in advance, no tuning to PIA's levels."""
+"""For each external analyst level: nearest candidate from each technique family, known before issue; and how often a random level
+at a similar distance from price gets as close (chance). Families fixed in advance, no tuning to the external analyst's levels."""
 import random
 from load import *
 CASES=[("11 Nov pivot","2026-11-11T11:51:00Z",13295),("17 Nov resistance","2026-11-17T07:32:00Z",13245),

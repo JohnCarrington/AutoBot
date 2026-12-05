@@ -1,11 +1,11 @@
-# PIA First's 4 Dec 06:13 exhaustion BUY: how it was found and why AutoBot missed it
+# The external analyst's 4 Dec 06:13 exhaustion BUY: how it was found and why AutoBot missed it
 
 Owner's brief, 4 December 2026. Read-only: nothing in production was changed. Research 6 stays open.
 
 - Baseline: production 6e50e66.
 - Prices are GBPUSD on the sell (chart) price unless marked "buy". 12925 means 1.2925.
 - UK time is UTC.
-- Scripts are in this folder; `pia_forecasts_register.md` lists every PIA First call on record.
+- Scripts are in this folder; `reference_forecasts_register.md` lists every external analyst call on record.
 
 ## Summary
 
@@ -25,9 +25,9 @@ Owner's brief, 4 December 2026. Read-only: nothing in production was changed. Re
    - the midpoint of weekly S2 and S3, 12918.2;
    - an equal leg: the 3 Dec fall of 65.1 pips, measured down from the 12990.5 lower high, ends at 12925.4.
 
-   **But this does not identify PIA's method.** There are about 36 such formula levels, so any price lands within about 2 pips of one. A random level is as close as 12925 is 18% of the time (section 6).
+   **But this does not identify the external analyst's method.** There are about 36 such formula levels, so any price lands within about 2 pips of one. A random level is as close as 12925 is 18% of the time (section 6).
 4. **AutoBot saw the same area, but only as a place to sell into.** At 06:00, the STP forecaster gave daily S2 12912.6 as the target for its SELL. The low came 4.7 pips from it.
-5. **AutoBot's bounce strategies fired BUYs in the PIA area, and the STP gate refused every one.**
+5. **AutoBot's bounce strategies fired BUYs in the external analyst's buy area, and the STP gate refused every one.**
    - Bollinger bounce at 09:15 (12932.9) and 10:30 (12930.2).
    - Bollinger bounce 5m at 10:30 (12931.2).
    - Reason given each time: "no live STP BUY opportunity".
@@ -35,7 +35,7 @@ Owner's brief, 4 December 2026. Read-only: nothing in production was changed. Re
    - That swing low was 13013.9, about 60 pips above price.
    - The 3 Dec low, 12951.5, missed counting as a swing by one pip: it moved 39.0 against the 40 needed.
    - Even if it had counted, price was already below it, so the result would be the same.
-7. **Across the five PIA calls on record, the only common features are:**
+7. **Across the five external analyst calls on record, the only common features are:**
    - a limit order 11 to 52 pips away from price;
    - in a stretched market;
    - at a pivot-family level.
@@ -48,7 +48,7 @@ Owner's brief, 4 December 2026. Read-only: nothing in production was changed. Re
    | 23 Nov | BUY | stopped, −52 |
    | 4 Dec | BUY | open, in profit |
 
-   That is too few calls to pin down a method, and the record does not show PIA picking turns better than chance.
+   That is too few calls to pin down a method, and the record does not show the external analyst picking turns better than chance.
 
 ## 1. The market at 06:13, using only what was known then
 
@@ -148,9 +148,9 @@ The last finished 5m candle was 06:05–06:10, closing at 12952.6 (buy 12954.1).
 | 09:10 | range trade | | blocked: the analyser's state was trend |
 | 10:55 | slow grind | | blocked: slow grind trades only in the trend's direction |
 
-## 3. What may have led PIA First to call exhaustion
+## 3. What may have led the external analyst to call exhaustion
 
-PIA's method is unknown, and nothing PIA wrote today is on file. These are the features visible at 06:13 that an analyst could fairly read as a stretched selloff:
+The external analyst's method is unknown, and nothing the external analyst wrote today is on file. These are the features visible at 06:13 that an analyst could fairly read as a stretched selloff:
 
 1. **Extension**
    - a new 2026 low and a 20-month low;
@@ -210,9 +210,9 @@ The reasons below are in order of effect. Every point is the approved design wor
    - AutoBot has no resting orders at levels planned in advance.
 6. **Missing levels.** AutoBot's level list has no pivot midpoints, Camarilla levels or measured moves, so 12925 was empty space to it.
 
-## 6. PIA First's earlier calls: recurring characteristics
+## 6. The external analyst's earlier calls: recurring characteristics
 
-The full register, with sources, is in `pia_forecasts_register.md`. Five calls are on record. Nothing PIA wrote is stored; the values come from the owner's messages and GitHub issue #3.
+The full register, with sources, is in `reference_forecasts_register.md`. Five calls are on record. Nothing the external analyst wrote is stored; the values come from the owner's messages and GitHub issue #3.
 
 | # | Issued | Call | Level vs price | Nearest formula level | Outcome |
 |---|---|---|---|---|---|
@@ -224,30 +224,30 @@ The full register, with sources, is in `pia_forecasts_register.md`. Five calls a
 
 **Common to all five**
 
-- A level placed in advance, 11 to 52 pips from price (0.15 to 0.7 ADR). PIA waits for price to come to the level.
+- A level placed in advance, 11 to 52 pips from price (0.15 to 0.7 ADR). The external analyst waits for price to come to the level.
 - Each sits within 0 to 2.2 pips of a standard pivot-family level. In both exhaustion BUYs, the entry is about 1 to 4 pips from the daily Camarilla L4.
 - Each was issued in a stretched market: daily RSI 31 to 36 in calls 2 to 4, and 28 on 4 Dec.
 
 **These links are not proof of method.**
 
 - About 36 daily and weekly formula levels sit within about 80 pips of price, so a random level is usually about 2 pips from one.
-- A random level comes as close as PIA's level in 18% (4 Dec), 23% (23 Nov), 32% (17 Nov) and 41% (11 Nov) of draws (`chance.py`).
-- Only call 3 (0.0 pips, 1%) is unusual, and its level is the H1 EMA20, which PIA named itself.
+- A random level comes as close as the external analyst's level in 18% (4 Dec), 23% (23 Nov), 32% (17 Nov) and 41% (11 Nov) of draws (`chance.py`).
+- Only call 3 (0.0 pips, 1%) is unusual, and its level is the H1 EMA20, which the external analyst named itself.
 - Two Camarilla L4 matches in two exhaustion calls is suggestive, but it is two cases.
 
 **Results**
 
 - Of the three counter-trend calls, one was never reached, one lost 52 and one is open in profit.
 - The with-trend sell and the "pivot" call both failed.
-- On this record, PIA's turning calls are not shown to beat chance. Today's call worked out well so far, but it is a single case.
+- On this record, the external analyst's turning calls are not shown to beat chance. Today's call worked out well so far, but it is a single case.
 
 **What the record cannot tell us**
 
-- PIA's wording for most calls: only fragments, such as "bullish divergence and weakening bearish momentum" (23 Nov) and "declining bearish momentum" (17 Nov).
+- The external analyst's wording for most calls: only fragments, such as "bullish divergence and weakening bearish momentum" (23 Nov) and "declining bearish momentum" (17 Nov).
 - Its timeframe and its exact levels.
 - Any calls the owner did not pass on.
 
-Collecting PIA's notes verbatim, with their timestamps, is the only way to go further. IG's API does not provide them (`docs/research/management_and_targets_20261111.md`).
+Collecting the external analyst's notes verbatim, with their timestamps, is the only way to go further. IG's API does not provide them (`docs/research/management_and_targets_20261111.md`).
 
 ## 7. Answers
 
@@ -256,7 +256,7 @@ Collecting PIA's notes verbatim, with their timestamps, is the only way to go fu
    - the analyser: briefly emerging up at 05:45, then down from 06:15 and a downtrend from 07:10;
    - STP: BEARISH CONTINUATION, a SELL forecast targeting 12912.6, and no counter-trend BUY possible;
    - the bounce BUYs at 09:15 and 10:30 refused by STP (section 2).
-3. **The likely basis of PIA's call:** extension, oversold momentum, slowing pace and a reaction at the year-low break, together with a level calculated a leg lower (section 3).
+3. **The likely basis of the external analyst's call:** extension, oversold momentum, slowing pace and a reaction at the year-low break, together with a level calculated a leg lower (section 3).
 4. **How 12925 relates to the references:** between daily S1 and S2 (on their midpoint), on the daily Camarilla L4 and an equal leg, and between weekly S2 and S3. It is not historical support from the last 20 months (section 4).
 5. **Why AutoBot did not find it:** the STP reachability rule makes counter-trend BUYs impossible below the last 4h swing low, and the STP gate then refused the bounce strategies that did fire. STP's exhaustion test looks only at the 4h MACD. STP saw 12912.6 only as a target. AutoBot has no planned-level orders and lacks those levels (section 5).
 6. **Recurring characteristics:** limit orders at pre-computed pivot-family levels in stretched markets. Pivot proximity is no better than chance in four of five calls. The results so far are mixed, and five calls cannot reveal the method (section 6).

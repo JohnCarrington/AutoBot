@@ -1,4 +1,4 @@
-"""PIA First exhaustion case, 4 Dec 2026 (read-only). History: Research 5 loader (to 3 Dec);
+"""Trend exhaustion analysis, external analyst case, 4 Dec 2026 (read-only). History: Research 5 loader (to 3 Dec);
 2-4 Dec from the production 5m candle files. Sell (chart) price throughout."""
 import csv, sys
 from datetime import datetime, timedelta, timezone
