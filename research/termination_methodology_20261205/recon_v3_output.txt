@@ -1,0 +1,57 @@
+ADR20 at 4 Dec: 79.0 pips; low so far 12943.1 (05:40)
+
+bars spanned to 06:13 (guideline: about 100-150 bars on the chart used for that wave's oscillator)
+   intermediate five from 13503.1       5m  6260  30m   1043  1h   522  4h  130
+   minor five from 13134.7 (count B)    5m  1355  30m    226  1h   113  4h   28
+   wave 5 from 13092.4 (count E)        5m   811  30m    135  1h    68  4h   17
+
+5/35 oscillator (median price) at each impulse extreme
+   intermediate W1 13334.0    30m   -31.1   1h   -67.0   4h   -59.0
+   intermediate W3 13010.1    30m   -70.4   1h   -54.8   4h   -59.1
+   B (i) 13013.9              30m   -38.0   1h   -47.1   4h   -14.8
+   B (iii) / E 3 12951.5      30m   -24.3   1h   -37.9   4h   -70.2
+   E 1 13007.4                30m   -28.6   1h   -26.1   4h   -40.8
+   newest low 12943.1         30m   -10.5   1h   -18.2   4h   -76.1
+
+COUNT B  W4 ended 13134.7 (27 Nov, simple); minor five from it: (i) 120.8, (ii) 78.5, (iii) 140.9 = 1.166 x (i), (iv) 39.0, (v) from 12990.5
+   rules: (ii) < 100% of (i); (iii) > (i); (iv) high 12990.5 below (i) low 13013.9: all met
+   extension status: (iii) is not extended (1.17 x (i)); neither (i) nor (iii) extended -> the guideline expects (v) to extend
+      non-extended (v): 0.618 x (i)             12915.8
+      0.382 x net (i)-(iii)                     12920.5
+      1.0 x (i) (equality)                      12869.7
+      0.618 x net (i)-(iii)                     12877.3
+      extended (v): 1.0 x net (i)-(iii)         12807.3
+      extended (v): 1.618 x net (i)-(iii)       12694.1
+
+COUNT E  W4 a sideways flat 13010.1 -> 13134.7 -> 13013.9 -> 13092.4 (B = 97% of A; C = 63% of A)
+   wave 5 from 13092.4: 1 85.0, 2 28.2 (33%), 3 84.1 = 0.989 x 1, 4 39.0 (46% of 3), 5 from 12990.5
+   rules: 4 high 12990.5 below 1 low 13007.4: met; 3 (84.1) < 1 (85.0) so 5 must stay shorter than 3: hard limit 12906.4
+      0.618 x 1                                 12938.0
+      0.382 x net 1-3                           12936.7
+      1.0 x 1 (equality)                        12905.5
+      0.618 x net 1-3                           12903.4
+      rule limit (5 < 3)                        12906.4
+
+INTERMEDIATE (both counts): W1 169.1, W3 448.5 (2.65 x W1, extended) -> W5 guideline 1.0 x W1 / 0.618 x W1
+   B: W4 end 13134.7: 0.618 x W1 13030.2  1.0 x W1 12965.6  1.272 x W1 12919.6  0.382 x W1-W3 12946.4
+   E: W4 end 13092.4: 0.618 x W1 12987.9  1.0 x W1 12923.3  1.272 x W1 12877.3  0.382 x W1-W3 12904.1
+
+HIGHER DEGREE from 13675.5 (21 Aug): A 13675.5->13135.9 = 539.6, B -> 13503.1 = 367.2 (68%), C from 13503.1
+   C = 1.0 x A: 12963.5
+   C = 1.272 x A: 12816.7
+   C = 1.618 x A: 12630.0
+
+oscillator during corrections: the impulse's peak reading, and the highest reading during the correction
+   intermediate W2 (4h)                   impulse end   -59.0  highest in correction     9.3
+   intermediate W4, B: to 13134.7 (4h)    impulse end   -59.1  highest in correction    23.8
+   intermediate W4, E: to 13092.4 (4h)    impulse end   -59.1  highest in correction    23.8
+   B (ii) (1h)                            impulse end   -47.1  highest in correction    11.5
+   B (iv) (1h)                            impulse end   -37.9  highest in correction   -27.6
+   E 2 (30m)                              impulse end   -28.6  highest in correction     5.4
+   E 4 (30m)                              impulse end   -24.3  highest in correction    -5.6
+   4h oscillator, last closed bar at 06:13: -76.1; lowest since 13 Nov: -114.1
+
+lowest oscillator reading inside each impulse wave (wave 3 should hold the extreme; wave 5 a smaller one = divergence)
+   intermediate (4h)  W1   -59.0   W3  -116.1   W5 so far, B   -78.8   W5 so far, E   -78.8
+   minor B (1h)       (i)   -47.1   (iii)   -38.8   (v) so far   -27.6
+   wave 5, E (30m)    1   -32.8   3   -37.8   5 so far   -10.5

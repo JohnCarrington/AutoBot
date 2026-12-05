@@ -1,5 +1,7 @@
 # Wave identification review and the 4 December move, reconstructed
 
+> **Superseded in part (5 Dec): see `RECOMMENDED_METHOD.md` section 5.** The 4h momentum comparison here used the readings at the price lows. Measured at the oscillator's own extremes, it shows divergence (W3 −116.1 against W5 −78.8). The preferred count is now E (W4 a sideways flat ending 13092.4), with B as the alternate.
+
 Owner's brief, 5 December 2026 (second round). This is a review of the method itself.
 
 - No historical testing; no production change; no strategy work.
