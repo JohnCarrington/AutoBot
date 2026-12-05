@@ -1,0 +1,407 @@
+# Events (completions, cancellations, recycles), 1 Nov to 4 Dec, default rules
+
+## 15m
+  known Thu 03 02:15  setup9       buy  {'size': 25.4, 'perfected': True, 'perf_need': 12993.5, 'risk': 12977.8, 'tdst': 13016.9}
+  known Thu 03 04:30  cd_recycle   buy  {'why': 'setup extended to 18 bars'}
+  known Thu 03 04:30  combo_recycle buy  {'why': 'setup extended to 18 bars'}
+  known Thu 03 14:30  cd13         buy  {'deferred': 0, 'bar8_close': 12972.5, 'risk': 12936.8, 'X': 12951.5}
+  known Fri 04 12:30  setup9       sell {'size': 37.0, 'perfected': True, 'perf_need': 12948.6, 'risk': 12962.6, 'tdst': 12917.3}
+  known Fri 04 12:30  combo_cancel buy  {'why': 'opposite setup 9'}
+  variant recycle_da: [('Thu 03 08:30', 'cd13', 'buy'), ('Fri 04 05:45', 'combo13', 'buy')]
+  variant no_recycle: [('Thu 03 08:30', 'cd13', 'buy'), ('Fri 04 05:45', 'combo13', 'buy')]
+  variant aggressive: [('Thu 03 13:30', 'cd13', 'buy'), ('Fri 04 16:30', 'cd13', 'sell')]
+
+## 30m
+  known Wed 02 14:00  cd13         buy  {'deferred': 1, 'bar8_close': 13012.2, 'risk': 13003.3, 'X': 13007.4}
+  known Thu 03 04:00  combo13      buy  {'risk': 12962.8}
+  known Thu 03 05:00  setup9       buy  {'size': 53.4, 'perfected': True, 'perf_need': 12970.0, 'risk': 12948.5, 'tdst': 13010.1}
+  known Fri 04 01:00  cd13         buy  {'deferred': 0, 'bar8_close': 12965.0, 'risk': 12936.8, 'X': 12951.5}
+  known Fri 04 07:30  combo13      buy  {'risk': 12923.8}
+  known Fri 04 15:00  setup9       sell {'size': 89.6, 'perfected': False, 'perf_need': 13012.7, 'risk': 13082.7, 'tdst': 12923.1}
+  variant combo_v2: [('Wed 02 14:00', 'cd13', 'buy'), ('Thu 03 04:00', 'combo13', 'buy'), ('Fri 04 01:00', 'cd13', 'buy'), ('Fri 04 07:00', 'combo13', 'buy')]
+  variant combo_v2b: [('Wed 02 14:00', 'cd13', 'buy'), ('Thu 03 04:00', 'combo13', 'buy'), ('Fri 04 01:00', 'cd13', 'buy'), ('Fri 04 07:00', 'combo13', 'buy')]
+  variant no_recycle: [('Wed 02 14:00', 'cd13', 'buy'), ('Thu 03 01:30', 'combo13', 'buy'), ('Fri 04 01:00', 'cd13', 'buy'), ('Fri 04 07:30', 'combo13', 'buy')]
+  variant aggressive: [('Thu 03 04:00', 'combo13', 'buy'), ('Thu 03 15:00', 'cd13', 'buy'), ('Fri 04 07:30', 'combo13', 'buy')]
+
+## 1h
+  known Mon 23 07:00  setup9       sell {'size': 56.1, 'perfected': True, 'perf_need': 13115.7, 'risk': 13141.3, 'tdst': 13074.4}
+  known Mon 23 07:00  cd_cancel    buy  {'why': 'opposite setup 9'}
+  known Mon 23 07:00  combo_cancel buy  {'why': 'opposite setup 9'}
+  known Mon 23 16:00  cd_cancel    sell {'why': 'beyond TDST 13074.4 (true)'}
+  known Mon 23 16:00  combo_cancel sell {'why': 'beyond TDST 13074.4 (true)'}
+  known Mon 23 18:00  setup9       buy  {'size': 123.1, 'perfected': True, 'perf_need': 13015.8, 'risk': 12994.9, 'tdst': 13133.2}
+  known Tue 24 17:00  setup9       sell {'size': 84.6, 'perfected': True, 'perf_need': 13116.8, 'risk': 13130.8, 'tdst': 13033.0}
+  known Tue 24 17:00  cd_cancel    buy  {'why': 'opposite setup 9'}
+  known Tue 24 17:00  combo_cancel buy  {'why': 'opposite setup 9'}
+  known Wed 25 10:00  setup9       buy  {'size': 60.0, 'perfected': True, 'perf_need': 13068.1, 'risk': 13028.8, 'tdst': 13115.1}
+  known Wed 25 10:00  cd_cancel    sell {'why': 'opposite setup 9'}
+  known Wed 25 10:00  combo_cancel sell {'why': 'opposite setup 9'}
+  known Wed 25 20:00  cd_cancel    buy  {'why': 'beyond TDST 13115.1 (true)'}
+  known Wed 25 20:00  combo_cancel buy  {'why': 'beyond TDST 13115.1 (true)'}
+  known Fri 27 10:00  setup9       sell {'size': 37.8, 'perfected': True, 'perf_need': 13129.5, 'risk': 13147.8, 'tdst': 13094.1}
+  known Fri 27 22:00  setup9       buy  {'size': 41.8, 'perfected': True, 'perf_need': 13091.6, 'risk': 13080.1, 'tdst': 13129.9}
+  known Fri 27 22:00  cd_cancel    sell {'why': 'opposite setup 9'}
+  known Fri 27 22:00  combo_cancel sell {'why': 'opposite setup 9'}
+  known Mon 30 13:00  combo13      buy  {'risk': 13047.8}
+  known Mon 30 15:00  setup9       buy  {'size': 72.2, 'perfected': True, 'perf_need': 13055.4, 'risk': 13003.2, 'tdst': 13092.2}
+  known Mon 30 16:00  cd13         buy  {'deferred': 0, 'bar8_close': 13061.2, 'risk': 12992.6, 'X': 13013.9}
+  known Tue 01 21:00  setup9       buy  {'size': 65.2, 'perfected': False, 'perf_need': 13011.0, 'risk': 12990.7, 'tdst': 13075.1}
+  known Tue 01 22:00  perfected_later buy  {}
+  known Thu 03 03:00  combo13      buy  {'risk': 12963.3}
+  known Thu 03 14:00  cd13         buy  {'deferred': 0, 'bar8_close': 12999.0, 'risk': 12930.1, 'X': 12951.5}
+  known Thu 03 22:00  setup9       buy  {'size': 27.9, 'perfected': True, 'perf_need': 12964.4, 'risk': 12942.3, 'tdst': 12988.2}
+  known Fri 04 17:00  cd_cancel    buy  {'why': 'beyond TDST 12988.2 (true)'}
+  known Fri 04 17:00  combo_cancel buy  {'why': 'beyond TDST 12988.2 (true)'}
+  variant combo_v2b: [('Mon 30 13:00', 'combo13', 'buy'), ('Mon 30 16:00', 'cd13', 'buy'), ('Wed 02 17:00', 'combo13', 'buy'), ('Thu 03 14:00', 'cd13', 'buy')]
+  variant recycle_da: [('Mon 30 13:00', 'combo13', 'buy'), ('Wed 02 14:00', 'cd13', 'buy'), ('Thu 03 03:00', 'combo13', 'buy')]
+  variant no_recycle: [('Fri 20 21:00', 'combo13', 'buy'), ('Mon 30 13:00', 'combo13', 'buy'), ('Mon 30 16:00', 'cd13', 'buy'), ('Thu 03 03:00', 'combo13', 'buy'), ('Thu 03 14:00', 'cd13', 'buy')]
+  variant aggressive: [('Fri 20 20:00', 'cd13', 'buy'), ('Mon 30 13:00', 'combo13', 'buy'), ('Mon 30 14:00', 'cd13', 'buy'), ('Tue 01 16:00', 'cd13', 'buy'), ('Thu 03 00:00', 'cd13', 'buy'), ('Thu 03 03:00', 'combo13', 'buy')]
+
+## 2h
+  known Mon 23 14:00  cd13         buy  {'deferred': 1, 'bar8_close': 13085.4, 'risk': 13000.9, 'X': 13050.4}
+  known Mon 23 16:00  combo13      buy  {'risk': 12952.4}
+  known Tue 24 16:00  setup9       sell {'size': 99.9, 'perfected': True, 'perf_need': 13091.1, 'risk': 13141.1, 'tdst': 13016.9}
+  known Wed 25 16:00  setup9       buy  {'size': 69.0, 'perfected': True, 'perf_need': 13053.7, 'risk': 13020.2, 'tdst': 13115.1}
+  known Wed 25 16:00  cd_cancel    sell {'why': 'opposite setup 9'}
+  known Wed 25 16:00  combo_cancel sell {'why': 'opposite setup 9'}
+  known Fri 27 08:00  cd_cancel    buy  {'why': 'beyond TDST 13115.1 (true)'}
+  known Fri 27 08:00  combo_cancel buy  {'why': 'beyond TDST 13115.1 (true)'}
+  known Mon 30 04:00  setup9       buy  {'size': 62.4, 'perfected': True, 'perf_need': 13087.9, 'risk': 13056.9, 'tdst': 13134.7}
+  known Mon 30 22:00  cd_recycle   buy  {'why': 'setup extended to 18 bars'}
+  known Mon 30 22:00  combo_recycle buy  {'why': 'setup extended to 18 bars'}
+  known Thu 03 10:00  setup9       buy  {'size': 74.2, 'perfected': True, 'perf_need': 12956.7, 'risk': 12927.1, 'tdst': 13025.7}
+  known Fri 04 10:00  setup9       buy  {'size': 63.1, 'perfected': True, 'perf_need': 12943.1, 'risk': 12892.1, 'tdst': 12985.6}
+  variant combo_v2b: [('Mon 23 14:00', 'cd13', 'buy'), ('Mon 23 14:00', 'combo13', 'buy')]
+  variant recycle_da: [('Mon 23 14:00', 'cd13', 'buy'), ('Mon 23 16:00', 'combo13', 'buy'), ('Tue 01 18:00', 'combo13', 'buy'), ('Thu 03 04:00', 'cd13', 'buy')]
+  variant no_recycle: [('Mon 23 14:00', 'cd13', 'buy'), ('Mon 23 16:00', 'combo13', 'buy'), ('Tue 01 18:00', 'combo13', 'buy'), ('Thu 03 04:00', 'cd13', 'buy')]
+  variant aggressive: [('Fri 20 12:00', 'cd13', 'buy'), ('Mon 23 16:00', 'combo13', 'buy'), ('Thu 03 06:00', 'cd13', 'buy')]
+
+## 4h
+  known Mon 23 16:00  combo13      buy  {'risk': 12931.7}
+  known Mon 30 20:00  setup9       buy  {'size': 120.8, 'perfected': True, 'perf_need': 13055.7, 'risk': 12964.8, 'tdst': 13134.7}
+  variant combo_v2: [('Mon 23 16:00', 'combo13', 'buy'), ('Fri 04 08:00', 'combo13', 'buy')]
+  variant combo_v2b: [('Sat 21 00:00', 'combo13', 'buy'), ('Fri 04 08:00', 'combo13', 'buy')]
+  variant recycle_da: [('Tue 01 20:00', 'combo13', 'buy')]
+  variant no_recycle: []
+  variant aggressive: [('Mon 23 16:00', 'combo13', 'buy'), ('Fri 04 04:00', 'cd13', 'buy')]
+
+## 1d
+  known Thu 12 22:00  cd13         buy  {'deferred': 0, 'bar8_close': 13317.2, 'risk': 12997.4, 'X': 13135.9}
+  known Fri 20 22:00  setup9       buy  {'size': 383.6, 'perfected': True, 'perf_need': 13135.5, 'risk': 13021.4, 'tdst': 13458.6}
+  known Fri 20 22:00  combo_recycle buy  {'why': 'size ratio 1.61'}
+  variant combo_v2b: [('Thu 12 22:00', 'cd13', 'buy'), ('Fri 04 22:00', 'combo13', 'buy')]
+  variant no_recycle: [('Thu 12 22:00', 'cd13', 'buy'), ('Mon 23 22:00', 'combo13', 'buy')]
+
+## 1w
+  known Fri 28 22:00  setup9       sell {'size': 490.8, 'perfected': True, 'perf_need': 13561.4, 'risk': 13831.9, 'tdst': 13184.7}
+  variant aggressive: [('Fri 21 22:00', 'cd13', 'sell')]
+
+# State at each decision point (buy side = the down move's exhaustion count)
+
+setup = buy setup count in progress; cd = Sequential buy countdown (+n = bars deferred at 13); combo v1/v2; REI/DeM = TD REI(5) and TD DeMarker(13) of the last closed bar, with consecutive bars below -45 / 0.30
+
+## Thu 03 20:00 UTC
+  15m  last bar closed Thu 03 20:00: setup buy 0 sell 6; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI 75 (0) DeM 0.66 (0)
+  30m  last bar closed Thu 03 20:00: setup buy 0 sell 2; cd 8; combo v1 7 v2 7; TDST(buy) 13010.1; REI 43 (0) DeM 0.46 (0)
+        next countdown bar needs close <= 12969.5
+  1h   last bar closed Thu 03 20:00: setup buy 7 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13075.1; REI -14 (0) DeM 0.55 (0)
+        next setup bar needs close < 12972.2; perfection needs low <= 12964.4
+  2h   last bar closed Thu 03 20:00: setup buy 2 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI 9 (0) DeM 0.27 (4)
+        next setup bar needs close < 12970.9; next countdown bar needs close <= 12962.0
+  4h   last bar closed Thu 03 20:00: setup buy 0 sell 1; cd 5; combo v1 10 v2 10; TDST(buy) 13134.7; REI -86 (5) DeM 0.30 (3)
+        next countdown bar needs close <= 12960.3
+  1d   last bar closed Wed 02 22:00: setup buy 3 sell 0; cd 5; combo v1 11 v2 11; TDST(buy) 13458.6; REI -41 (0) DeM 0.11 (11)
+        next setup bar needs close < 13090.3; next countdown bar needs close <= 13009.9
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Thu 03 21:00 UTC
+  15m  last bar closed Thu 03 21:00: setup buy 4 sell 0; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI -91 (2) DeM 0.55 (0)
+        next setup bar needs close < 12970.0
+  30m  last bar closed Thu 03 21:00: setup buy 1 sell 0; cd 10; combo v1 7 v2 7; TDST(buy) 13010.1; REI 8 (0) DeM 0.42 (0)
+        next setup bar needs close < 12974.5; next countdown bar needs close <= 12967.4
+  1h   last bar closed Thu 03 21:00: setup buy 8 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13075.1; REI -8 (0) DeM 0.44 (0)
+        next setup bar needs close < 12967.3; perfection needs low <= 12964.4
+  2h   last bar closed Thu 03 20:00: setup buy 2 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI 9 (0) DeM 0.27 (4)
+        next setup bar needs close < 12970.9; next countdown bar needs close <= 12962.0
+  4h   last bar closed Thu 03 20:00: setup buy 0 sell 1; cd 5; combo v1 10 v2 10; TDST(buy) 13134.7; REI -86 (5) DeM 0.30 (3)
+        next countdown bar needs close <= 12960.3
+  1d   last bar closed Wed 02 22:00: setup buy 3 sell 0; cd 5; combo v1 11 v2 11; TDST(buy) 13458.6; REI -41 (0) DeM 0.11 (11)
+        next setup bar needs close < 13090.3; next countdown bar needs close <= 13009.9
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Thu 03 22:00 UTC
+  15m  last bar closed Thu 03 22:00: setup buy 0 sell 2; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI -20 (0) DeM 0.47 (0)
+  30m  last bar closed Thu 03 22:00: setup buy 3 sell 0; cd 11; combo v1 7 v2 7; TDST(buy) 13010.1; REI -42 (0) DeM 0.27 (1)
+        next setup bar needs close < 12968.7; next countdown bar needs close <= 12962.3
+  1h   last bar closed Thu 03 22:00: setup buy 9 sell 0; cd 1; combo v1 2 v2 2; TDST(buy) 12988.2; REI -49 (1) DeM 0.45 (0)
+        next countdown bar needs close <= 12963.5
+  2h   last bar closed Thu 03 22:00: setup buy 3 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -8 (0) DeM 0.26 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12964.4
+  4h   last bar closed Thu 03 20:00: setup buy 0 sell 1; cd 5; combo v1 10 v2 10; TDST(buy) 13134.7; REI -86 (5) DeM 0.30 (3)
+        next countdown bar needs close <= 12960.3
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Thu 03 23:00 UTC
+  15m  last bar closed Thu 03 23:00: setup buy 0 sell 1; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI 27 (0) DeM 0.32 (0)
+  30m  last bar closed Thu 03 23:00: setup buy 0 sell 1; cd 11; combo v1 7 v2 7; TDST(buy) 13010.1; REI -95 (2) DeM 0.29 (3)
+        next countdown bar needs close <= 12958.6
+  1h   last bar closed Thu 03 23:00: setup buy 10 sell 0; cd 1; combo v1 2 v2 2; TDST(buy) 12988.2; REI -44 (0) DeM 0.51 (0)
+        next countdown bar needs close <= 12962.3
+  2h   last bar closed Thu 03 22:00: setup buy 3 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -8 (0) DeM 0.26 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12964.4
+  4h   last bar closed Thu 03 20:00: setup buy 0 sell 1; cd 5; combo v1 10 v2 10; TDST(buy) 13134.7; REI -86 (5) DeM 0.30 (3)
+        next countdown bar needs close <= 12960.3
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 00:00 UTC
+  15m  last bar closed Fri 04 00:00: setup buy 1 sell 0; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI 41 (0) DeM 0.40 (0)
+        next setup bar needs close < 12972.0
+  30m  last bar closed Fri 04 00:00: setup buy 0 sell 3; cd 11; combo v1 7 v2 7; TDST(buy) 13010.1; REI 46 (0) DeM 0.37 (0)
+        next countdown bar needs close <= 12965.8
+  1h   last bar closed Fri 04 00:00: setup buy 11 sell 0; cd 1; combo v1 2 v2 2; TDST(buy) 12988.2; REI -16 (0) DeM 0.42 (0)
+        next countdown bar needs close <= 12958.6
+  2h   last bar closed Fri 04 00:00: setup buy 4 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -84 (1) DeM 0.25 (6)
+        next setup bar needs close < 12967.3; next countdown bar needs close <= 12962.3
+  4h   last bar closed Fri 04 00:00: setup buy 1 sell 0; cd 5; combo v1 10 v2 11; TDST(buy) 13134.7; REI -84 (6) DeM 0.29 (4)
+        next setup bar needs close < 12978.8; next countdown bar needs close <= 12962.0
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 01:00 UTC
+  15m  last bar closed Fri 04 01:00: setup buy 5 sell 0; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI -74 (2) DeM 0.32 (0)
+        next setup bar needs close < 12965.4
+  30m  last bar closed Fri 04 01:00: setup buy 2 sell 0; cd -; combo v1 9 v2 9; TDST(buy) 13010.1; REI -27 (0) DeM 0.36 (0)
+        next setup bar needs close < 12970.0
+  1h   last bar closed Fri 04 01:00: setup buy 12 sell 0; cd 2; combo v1 3 v2 3; TDST(buy) 12988.2; REI -64 (1) DeM 0.31 (0)
+        next countdown bar needs close <= 12964.5
+  2h   last bar closed Fri 04 00:00: setup buy 4 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -84 (1) DeM 0.25 (6)
+        next setup bar needs close < 12967.3; next countdown bar needs close <= 12962.3
+  4h   last bar closed Fri 04 00:00: setup buy 1 sell 0; cd 5; combo v1 10 v2 11; TDST(buy) 13134.7; REI -84 (6) DeM 0.29 (4)
+        next setup bar needs close < 12978.8; next countdown bar needs close <= 12962.0
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 02:00 UTC
+  15m  last bar closed Fri 04 02:00: setup buy 0 sell 3; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI 46 (0) DeM 0.41 (0)
+  30m  last bar closed Fri 04 02:00: setup buy 4 sell 0; cd -; combo v1 9 v2 9; TDST(buy) 13010.1; REI -55 (1) DeM 0.30 (1)
+        next setup bar needs close < 12961.7
+  1h   last bar closed Fri 04 02:00: setup buy 13 sell 0; cd 3; combo v1 3 v2 3; TDST(buy) 12988.2; REI -78 (2) DeM 0.34 (0)
+        next countdown bar needs close <= 12955.8
+  2h   last bar closed Fri 04 02:00: setup buy 5 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -84 (2) DeM 0.25 (7)
+        next setup bar needs close < 12972.2; next countdown bar needs close <= 12958.6
+  4h   last bar closed Fri 04 00:00: setup buy 1 sell 0; cd 5; combo v1 10 v2 11; TDST(buy) 13134.7; REI -84 (6) DeM 0.29 (4)
+        next setup bar needs close < 12978.8; next countdown bar needs close <= 12962.0
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 03:00 UTC
+  15m  last bar closed Fri 04 03:00: setup buy 1 sell 0; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI 2 (0) DeM 0.28 (1)
+        next setup bar needs close < 12965.2
+  30m  last bar closed Fri 04 03:00: setup buy 0 sell 2; cd -; combo v1 9 v2 9; TDST(buy) 13010.1; REI -22 (0) DeM 0.33 (0)
+  1h   last bar closed Fri 04 03:00: setup buy 14 sell 0; cd 3; combo v1 3 v2 3; TDST(buy) 12988.2; REI -54 (3) DeM 0.39 (0)
+        next countdown bar needs close <= 12955.5
+  2h   last bar closed Fri 04 02:00: setup buy 5 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -84 (2) DeM 0.25 (7)
+        next setup bar needs close < 12972.2; next countdown bar needs close <= 12958.6
+  4h   last bar closed Fri 04 00:00: setup buy 1 sell 0; cd 5; combo v1 10 v2 11; TDST(buy) 13134.7; REI -84 (6) DeM 0.29 (4)
+        next setup bar needs close < 12978.8; next countdown bar needs close <= 12962.0
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 04:00 UTC
+  15m  last bar closed Fri 04 04:00: setup buy 0 sell 1; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI -39 (0) DeM 0.40 (0)
+  30m  last bar closed Fri 04 04:00: setup buy 1 sell 0; cd -; combo v1 9 v2 9; TDST(buy) 13010.1; REI 26 (0) DeM 0.38 (0)
+        next setup bar needs close < 12966.2
+  1h   last bar closed Fri 04 04:00: setup buy 15 sell 0; cd 3; combo v1 3 v2 3; TDST(buy) 12988.2; REI -38 (0) DeM 0.42 (0)
+        next countdown bar needs close <= 12958.4
+  2h   last bar closed Fri 04 04:00: setup buy 6 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -84 (3) DeM 0.28 (8)
+        next setup bar needs close < 12964.1; next countdown bar needs close <= 12955.5
+  4h   last bar closed Fri 04 04:00: setup buy 2 sell 0; cd 6; combo v1 11 v2 12; TDST(buy) 13134.7; REI -76 (7) DeM 0.29 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12958.6
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 05:00 UTC
+  15m  last bar closed Fri 04 05:00: setup buy 4 sell 0; cd -; combo v1 2 v2 2; TDST(buy) 13016.9; REI -85 (2) DeM 0.28 (1)
+        next setup bar needs close < 12958.2
+  30m  last bar closed Fri 04 05:00: setup buy 0 sell 1; cd -; combo v1 10 v2 10; TDST(buy) 13010.1; REI -97 (1) DeM 0.38 (0)
+  1h   last bar closed Fri 04 05:00: setup buy 0 sell 1; cd 3; combo v1 3 v2 3; TDST(buy) 12988.2; REI -77 (1) DeM 0.30 (0)
+        next countdown bar needs close <= 12956.9
+  2h   last bar closed Fri 04 04:00: setup buy 6 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 13025.7; REI -84 (3) DeM 0.28 (8)
+        next setup bar needs close < 12964.1; next countdown bar needs close <= 12955.5
+  4h   last bar closed Fri 04 04:00: setup buy 2 sell 0; cd 6; combo v1 11 v2 12; TDST(buy) 13134.7; REI -76 (7) DeM 0.29 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12958.6
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 06:00 UTC
+  15m  last bar closed Fri 04 06:00: setup buy 2 sell 0; cd -; combo v1 3 v2 3; TDST(buy) 13016.9; REI -32 (0) DeM 0.19 (5)
+        next setup bar needs close < 12955.1
+  30m  last bar closed Fri 04 06:00: setup buy 2 sell 0; cd -; combo v1 11 v2 11; TDST(buy) 13010.1; REI -59 (3) DeM 0.16 (2)
+        next setup bar needs close < 12955.3
+  1h   last bar closed Fri 04 06:00: setup buy 1 sell 0; cd 4; combo v1 4 v2 4; TDST(buy) 12988.2; REI -84 (2) DeM 0.24 (1)
+        next setup bar needs close < 12958.4; next countdown bar needs close <= 12954.1
+  2h   last bar closed Fri 04 06:00: setup buy 7 sell 0; cd 8; combo v1 8 v2 8; TDST(buy) 13025.7; REI -69 (4) DeM 0.31 (0)
+        next setup bar needs close < 12964.9; perfection needs low <= 12943.1; next countdown bar needs close <= 12956.9
+  4h   last bar closed Fri 04 04:00: setup buy 2 sell 0; cd 6; combo v1 11 v2 12; TDST(buy) 13134.7; REI -76 (7) DeM 0.29 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12958.6
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 06:13 UTC
+  15m  last bar closed Fri 04 06:00: setup buy 2 sell 0; cd -; combo v1 3 v2 3; TDST(buy) 13016.9; REI -32 (0) DeM 0.19 (5)
+        next setup bar needs close < 12955.1
+  30m  last bar closed Fri 04 06:00: setup buy 2 sell 0; cd -; combo v1 11 v2 11; TDST(buy) 13010.1; REI -59 (3) DeM 0.16 (2)
+        next setup bar needs close < 12955.3
+  1h   last bar closed Fri 04 06:00: setup buy 1 sell 0; cd 4; combo v1 4 v2 4; TDST(buy) 12988.2; REI -84 (2) DeM 0.24 (1)
+        next setup bar needs close < 12958.4; next countdown bar needs close <= 12954.1
+  2h   last bar closed Fri 04 06:00: setup buy 7 sell 0; cd 8; combo v1 8 v2 8; TDST(buy) 13025.7; REI -69 (4) DeM 0.31 (0)
+        next setup bar needs close < 12964.9; perfection needs low <= 12943.1; next countdown bar needs close <= 12956.9
+  4h   last bar closed Fri 04 04:00: setup buy 2 sell 0; cd 6; combo v1 11 v2 12; TDST(buy) 13134.7; REI -76 (7) DeM 0.29 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12958.6
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 07:00 UTC
+  15m  last bar closed Fri 04 07:00: setup buy 1 sell 0; cd -; combo v1 4 v2 4; TDST(buy) 13016.9; REI -5 (0) DeM 0.18 (2)
+        next setup bar needs close < 12952.7
+  30m  last bar closed Fri 04 07:00: setup buy 4 sell 0; cd -; combo v1 12 v2 -; TDST(buy) 13010.1; REI -51 (5) DeM 0.16 (4)
+        next setup bar needs close < 12955.6
+  1h   last bar closed Fri 04 07:00: setup buy 2 sell 0; cd 5; combo v1 5 v2 5; TDST(buy) 12988.2; REI -51 (3) DeM 0.23 (2)
+        next setup bar needs close < 12961.1; next countdown bar needs close <= 12943.1
+  2h   last bar closed Fri 04 06:00: setup buy 7 sell 0; cd 8; combo v1 8 v2 8; TDST(buy) 13025.7; REI -69 (4) DeM 0.31 (0)
+        next setup bar needs close < 12964.9; perfection needs low <= 12943.1; next countdown bar needs close <= 12956.9
+  4h   last bar closed Fri 04 04:00: setup buy 2 sell 0; cd 6; combo v1 11 v2 12; TDST(buy) 13134.7; REI -76 (7) DeM 0.29 (5)
+        next setup bar needs close < 12976.5; next countdown bar needs close <= 12958.6
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 08:00 UTC
+  15m  last bar closed Fri 04 08:00: setup buy 5 sell 0; cd -; combo v1 6 v2 6; TDST(buy) 13016.9; REI -97 (3) DeM 0.19 (6)
+        next setup bar needs close < 12940.3
+  30m  last bar closed Fri 04 08:00: setup buy 6 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI -13 (0) DeM 0.11 (6)
+        next setup bar needs close < 12948.1
+  1h   last bar closed Fri 04 08:00: setup buy 3 sell 0; cd 6; combo v1 6 v2 6; TDST(buy) 12988.2; REI -71 (4) DeM 0.19 (3)
+        next setup bar needs close < 12958.9; next countdown bar needs close <= 12941.8
+  2h   last bar closed Fri 04 08:00: setup buy 8 sell 0; cd 9; combo v1 9 v2 9; TDST(buy) 13025.7; REI -79 (5) DeM 0.32 (0)
+        next setup bar needs close < 12963.6; perfection needs low <= 12943.1; next countdown bar needs close <= 12943.1
+  4h   last bar closed Fri 04 08:00: setup buy 3 sell 0; cd 7; combo v1 12 v2 -; TDST(buy) 13134.7; REI -75 (8) DeM 0.23 (6)
+        next setup bar needs close < 12972.2; next countdown bar needs close <= 12955.5
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 09:00 UTC
+  15m  last bar closed Fri 04 09:00: setup buy 1 sell 0; cd -; combo v1 7 v2 7; TDST(buy) 13016.9; REI 28 (0) DeM 0.35 (0)
+        next setup bar needs close < 12936.8
+  30m  last bar closed Fri 04 09:00: setup buy 1 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI 15 (0) DeM 0.21 (8)
+        next setup bar needs close < 12935.5
+  1h   last bar closed Fri 04 09:00: setup buy 4 sell 0; cd 7; combo v1 7 v2 7; TDST(buy) 12988.2; REI -59 (5) DeM 0.16 (4)
+        next setup bar needs close < 12949.1; next countdown bar needs close <= 12931.8
+  2h   last bar closed Fri 04 08:00: setup buy 8 sell 0; cd 9; combo v1 9 v2 9; TDST(buy) 13025.7; REI -79 (5) DeM 0.32 (0)
+        next setup bar needs close < 12963.6; perfection needs low <= 12943.1; next countdown bar needs close <= 12943.1
+  4h   last bar closed Fri 04 08:00: setup buy 3 sell 0; cd 7; combo v1 12 v2 -; TDST(buy) 13134.7; REI -75 (8) DeM 0.23 (6)
+        next setup bar needs close < 12972.2; next countdown bar needs close <= 12955.5
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 10:00 UTC
+  15m  last bar closed Fri 04 10:00: setup buy 5 sell 0; cd -; combo v1 8 v2 8; TDST(buy) 13016.9; REI -79 (1) DeM 0.32 (0)
+        next setup bar needs close < 12933.3
+  30m  last bar closed Fri 04 10:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI -44 (0) DeM 0.21 (10)
+        next setup bar needs close < 12949.7
+  1h   last bar closed Fri 04 10:00: setup buy 5 sell 0; cd 8; combo v1 8 v2 8; TDST(buy) 12988.2; REI -44 (0) DeM 0.17 (5)
+        next setup bar needs close < 12942.1; next countdown bar needs close <= 12925.1
+  2h   last bar closed Fri 04 10:00: setup buy 9 sell 0; cd 10; combo v1 10 v2 10; TDST(buy) 12985.6; REI -54 (6) DeM 0.21 (1)
+        next countdown bar needs close <= 12931.8
+  4h   last bar closed Fri 04 08:00: setup buy 3 sell 0; cd 7; combo v1 12 v2 -; TDST(buy) 13134.7; REI -75 (8) DeM 0.23 (6)
+        next setup bar needs close < 12972.2; next countdown bar needs close <= 12955.5
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 11:00 UTC
+  15m  last bar closed Fri 04 11:00: setup buy 0 sell 3; cd -; combo v1 9 v2 9; TDST(buy) 13016.9; REI 24 (0) DeM 0.42 (0)
+  30m  last bar closed Fri 04 11:00: setup buy 0 sell 1; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI -53 (2) DeM 0.23 (12)
+  1h   last bar closed Fri 04 11:00: setup buy 6 sell 0; cd 8; combo v1 8 v2 8; TDST(buy) 12988.2; REI -22 (0) DeM 0.16 (6)
+        next setup bar needs close < 12937.5; next countdown bar needs close <= 12922.5
+  2h   last bar closed Fri 04 10:00: setup buy 9 sell 0; cd 10; combo v1 10 v2 10; TDST(buy) 12985.6; REI -54 (6) DeM 0.21 (1)
+        next countdown bar needs close <= 12931.8
+  4h   last bar closed Fri 04 08:00: setup buy 3 sell 0; cd 7; combo v1 12 v2 -; TDST(buy) 13134.7; REI -75 (8) DeM 0.23 (6)
+        next setup bar needs close < 12972.2; next countdown bar needs close <= 12955.5
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 12:00 UTC
+  15m  last bar closed Fri 04 12:00: setup buy 0 sell 7; cd -; combo v1 9 v2 9; TDST(buy) 13016.9; REI 23 (0) DeM 0.45 (0)
+  30m  last bar closed Fri 04 12:00: setup buy 0 sell 3; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI 30 (0) DeM 0.42 (0)
+  1h   last bar closed Fri 04 12:00: setup buy 0 sell 1; cd 8; combo v1 8 v2 8; TDST(buy) 12988.2; REI -7 (0) DeM 0.34 (0)
+        next countdown bar needs close <= 12917.3
+  2h   last bar closed Fri 04 12:00: setup buy 10 sell 0; cd 10; combo v1 10 v2 10; TDST(buy) 12985.6; REI -39 (0) DeM 0.22 (2)
+        next countdown bar needs close <= 12922.5
+  4h   last bar closed Fri 04 12:00: setup buy 4 sell 0; cd 8; combo v1 12 v2 -; TDST(buy) 13134.7; REI -90 (9) DeM 0.16 (7)
+        next setup bar needs close < 12964.9; next countdown bar needs close <= 12931.8
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 13:00 UTC
+  15m  last bar closed Fri 04 13:00: setup buy 0 sell 11; cd -; combo v1 - v2 -; TDST(buy) 13016.9; REI 4 (0) DeM 0.83 (0)
+  30m  last bar closed Fri 04 13:00: setup buy 0 sell 5; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI 84 (0) DeM 0.52 (0)
+  1h   last bar closed Fri 04 13:00: setup buy 0 sell 2; cd 8; combo v1 8 v2 8; TDST(buy) 12988.2; REI 51 (0) DeM 0.37 (0)
+        next countdown bar needs close <= 12927.6
+  2h   last bar closed Fri 04 12:00: setup buy 10 sell 0; cd 10; combo v1 10 v2 10; TDST(buy) 12985.6; REI -39 (0) DeM 0.22 (2)
+        next countdown bar needs close <= 12922.5
+  4h   last bar closed Fri 04 12:00: setup buy 4 sell 0; cd 8; combo v1 12 v2 -; TDST(buy) 13134.7; REI -90 (9) DeM 0.16 (7)
+        next setup bar needs close < 12964.9; next countdown bar needs close <= 12931.8
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+
+## Fri 04 14:00 UTC
+  15m  last bar closed Fri 04 14:00: setup buy 0 sell 2; cd -; combo v1 - v2 -; TDST(buy) 13016.9; REI 92 (0) DeM 0.93 (0)
+  30m  last bar closed Fri 04 14:00: setup buy 0 sell 7; cd -; combo v1 - v2 -; TDST(buy) 13010.1; REI 44 (0) DeM 0.79 (0)
+  1h   last bar closed Fri 04 14:00: setup buy 0 sell 3; cd 8; combo v1 8 v2 8; TDST(buy) 12988.2; REI 76 (0) DeM 0.66 (0)
+        next countdown bar needs close <= 12944.8
+  2h   last bar closed Fri 04 14:00: setup buy 0 sell 1; cd 10; combo v1 10 v2 10; TDST(buy) 12985.6; REI 22 (0) DeM 0.54 (0)
+        next countdown bar needs close <= 12917.3
+  4h   last bar closed Fri 04 12:00: setup buy 4 sell 0; cd 8; combo v1 12 v2 -; TDST(buy) 13134.7; REI -90 (9) DeM 0.16 (7)
+        next setup bar needs close < 12964.9; next countdown bar needs close <= 12931.8
+  1d   last bar closed Thu 03 22:00: setup buy 4 sell 0; cd 6; combo v1 12 v2 12; TDST(buy) 13458.6; REI -80 (1) DeM 0.10 (12)
+        next setup bar needs close < 13033.6; next countdown bar needs close <= 13000.4
+  1w   last bar closed Fri 27 22:00: setup buy 3 sell 0; cd -; combo v1 - v2 -; TDST(buy) 13726.1; REI -52 (1) DeM 0.23 (2)
+        next setup bar needs close < 13346.9
+

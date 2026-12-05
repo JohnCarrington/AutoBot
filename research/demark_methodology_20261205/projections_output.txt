@@ -1,0 +1,126 @@
+# 1. TD Range Projection (published): projected range of the next bar
+
+FX day ending Fri 27 Nov 22:00: O 13102.8 H 13134.7 L 13088.1 C 13090.3 -> next day projected low 13065.9, high 13112.5  ()
+FX day ending Mon 30 Nov 22:00: O 13095.5 H 13101.6 L 13013.9 C 13033.6 -> next day projected low 12979.9, high 13067.6  (actual next day low 13009.9 high 13092.4)
+FX day ending Tue 01 Dec 22:00: O 13033.2 H 13092.4 L 13009.9 C 13010.1 -> next day projected low 12968.7, high 13051.2  (actual next day low 13000.4 high 13035.6)
+FX day ending Wed 02 Dec 22:00: O 13007.9 H 13035.6 L 13000.4 C 13007.4 -> next day projected low 12986.3, high 13021.5  (actual next day low 12951.5 high 13018.0)
+FX day ending Thu 03 Dec 22:00: O 13002.7 H 13018.0 L 12951.5 C 12964.1 -> next day projected low 12924.5, high 12991.0  (actual next day low 12917.3 high 13012.7)
+FX day ending Fri 04 Dec 22:00: O 12962.8 H 13012.7 L 12917.3 C 12982.7 -> next day projected low 12950.0, high 13045.4  ()
+
+UK-midnight day of 3 Dec (the bot's daily candle) gives 12925.6 / 12990.8 (structural projection study, same formula).
+
+4-hour bars (next 4h bar's projected low / high):
+  bar ending Thu 03 Dec 20:00: next projected low 12955.3 high 12978.9; actual low 12958.6 high 12972.8
+  bar ending Fri 04 Dec 00:00: next projected low 12954.7 high 12968.9; actual low 12955.5 high 12967.8
+  bar ending Fri 04 Dec 04:00: next projected low 12952.2 high 12964.5; actual low 12931.8 high 12961.8
+  bar ending Fri 04 Dec 08:00: next projected low 12919.6 high 12949.6; actual low 12917.3 high 12952.9
+  bar ending Fri 04 Dec 12:00: next projected low 12931.6 high 12967.2; actual low 12941.6 high 13012.7
+  bar ending Fri 04 Dec 16:00: next projected low 12970.0 high 13041.1; actual low 12987.4 high 13010.5
+
+# 2. TD Relative Retracement (published 0.382/0.618 and magnet; others interpretation)
+
+1d high 13503.1 (Tue 03 Nov 22:00); last exceeded Mon 14 Sep 22:00; lowest low between 13135.9 (Tue 13 Oct 22:00), magnet (its close) 13180.5; levels 0.382: 13362.8, 0.5: 13319.5, 0.618: 13276.2, 1.0: 13135.9, 1.382: 12995.6, 1.618: 12909.0
+1d high 13458.6 (Mon 09 Nov 22:00); last exceeded Thu 05 Nov 22:00; lowest low between 13312.2 (Mon 09 Nov 22:00), magnet (its close) 13339.6; levels 0.382: 13402.7, 0.5: 13385.4, 0.618: 13368.1, 1.0: 13312.2, 1.382: 13256.3, 1.618: 13221.7
+1d high 13227.9 (Mon 16 Nov 22:00); last exceeded Thu 12 Nov 22:00; lowest low between 13168.0 (Mon 16 Nov 22:00), magnet (its close) 13203.5; levels 0.382: 13205.0, 0.5: 13198.0, 0.618: 13190.9, 1.0: 13168.0, 1.382: 13145.1, 1.618: 13131.0
+1d high 13142.1 (Sun 22 Nov 22:00); last exceeded Wed 18 Nov 22:00; lowest low between 13010.1 (Sun 22 Nov 22:00), magnet (its close) 13027.2; levels 0.382: 13091.7, 0.5: 13076.1, 0.618: 13060.5, 1.0: 13010.1, 1.382: 12959.7, 1.618: 12928.5
+1d high 13129.2 (Tue 24 Nov 22:00); last exceeded Sun 22 Nov 22:00; lowest low between 13010.1 (Sun 22 Nov 22:00), magnet (its close) 13027.2; levels 0.382: 13083.7, 0.5: 13069.7, 0.618: 13055.6, 1.0: 13010.1, 1.382: 12964.6, 1.618: 12936.5
+1d high 13134.7 (Thu 26 Nov 22:00); last exceeded Sun 22 Nov 22:00; lowest low between 13010.1 (Sun 22 Nov 22:00), magnet (its close) 13027.2; levels 0.382: 13087.1, 0.5: 13072.4, 0.618: 13057.7, 1.0: 13010.1, 1.382: 12962.5, 1.618: 12933.1
+4h high 13134.7 (Fri 27 Nov 12:00); last exceeded Mon 23 Nov 08:00; lowest low between 13010.1 (Mon 23 Nov 16:00), magnet (its close) 13035.2; levels 0.382: 13087.1, 0.5: 13072.4, 0.618: 13057.7, 1.0: 13010.1, 1.382: 12962.5, 1.618: 12933.1
+4h high 13101.6 (Sun 29 Nov 20:00); last exceeded Fri 27 Nov 16:00; lowest low between 13087.9 (Sun 29 Nov 20:00), magnet (its close) 13094.7; levels 0.382: 13096.4, 0.5: 13094.8, 0.618: 13093.1, 1.0: 13087.9, 1.382: 13082.7, 1.618: 13079.4
+4h high 13092.2 (Mon 30 Nov 08:00); last exceeded Mon 30 Nov 00:00; lowest low between 13055.7 (Mon 30 Nov 08:00), magnet (its close) 13060.4; levels 0.382: 13078.3, 0.5: 13074.0, 0.618: 13069.6, 1.0: 13055.7, 1.382: 13041.8, 1.618: 13033.1
+4h high 13092.4 (Tue 01 Dec 08:00); last exceeded Mon 30 Nov 00:00; lowest low between 13013.9 (Mon 30 Nov 12:00), magnet (its close) 13030.3; levels 0.382: 13062.4, 0.5: 13053.1, 0.618: 13043.9, 1.0: 13013.9, 1.382: 12983.9, 1.618: 12965.4
+4h high 13035.6 (Wed 02 Dec 08:00); last exceeded Tue 01 Dec 12:00; lowest low between 13007.4 (Tue 01 Dec 20:00), magnet (its close) 13012.5; levels 0.382: 13024.8, 0.5: 13021.5, 0.618: 13018.2, 1.0: 13007.4, 1.382: 12996.6, 1.618: 12990.0
+4h high 12990.5 (Thu 03 Dec 12:00); last exceeded Thu 03 Dec 00:00; lowest low between 12951.5 (Thu 03 Dec 08:00), magnet (its close) 12978.8; levels 0.382: 12975.6, 0.5: 12971.0, 0.618: 12966.4, 1.0: 12951.5, 1.382: 12936.6, 1.618: 12927.4
+
+Daily high of the last 60 days 13534.4 (Thu 10 Sep 22:00); last exceeded Wed 09 Sep 22:00; lowest low between 13479.2 (Thu 10 Sep 22:00); levels 0.382: 13513.3, 0.5: 13506.8, 0.618: 13500.3, 1.0: 13479.2, 1.382: 13458.1, 1.618: 13445.1
+
+# 3. TD demand line breaks, 3 Dec 00:00 to 4 Dec 10:15 (Level 1 points; objective Projector 1, secondary)
+
+15m L1 break known Thu 03 Dec 01:00: line 13002.7 (Wed 02 Dec 22:00) -> 13003.7 (Wed 02 Dec 23:00), line value 13005.5, objective 12996.0 (distance 9.5); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Thu 03 Dec 02:30: line 12991.5 (Thu 03 Dec 01:00) -> 12992.3 (Thu 03 Dec 01:45), line value 12992.8, objective 12979.1 (distance 13.7); qualifiers 1/2/3 (False, True, False)
+15m L1 break known Thu 03 Dec 09:15: line 12960.9 (Thu 03 Dec 06:00) -> 12961.0 (Thu 03 Dec 06:30), line value 12961.5, objective 12952.5 (distance 9.0); qualifiers 1/2/3 (False, False, True)
+15m L1 break known Thu 03 Dec 11:45: line 12951.5 (Thu 03 Dec 09:00) -> 12973.9 (Thu 03 Dec 10:45), line value 12983.5, objective 12967.9 (distance 15.6); qualifiers 1/2/3 (True, False, True)
+15m L1 break known Thu 03 Dec 13:30: line 12951.5 (Thu 03 Dec 09:00) -> 12970.9 (Thu 03 Dec 12:15), line value 12976.9, objective 12950.9 (distance 26.0); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Thu 03 Dec 14:15: line 12951.5 (Thu 03 Dec 09:00) -> 12965.0 (Thu 03 Dec 13:15), line value 12967.4, objective 12935.8 (distance 31.5); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Thu 03 Dec 16:15: line 12960.3 (Thu 03 Dec 14:30) -> 12972.7 (Thu 03 Dec 15:45), line value 12975.2, objective 12956.0 (distance 19.1); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Thu 03 Dec 17:45: line 12960.3 (Thu 03 Dec 14:30) -> 12962.0 (Thu 03 Dec 16:30), line value 12962.9, objective 12938.8 (distance 24.0); qualifiers 1/2/3 (False, False, True)
+15m L1 break known Thu 03 Dec 20:45: line 12964.4 (Thu 03 Dec 18:45) -> 12967.4 (Thu 03 Dec 20:00), line value 12968.6, objective 12954.8 (distance 13.8); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Thu 03 Dec 22:15: line 12962.1 (Thu 03 Dec 17:30) -> 12962.3 (Thu 03 Dec 21:00), line value 12962.4, objective 12945.7 (distance 16.6); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Fri 04 Dec 00:00: line 12958.6 (Thu 03 Dec 22:00) -> 12963.2 (Thu 03 Dec 22:45), line value 12969.3, objective 12962.6 (distance 6.8); qualifiers 1/2/3 (False, True, False)
+15m L1 break known Fri 04 Dec 00:30: line 12963.2 (Thu 03 Dec 22:45) -> 12964.5 (Thu 03 Dec 23:45), line value 12965.1, objective 12956.5 (distance 8.7); qualifiers 1/2/3 (True, False, False)
+15m L1 break known Fri 04 Dec 03:00: line 12955.5 (Fri 04 Dec 01:00) -> 12959.6 (Fri 04 Dec 01:45), line value 12965.1, objective 12956.2 (distance 8.9); qualifiers 1/2/3 (False, True, False)
+15m L1 break known Fri 04 Dec 04:30: line 12956.9 (Fri 04 Dec 03:00) -> 12957.8 (Fri 04 Dec 03:45), line value 12958.4, objective 12950.8 (distance 7.6); qualifiers 1/2/3 (False, False, False)
+15m L1 break known Fri 04 Dec 05:45: line 12951.5 (Thu 03 Dec 09:00) -> 12954.1 (Fri 04 Dec 04:30), line value 12954.2, objective 12915.7 (distance 38.5); qualifiers 1/2/3 (True, False, True)
+15m L2 break known Thu 03 Dec 01:00: line 13002.7 (Wed 02 Dec 22:00) -> 13003.7 (Wed 02 Dec 23:00), line value 13005.5, objective 12996.0 (distance 9.5); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Thu 03 Dec 08:15: line 12956.7 (Thu 03 Dec 04:30) -> 12960.9 (Thu 03 Dec 06:00), line value 12966.5, objective 12957.2 (distance 9.3); qualifiers 1/2/3 (False, False, True)
+15m L2 break known Thu 03 Dec 09:00: line 12956.7 (Thu 03 Dec 04:30) -> 12960.9 (Thu 03 Dec 06:00), line value 12968.6, objective 12959.3 (distance 9.3); qualifiers 1/2/3 (False, True, False)
+15m L2 break known Thu 03 Dec 11:45: line 12951.5 (Thu 03 Dec 09:00) -> 12973.9 (Thu 03 Dec 10:45), line value 12983.5, objective 12967.9 (distance 15.6); qualifiers 1/2/3 (True, False, True)
+15m L2 break known Thu 03 Dec 13:30: line 12951.5 (Thu 03 Dec 09:00) -> 12970.9 (Thu 03 Dec 12:15), line value 12976.9, objective 12950.9 (distance 26.0); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Thu 03 Dec 14:15: line 12951.5 (Thu 03 Dec 09:00) -> 12965.0 (Thu 03 Dec 13:15), line value 12967.4, objective 12935.8 (distance 31.5); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Thu 03 Dec 17:45: line 12960.3 (Thu 03 Dec 14:30) -> 12962.0 (Thu 03 Dec 16:30), line value 12962.9, objective 12938.8 (distance 24.0); qualifiers 1/2/3 (False, False, True)
+15m L2 break known Thu 03 Dec 20:45: line 12962.1 (Thu 03 Dec 17:30) -> 12964.4 (Thu 03 Dec 18:45), line value 12967.6, objective 12958.9 (distance 8.7); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Thu 03 Dec 22:15: line 12962.1 (Thu 03 Dec 17:30) -> 12962.3 (Thu 03 Dec 21:00), line value 12962.4, objective 12945.7 (distance 16.6); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Fri 04 Dec 00:45: line 12951.5 (Thu 03 Dec 09:00) -> 12958.6 (Thu 03 Dec 22:00), line value 12960.0, objective 12922.9 (distance 37.0); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Fri 04 Dec 04:30: line 12955.5 (Fri 04 Dec 01:00) -> 12956.9 (Fri 04 Dec 03:00), line value 12957.8, objective 12946.5 (distance 11.2); qualifiers 1/2/3 (False, False, False)
+15m L2 break known Fri 04 Dec 05:15: line 12955.5 (Fri 04 Dec 01:00) -> 12956.9 (Fri 04 Dec 03:00), line value 12958.3, objective 12947.0 (distance 11.2); qualifiers 1/2/3 (True, False, False)
+30m L1 break known Thu 03 Dec 01:00: line 13002.7 (Wed 02 Dec 22:00) -> 13003.7 (Wed 02 Dec 23:00), line value 13005.2, objective 12993.8 (distance 11.4); qualifiers 1/2/3 (False, False, False)
+30m L1 break known Thu 03 Dec 09:00: line 12956.7 (Thu 03 Dec 04:30) -> 12960.9 (Thu 03 Dec 06:00), line value 12967.9, objective 12958.6 (distance 9.3); qualifiers 1/2/3 (False, False, False)
+30m L1 break known Thu 03 Dec 13:30: line 12951.5 (Thu 03 Dec 09:00) -> 12970.9 (Thu 03 Dec 12:00), line value 12977.4, objective 12952.2 (distance 25.1); qualifiers 1/2/3 (True, False, True)
+30m L1 break known Thu 03 Dec 14:30: line 12951.5 (Thu 03 Dec 09:00) -> 12965.0 (Thu 03 Dec 13:00), line value 12968.4, objective 12937.2 (distance 31.1); qualifiers 1/2/3 (True, False, False)
+30m L1 break known Thu 03 Dec 21:00: line 12962.1 (Thu 03 Dec 17:30) -> 12964.4 (Thu 03 Dec 18:30), line value 12969.0, objective 12960.3 (distance 8.7); qualifiers 1/2/3 (False, True, False)
+30m L1 break known Fri 04 Dec 01:00: line 12951.5 (Thu 03 Dec 09:00) -> 12958.6 (Thu 03 Dec 22:00), line value 12960.0, objective 12922.9 (distance 37.1); qualifiers 1/2/3 (False, False, False)
+30m L1 break known Fri 04 Dec 04:30: line 12955.5 (Fri 04 Dec 01:00) -> 12956.9 (Fri 04 Dec 03:00), line value 12957.6, objective 12946.3 (distance 11.2); qualifiers 1/2/3 (False, False, False)
+30m L1 break known Fri 04 Dec 05:30: line 12955.5 (Fri 04 Dec 01:00) -> 12956.9 (Fri 04 Dec 03:00), line value 12958.3, objective 12947.0 (distance 11.2); qualifiers 1/2/3 (True, False, False)
+30m L2 break known Thu 03 Dec 01:30: line 13000.4 (Wed 02 Dec 16:30) -> 13002.7 (Wed 02 Dec 22:00), line value 13004.0, objective 12987.1 (distance 16.9); qualifiers 1/2/3 (False, False, False)
+30m L2 break known Thu 03 Dec 21:00: line 12960.3 (Thu 03 Dec 14:30) -> 12962.0 (Thu 03 Dec 16:30), line value 12965.4, objective 12941.4 (distance 24.0); qualifiers 1/2/3 (False, False, False)
+30m L2 break known Thu 03 Dec 22:00: line 12960.3 (Thu 03 Dec 14:30) -> 12962.0 (Thu 03 Dec 16:30), line value 12966.3, objective 12942.2 (distance 24.0); qualifiers 1/2/3 (True, False, False)
+30m L2 break known Fri 04 Dec 01:00: line 12951.5 (Thu 03 Dec 09:00) -> 12958.6 (Thu 03 Dec 22:00), line value 12960.0, objective 12922.9 (distance 37.1); qualifiers 1/2/3 (False, False, False)
+30m L2 break known Fri 04 Dec 04:30: line 12951.5 (Thu 03 Dec 09:00) -> 12955.5 (Fri 04 Dec 01:00), line value 12956.2, objective 12918.1 (distance 38.1); qualifiers 1/2/3 (False, False, True)
+30m L2 break known Fri 04 Dec 05:30: line 12951.5 (Thu 03 Dec 09:00) -> 12955.5 (Fri 04 Dec 01:00), line value 12956.5, objective 12918.4 (distance 38.1); qualifiers 1/2/3 (True, False, True)
+1h L1 break known Thu 03 Dec 02:00: line 13000.4 (Wed 02 Dec 16:00) -> 13002.7 (Wed 02 Dec 22:00), line value 13003.9, objective 12978.6 (distance 25.3); qualifiers 1/2/3 (False, False, False)
+1h L1 break known Thu 03 Dec 21:00: line 12960.3 (Thu 03 Dec 14:00) -> 12962.0 (Thu 03 Dec 16:00), line value 12965.4, objective 12941.8 (distance 23.6); qualifiers 1/2/3 (True, False, True)
+1h L1 break known Fri 04 Dec 01:00: line 12951.5 (Thu 03 Dec 09:00) -> 12958.6 (Thu 03 Dec 22:00), line value 12959.7, objective 12922.3 (distance 37.4); qualifiers 1/2/3 (False, False, False)
+1h L1 break known Fri 04 Dec 06:00: line 12951.5 (Thu 03 Dec 09:00) -> 12955.5 (Fri 04 Dec 01:00), line value 12956.5, objective 12918.2 (distance 38.2); qualifiers 1/2/3 (False, False, False)
+1h L2 break known Thu 03 Dec 02:00: line 13000.4 (Wed 02 Dec 16:00) -> 13002.7 (Wed 02 Dec 22:00), line value 13003.9, objective 12978.6 (distance 25.3); qualifiers 1/2/3 (False, False, False)
+1h L2 break known Thu 03 Dec 21:00: line 12951.5 (Thu 03 Dec 09:00) -> 12960.3 (Thu 03 Dec 14:00), line value 12970.9, objective 12936.0 (distance 34.9); qualifiers 1/2/3 (True, False, False)
+1h L2 break known Fri 04 Dec 06:00: line 12951.5 (Thu 03 Dec 09:00) -> 12955.5 (Fri 04 Dec 01:00), line value 12956.5, objective 12918.2 (distance 38.2); qualifiers 1/2/3 (False, False, False)
+2h L1 break known Thu 03 Dec 22:00: line 12951.5 (Thu 03 Dec 08:00) -> 12960.3 (Thu 03 Dec 14:00), line value 12969.1, objective 12933.6 (distance 35.5); qualifiers 1/2/3 (True, False, False)
+2h L1 break known Fri 04 Dec 06:00: line 12951.5 (Thu 03 Dec 08:00) -> 12955.5 (Fri 04 Dec 00:00), line value 12956.5, objective 12918.5 (distance 38.0); qualifiers 1/2/3 (False, False, False)
+2h L2 break known Thu 03 Dec 22:00: line 12951.5 (Thu 03 Dec 08:00) -> 12960.3 (Thu 03 Dec 14:00), line value 12969.1, objective 12933.6 (distance 35.5); qualifiers 1/2/3 (True, False, False)
+
+# 4. TD Propulsion Down (secondary formula): candidate swings on 1h known by 4 Dec 00:00
+
+at Thu 03 Dec 18:00: Y = 12951.5 (Thu 03 Dec 09:00), Z = 12990.5 (Thu 03 Dec 12:00)
+   X = 13134.7 (Fri 27 Nov 12:00, TD point L1): bounce 21.3% of X-Y, not above 23.6%: no propulsion
+   X = 13106.9 (Fri 27 Nov 17:00, TD point L1): X-Y 155.4, bounce 25.1%; Propulsion Down 12953.8, target 12917.2; (25/50%: 12951.6 / 12912.8)
+   X = 13101.6 (Sun 29 Nov 21:00, TD point L1): X-Y 150.1, bounce 26.0%; Propulsion Down 12955.1, target 12919.7; (25/50%: 12953.0 / 12915.5)
+   X = 13092.4 (Tue 01 Dec 10:00, TD point L1): X-Y 140.9, bounce 27.7%; Propulsion Down 12957.2, target 12924.0; (25/50%: 12955.3 / 12920.0)
+   X = 13035.6 (Wed 02 Dec 11:00, TD point L1): X-Y 84.1, bounce 46.4%; Propulsion Down 12970.7, target 12950.8; (25/50%: 12969.5 / 12948.5)
+   X = 13030.6 (Wed 02 Dec 15:00, TD point L1): X-Y 79.1, bounce 49.3%; Propulsion Down 12971.8, target 12953.2; (25/50%: 12970.7 / 12951.0)
+   X = 13018.0 (Wed 02 Dec 18:00, TD point L1): X-Y 66.5, bounce 58.6%; Propulsion Down 12974.8, target 12959.1; (25/50%: 12973.9 / 12957.2)
+   X = 13018.0 (Wed 02 Dec 23:00, TD point L1): X-Y 66.5, bounce 58.6%; Propulsion Down 12974.8, target 12959.1; (25/50%: 12973.9 / 12957.2)
+at Fri 04 Dec 00:00: Y = 12951.5 (Thu 03 Dec 09:00), Z = 12990.5 (Thu 03 Dec 12:00)
+   X = 13134.7 (Fri 27 Nov 12:00, TD point L1): bounce 21.3% of X-Y, not above 23.6%: no propulsion
+   X = 13106.9 (Fri 27 Nov 17:00, TD point L1): X-Y 155.4, bounce 25.1%; Propulsion Down 12953.8, target 12917.2; (25/50%: 12951.6 / 12912.8)
+   X = 13101.6 (Sun 29 Nov 21:00, TD point L1): X-Y 150.1, bounce 26.0%; Propulsion Down 12955.1, target 12919.7; (25/50%: 12953.0 / 12915.5)
+   X = 13092.4 (Tue 01 Dec 10:00, TD point L1): X-Y 140.9, bounce 27.7%; Propulsion Down 12957.2, target 12924.0; (25/50%: 12955.3 / 12920.0)
+   X = 13035.6 (Wed 02 Dec 11:00, TD point L1): X-Y 84.1, bounce 46.4%; Propulsion Down 12970.7, target 12950.8; (25/50%: 12969.5 / 12948.5)
+   X = 13030.6 (Wed 02 Dec 15:00, TD point L1): X-Y 79.1, bounce 49.3%; Propulsion Down 12971.8, target 12953.2; (25/50%: 12970.7 / 12951.0)
+   X = 13018.0 (Wed 02 Dec 18:00, TD point L1): X-Y 66.5, bounce 58.6%; Propulsion Down 12974.8, target 12959.1; (25/50%: 12973.9 / 12957.2)
+   X = 13018.0 (Wed 02 Dec 23:00, TD point L1): X-Y 66.5, bounce 58.6%; Propulsion Down 12974.8, target 12959.1; (25/50%: 12973.9 / 12957.2)
+at Fri 04 Dec 06:13: Y is the latest bar, no completed bounce
+
+# 5. TD Risk Levels and TDST at 06:13 and 10:00 (invalidation prices, not targets)
+
+Fri 04 Dec 06:13 15m: active buy countdown risk level None, countdown TDST None; completed in the last 2 days: setup9 Thu 03 Dec 02:15 risk 12977.8; cd13 Thu 03 Dec 14:30 risk 12936.8
+Fri 04 Dec 06:13 30m: active buy countdown risk level None, countdown TDST None; completed in the last 2 days: cd13 Wed 02 Dec 14:00 risk 13003.3; combo13 Thu 03 Dec 04:00 risk 12962.8; setup9 Thu 03 Dec 05:00 risk 12948.5; cd13 Fri 04 Dec 01:00 risk 12936.8
+Fri 04 Dec 06:13 1h: active buy countdown risk level 12926.7, countdown TDST 12988.2; completed in the last 2 days: combo13 Thu 03 Dec 03:00 risk 12963.3; cd13 Thu 03 Dec 14:00 risk 12930.1; setup9 Thu 03 Dec 22:00 risk 12942.3
+Fri 04 Dec 06:13 2h: active buy countdown risk level 12924.4, countdown TDST 13134.7; completed in the last 2 days: setup9 Thu 03 Dec 10:00 risk 12927.1
+Fri 04 Dec 06:13 4h: active buy countdown risk level 12913.1, countdown TDST 13134.7; completed in the last 2 days: 
+Fri 04 Dec 06:13 1d: active buy countdown risk level 12885.0, countdown TDST 13458.6; completed in the last 2 days: 
+Fri 04 Dec 10:00 15m: active buy countdown risk level None, countdown TDST None; completed in the last 2 days: setup9 Thu 03 Dec 02:15 risk 12977.8; cd13 Thu 03 Dec 14:30 risk 12936.8
+Fri 04 Dec 10:00 30m: active buy countdown risk level None, countdown TDST None; completed in the last 2 days: cd13 Wed 02 Dec 14:00 risk 13003.3; combo13 Thu 03 Dec 04:00 risk 12962.8; setup9 Thu 03 Dec 05:00 risk 12948.5; cd13 Fri 04 Dec 01:00 risk 12936.8; combo13 Fri 04 Dec 07:30 risk 12923.8
+Fri 04 Dec 10:00 1h: active buy countdown risk level 12908.6, countdown TDST 12988.2; completed in the last 2 days: combo13 Thu 03 Dec 03:00 risk 12963.3; cd13 Thu 03 Dec 14:00 risk 12930.1; setup9 Thu 03 Dec 22:00 risk 12942.3
+Fri 04 Dec 10:00 2h: active buy countdown risk level 12892.1, countdown TDST 13134.7; completed in the last 2 days: setup9 Thu 03 Dec 10:00 risk 12927.1; setup9 Fri 04 Dec 10:00 risk 12892.1
+Fri 04 Dec 10:00 4h: active buy countdown risk level 12901.8, countdown TDST 13134.7; completed in the last 2 days: 
+Fri 04 Dec 10:00 1d: active buy countdown risk level 12885.0, countdown TDST 13458.6; completed in the last 2 days: 
