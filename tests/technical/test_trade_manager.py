@@ -189,13 +189,19 @@ def test_closed_at_20_30_uk_every_day(S, strategy):
     assert (d.kind, d.price, d.why) == (FORCED_CLOSE, D("101.1"), "20:30 UK close") and tr.decisions[-1].pips == D("-1.1")
 
 
-@pytest.mark.parametrize("strategy", (EMA_PULLBACK, BREAKOUT))
-def test_closed_at_20_30_uk_every_day(S, strategy):
-    """Mandatory end-of-day closure (owner, 6 December 2026; until then held to Friday 20:30)."""
-    tr = trade(S, strategy, SELL, t=U(2026, 11, 4, 20, 20), stop="30")
+def test_the_ema_pullback_is_closed_at_20_30_uk_every_day(S):
+    """Mandatory end-of-day closure (production's since 21 November 2026; kept, owner, 6 December 2026)."""
+    tr = trade(S, EMA_PULLBACK, SELL, t=U(2026, 11, 4, 20, 20), stop="30")
     assert tr.close_at == U(2026, 11, 4, 20, 30)
     assert run(S, tr, [(100, 100.5, 99, 99.5)] * 3)[0].kind == FORCED_CLOSE
-    tr = trade(S, strategy, SELL, t=U(2026, 11, 6, 20, 20), stop="30")
+
+
+def test_the_breakout_is_held_overnight_and_closed_at_20_30_uk_on_friday(S):
+    """As in Step 3 and in production."""
+    tr = trade(S, BREAKOUT, SELL, t=U(2026, 11, 4, 20, 20), stop="30")
+    assert tr.close_at == U(2026, 11, 6, 20, 30)
+    assert run(S, tr, [(100, 100.5, 99, 99.5)] * 5) == [] and tr.open
+    tr = trade(S, BREAKOUT, SELL, t=U(2026, 11, 6, 20, 20), stop="30")
     assert run(S, tr, [(100, 100.5, 99, 99.5)] * 3)[0].kind == FORCED_CLOSE
 
 

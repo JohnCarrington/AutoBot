@@ -2,7 +2,8 @@
 of the Bollinger bounce's break-even and close at the opposite band (tests/technical/test_trade_manager.py at
 567943c), with Step 3's bounce under its name since 19 November ("Bollinger bounce 5m") and the stop move through the
 production stop-move path; every restriction added after Step 3 off if left out of .env; rule 9 counting Step 3's
-bounce; mandatory end-of-day closure for every strategy. Contacts nobody."""
+bounce; the mandatory end-of-day closure (every strategy but the breakout, held to Friday as in Step 3 and in
+production). Contacts nobody."""
 
 from datetime import timedelta
 from decimal import Decimal as D
@@ -169,10 +170,17 @@ def test_rule_9_counts_steps_3_bounce_as_a_reversal_trade():
     assert not is_reversal(SimpleNamespace(strategy=EMA_PULLBACK, direction=BUY, state="trend", state_direction="down"))
 
 
-@pytest.mark.parametrize("strategy", (EMA_PULLBACK, BREAKOUT, SLOW_GRIND, BB, RANGE_TRADE, LEVEL_REVERSAL))
+@pytest.mark.parametrize("strategy", (EMA_PULLBACK, SLOW_GRIND, BB, RANGE_TRADE, LEVEL_REVERSAL))
 def test_every_strategy_is_closed_at_20_30_uk_the_first_time_after_it_opened(S, strategy):
     from datetime import datetime, timezone
     U = lambda *a: datetime(*a, tzinfo=timezone.utc)            # noqa: E731
     assert forced_close_at(S, strategy, U(2026, 11, 3, 10, 0)) == U(2026, 11, 3, 20, 30)
     assert forced_close_at(S, strategy, U(2026, 11, 3, 23, 0)) == U(2026, 11, 4, 20, 30)
     assert forced_close_at(S, strategy, U(2026, 10, 21, 10, 0)) == U(2026, 10, 21, 19, 30)   # BST
+
+
+def test_the_breakout_is_held_to_friday_20_30_uk_as_in_step_3_and_production(S):
+    from datetime import datetime, timezone
+    U = lambda *a: datetime(*a, tzinfo=timezone.utc)            # noqa: E731
+    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 6, 20, 30)
+    assert forced_close_at(S, BREAKOUT, U(2026, 11, 6, 10, 0)) == U(2026, 11, 6, 20, 30)

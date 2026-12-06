@@ -227,19 +227,16 @@ def trading_hours_reasons(settings: Any, t: datetime) -> list[str]:
 
 def forced_close_at(settings: Any, strategy: str, opened: datetime) -> datetime:
     """When a trade opened at `opened` is closed by the clock: hours.close_all_trades_at (20:30) UK,
-    the first one after it opened, for every strategy (mandatory end-of-day closure, owner, 6 December 2026; until then
-    the EMA pullback and the breakout were held to the first FRIDAY 20:30 UK after they opened). (A slow grind trade never opens between 20:30 and midnight UK, so it is
-    always closed at 20:30 the day it opened.) While EMA_PULLBACK_TRADING_HOURS is on (owner, 21 November 2026), the
-    EMA pullback is closed at 20:30 UK every day, as every other strategy."""
+    the first one after it opened; for the breakout, the first FRIDAY 20:30 UK after it opened, as in Step 3 and in
+    production. (A slow grind trade never opens between 20:30 and midnight UK, so it is always closed at 20:30 the day
+    it opened.) The EMA pullback is closed at 20:30 UK every day, as every other strategy: the mandatory end-of-day
+    closure (production's since 21 November 2026, kept by the owner's restoration of Step 3, 6 December 2026)."""
     from datetime import datetime as dt, timedelta, timezone
     from zoneinfo import ZoneInfo
     tz = settings.hours.timezone
     uk = ZoneInfo(tz) if isinstance(tz, str) else tz
     lt = opened.astimezone(uk)
-    # Mandatory end-of-day closure (owner, 6 December 2026, restoration of Step 3): every trade, the EMA pullback and
-    # the breakout included, is closed at hours.close_all_trades_at (20:30) UK the first time after it opened, so no
-    # trade is held over the rollover and its overnight financing. (Step 3 held those two until Friday 20:30.)
-    own = False
+    own = strategy == BREAKOUT
     for k in range(0, 8):
         day = lt.date() + timedelta(days=k)
         cut = dt.combine(day, settings.hours.close_all_trades_at, tzinfo=uk)

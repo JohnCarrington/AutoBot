@@ -820,7 +820,7 @@ def test_breakout_hours_news_friday_and_exits(S):
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 20, 30), [])
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 22, 0), [])
     assert may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 5, 11, 50), BOE_CAL) == []          # big news: may open
-    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 3, 20, 30)   # end-of-day closure (6 Dec)
+    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 6, 20, 30)   # held to Friday 20:30
     assert closed_before_big_news(BREAKOUT) is False
     assert closed_on_level_rejection(BREAKOUT) is False                                       # no level close
     assert counts_towards_most_at_once(BREAKOUT) is True
