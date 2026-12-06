@@ -15,9 +15,11 @@ import dataset as ds  # noqa: E402
 bars, td, mo = ds.bars, ds.td, ds.mo
 
 
-def main():
-    c5, T5, H5, L5, gaps, dend = ds.load(until=ds.CUT)
-    D = [b for b in bars.build(c5, "1dfx") if b["known"] <= ds.CUT]
+def main(until=None, live=False, start="2024-01-01"):
+    """live=True (observe.py): keep the current, incomplete FX day, leave its outcome blank, return the rows."""
+    until = until or ds.CUT
+    c5, T5, H5, L5, gaps, dend = ds.load(until=until, start=start)
+    D = [b for b in bars.build(c5, "1dfx") if b["known"] <= until or live]
     W = bars.build(c5, "1wfx"); Wk = np.array([b["known"].timestamp() for b in W])
     Dt = np.array([b["t"].timestamp() for b in D]); Dk = np.array([b["known"].timestamp() for b in D])
     rng = np.array([b["h"] - b["l"] for b in D]); Dc = np.array([b["c"] for b in D])
@@ -25,7 +27,7 @@ def main():
     for i in range(len(D)): ema[i] = Dc[i] if i == 0 else ema[i - 1] + a * (Dc[i] - ema[i - 1])
     tfs = {}
     for tf in ("1h", "4h", "1dfx"):
-        B = [b for b in bars.build(c5, tf) if b["known"] <= ds.CUT]
+        B = [b for b in bars.build(c5, tf) if b["known"] <= until]
         S, _ = td.sequential(B, dict(light=True))
         C = np.array([b["c"] for b in B])
         tfs[tf] = dict(B=B, k=np.array([b["known"].timestamp() for b in B]), S=S, rsi=ds.rsi14(C), rei=mo.rei(B),
@@ -41,7 +43,9 @@ def main():
     rows = []
     for di in range(25, len(D)):
         d = D[di]; t0, t1 = Dt[di], Dk[di]
-        if n5[di] < 0.8 * (t1 - t0) / 300: continue                       # incomplete day (holiday, data gap)
+        cur = live and di == len(D) - 1
+        if live and not cur: continue
+        if not cur and n5[di] < 0.8 * (t1 - t0) / 300: continue                       # incomplete day (holiday, data gap)
         k = np.searchsorted(gaps, t0 - 86400 * 3)
         if k < len(gaps) and gaps[k] <= t1: continue
         P = D[di - 1]; adr = rng[di - 20:di].mean(); adr5 = rng[di - 5:di].mean()
@@ -64,7 +68,7 @@ def main():
                 sg = -1 if side == "low" else 1
                 ext = Ls if side == "low" else Hs
                 fin = d["l"] if side == "low" else d["h"]
-                y = sg * (fin - ext) / adr
+                y = sg * (fin - ext) / adr if not cur else float("nan")
                 f = dict(t=h1["B"][hi]["known"].isoformat(), day=d["t"].isoformat(), side=side, ext=ext, adr=adr,
                          final=fin, y=round(y, 5), close=c)
                 f["hours_in"] = (t - t0) / 3600
@@ -114,6 +118,7 @@ def main():
                 f["cands"] = json.dumps({k_: round(v, 1) for k_, v in {**lv[side], "ADR": other + sg * adr,
                                          "EQ": other + sg * rng[di - 1], "R50": rn}.items() if not math.isnan(v)})
                 rows.append(f)
+    if live: return rows
     keys = []
     for r in rows:
         for k_ in r:

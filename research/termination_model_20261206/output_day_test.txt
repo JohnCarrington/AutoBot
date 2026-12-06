@@ -1,0 +1,112 @@
+=== day scale, test: train 2024-03-01..2026-01-01 21514 rows (468 days); evaluate 2026-01-01..2026-12-04 9084 rows (199 days); params {'iter': 150, 'leaf': 1000, 'q_groups': ['SES', 'GEO'], 'c_groups': ['SES', 'VOL', 'GEO', 'MOM', 'HTF']}
+outcome: median further extension 0.040 ADR; extreme already in (< 0.05) 51.7%
+-- ALL decisions
+  B1 extreme already in              n   9084  medAE 0.040 ADR (  3.1 pips)  meanAE 0.211  within0.10 58.6%  pinball 0.1054  cover80 45.0%
+  clock baseline (hour quantiles)    n   9084  medAE 0.103 ADR (  7.7 pips)  meanAE 0.185  within0.10 49.6%  pinball 0.0658  cover80 90.5%
+  BASE clock+volatility+path         n   9084  medAE 0.086 ADR (  6.6 pips)  meanAE 0.176  within0.10 52.9%  pinball 0.0642  cover80 89.7%
+  fixed level RP                     n   9084  medAE 0.226 ADR ( 17.3 pips)  meanAE 0.294  within0.10 31.0%  pinball 0.1470  cover80 12.2%
+  fixed level P1                     n   9084  medAE 0.200 ADR ( 15.4 pips)  meanAE 0.279  within0.10 31.1%  pinball 0.1396  cover80 10.8%
+  fixed level P2                     n   9084  medAE 0.540 ADR ( 41.4 pips)  meanAE 0.615  within0.10 13.6%  pinball 0.3077  cover80  4.2%
+  fixed level ADR                    n   9084  medAE 0.315 ADR ( 24.2 pips)  meanAE 0.340  within0.10 23.4%  pinball 0.1698  cover80 11.0%
+  fixed level EQ                     n   9084  medAE 0.317 ADR ( 23.9 pips)  meanAE 0.409  within0.10 24.4%  pinball 0.2047  cover80 13.1%
+  variant: frozen + MOM              n   9084  medAE 0.087 ADR (  6.6 pips)  meanAE 0.177  within0.10 53.1%  pinball 0.0642  cover80 89.9%
+  variant: all families              n   9084  medAE 0.090 ADR (  6.8 pips)  meanAE 0.176  within0.10 52.5%  pinball 0.0640  cover80 89.8%
+  FROZEN projection model            n   9084  medAE 0.083 ADR (  6.4 pips)  meanAE 0.177  within0.10 53.6%  pinball 0.0646  cover80 89.8%
+     FULL - BASE: mean abs error +0.0010 ADR (95% CI -0.0007 .. +0.0026)
+     FULL - B1: mean abs error -0.0337 ADR (95% CI -0.0395 .. -0.0278)
+     FULL - clock: mean abs error -0.0080 ADR (95% CI -0.0130 .. -0.0031)
+-- active side only
+  B1 extreme already in              n   4538  medAE 0.130 ADR ( 10.2 pips)  meanAE 0.267  within0.10 46.5%  pinball 0.1337  cover80 31.2%
+  clock baseline (hour quantiles)    n   4538  medAE 0.130 ADR ( 10.0 pips)  meanAE 0.218  within0.10 44.6%  pinball 0.0756  cover80 86.6%
+  BASE clock+volatility+path         n   4538  medAE 0.137 ADR ( 10.5 pips)  meanAE 0.209  within0.10 42.3%  pinball 0.0753  cover80 89.6%
+  fixed level RP                     n   4538  medAE 0.198 ADR ( 15.3 pips)  meanAE 0.282  within0.10 34.9%  pinball 0.1410  cover80 13.6%
+  fixed level P1                     n   4538  medAE 0.181 ADR ( 14.0 pips)  meanAE 0.266  within0.10 36.0%  pinball 0.1332  cover80 14.3%
+  fixed level P2                     n   4538  medAE 0.472 ADR ( 35.1 pips)  meanAE 0.543  within0.10 18.8%  pinball 0.2715  cover80  6.0%
+  fixed level ADR                    n   4538  medAE 0.300 ADR ( 22.8 pips)  meanAE 0.329  within0.10 22.9%  pinball 0.1645  cover80  8.3%
+  fixed level EQ                     n   4538  medAE 0.310 ADR ( 23.1 pips)  meanAE 0.405  within0.10 22.7%  pinball 0.2027  cover80 10.1%
+  variant: frozen + MOM              n   4538  medAE 0.135 ADR ( 10.5 pips)  meanAE 0.211  within0.10 42.1%  pinball 0.0757  cover80 89.5%
+  variant: all families              n   4538  medAE 0.137 ADR ( 10.5 pips)  meanAE 0.209  within0.10 41.8%  pinball 0.0750  cover80 89.7%
+  FROZEN projection model            n   4538  medAE 0.136 ADR ( 10.4 pips)  meanAE 0.212  within0.10 42.6%  pinball 0.0759  cover80 90.0%
+     FULL - BASE: mean abs error +0.0026 ADR (95% CI +0.0000 .. +0.0051)
+     FULL - B1: mean abs error -0.0557 ADR (95% CI -0.0645 .. -0.0465)
+     FULL - clock: mean abs error -0.0057 ADR (95% CI -0.0122 .. +0.0005)
+-- first hour of the FX day (evening before)
+  B1 extreme already in              n    386  medAE 0.315 ADR ( 24.2 pips)  meanAE 0.428  within0.10 24.4%  pinball 0.2139  cover80 10.6%
+  clock baseline (hour quantiles)    n    386  medAE 0.247 ADR ( 19.0 pips)  meanAE 0.315  within0.10 18.1%  pinball 0.1094  cover80 78.8%
+  BASE clock+volatility+path         n    386  medAE 0.236 ADR ( 17.6 pips)  meanAE 0.313  within0.10 19.7%  pinball 0.1120  cover80 87.3%
+  fixed level RP                     n    386  medAE 0.278 ADR ( 21.4 pips)  meanAE 0.357  within0.10 20.2%  pinball 0.1785  cover80  1.6%
+  fixed level P1                     n    386  medAE 0.239 ADR ( 18.7 pips)  meanAE 0.339  within0.10 21.2%  pinball 0.1693  cover80  0.5%
+  fixed level P2                     n    386  medAE 0.549 ADR ( 42.4 pips)  meanAE 0.635  within0.10 10.4%  pinball 0.3174  cover80  0.5%
+  fixed level ADR                    n    386  medAE 0.527 ADR ( 39.7 pips)  meanAE 0.526  within0.10  7.8%  pinball 0.2632  cover80  0.0%
+  fixed level EQ                     n    386  medAE 0.512 ADR ( 38.1 pips)  meanAE 0.588  within0.10  6.7%  pinball 0.2938  cover80  0.3%
+  variant: frozen + MOM              n    386  medAE 0.222 ADR ( 17.0 pips)  meanAE 0.313  within0.10 19.2%  pinball 0.1123  cover80 87.0%
+  variant: all families              n    386  medAE 0.221 ADR ( 17.2 pips)  meanAE 0.315  within0.10 17.9%  pinball 0.1117  cover80 87.8%
+  FROZEN projection model            n    386  medAE 0.227 ADR ( 17.2 pips)  meanAE 0.314  within0.10 19.9%  pinball 0.1131  cover80 85.5%
+     FULL - BASE: mean abs error +0.0019 ADR (95% CI -0.0025 .. +0.0062)
+     FULL - B1: mean abs error -0.1133 ADR (95% CI -0.1283 .. -0.0985)
+     FULL - clock: mean abs error -0.0001 ADR (95% CI -0.0102 .. +0.0098)
+-- hours 1-10 (Asia to London open), active
+  B1 extreme already in              n   1969  medAE 0.315 ADR ( 23.6 pips)  meanAE 0.396  within0.10 26.5%  pinball 0.1982  cover80 12.2%
+  clock baseline (hour quantiles)    n   1969  medAE 0.202 ADR ( 16.1 pips)  meanAE 0.295  within0.10 20.1%  pinball 0.1000  cover80 90.0%
+  BASE clock+volatility+path         n   1969  medAE 0.223 ADR ( 17.5 pips)  meanAE 0.292  within0.10 18.8%  pinball 0.1025  cover80 88.8%
+  fixed level RP                     n   1969  medAE 0.281 ADR ( 21.7 pips)  meanAE 0.356  within0.10 21.6%  pinball 0.1780  cover80  1.9%
+  fixed level P1                     n   1969  medAE 0.236 ADR ( 17.7 pips)  meanAE 0.335  within0.10 23.1%  pinball 0.1673  cover80  1.7%
+  fixed level P2                     n   1969  medAE 0.540 ADR ( 40.9 pips)  meanAE 0.604  within0.10 13.1%  pinball 0.3019  cover80  1.0%
+  fixed level ADR                    n   1969  medAE 0.424 ADR ( 32.1 pips)  meanAE 0.425  within0.10 10.7%  pinball 0.2123  cover80  0.0%
+  fixed level EQ                     n   1969  medAE 0.428 ADR ( 31.1 pips)  meanAE 0.501  within0.10 10.9%  pinball 0.2507  cover80  1.0%
+  variant: frozen + MOM              n   1969  medAE 0.227 ADR ( 17.5 pips)  meanAE 0.294  within0.10 19.6%  pinball 0.1030  cover80 88.9%
+  variant: all families              n   1969  medAE 0.219 ADR ( 17.3 pips)  meanAE 0.290  within0.10 19.7%  pinball 0.1015  cover80 89.1%
+  FROZEN projection model            n   1969  medAE 0.224 ADR ( 17.6 pips)  meanAE 0.295  within0.10 19.2%  pinball 0.1029  cover80 89.5%
+     FULL - BASE: mean abs error +0.0031 ADR (95% CI -0.0014 .. +0.0078)
+     FULL - B1: mean abs error -0.1015 ADR (95% CI -0.1197 .. -0.0820)
+     FULL - clock: mean abs error -0.0006 ADR (95% CI -0.0114 .. +0.0092)
+-- hours 10-16 (London/NY), active
+  B1 extreme already in              n   1194  medAE 0.170 ADR ( 13.1 pips)  meanAE 0.275  within0.10 39.9%  pinball 0.1376  cover80 24.6%
+  clock baseline (hour quantiles)    n   1194  medAE 0.133 ADR ( 10.4 pips)  meanAE 0.252  within0.10 43.3%  pinball 0.0851  cover80 88.6%
+  BASE clock+volatility+path         n   1194  medAE 0.154 ADR ( 11.8 pips)  meanAE 0.231  within0.10 35.3%  pinball 0.0839  cover80 88.9%
+  fixed level RP                     n   1194  medAE 0.195 ADR ( 15.0 pips)  meanAE 0.289  within0.10 31.0%  pinball 0.1446  cover80  8.5%
+  fixed level P1                     n   1194  medAE 0.187 ADR ( 15.0 pips)  meanAE 0.280  within0.10 32.2%  pinball 0.1402  cover80  8.5%
+  fixed level P2                     n   1194  medAE 0.445 ADR ( 33.2 pips)  meanAE 0.532  within0.10 17.8%  pinball 0.2659  cover80  2.0%
+  fixed level ADR                    n   1194  medAE 0.281 ADR ( 21.9 pips)  meanAE 0.329  within0.10 18.6%  pinball 0.1647  cover80  2.8%
+  fixed level EQ                     n   1194  medAE 0.302 ADR ( 23.0 pips)  meanAE 0.403  within0.10 18.9%  pinball 0.2016  cover80  4.7%
+  variant: frozen + MOM              n   1194  medAE 0.151 ADR ( 11.8 pips)  meanAE 0.231  within0.10 33.9%  pinball 0.0840  cover80 89.4%
+  variant: all families              n   1194  medAE 0.157 ADR ( 12.3 pips)  meanAE 0.230  within0.10 33.8%  pinball 0.0840  cover80 89.4%
+  FROZEN projection model            n   1194  medAE 0.154 ADR ( 11.8 pips)  meanAE 0.235  within0.10 35.7%  pinball 0.0851  cover80 89.5%
+     FULL - BASE: mean abs error +0.0046 ADR (95% CI +0.0012 .. +0.0083)
+     FULL - B1: mean abs error -0.0401 ADR (95% CI -0.0542 .. -0.0256)
+     FULL - clock: mean abs error -0.0166 ADR (95% CI -0.0288 .. -0.0046)
+-- contribution of each analytical family (pinball, all decisions)
+  FULL (all families) 0.0640   BASE 0.0642   frozen 0.0646
+  BASE + LVL  0.0640 (-0.0002)    FULL without LVL  0.0639 (-0.0001)
+  BASE + MM   0.0641 (-0.0001)    FULL without MM   0.0640 (-0.0000)
+  BASE + TD   0.0642 (-0.0000)    FULL without TD   0.0639 (-0.0001)
+  BASE + MOM  0.0638 (-0.0004)    FULL without MOM  0.0640 (+0.0000)
+  BASE + HTF  0.0642 (+0.0000)    FULL without HTF  0.0640 (-0.0000)
+  FULL without SES  0.0668 (+0.0028)
+  FULL without VOL  0.0641 (+0.0001)
+  FULL without GEO  0.0639 (-0.0001)
+-- exhaustion: P(the day's extreme is already in, within 0.05 ADR)
+  all                    n   9084 rate 0.52  AUC FROZEN 0.823  BASE 0.829  all-families 0.822  (FROZEN-BASE 95% CI -0.014 .. +0.002)  Brier FULL 0.1708 BASE 0.1676 rate-only 0.2498
+  active side            n   4538 rate 0.39  AUC FROZEN 0.792  BASE 0.802  all-families 0.791  (FROZEN-BASE 95% CI -0.020 .. -0.001)  Brier FULL 0.1705 BASE 0.1674 rate-only 0.2516
+  active, hours <= 10    n   1969 rate 0.19  AUC FROZEN 0.594  BASE 0.620  all-families 0.580  (FROZEN-BASE 95% CI -0.062 .. +0.009)  Brier FULL 0.1536 BASE 0.1511 rate-only 0.2545
+  active, hours 10-16    n   1194 rate 0.32  AUC FROZEN 0.624  BASE 0.648  all-families 0.627  (FROZEN-BASE 95% CI -0.050 .. +0.005)  Brier FULL 0.2166 BASE 0.2101 rate-only 0.2526
+  active quintile 1: predicted 0.10  actual 0.15  n 908  median further 0.305 ADR
+  active quintile 2: predicted 0.17  actual 0.21  n 907  median further 0.280 ADR
+  active quintile 3: predicted 0.28  actual 0.28  n 908  median further 0.221 ADR
+  active quintile 4: predicted 0.52  actual 0.44  n 907  median further 0.084 ADR
+  active quintile 5: predicted 0.89  actual 0.87  n 908  median further 0.000 ADR
+  AUC BASE + LVL  all 0.827  active 0.797  active early 0.598
+  AUC BASE + MM   all 0.829  active 0.802  active early 0.620
+  AUC BASE + TD   all 0.828  active 0.799  active early 0.616
+  AUC BASE + MOM  all 0.825  active 0.795  active early 0.610
+  AUC BASE + HTF  all 0.828  active 0.801  active early 0.615
+-- FULL vs BASE by reading (active side)
+  all active                             n  4538  medAE FULL 0.136 BASE 0.137 B1 0.130  P(in) FULL 0.39 BASE 0.39 actual 0.39
+  4h countdown (Seq or Combo) >= 9       n   664  medAE FULL 0.145 BASE 0.149 B1 0.104  P(in) FULL 0.42 BASE 0.41 actual 0.42
+  daily countdown >= 9                   n   763  medAE FULL 0.098 BASE 0.107 B1 0.085  P(in) FULL 0.41 BASE 0.40 actual 0.46
+  daily AND 4h countdown >= 9            n   204  medAE FULL 0.098 BASE 0.083 B1 0.059  P(in) FULL 0.48 BASE 0.47 actual 0.49
+  1h divergence at a new day extreme     n   320  medAE FULL 0.096 BASE 0.093 B1 0.057  P(in) FULL 0.49 BASE 0.48 actual 0.48
+  4h REI beyond 45 (move direction)      n  1398  medAE FULL 0.122 BASE 0.124 B1 0.096  P(in) FULL 0.42 BASE 0.42 actual 0.43
+  Range Projection reached or passed     n  1460  medAE FULL 0.073 BASE 0.077 B1 0.043  P(in) FULL 0.51 BASE 0.51 actual 0.51
+  Range Projection within 0.15 ADR ahead n   705  medAE FULL 0.136 BASE 0.143 B1 0.150  P(in) FULL 0.40 BASE 0.39 actual 0.37
+  range used >= 1 ADR                    n   673  medAE FULL 0.006 BASE 0.011 B1 0.000  P(in) FULL 0.64 BASE 0.64 actual 0.63

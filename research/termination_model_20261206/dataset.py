@@ -36,8 +36,8 @@ HTF = {"1h": "4h", "4h": "1dfx"}
 CUT = bars.P("2026-12-03T22:00:00+00:00")   # the 3 Dec FX close: 4 December 2026 is excluded (development case)
 
 
-def load(until=None):
-    c5 = bars.load5("2024-01-01", until=until)
+def load(until=None, start="2024-01-01"):
+    c5 = bars.load5(start, until=until)
     T5 = np.array([c["t"].timestamp() for c in c5]); H5 = np.array([c["h"] for c in c5]); L5 = np.array([c["l"] for c in c5])
     gaps = []
     for a, b in zip(c5, c5[1:]):
@@ -123,9 +123,10 @@ def leg_stats(swings, nsw, d):
     return O, A, Bp, n
 
 
-def main(tf):
-    end_t = CUT
-    c5, T5, H5, L5, gaps, dend = load(until=CUT)
+def main(tf, until=None, live=False, start="2024-01-01"):
+    """live=True (observe.py): return the rows (outcomes of recent rows stay blank) instead of writing files."""
+    end_t = until or CUT
+    c5, T5, H5, L5, gaps, dend = load(until=end_t, start=start)
     B = [b for b in bars.build(c5, tf) if b["known"] <= end_t]
     atr = atr14(B); C = np.array([b["c"] for b in B]); rsi = rsi14(C); rei = mo.rei(B)
     known = np.array([b["known"].timestamp() for b in B])
@@ -266,6 +267,7 @@ def main(tf):
                                term=(En + sg * trav) if trav is not None else "", cens=int(trav is None),
                                secs=secs if secs is not None else "",
                                cands=json.dumps({k_: round(v, 1) for k_, v in cands.items()}), **f))
+    if live: return X, Rr
     for name, rows in (("X", X), ("R", Rr)):
         keys = []
         for r in rows:
