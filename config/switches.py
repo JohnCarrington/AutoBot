@@ -56,6 +56,10 @@
   ONE_SIGNAL_ONE_TRADE        on or off (off if left out; owner, 18 November 2026): one trade per rejection
                               candle and direction; the session sweep and New York open reversal under one view at
                               a time (safety/rules.py, rules 9 and 11)
+  STRUCTURE_OBSERVE           on or off (off if left out; owner, 6 December 2026): the structural classification
+                              recorder (structure_watch/), OBSERVE ONLY: after each new 5-minute candle it records the
+                              hourly-structure classification beside the analyser's state, for daily review; nothing in
+                              trading reads it
   PLANNER_OBSERVE             on or off (off if left out): the Structural Trade Planner (planner/), OBSERVE ONLY
   STP_OPPORTUNITIES           on or off (OFF if left out; owner, 24 November 2026, OD-01/OD-02/OD-29): STP's tracker
                               keeps several opportunities, each ended only by its own conditions (planner/opportunities.py);
@@ -190,6 +194,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STRATEGY_BOLLINGER_BOUNCE_5M": ("bollinger_bounce_5m", _on_off),
     "BOUNCE_ONLY_NEAR_TIMES": ("bounce_only_near_times", _on_off),
     "PLANNER_OBSERVE": ("planner_observe", _on_off),
+    "STRUCTURE_OBSERVE": ("structure_observe", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
@@ -234,6 +239,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
 # Restoration of Step 3 (owner, 6 December 2026): every trading restriction added after Step 3 is OFF if left out;
 # the comments below say when each was added.
 OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": "off", "ONE_SIGNAL_ONE_TRADE": "off",
+                            # the structural classification recorder, observe only (owner, 6 December 2026)
+                            "STRUCTURE_OBSERVE": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",

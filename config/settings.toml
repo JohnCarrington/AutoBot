@@ -688,6 +688,14 @@ strategies = ["Bollinger bounce", "Bollinger bounce 5m", "level reversal"]
 # (counter-trend tiring) and safety rule 9 (one view). Every other filter, rule and limit is unchanged.
 bypass_filters = ["analyser_state", "hourly_context", "rsi_stretch", "counter_trend_tiring", "one_view"]
 
+[structure_watch]
+# The structural classification recorder (structure_watch/; owner's approval, 6 December 2026). OBSERVE ONLY: it
+# records the hourly-structure classification beside the Market Analyser's state, with the reasons, for daily review;
+# nothing in trading reads it. It runs only while the switch STRUCTURE_OBSERVE in .env is on (off if left out). The
+# numbers it uses are existing ones: the hourly swings [levels] turning_*, the two closes [market_states]
+# persistence_candles. Where it writes: folder/<PAIR>/ (current.json, candles/, events.jsonl, daily/<UK date>.md).
+folder = "/opt/autobot/data/structure_watch"
+
 [planner]
 # The Structural Trade Planner V1 (planner/; owner's approval of 17 November 2026). OBSERVE ONLY: it forecasts and
 # records; it never authorises, refuses, opens, changes or closes a trade. It runs only while the switch

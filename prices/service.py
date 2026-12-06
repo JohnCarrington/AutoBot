@@ -268,6 +268,11 @@ def _feed(ps: Any, now: Callable[[], datetime], on_store_problem: Callable[[str]
     if getattr(getattr(ps, "switches", None), "planner_observe", False):
         from planner.keeper import PlannerUpdater
         planner = (PlannerUpdater(ps),)
+    # The structural classification recorder (structure_watch/; OBSERVE ONLY; owner, 6 December 2026), only while
+    # STRUCTURE_OBSERVE is on: last of all, in its own low-priority process, as the planner.
+    if getattr(getattr(ps, "switches", None), "structure_observe", False):
+        from structure_watch.keeper import StructureUpdater
+        planner = (*planner, StructureUpdater(ps))
     feed: PriceFeed = PriceFeed(ps, store, now=now, disk_check=lambda: check_free_space(
         ps.candles.folder, ps.housekeeping.min_free_disk_mb, feed.warn),
         after_new_candle=_after_candle(LevelsUpdater(ps, store), StatesUpdater(ps, store), *extra, *planner),

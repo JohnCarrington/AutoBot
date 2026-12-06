@@ -396,6 +396,9 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "panel_history": _whole_number(1, 100),
         "break_beyond_pips": _decimal_number("0", "100"),
     },
+    "structure_watch": {
+        "folder": _absolute_folder,
+    },
     "stp_technical": {
         "enabled": _yes_no,
         "h1_ema_period": _whole_number(2, 500),
