@@ -224,7 +224,7 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
         if news and min(news) < close_at:
             close_at, why = min(news), "closed 15 minutes before big news"
     return ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
-                        Decimal(tp), close_at, why, profit_lock(settings, strategy), closed_on_level_rejection(strategy),
+                        Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy),
                         band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),
                         trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
                         break_even_after=break_even_after(settings, strategy),

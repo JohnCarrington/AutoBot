@@ -126,6 +126,53 @@ def test_only_the_slow_grind_has_a_lock(S):
         assert run(S, tr, [(100, 100, 98, 99), (99, 99, 83, 84), (84, 92, 84, 91)]) == [], name
 
 
+# ---- EMA_PULLBACK_TP100_LOCK: the slow grind's lock on an EMA pullback with take profit 100 (owner, 6 Dec 2026)
+
+def _with_lock(S, on):
+    return Over(S, switches={"ema_pullback_tp100_lock": on})
+
+
+LOCK_ROWS = [(100, 100, 98, 99), (99, 99, 83, 84), (84, 92, 84, 91)]   # sell at 100: 15+ up, then back to 10 up
+
+
+def test_tp100_lock_on_closes_a_news_day_ema_pullback_back_at_10_up(S):
+    thu = U(2026, 11, 5, 9, 0)
+    tr = trade(_with_lock(S, True), EMA_PULLBACK, SELL, t=thu, calendar=BOE_CAL)
+    assert tr.take_profit_pips == 100 and tr.lock == (15, 10)          # the 100 take profit stays
+    (d,) = run(_with_lock(S, True), tr, LOCK_ROWS, t0=thu)
+    assert (d.kind, d.price, d.pips) == (CLOSE, D("90"), D("10")) and "profit lock" in d.why
+
+
+def test_tp100_lock_on_a_trend_day_in_its_direction(S):
+    tr = trade(_with_lock(S, True), EMA_PULLBACK, SELL, trend_day="down")
+    assert tr.take_profit_pips == 100 and tr.lock == (15, 10)
+
+
+def test_tp100_lock_leaves_an_ordinary_ema_pullback_alone(S):
+    tr = trade(_with_lock(S, True), EMA_PULLBACK, SELL)               # take profit 30: no lock
+    assert tr.take_profit_pips == 30 and tr.lock is None
+    tr = trade(_with_lock(S, True), EMA_PULLBACK, BUY, trend_day="down")
+    assert tr.take_profit_pips == 30 and tr.lock is None
+
+
+def test_tp100_lock_off_is_as_before(S):
+    thu = U(2026, 11, 5, 9, 0)
+    tr = trade(_with_lock(S, False), EMA_PULLBACK, SELL, t=thu, calendar=BOE_CAL)
+    assert tr.take_profit_pips == 100 and tr.lock is None
+    assert run(_with_lock(S, False), tr, LOCK_ROWS, t0=thu) == []
+
+
+def test_tp100_lock_is_off_if_left_out(pretend_switches):
+    assert load_settings(switches_from=pretend_switches).switches.ema_pullback_tp100_lock is False
+
+
+def test_tp100_lock_only_for_the_ema_pullback(S):
+    thu = U(2026, 11, 5, 9, 0)
+    for name in (BREAKOUT, BOLLINGER_BOUNCE, RANGE_TRADE, LEVEL_REVERSAL):
+        assert trade(_with_lock(S, True), name, SELL, t=thu, calendar=BOE_CAL, stop="20").lock is None, name
+    assert trade(_with_lock(S, True), SLOW_GRIND, SELL, t=thu, calendar=BOE_CAL).lock == (15, 10)
+
+
 # ---- the range trade's half close ------------------------------------------------------------------------
 
 def test_the_range_trade_closes_in_full_at_the_opposite_band(S):

@@ -290,13 +290,20 @@ def closed_on_level_rejection(strategy: str) -> bool:
     return strategy not in NO_LEVEL_CLOSE
 
 
-def profit_lock(settings: Any, strategy: str) -> tuple[int, int] | None:
+def profit_lock(settings: Any, strategy: str, take_profit: int | Decimal | None = None) -> tuple[int, int] | None:
     """Section 4's profit lock as (from, at) in pips: once a trade has been `from` pips in profit it is
-    closed if price comes back to `at` pips in profit. Only the slow grind has one (15, 10; owner,
-    8 November 2026); None for every other strategy."""
-    if strategy != SLOW_GRIND:
-        return None
-    return settings.slow_grind.lock_from_pips, settings.slow_grind.lock_at_pips
+    closed if price comes back to `at` pips in profit. The slow grind has one (15, 10; owner, 8 November 2026).
+    EMA_PULLBACK_TP100_LOCK (owner, 6 December 2026; off if left out): an EMA pullback whose take profit
+    `take_profit` is TAKE_PROFIT_PIPS (100: a big-news day or a trend day in its direction) instead of its own
+    ema_pullback.take_profit_pips (30) gets the slow grind's lock too; its 100 take profit stays. None otherwise."""
+    lock = settings.slow_grind.lock_from_pips, settings.slow_grind.lock_at_pips
+    if strategy == SLOW_GRIND:
+        return lock
+    if (strategy == EMA_PULLBACK and take_profit is not None and switch_on(settings, "ema_pullback_tp100_lock")
+            and int(take_profit) == int(settings.switches.take_profit_pips)
+            and int(take_profit) != int(settings.ema_pullback.take_profit_pips)):
+        return lock
+    return None
 
 
 def big_news_day(settings: Any, pair: str, t: datetime, calendar: list | None = None) -> bool:

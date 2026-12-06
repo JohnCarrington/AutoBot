@@ -69,6 +69,11 @@
                               within the trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL (UK clock), as the other
                               strategies, and every open EMA pullback trade closed at hours.close_all_trades_at (20:30)
                               UK every day, not only on Friday; the 21:55-22:15 rollover pause stays as it is
+  EMA_PULLBACK_TP100_LOCK     on or off (off if left out; owner, 6 December 2026): an EMA pullback whose take profit is
+                              TAKE_PROFIT_PIPS (100: a big-news day or a trend day in its direction) gets the slow
+                              grind's profit lock (slow_grind.lock_from_pips 15, lock_at_pips 10): once 15 pips up,
+                              closed if price comes back to 10 pips up; its 100 take profit stays (strategies/common.py
+                              profit_lock)
   EMA_PULLBACK_ONE_AT_A_TIME  on or off (off if left out; owner, 21 November 2026): while an EMA pullback trade is
                               open, no other EMA pullback trade opens (limits.max_open_trades_per_strategy, 1, as the
                               other strategies); setups still form and are logged; a skipped one is logged as refused
@@ -192,6 +197,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PULLBACK_ENTRY": ("pullback_entry", _on_off),
     "EMA_PULLBACK_TRADING_HOURS": ("ema_pullback_trading_hours", _on_off),
     "EMA_PULLBACK_ONE_AT_A_TIME": ("ema_pullback_one_at_a_time", _on_off),
+    "EMA_PULLBACK_TP100_LOCK": ("ema_pullback_tp100_lock", _on_off),
     "EMA_PULLBACK_TREND_ONLY": ("ema_pullback_trend_only", _on_off),
     "EMA_PULLBACK_SLOPE_DIRECTION": ("ema_pullback_slope_direction", _on_off),
     "EMA_PULLBACK_RECHECK_AT_OPEN": ("ema_pullback_recheck_at_open", _on_off),
@@ -231,6 +237,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",
+                            # the slow grind's lock on an EMA pullback with take profit 100 (owner, 6 December 2026)
+                            "EMA_PULLBACK_TP100_LOCK": "off",
                             # the EMA pullback's trend rules (owner, 25 November 2026): all OFF
                             "EMA_PULLBACK_TREND_ONLY": "off", "EMA_PULLBACK_SLOPE_DIRECTION": "off",
                             "EMA_PULLBACK_RECHECK_AT_OPEN": "off", "EMA_PULLBACK_NO_R3_S3": "off",
