@@ -1,0 +1,107 @@
+
+=== 4h X rows: 1165 total, 10 censored (excluded) ===
+train 2024-03-01..2025-07-01: 583   evaluate 2025-07-01..2026-01-01: 209   params {'iter': 300, 'leaf': 100}   features 41
+outcome y (ATR): train median 0.529, share < 0.5: 49.2%;  eval median 0.578, share < 0.5: 47.8%
+-- point and distribution accuracy (eval period)
+  B1 ends at current extreme   medAE 0.578 ATR (17.9 pips)  meanAE 1.150  within0.25 37.3%  pinball 0.5752  cover80 29.2%  cover50 29.2%
+  M0 unconditional quantiles   medAE 0.529 ATR (16.1 pips)  meanAE 1.034  within0.25 17.2%  pinball 0.3582  cover80 91.9%  cover50 73.7%
+  FULL combined model          medAE 0.558 ATR (17.0 pips)  meanAE 0.987  within0.25 32.1%  pinball 0.3632  cover80 83.3%  cover50 68.9%
+  FULL + structural snap       medAE 0.528 ATR (16.0 pips)  meanAE 0.983  within0.25 30.1%  pinball 0.3629  cover80 83.3%  cover50 68.9%
+  FULL - B1: mean abs error difference -0.164 ATR (95% CI -0.276 .. -0.047; week-clustered)
+  FULL - M0: mean abs error difference -0.047 ATR (95% CI -0.107 .. +0.014; week-clustered)
+-- contribution of each analytical family (pinball loss, lower is better; FULL = 0.3632)
+  without GEO  pinball 0.3779 (+0.0147)  medAE 0.537  within0.25 23.0%
+  without FIB  pinball 0.3582 (-0.0050)  medAE 0.569  within0.25 31.1%
+  without LVL  pinball 0.3621 (-0.0011)  medAE 0.531  within0.25 28.7%
+  without SES  pinball 0.3611 (-0.0021)  medAE 0.546  within0.25 32.5%
+  without VOL  pinball 0.3604 (-0.0028)  medAE 0.522  within0.25 29.2%
+  without MOM  pinball 0.3622 (-0.0010)  medAE 0.559  within0.25 31.1%
+  without TD   pinball 0.3595 (-0.0036)  medAE 0.626  within0.25 31.1%
+  without HTF  pinball 0.3625 (-0.0007)  medAE 0.539  within0.25 30.6%
+  base (SES+VOL) alone           pinball 0.3707  medAE 0.570
+  base + GEO                   pinball 0.3548 (-0.0160)
+  base + FIB                   pinball 0.3720 (+0.0013)
+  base + LVL                   pinball 0.3741 (+0.0034)
+  base + MOM                   pinball 0.3676 (-0.0032)
+  base + TD                    pinball 0.3796 (+0.0089)
+  base + HTF                   pinball 0.3713 (+0.0005)
+-- exhaustion probability P(remaining < 0.5 ATR)
+  AUC 0.671   Brier 0.2384 vs base rate 0.2497 (skill +4.5%)
+  quintile 1: predicted 0.24  actual 0.36  n 42  median remaining 0.80 ATR
+  quintile 2: predicted 0.42  actual 0.26  n 42  median remaining 1.11 ATR
+  quintile 3: predicted 0.56  actual 0.44  n 41  median remaining 0.65 ATR
+  quintile 4: predicted 0.69  actual 0.67  n 42  median remaining 0.08 ATR
+  quintile 5: predicted 0.83  actual 0.67  n 42  median remaining 0.17 ATR
+  AUC without GEO  0.568
+  AUC without FIB  0.660
+  AUC without LVL  0.640
+  AUC without SES  0.669
+  AUC without VOL  0.646
+  AUC without MOM  0.675
+  AUC without TD   0.673
+  AUC without HTF  0.667
+-- FULL model error by reading (eval period)
+  all                                n   209  medAE FULL 0.558 / B1 0.578  within0.25 32.1%  P(exh) 0.55 actual 0.48
+  TF Combo or Seq countdown >= 9     n    48  medAE FULL 0.618 / B1 0.351  within0.25 29.2%  P(exh) 0.55 actual 0.54
+  HTF Combo or Seq countdown >= 9    n    34  medAE FULL 0.253 / B1 0.215  within0.25 50.0%  P(exh) 0.61 actual 0.65
+  RSI divergence                     n    27  medAE FULL 0.153 / B1 0.259  within0.25 55.6%  P(exh) 0.65 actual 0.63
+  REI beyond 45 (move direction)     n    97  medAE FULL 0.633 / B1 0.488  within0.25 29.9%  P(exh) 0.58 actual 0.51
+  wave position leg_n >= 3           n    35  medAE FULL 0.242 / B1 0.142  within0.25 51.4%  P(exh) 0.63 actual 0.83
+  UK 07-11                           n    45  medAE FULL 0.934 / B1 0.656  within0.25 28.9%  P(exh) 0.52 actual 0.44
+  UK 12-17                           n    53  medAE FULL 0.696 / B1 0.356  within0.25 26.4%  P(exh) 0.56 actual 0.53
+  UK 20-06                           n    89  medAE FULL 0.389 / B1 0.628  within0.25 37.1%  P(exh) 0.53 actual 0.44
+
+=== 4h R rows: 1381 total, 16 censored (excluded) ===
+train 2024-03-01..2025-07-01: 694   evaluate 2025-07-01..2026-01-01: 287   params {'iter': 300, 'leaf': 100}   features 43
+outcome y (ATR): train median 2.615, share < 0.5: 0.0%;  eval median 2.905, share < 0.5: 0.0%
+-- point and distribution accuracy (eval period)
+  B1 ends where it is now      medAE 0.000 ATR (0.0 pips)  meanAE 0.634  within0.25 67.2%  pinball 0.3169  cover80 57.8%  cover50 57.8%
+  fixed retracement 0.382      medAE 0.000 ATR (0.0 pips)  meanAE 0.641  within0.25 66.2%  pinball 0.3205  cover80 56.1%  cover50 56.1%
+  fixed retracement 0.5        medAE 0.000 ATR (0.0 pips)  meanAE 0.657  within0.25 64.5%  pinball 0.3287  cover80 51.9%  cover50 51.9%
+  fixed retracement 0.618      medAE 0.122 ATR (3.9 pips)  meanAE 0.692  within0.25 59.2%  pinball 0.3458  cover80 46.3%  cover50 46.3%
+  M0 unconditional quantiles   medAE 0.795 ATR (23.8 pips)  meanAE 1.068  within0.25 15.7%  pinball 0.3635  cover80 81.2%  cover50 46.7%
+  FULL combined model          medAE 0.384 ATR (13.3 pips)  meanAE 0.708  within0.25 41.1%  pinball 0.2581  cover80 70.7%  cover50 44.6%
+  FULL + structural snap       medAE 0.375 ATR (12.3 pips)  meanAE 0.722  within0.25 42.2%  pinball 0.2596  cover80 70.7%  cover50 44.6%
+  FULL - B1: mean abs error difference +0.074 ATR (95% CI -0.068 .. +0.251; week-clustered)
+  FULL - M0: mean abs error difference -0.360 ATR (95% CI -0.473 .. -0.256; week-clustered)
+-- contribution of each analytical family (pinball loss, lower is better; FULL = 0.2581)
+  without GEO  pinball 0.3100 (+0.0519)  medAE 0.493  within0.25 26.1%
+  without FIB  pinball 0.2594 (+0.0013)  medAE 0.379  within0.25 42.2%
+  without LVL  pinball 0.2552 (-0.0030)  medAE 0.360  within0.25 41.8%
+  without SES  pinball 0.2573 (-0.0009)  medAE 0.388  within0.25 40.8%
+  without VOL  pinball 0.2571 (-0.0011)  medAE 0.378  within0.25 42.5%
+  without MOM  pinball 0.2549 (-0.0033)  medAE 0.374  within0.25 41.1%
+  without TD   pinball 0.2583 (+0.0001)  medAE 0.393  within0.25 41.1%
+  without HTF  pinball 0.2580 (-0.0002)  medAE 0.383  within0.25 41.5%
+  base (SES+VOL) alone           pinball 0.3355  medAE 0.575
+  base + GEO                   pinball 0.2547 (-0.0809)
+  base + FIB                   pinball 0.3017 (-0.0338)
+  base + LVL                   pinball 0.3442 (+0.0087)
+  base + MOM                   pinball 0.3410 (+0.0055)
+  base + TD                    pinball 0.3357 (+0.0002)
+  base + HTF                   pinball 0.3337 (-0.0018)
+-- exhaustion probability P(remaining < 0.5 ATR)
+  AUC nan   Brier 0.0000 vs base rate 0.0000 (skill -inf%)
+  quintile 1: predicted nan  actual nan  n 0  median remaining nan ATR
+  quintile 2: predicted nan  actual nan  n 0  median remaining nan ATR
+  quintile 3: predicted nan  actual nan  n 0  median remaining nan ATR
+  quintile 4: predicted nan  actual nan  n 0  median remaining nan ATR
+  quintile 5: predicted 0.00  actual 0.00  n 287  median remaining 2.91 ATR
+  AUC without GEO  nan
+  AUC without FIB  nan
+  AUC without LVL  nan
+  AUC without SES  nan
+  AUC without VOL  nan
+  AUC without MOM  nan
+  AUC without TD   nan
+  AUC without HTF  nan
+-- FULL model error by reading (eval period)
+  all                                n   287  medAE FULL 0.384 / B1 0.000  within0.25 41.1%  P(exh) 0.00 actual 0.00
+  TF Combo or Seq countdown >= 9     n    66  medAE FULL 0.509 / B1 0.000  within0.25 34.8%  P(exh) 0.00 actual 0.00
+  HTF Combo or Seq countdown >= 9    n    55  medAE FULL 0.128 / B1 0.000  within0.25 54.5%  P(exh) 0.00 actual 0.00
+  REI beyond 45 (move direction)     n    55  medAE FULL 0.728 / B1 0.104  within0.25 30.9%  P(exh) 0.00 actual 0.00
+  wave position leg_n >= 3           n    38  medAE FULL 0.405 / B1 0.120  within0.25 39.5%  P(exh) 0.00 actual 0.00
+  day range used >= 1.0 ADR          n    79  medAE FULL 0.274 / B1 0.000  within0.25 46.8%  P(exh) 0.00 actual 0.00
+  UK 07-11                           n    39  medAE FULL 0.466 / B1 0.000  within0.25 30.8%  P(exh) 0.00 actual 0.00
+  UK 12-17                           n    82  medAE FULL 0.233 / B1 0.000  within0.25 53.7%  P(exh) 0.00 actual 0.00
+  UK 20-06                           n   110  medAE FULL 0.478 / B1 0.000  within0.25 33.6%  P(exh) 0.00 actual 0.00

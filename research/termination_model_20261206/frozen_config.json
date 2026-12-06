@@ -1,0 +1,7 @@
+{
+  "1h_X": {"iter": 300, "leaf": 100, "drop": ["FIB", "SES", "TD"]},
+  "1h_R": {"iter": 300, "leaf": 100, "drop": ["LVL", "VOL", "HTF"]},
+  "4h_X": {"iter": 300, "leaf": 100, "drop": ["FIB", "LVL", "SES", "VOL", "MOM", "TD", "HTF"]},
+  "4h_R": {"iter": 300, "leaf": 100, "drop": ["LVL", "SES", "VOL", "MOM", "HTF"]},
+  "day": {"iter": 150, "leaf": 1000, "q_groups": ["SES", "GEO"], "c_groups": ["SES", "VOL", "GEO", "MOM", "HTF"]}
+}
