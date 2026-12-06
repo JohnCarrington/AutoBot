@@ -29,14 +29,14 @@ class on:
         return getattr(self._st, name)
 
 
-def test_the_switch_is_on_if_left_out(tmp_path, pretend_switches):
+def test_the_switch_is_off_if_left_out(tmp_path, pretend_switches):
     text = "".join(l + "\n" for l in pretend_switches.read_text().splitlines()
                    if not l.startswith("TREND_ENDS_IN_CONSOLIDATION="))
     p = tmp_path / "s.env"
     p.write_text(text)
+    assert load_settings(switches_from=p).switches.trend_ends_in_consolidation is False   # (off if left out since the Step 3 restoration: owner, 6 December 2026)
+    p.write_text(text + "TREND_ENDS_IN_CONSOLIDATION=on\n")
     assert load_settings(switches_from=p).switches.trend_ends_in_consolidation is True
-    p.write_text(text + "TREND_ENDS_IN_CONSOLIDATION=off\n")
-    assert load_settings(switches_from=p).switches.trend_ends_in_consolidation is False
 
 
 def test_a_trend_does_not_go_to_a_possible_reversal(st):

@@ -285,9 +285,9 @@ def test_the_real_settings_hold_johnnys_numbers(ON):
     assert (el.first_from_pips, el.first_stop_pips, el.second_from_pips, el.second_stop_pips) == (10, 5, 15, 10)
 
 
-def test_the_switch_is_on_if_left_out_and_off_stops_it(pretend_switches, tmp_path, OFF):
-    left_out = settings(pretend_switches, tmp_path, None)
-    assert left_out.switches.emerging_ladder is True
+def test_the_switch_is_off_if_left_out_and_off_stops_it(pretend_switches, tmp_path, OFF):
+    left_out = settings(pretend_switches, tmp_path, None)      # (off if left out since the Step 3 restoration: owner, 6 December 2026)
+    assert left_out.switches.emerging_ladder is False
     t = new_trade(OFF, direction=BUY)
     m, sender = manager(OFF, t)
     feed(m, BUY_UP)

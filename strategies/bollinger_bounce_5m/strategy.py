@@ -28,9 +28,23 @@ Ideas only.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 
 from strategies.common import BOLLINGER_BOUNCE_5M, BUY, SELL, Candidate
+
+
+def setup_context(setup: Any) -> dict:
+    """What a bounce idea carries for the pace and target rule (trading/against_trend.py; Step 3, restored 6 December
+    2026): the span of its setup's candles, from the pierce to the confirmation (or the reversal, or the pierce,
+    whichever is last), and their own extremes (so a setup candle not yet in the store, live, still counts)."""
+    pierce, rev, conf = (getattr(setup, k, None) for k in ("pierce", "reversal", "confirmation"))
+    last = conf or rev or pierce
+    own = [c for c in (pierce, rev, conf) if c is not None]
+    if last is None:
+        return {}
+    return {"setup_from": pierce.start, "setup_last": last.start,
+            "setup_high": max(Decimal(c.sell_high) for c in own), "setup_low": min(Decimal(c.sell_low) for c in own)}
 
 
 def from_rejection(watcher: Any, events: list, version: str, strategy: str, rejection_context: bool = False) -> list[Candidate]:
@@ -38,6 +52,7 @@ def from_rejection(watcher: Any, events: list, version: str, strategy: str, reje
     (STP_AUTHORISES_ENTRIES; owner, 24 November 2026, design 9.1): the candidate also carries its rejection candle,
     the setup's pierce candle, in context["rejection_candle"] (a context field only: no rule here uses it)."""
     out = []
+    first: dict = {}
     for e in events:
         if e.version != version or e.kind != "trigger":
             continue
@@ -49,7 +64,11 @@ def from_rejection(watcher: Any, events: list, version: str, strategy: str, reje
         if version == "bounce":
             steps.append(f"reversal watch window: {'inside' if st.in_watch_window else 'outside'}; the setup "
                          f"{'counts' if st.counts else 'does not count'} (a mark for the trade manager, not a filter)")
-        ctx = {"rejection_candle": st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")} if rejection_context else {}
+        # Step 3: bounce setups that trigger the same way in the same candle are one bounce; each carries the FIRST
+        # one's setup_context (live, only the first is sent)
+        ctx = dict(first.setdefault((e.time, e.direction), setup_context(st))) if version == "bounce" else {}
+        if rejection_context:
+            ctx["rejection_candle"] = st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")
         out.append(Candidate(strategy, SELL if e.direction == "sell" else BUY, e.time, e.price, steps, ctx))
     return out
 

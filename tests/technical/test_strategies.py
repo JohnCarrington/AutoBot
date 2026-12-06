@@ -569,10 +569,12 @@ BOE_CAL = [{"time_utc": "2026-11-05T12:00:00Z", "country": "GB", "event": "BoE I
 OTHERS = (BOLLINGER_BOUNCE, RANGE_TRADE)      # the slow grind has its own rules since 8 November 2026
 
 
-@pytest.mark.parametrize("t", [U(2026, 11, 3, 3, 0), U(2026, 11, 3, 23, 0), U(2026, 11, 1, 21, 5), U(2026, 11, 5, 21, 30)])
+@pytest.mark.parametrize("t", [U(2026, 11, 3, 3, 0), U(2026, 11, 3, 23, 0), U(2026, 11, 1, 22, 15), U(2026, 11, 5, 20, 25)])
 def test_the_ema_pullback_may_open_at_any_time_the_market_is_open(S, t):
+    """Any time the market is open except from 20:30 UK until the rollover ends at 22:15 UK (mandatory end-of-day
+    closure, owner, 6 December 2026) and the Friday 20:30 cut."""
     assert may_open(S, "GBPUSD", EMA_PULLBACK, t, []) == []
-    for name in OTHERS:
+    for name in OTHERS if not 6 <= t.hour * 60 + t.minute < 20 * 60 + 30 else ():   # 20:25 UK: inside their hours
         assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", name, t, [])
 
 
@@ -580,8 +582,11 @@ def test_the_ema_pullback_does_not_open_in_the_rollover(S):
     # 21:55 to 22:15 UK (GMT here, and BST on 21 October): no new EMA pullback (owner, 13 November 2026)
     for t in (U(2026, 11, 5, 21, 55), U(2026, 11, 5, 22, 0), U(2026, 11, 12, 22, 14), U(2026, 10, 21, 21, 0)):
         assert any("(the rollover)" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, [])), t
-    for t in (U(2026, 11, 5, 21, 50), U(2026, 11, 5, 22, 15), U(2026, 10, 21, 21, 15)):
+    for t in (U(2026, 11, 5, 20, 25), U(2026, 11, 5, 22, 15), U(2026, 10, 21, 21, 15)):
         assert may_open(S, "GBPUSD", EMA_PULLBACK, t, []) == [], t
+    # from 20:30 UK until the rollover ends: none (mandatory end-of-day closure, owner, 6 December 2026)
+    for t in (U(2026, 11, 5, 20, 30), U(2026, 11, 5, 21, 50), U(2026, 10, 21, 19, 30)):
+        assert any("until the rollover ends at 22:15 UK" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, [])), t
 
 
 @pytest.mark.parametrize("t", [U(2026, 11, 7, 12, 0), U(2026, 11, 1, 20, 0), U(2026, 11, 6, 22, 0)])
@@ -615,13 +620,12 @@ def test_the_other_strategies_are_closed_at_20_30_uk_every_day(S):
         assert forced_close_at(S, name, U(2026, 11, 3, 21, 0)) == U(2026, 11, 4, 20, 30)
 
 
-def test_the_ema_pullback_is_held_overnight_and_closed_only_on_friday_at_20_30_uk(S):
-    assert forced_close_at(S, EMA_PULLBACK, U(2026, 11, 2, 7, 20)) == U(2026, 11, 6, 20, 30)   # Monday -> Friday
-    assert forced_close_at(S, EMA_PULLBACK, U(2026, 11, 3, 23, 0)) == U(2026, 11, 6, 20, 30)
+def test_the_ema_pullback_is_closed_at_20_30_uk_every_day(S):
+    """Mandatory end-of-day closure (owner, 6 December 2026; until then held to Friday 20:30)."""
+    assert forced_close_at(S, EMA_PULLBACK, U(2026, 11, 2, 7, 20)) == U(2026, 11, 2, 20, 30)
+    assert forced_close_at(S, EMA_PULLBACK, U(2026, 11, 3, 23, 0)) == U(2026, 11, 4, 20, 30)   # opened overnight
     assert forced_close_at(S, EMA_PULLBACK, U(2026, 11, 6, 13, 30)) == U(2026, 11, 6, 20, 30)  # Friday
     assert forced_close_at(S, EMA_PULLBACK, U(2026, 10, 23, 10, 0)) == U(2026, 10, 23, 19, 30)  # BST Friday
-    # opened on Friday after 20:30 it is not open at 20:30 that Friday: the next Friday's 20:30
-    assert forced_close_at(S, EMA_PULLBACK, U(2026, 11, 6, 20, 45)) == U(2026, 11, 13, 20, 30)
 
 
 def test_the_ema_pullback_is_not_closed_on_a_rejection_at_a_level(S):
@@ -816,11 +820,11 @@ def test_breakout_hours_news_friday_and_exits(S):
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 20, 30), [])
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 22, 0), [])
     assert may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 5, 11, 50), BOE_CAL) == []          # big news: may open
-    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 6, 20, 30)   # held to Friday 20:30
+    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 3, 20, 30)   # end-of-day closure (6 Dec)
     assert closed_before_big_news(BREAKOUT) is False
     assert closed_on_level_rejection(BREAKOUT) is False                                       # no level close
     assert counts_towards_most_at_once(BREAKOUT) is True
-    assert (stop_loss_pips(S, BREAKOUT), take_profit_pips(S, BREAKOUT, U(2026, 11, 5, 9, 0), "GBPUSD", BOE_CAL)) == (6, 50)
+    assert (stop_loss_pips(S, BREAKOUT), take_profit_pips(S, BREAKOUT, U(2026, 11, 5, 9, 0), "GBPUSD", BOE_CAL)) == (12, 50)
 
 
 def test_the_replay_gives_the_breakout_the_analysers_breakout(monkeypatch, S):

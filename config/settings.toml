@@ -209,6 +209,16 @@ trail_candles = 3
 # either side of one of these UK times, both ends included, judged at the moment it opens (owner, 15 November 2026).
 near_times = ["10:00", "14:00", "16:00"]
 near_times_within_minutes = 60
+# Step 3's Bollinger bounce, "Bollinger bounce 5m" (owner, 11 and 13 November 2026; restored 6 December 2026):
+# half closed at the opposite band; its stop moved to break-even at IG once 6 pips up; the pace and target rule: a
+# bounce against open trend trades only within against_trend_level_within_pips of a significant level, price moving
+# under against_trend_max_pips_per_hour on average over the last against_trend_pace_hours; it then closes every
+# open trade in the opposite direction (trading/against_trend.py).
+close_percent_at_opposite_band = 50
+break_even_after_pips = 6
+against_trend_level_within_pips = 5
+against_trend_max_pips_per_hour = 5
+against_trend_pace_hours = 2
 
 [slow_grind]
 # Design 3.1 (owner, 8 November 2026: result 13 of the slow grind research, holding rule 2).
@@ -272,7 +282,8 @@ min_trend_move_pips = 30
 trigger_within_candles = 3
 # Its stop loss and take profit in pips (owner, 7 November 2026). 0 would mean
 # "not chosen": the bot refuses to start with STRATEGY_BREAKOUT on while either is 0.
-stop_loss_pips = 6
+# Stop 12 (owner, 10 November 2026; Step 3, restored 6 December 2026: the 19 November rebuild had put back 6).
+stop_loss_pips = 12
 take_profit_pips = 50
 
 [pullback_entry]
@@ -396,7 +407,8 @@ stop_beyond_furthest_pips = 6
 take_profit_pips = 20
 
 [range_trade]
-close_percent_at_opposite_band = 50
+# Closed in full at the opposite band (owner, 11 November 2026; Step 3, restored 6 December 2026).
+close_percent_at_opposite_band = 100
 # The rejection candle must be the candle straight after the one that pierced
 # the band (1 = the next candle) ...
 rejection_candle_within_candles = 1

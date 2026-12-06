@@ -155,7 +155,7 @@ def test_rule_2b_switch_off_and_the_switches_left_out(tmp_path, pretend_switches
     out = settings(tmp_path, pretend_switches, HOURLY_CONTEXT=None, ENTRY_NEAR_EMA8=None, RSI_STRETCH=None,
                    TREND_DAY_RSI_OFF=None)
     sw = out.switches
-    assert (sw.hourly_context, sw.entry_near_ema8, sw.rsi_stretch, sw.trend_day_rsi_off) == (True, False, True, True)
+    assert (sw.hourly_context, sw.entry_near_ema8, sw.rsi_stretch, sw.trend_day_rsi_off) == (False, False, False, False)  # (off if left out since the Step 3 restoration: owner, 6 December 2026)
 
 
 def test_rule_2b_is_off_on_a_trend_day_only_in_the_trends_direction(S, RISING, FALLING):

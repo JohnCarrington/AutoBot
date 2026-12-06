@@ -52,7 +52,9 @@ def test_just_outside_the_boe_window_they_may_open_again(S, hh, mm):
 
 def test_no_ema_pullback_at_20_45_uk_on_friday_6_november(S):
     d = decision(S, EMA_PULLBACK, datetime(2026, 11, 6, 20, 45, tzinfo=UTC))
-    assert d.reasons == ["after 20:30 UK on Friday: no EMA pullback trade is held over the weekend"]
+    assert d.reasons == ["after 20:30 UK on Friday: no EMA pullback trade is held over the weekend",
+                         "from 20:30 UK (every trade closed) until the rollover ends at 22:15 UK: no new EMA pullback "
+                         "trade"]                         # mandatory end-of-day closure (owner, 6 December 2026)
 
 
 def test_a_sixth_trade_is_refused_when_5_that_count_are_open_but_an_ema_pullback_is_allowed(S):

@@ -29,8 +29,8 @@ DOWN_THEN_FLAT = ACCEL + [ACCEL[-1]] * 30
 
 @pytest.fixture
 def ON(tmp_path, pretend_switches):
-    """Rule 3 with both changes on (left out: on)."""
-    return settings(tmp_path, pretend_switches, "on", None, None)
+    """Rule 3 with both changes on (set on: left out they are off since the Step 3 restoration, 6 December 2026)."""
+    return settings(tmp_path, pretend_switches, "on", "on", "on")
 
 
 def histograms(S, store):
@@ -41,7 +41,10 @@ def histograms(S, store):
     return {c.start: m[c.start].histogram for c in hc if c.start in m}
 
 
-def test_both_switches_are_on_if_left_out_and_can_be_switched_off(tmp_path, pretend_switches, ON):
+def test_both_switches_are_off_if_left_out_and_can_be_switched_on(tmp_path, pretend_switches, ON):
+    """Off if left out since the Step 3 restoration (owner, 6 December 2026)."""
+    left_out = settings(tmp_path, pretend_switches, "on", None, None)
+    assert not left_out.switches.counter_trend_emerging and not left_out.switches.counter_trend_hourly_confirmed
     assert ON.switches.counter_trend_emerging and ON.switches.counter_trend_hourly_confirmed
     off = settings(tmp_path, pretend_switches, "on", "off", "off")
     assert not off.switches.counter_trend_emerging and not off.switches.counter_trend_hourly_confirmed

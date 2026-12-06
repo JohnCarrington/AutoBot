@@ -89,9 +89,14 @@ def test_p2_the_level_rejections_inside_the_range_no_longer_end_consolidation(st
 def test_p3_the_three_stp_authorised_sells_in_consolidation_are_refused(store):
     from strategies.common import BOLLINGER_BOUNCE_5M, allowed
     sw = dict(stp_opportunities=True, stp_bidirectional=True, stp_authorises_entries=True, bollinger_bounce_5m=True)
+    # With Step 3's trend proof restored (6 December 2026) the analyser is in an emerging trend at the 12:51 sell, so
+    # P3 does not apply there; the other two are still in consolidation and refused by P3
     for opened, entry in ((T(11, 26, 6, 30), "13100.3"), (T(11, 26, 12, 51), "13104.6"), (T(12, 2, 9, 2), "13016.7")):
         t = tracker(store, opened)
         state, d = state_at(t, opened)
+        if opened == T(11, 26, 12, 51):
+            assert state == "emerging trend", opened
+            continue
         assert state == CONSOLIDATION, opened
         ms = SimpleNamespace(state=state, direction=d)
         off, _ = allowed(With(SETTINGS, **sw), BOLLINGER_BOUNCE_5M, "sell", D(entry), ms, None, None)
@@ -104,4 +109,4 @@ def test_all_three_cut_the_state_changes_in_the_quiet_range(store):
     off = tracker(store, END)
     on = tracker(store, END, **{P1: True, P2: True})
     count = lambda t: sum(1 for c in t.changes if T(12, 1, 16) <= c.time <= END)  # noqa: E731
-    assert (count(off), count(on)) == (51, 36)
+    assert (count(off), count(on)) == (49, 34)        # Step 3's trend proof restored (6 December 2026): 51 and 36 before

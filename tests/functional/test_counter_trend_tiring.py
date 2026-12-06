@@ -234,9 +234,9 @@ def test_switch_off_and_left_out(tmp_path, pretend_switches, GROWING):
     off = settings(tmp_path, pretend_switches, "off")
     assert not off.switches.counter_trend_tiring
     assert ef.check(off, GROWING, idea()).allowed
-    left_out = settings(tmp_path, pretend_switches, None)
-    assert left_out.switches.counter_trend_tiring
-    assert not ef.check(left_out, GROWING, idea()).allowed
+    left_out = settings(tmp_path, pretend_switches, None)      # off if left out since the Step 3 restoration (6 Dec)
+    assert not left_out.switches.counter_trend_tiring
+    assert ef.check(left_out, GROWING, idea()).allowed
 
 
 # ---- Johnny's addition (23 November 2026): the 5-minute histogram across zero onto the bounce's side ----

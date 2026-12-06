@@ -765,7 +765,9 @@ def test_T52_T57_the_strategies_own_stop_take_profit_and_ideas_are_unchanged_by_
     a, b = candidates(w, events, True), candidates(w, events, False)
     assert [(c.strategy, c.direction, c.time, c.entry_price, c.steps) for c in a] == \
         [(c.strategy, c.direction, c.time, c.entry_price, c.steps) for c in b]
-    assert all(set(c.context) == {"rejection_candle"} for c in a) and all(c.context == {} for c in b)
+    # Step 3's pace and target context (restored 6 December 2026) is in both; only the rejection candle differs
+    assert all(set(c.context) - set(d.context) == {"rejection_candle"} for c, d in zip(a, b))
+    assert all("rejection_candle" not in c.context for c in b)
 
 
 def test_T55_the_trade_manager_and_order_sender_never_read_stp():

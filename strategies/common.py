@@ -192,6 +192,11 @@ def may_open(settings: Any, pair: str, strategy: str, t: datetime, calendar: lis
         if ep.rollover_no_new_trades_from <= lt.time() < ep.rollover_no_new_trades_until:
             reasons.append(f"from {ep.rollover_no_new_trades_from:%H:%M} to {ep.rollover_no_new_trades_until:%H:%M} UK "
                            f"(the rollover): no new {strategy} trade")
+        if settings.hours.close_all_trades_at <= lt.time() < ep.rollover_no_new_trades_until:
+            # mandatory end-of-day closure (owner, 6 December 2026): a trade opened from the 20:30 UK close until the
+            # rollover ends would be held over the rollover; from 22:15 UK it opens as in Step 3 and is closed at 20:30
+            reasons.append(f"from {settings.hours.close_all_trades_at:%H:%M} UK (every trade closed) until the "
+                           f"rollover ends at {ep.rollover_no_new_trades_until:%H:%M} UK: no new {strategy} trade")
         if switch_on(settings, "ema_pullback_trading_hours"):     # the other strategies' trading hours (21 Nov 2026)
             reasons += trading_hours_reasons(settings, t)
         return reasons
@@ -222,8 +227,8 @@ def trading_hours_reasons(settings: Any, t: datetime) -> list[str]:
 
 def forced_close_at(settings: Any, strategy: str, opened: datetime) -> datetime:
     """When a trade opened at `opened` is closed by the clock: hours.close_all_trades_at (20:30) UK,
-    the first one after it opened; for the EMA pullback and the breakout, the first FRIDAY 20:30 UK
-    after it opened. (A slow grind trade never opens between 20:30 and midnight UK, so it is
+    the first one after it opened, for every strategy (mandatory end-of-day closure, owner, 6 December 2026; until then
+    the EMA pullback and the breakout were held to the first FRIDAY 20:30 UK after they opened). (A slow grind trade never opens between 20:30 and midnight UK, so it is
     always closed at 20:30 the day it opened.) While EMA_PULLBACK_TRADING_HOURS is on (owner, 21 November 2026), the
     EMA pullback is closed at 20:30 UK every day, as every other strategy."""
     from datetime import datetime as dt, timedelta, timezone
@@ -231,7 +236,10 @@ def forced_close_at(settings: Any, strategy: str, opened: datetime) -> datetime:
     tz = settings.hours.timezone
     uk = ZoneInfo(tz) if isinstance(tz, str) else tz
     lt = opened.astimezone(uk)
-    own = strategy in OWN_HOURS and not (strategy == EMA_PULLBACK and switch_on(settings, "ema_pullback_trading_hours"))
+    # Mandatory end-of-day closure (owner, 6 December 2026, restoration of Step 3): every trade, the EMA pullback and
+    # the breakout included, is closed at hours.close_all_trades_at (20:30) UK the first time after it opened, so no
+    # trade is held over the rollover and its overnight financing. (Step 3 held those two until Friday 20:30.)
+    own = False
     for k in range(0, 8):
         day = lt.date() + timedelta(days=k)
         cut = dt.combine(day, settings.hours.close_all_trades_at, tzinfo=uk)

@@ -225,9 +225,11 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
 }
 
 # Switches that may be left out of .env, and their value then (owner, 15 November 2026: both off by default).
+# Restoration of Step 3 (owner, 6 December 2026): every trading restriction added after Step 3 is OFF if left out;
+# the comments below say when each was added.
 OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": "off", "ONE_SIGNAL_ONE_TRADE": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
-                            "PULLBACK_ENTRY": "on",
+                            "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",
                             # the EMA pullback's trend rules (owner, 25 November 2026): all OFF
                             "EMA_PULLBACK_TREND_ONLY": "off", "EMA_PULLBACK_SLOPE_DIRECTION": "off",
@@ -239,17 +241,17 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "EMA_PULLBACK_NO_HOURLY_GAP_MIN": "off",
                             # the entry filters (owner, 21 November 2026): rule 1 ON; rule 2 OFF, replaced by
                             # rule 2b (RSI_STRETCH) ON, with the slow-grind trend day (TREND_DAY_RSI_OFF) ON
-                            "HOURLY_CONTEXT": "on", "ENTRY_NEAR_EMA8": "off", "RSI_STRETCH": "on",
-                            "TREND_DAY_RSI_OFF": "on",
+                            "HOURLY_CONTEXT": "off", "ENTRY_NEAR_EMA8": "off", "RSI_STRETCH": "off",
+                            "TREND_DAY_RSI_OFF": "off",
                             # Johnny's exit for emerging-trend trades (owner, 21 November 2026): ON
-                            "EMERGING_LADDER": "on",
+                            "EMERGING_LADDER": "off",
                             # rule 3, counter-trend tiring (owner, 23 November 2026): ON
-                            "COUNTER_TREND_TIRING": "on",
+                            "COUNTER_TREND_TIRING": "off",
                             # rule 3: also in an emerging trend; the hourly must have confirmed the trend (owner,
                             # 24 November 2026): ON
-                            "COUNTER_TREND_EMERGING": "on", "COUNTER_TREND_HOURLY_CONFIRMED": "on",
+                            "COUNTER_TREND_EMERGING": "off", "COUNTER_TREND_HOURLY_CONFIRMED": "off",
                             # a trend ends only in consolidation (owner, 24 November 2026): ON
-                            "TREND_ENDS_IN_CONSOLIDATION": "on",
+                            "TREND_ENDS_IN_CONSOLIDATION": "off",
                             # P1, P2 and P3 of the regime investigation (owner, 3 December 2026): all OFF
                             "ANALYSER_CONSOLIDATION_FIRST": "off", "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": "off",
                             "STP_KEEPS_CONSOLIDATION": "off",

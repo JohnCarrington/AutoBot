@@ -229,14 +229,14 @@ def test_the_asian_range_breakout_sell_is_the_mirror_image(ON):
 # ---- rule 6 and 7: stops and settings; when it opens ------------------------------------------------------------
 
 def test_rule_6_the_stops_are_unchanged(ON):
-    assert stop_loss_pips(ON, BREAKOUT) == 6 and stop_loss_pips(ON, ASIAN_RANGE_BREAKOUT) == 12
+    assert stop_loss_pips(ON, BREAKOUT) == 12 and stop_loss_pips(ON, ASIAN_RANGE_BREAKOUT) == 12   # breakout 12: Step 3
     _, out = breakout_after_break(ON, candle(10, 5, 13118, 13119, 13114, 13117), candle(10, 10, 13117, 13120, 13116, 13119))
     assert "stop_price" not in out[0][1].context                  # no stop of its own: the strategy's pips, as today
 
 
-def test_rule_7_the_switch_is_on_if_left_out_and_the_wait_is_6(tmp_path, pretend_switches, OFF):
-    left_out = settings(tmp_path, pretend_switches, None)
-    assert left_out.switches.pullback_entry is True and OFF.switches.pullback_entry is False
+def test_rule_7_the_switch_is_off_if_left_out_and_the_wait_is_6(tmp_path, pretend_switches, OFF):
+    left_out = settings(tmp_path, pretend_switches, None)      # (off if left out since the Step 3 restoration: owner, 6 December 2026)
+    assert left_out.switches.pullback_entry is False and OFF.switches.pullback_entry is False
     assert left_out.pullback_entry.wait_candles == 6
 
 

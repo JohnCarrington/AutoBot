@@ -198,8 +198,8 @@ def test_the_bounce_closes_nothing_at_the_band_nor_at_a_level(S):
     from strategies.common import closed_on_level_rejection
     bounce = plan(S, "B1", BOLLINGER_BOUNCE, SELL, WED, D(100), D(100), D(12), [])
     rng = plan(S, "R1", RANGE_TRADE, SELL, WED, D(100), D(100), D(6), [])
-    assert not bounce.half_close and not closed_on_level_rejection(BOLLINGER_BOUNCE)
-    assert rng.half_close and closed_on_level_rejection(RANGE_TRADE)     # the first build's range trade: half
+    assert not bounce.band_close and not closed_on_level_rejection(BOLLINGER_BOUNCE)
+    assert rng.band_close == 1 and closed_on_level_rejection(RANGE_TRADE)   # Step 3's range trade: in full (restored 6 Dec)
 
 
 # ---- the trail -------------------------------------------------------------------------------------

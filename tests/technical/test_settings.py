@@ -99,6 +99,12 @@ EXPECTED = {
         "trail_candles": 3,
         "near_times": (time(10, 0), time(14, 0), time(16, 0)),
         "near_times_within_minutes": 60,
+        # Step 3's Bollinger bounce, restored 6 December 2026 (owner, 11 and 13 November 2026)
+        "close_percent_at_opposite_band": 50,
+        "break_even_after_pips": Decimal("6"),
+        "against_trend_level_within_pips": Decimal("5"),
+        "against_trend_max_pips_per_hour": Decimal("5"),
+        "against_trend_pace_hours": 2,
     },
     "slow_grind": {"min_pause_candles": 2, "ema_periods": 21, "stop_loss_pips": 15, "take_profit_pips": 20,
                    "lock_from_pips": 15, "lock_at_pips": 10, "week_open_no_new_trades_minutes": 15,
@@ -116,7 +122,7 @@ EXPECTED = {
         "rollover_no_new_trades_from": time(21, 55), "rollover_no_new_trades_until": time(22, 15),
     },
     "possible_reversal": {"min_trend_move_pips": 30},
-    "breakout": {"trigger_within_candles": 3, "stop_loss_pips": 6, "take_profit_pips": 50},
+    "breakout": {"trigger_within_candles": 3, "stop_loss_pips": 12, "take_profit_pips": 50},   # stop 12: Step 3
     "planner": {"folder": Path("/opt/autobot/data/planner"), "adr_weekdays": 20,         # owner, 17 November 2026
                 "h4_swing_candles_each_side": 3, "h4_swing_min_move_pips": 40, "h4_swing_move_within_candles": 6,
                 "daily_swing_candles_each_side": 3, "daily_swing_min_move_pips": 110,
@@ -158,7 +164,7 @@ EXPECTED = {
     "level_reversal": {"level_types": ("S2", "R2", "round_number"), "round_numbers_every_pips": 100, "allowance_pips_r2": 12,
                        "allowance_pips_s2": 12, "allowance_pips_round_number": 5,
                        "stop_beyond_furthest_pips": 6, "take_profit_pips": 20},
-    "range_trade": {"close_percent_at_opposite_band": 50, "rejection_candle_within_candles": 1,
+    "range_trade": {"close_percent_at_opposite_band": 100, "rejection_candle_within_candles": 1,
                     "trigger_within_candles": 1},
     "indicators": {"bollinger_periods": 20, "bollinger_std_devs": 2, "ema_periods": (7, 13, 21, 100, 200),
                    "macd_fast_periods": 35, "macd_slow_periods": 45, "macd_signal_periods": 30,
@@ -513,7 +519,7 @@ def test_the_breakout_switch_is_required_and_cannot_be_on_before_its_stop_and_ta
         load_settings(switches_from=_env(tmp_path, values))
     on = _env(tmp_path, {**SWITCHES_OK, "STRATEGY_BREAKOUT": "on"})
     st = load_settings(switches_from=on)                       # the owner's values: 6 and 50
-    assert st.switches.breakout is True and (st.breakout.stop_loss_pips, st.breakout.take_profit_pips) == (6, 50)
+    assert st.switches.breakout is True and (st.breakout.stop_loss_pips, st.breakout.take_profit_pips) == (12, 50)
     for key in ("stop_loss_pips", "take_profit_pips"):
         data = _raw()
         data["breakout"][key] = 0                              # 0: not chosen

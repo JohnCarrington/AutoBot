@@ -65,12 +65,12 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from pathlib import Path
 from typing import Any
 
 from analyser.states import EMERGING
-from strategies.common import (BUY, RANGE_TRADE, SELL, closed_before_big_news, closed_on_level_rejection,
+from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, RANGE_TRADE, SELL, closed_before_big_news, closed_on_level_rejection,
                                forced_close_at, profit_lock, take_profit_pips, trail)
 
 UTC = timezone.utc
@@ -144,7 +144,7 @@ class ManagedTrade:
     close_why: str
     lock: tuple[int, int] | None
     level_close: bool
-    half_close: bool
+    band_close: Decimal                 # the share closed at the opposite band (0: none, 1: all of it)
     news_direction: str | None          # the day's expected news direction (buy or sell), if any
     best: Decimal | None = None         # the best pips reached in earlier bars
     bars: int = 0
@@ -157,6 +157,7 @@ class ManagedTrade:
     retry_close_at: datetime | None = None  # live: a close IG did not confirm is tried again from this time
     close_attempts: int = 0                 # live: closes sent that IG did not confirm
     trail_from: Decimal | None = None       # the bounce: its stop trails once this many pips up
+    break_even_after: Decimal | None = None  # Step 3's bounce: its stop moves to break-even once this many pips up
     trail_candles: int = 3                  # ... beyond the last this many finished candles
     stop_level: Decimal | None = None       # its stop at IG as a price once moved (confirmed); None: not moved
     trail_want: Decimal | None = None       # a stop move not yet confirmed by IG
@@ -224,8 +225,9 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
             close_at, why = min(news), "closed 15 minutes before big news"
     return ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
                         Decimal(tp), close_at, why, profit_lock(settings, strategy), closed_on_level_rejection(strategy),
-                        strategy == RANGE_TRADE, day_news_direction(settings, pair, opened_at, calendar),
+                        band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),
                         trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
+                        break_even_after=break_even_after(settings, strategy),
                         market_state=market_state)
 
 
@@ -236,6 +238,28 @@ def trail_from(settings: Any, strategy: str) -> Decimal | None:
     Bollinger bounce 5m, has no trail, as on 9 November 2026)."""
     got = trail(settings, strategy)
     return None if got is None else got[0]
+
+
+def band_close_share(settings: Any, strategy: str) -> Decimal:
+    """The share of a trade closed at the opposite Bollinger band (owner, 11 November 2026; Step 3, restored 6 December
+    2026): the range trade's range_trade.close_percent_at_opposite_band (100: in full), Step 3's Bollinger bounce
+    (Bollinger bounce 5m) bounce.close_percent_at_opposite_band (50: half, the rest to its normal exits); 0 for every
+    other strategy."""
+    if strategy == RANGE_TRADE:
+        return Decimal(settings.range_trade.close_percent_at_opposite_band) / 100
+    if strategy == BOLLINGER_BOUNCE_5M:
+        return Decimal(settings.bounce.close_percent_at_opposite_band) / 100
+    return Decimal(0)
+
+
+def break_even_after(settings: Any, strategy: str) -> Decimal | None:
+    """The pips in profit after which a trade's stop moves to break-even at IG: bounce.break_even_after_pips for
+    Step 3's Bollinger bounce (Bollinger bounce 5m; owner, 13 November 2026: 6; restored 6 December 2026); None for
+    every other strategy, or when the setting is 0."""
+    if strategy != BOLLINGER_BOUNCE_5M:
+        return None
+    pips = Decimal(str(settings.bounce.break_even_after_pips))
+    return pips if pips > 0 else None
 
 
 def _trail_candles(settings: Any, strategy: str) -> int:
@@ -312,15 +336,20 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
             return finish(CLOSE, price, f"the profit lock: back to {t.lock[1]} pips up after {t.lock[0]} up")
         return finish(STOPPED_BY_IG, price, f"the stop at IG (trailed to {t.stop_level})"
                       if t.stop_level is not None and level == pips(t.stop_level) else "the stop at IG")
-    if t.half_close and not t.half_done and band is not None:          # 3. the range trade's half close
+    if t.band_close > 0 and not t.half_done and band is not None:      # 3. the close at the opposite band (Step 3)
         upper, lower = (Decimal(x) for x in band)
-        reached = (bar.sell_low <= lower) if sell else (bar.sell_high >= upper)
+        b = lower if sell else upper
+        reached = (bar.sell_low <= b) if sell else (bar.sell_high >= b)
         if reached:
-            b = lower if sell else upper
-            price = b + (bar.buy_open - bar.sell_open) if sell else b   # the band is a sell price
-            if first and ((bar.sell_open <= lower) if sell else (bar.sell_open >= upper)):
-                price = g("open")
-            share = Decimal(settings.range_trade.close_percent_at_opposite_band) / 100
+            if (bar.sell_open <= b) if sell else (bar.sell_open >= b):
+                price = g("open")                                       # opened past it: closed at the open
+            else:
+                step_ = ppp / 10                                        # IG quotes a tenth of a pip
+                raw = (b + (bar.buy_open - bar.sell_open)) if sell else b   # the band is a sell price
+                price = (raw / step_).to_integral_value(ROUND_CEILING if sell else ROUND_FLOOR) * step_
+            if t.band_close >= 1:
+                return finish(CLOSE, price, "the opposite Bollinger band")
+            share = t.band_close
             d = Decision(HALF_CLOSE, price, pips(price), "the opposite Bollinger band", share, bar.start)
             t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
             t.decisions.append(d)
@@ -420,6 +449,7 @@ class TradeManager:
         finished 5-minute candle (not a live price): after it, the bounce's trail is moved."""
         done = []
         for t in [t for t in self.trades.values() if t.open and (only is None or t.reference in only)]:
+            self._break_even(t)
             self._move_stop(t)
             before = self._before(t)
             kept: list[Decision] = []                   # bot closes IG confirmed in this bar (a half close)
@@ -532,6 +562,21 @@ class TradeManager:
         t.retry_move_at, t.move_attempts = None, 0
         self._move_stop(t)
 
+    def _break_even(self, t: ManagedTrade) -> None:
+        """Step 3's Bollinger bounce break-even (owner, 13 November 2026; restored 6 December 2026): once the trade has
+        been break_even_after pips up (its best, from earlier bars or prices), its stop is moved at IG to the price it
+        opened at, through the same stop-move path as the trail (_move_stop: counted only once IG confirms it, tried
+        again, never backwards)."""
+        if t.break_even_after is None or t.best is None or t.best < t.break_even_after:
+            return
+        if t.stop_level is not None and not _closer(t.direction, t.fill, t.stop_level):
+            return                                      # the stop at IG is already at break-even or tighter
+        if t.trail_want is not None and not _closer(t.direction, t.fill, t.trail_want):
+            return                                      # a move as tight or tighter is already waiting
+        t.trail_want, t.want_by = t.fill, "break-even"
+        t.want_why = f"{t.best} pips up (break-even from {t.break_even_after}): the stop moves to the open price {t.fill}"
+        t.retry_move_at, t.move_attempts = None, 0
+
     def _trail(self, t: ManagedTrade) -> None:
         """The Bollinger bounce's trail (owner, 15 November 2026): once the trade has been trail_from pips up, its
         stop goes to a tenth of a pip beyond the last trail_candles finished candles (a sell: above their highest buy
@@ -613,6 +658,43 @@ class TradeManager:
                                  f"{why}: not done, IG did not confirm it ({reason}); attempt {t.move_attempts} of "
                                  f"{attempts}: the old stop stays and the move is tried again in "
                                  f"{self.s.orders.close_retry_seconds} seconds"), sent)
+
+    def close_now(self, reference: str, price: Decimal, why: str, at: datetime) -> Decision | None:
+        """Close one open trade in full at once, outside a bar (Step 3's pace and target rule, restored 6 December 2026: a Bollinger bounce at a
+        level, price moving slowly, closes every trade open the other way; trading/engine.py). `price`: the bot's
+        closing-side price (a paper close is recorded at it). Live, it counts only once IG confirms it: if IG had
+        already closed the position it is finished as closed at IG; if IG does not confirm, the trade stays open,
+        a close not done is recorded, and its scheduled close is brought forward to now so the close is tried
+        again on the next price after orders.close_retry_seconds."""
+        t = self.trades.get(reference)
+        if t is None or not t.open:
+            return None
+        ppp = Decimal(self.s.market.points_per_pip)
+        pips = ((t.fill - price) if t.direction == SELL else (price - t.fill)) / ppp
+        d = Decision(CLOSE, price, pips, why, (1 - t.half_share) if t.half_done else Decimal(1), at)
+        sent = self.sender.close(reference, half=False, why=why, price=price)
+        if self.ig_confirms and getattr(sent, "what", "") in GONE:
+            self._closed_at_ig(t, sent)
+            return t.decisions[-1]
+        if self.ig_confirms and not getattr(sent, "ok", False):
+            t.close_attempts += 1
+            t.retry_close_at = self.now() + timedelta(seconds=self.s.orders.close_retry_seconds)
+            t.close_at, t.close_why = min(t.close_at, self.now()), why
+            reason = "; ".join(getattr(sent, "reasons", None) or [getattr(sent, "what", "no answer")])
+            self._record(t, Decision(CLOSE_NOT_DONE, price, None,
+                                     f"close ({why}) not done: IG did not confirm it ({reason}); the trade stays open "
+                                     f"and the close is tried again in {self.s.orders.close_retry_seconds} seconds",
+                                     d.part), sent)
+            self.save_state()
+            return None
+        t.retry_close_at = None
+        t.decisions.append(d)
+        t.state = CLOSE
+        if self.ig_confirms:
+            d = self._at_igs_level(t, d, sent)
+        self._record(t, d, sent)
+        self.save_state()
+        return d
 
     _KEEP = ("state", "best", "bars", "half_done", "half_pips", "half_share", "expected_at_ig")
 

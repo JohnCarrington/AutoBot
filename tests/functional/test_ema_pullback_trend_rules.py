@@ -126,10 +126,12 @@ def test_2_on_the_sell_is_the_mirror_image(tmp_path, pretend_switches):
     assert (t.direction, t.qualified) == (SELL, False) and "the 20 EMA not lower than 3 hours before" in t.why
 
 
-def test_2_off_the_size_check_alone_as_before(tmp_path, pretend_switches):
+def test_2_off_the_signed_slope_of_step_3_still_refuses_it(tmp_path, pretend_switches):
+    """Step 3's signed slope (owner, 13 November 2026; restored 6 December 2026): with the switch off the EMA must
+    still slope the trade's way, so the 3-hour-lower EMA does not qualify (the 19 November rebuild had let it)."""
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_SLOPE_DIRECTION="off")
     t = reader_with(s, NOW, PREV, BACK_WRONG).at(START)
-    assert (t.direction, t.qualified) == (BUY, True)                     # |13100 - 13101| / 3 = 0.33 >= 0.16
+    assert (t.direction, t.qualified) == (BUY, False)                    # (13100 - 13101) / 3 = -0.33 < 0.16
 
 
 def test_2_on_the_size_check_is_kept(tmp_path, pretend_switches):

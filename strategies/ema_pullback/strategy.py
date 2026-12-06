@@ -96,7 +96,11 @@ class HourlyTrendReader:
             return HourlyTrend(None, False, f"hourly EMAs not in order and all moving one way "
                                             f"(8 {plain(f.quantize(Decimal('0.1')))}, 13 {plain(m.quantize(Decimal('0.1')))}, "
                                             f"20 {plain(s.quantize(Decimal('0.1')))})")
-        slopes = [abs(x - y) / n / self.ppp for x, y in ((f, fb), (m, mb), (s, sb))]
+        # each EMA's slope over the last n hourly candles, signed in the trend's direction: AutoBot 161's rule, "the
+        # right sign and absolute magnitude >= 0.16 pips/hour" (owner, 13 November 2026; Step 3, restored 6 December
+        # 2026: the 19 November rebuild had dropped the sign)
+        sign = 1 if d == BUY else -1
+        slopes = [sign * (x - y) / n / self.ppp for x, y in ((f, fb), (m, mb), (s, sb))]
         gaps = (abs(f - m) / self.ppp, abs(m - s) / self.ppp)
         no_gap_min = switch_on(self.s, "ema_pullback_no_hourly_gap_min")   # owner, 25 November 2026
         ok = (min(slopes) >= self.e.hourly_min_slope_pips_per_hour

@@ -184,11 +184,14 @@ def trend_direction(idea: Any) -> str | None:
 
 
 def is_reversal(idea: Any, settings: Any = None) -> bool:
-    """A reversal trade for rule 9: a level reversal against the analyser's trend direction; while
+    """A reversal trade for rule 9: Step 3's Bollinger bounce (Bollinger bounce 5m) always, and a level reversal
+    against the analyser's trend direction (Step 3, restored 6 December 2026); while
     ONE_SIGNAL_ONE_TRADE is on, also the session sweep and the New York open reversal against it (owner, 18 November
     2026, with the owner's answer: the Asian range breakout never counts). The Bollinger bounce is not held back by
     rule 9 (owner, 15 November 2026), nor are the EMA pullback, slow grind, breakout and range trade."""
     from analyser.states import switch_on
+    if idea.strategy == BOLLINGER_BOUNCE_5M:
+        return True                     # Step 3's Bollinger bounce is always a reversal trade (restored 6 December 2026)
     counted = (LEVEL_REVERSAL,) + ((SESSION_SWEEP, NEW_YORK_OPEN_REVERSAL)
                                    if settings is not None and switch_on(settings, "one_signal_one_trade") else ())
     if idea.strategy in counted:

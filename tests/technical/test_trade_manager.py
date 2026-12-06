@@ -74,8 +74,8 @@ def test_the_stop_at_ig_is_recorded_not_sent(S):
 
 def test_a_bar_opening_past_the_stop_fills_at_its_open(S):
     tr = trade(S, BREAKOUT, SELL)                                # fill 100 (sell); closes on the buy price
-    (d,) = run(S, tr, [(100, 100.5, 99, 99.5), (108, 109, 107, 108)])
-    assert d.kind == STOPPED_BY_IG and d.price == D("109.5") and d.pips == D("-9.5")
+    (d,) = run(S, tr, [(100, 100.5, 99, 99.5), (111, 112, 110, 111)])   # stop 12 (owner, 10 November 2026; Step 3)
+    assert d.kind == STOPPED_BY_IG and d.price == D("112.5") and d.pips == D("-12.5")
 
 
 def test_the_entry_bar_counts_the_stop_only_if_it_opened_past_the_entry_or_closed_beyond_the_stop(S):
@@ -128,14 +128,13 @@ def test_only_the_slow_grind_has_a_lock(S):
 
 # ---- the range trade's half close ------------------------------------------------------------------------
 
-def test_the_range_trade_closes_half_at_the_opposite_band(S):
+def test_the_range_trade_closes_in_full_at_the_opposite_band(S):
+    """Owner, 11 November 2026 (Step 3; restored 6 December 2026)."""
     tr = trade(S, RANGE_TRADE, SELL)                             # sell at 100
     band = (D("110"), D("90"))                                   # the lower band 90 (sell price)
-    ds = run(S, tr, [(100, 100.5, 95, 96), (96, 96, 89, 90)], band=band)
-    (h,) = ds
-    assert (h.kind, h.price, h.pips, h.part) == (HALF_CLOSE, D("91.5"), D("8.5"), D("0.5")) and tr.open
-    run(S, tr, [(90, 90, 70, 71)], t0=WED + timedelta(minutes=10), band=band)
-    assert tr.state == TAKE_PROFIT_AT_IG or tr.open             # the rest goes on to its own exits
+    (d,) = run(S, tr, [(100, 100.5, 95, 96), (96, 96, 89, 90)], band=band)
+    assert (d.kind, d.price, d.pips, d.part, d.why) == (CLOSE, D("91.5"), D("8.5"), D("1"), "the opposite Bollinger band")
+    assert not tr.open and tr.total_pips() == D("8.5") and not tr.half_done
 
 
 def test_no_other_strategy_closes_at_the_opposite_band(S):
@@ -191,10 +190,11 @@ def test_closed_at_20_30_uk_every_day(S, strategy):
 
 
 @pytest.mark.parametrize("strategy", (EMA_PULLBACK, BREAKOUT))
-def test_held_overnight_and_closed_at_20_30_uk_on_friday(S, strategy):
+def test_closed_at_20_30_uk_every_day(S, strategy):
+    """Mandatory end-of-day closure (owner, 6 December 2026; until then held to Friday 20:30)."""
     tr = trade(S, strategy, SELL, t=U(2026, 11, 4, 20, 20), stop="30")
-    assert tr.close_at == U(2026, 11, 6, 20, 30)
-    assert run(S, tr, [(100, 100.5, 99, 99.5)] * 5) == [] and tr.open
+    assert tr.close_at == U(2026, 11, 4, 20, 30)
+    assert run(S, tr, [(100, 100.5, 99, 99.5)] * 3)[0].kind == FORCED_CLOSE
     tr = trade(S, strategy, SELL, t=U(2026, 11, 6, 20, 20), stop="30")
     assert run(S, tr, [(100, 100.5, 99, 99.5)] * 3)[0].kind == FORCED_CLOSE
 
@@ -241,11 +241,10 @@ def test_the_manager_tells_the_order_sender_only_its_own_closes_and_records_ever
     m.add(bo)
     for b in bars_from(WED, [(100, 100.5, 95, 96), (96, 96, 89, 90), (90, 92, 48, 50), (50, 107, 50, 106)]):
         m.on_bar(b, band)
-    assert sender.closes == [("RANGE1", True, "the opposite Bollinger band")]   # the take profit and stop are IG's
+    assert sender.closes == [("RANGE1", False, "the opposite Bollinger band")]  # the take profit and stop are IG's
     rows = [json.loads(x) for x in (S.trade_manager.folder / "GBPUSD" / "decisions.jsonl").read_text().splitlines()]
-    assert [(r["reference"], r["decision"]) for r in rows] == [("RANGE1", HALF_CLOSE), ("BREAK1", TAKE_PROFIT_AT_IG),
-                                                               ("RANGE1", STOPPED_BY_IG)]
-    assert rows[0]["order_sender"] == "half closed"
+    assert [(r["reference"], r["decision"]) for r in rows] == [("RANGE1", CLOSE), ("BREAK1", TAKE_PROFIT_AT_IG)]
+    assert rows[0]["order_sender"] == "closed"
 
 
 def test_forced_closes_and_the_lock_go_to_the_order_sender(S):
