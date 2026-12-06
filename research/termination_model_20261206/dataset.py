@@ -232,9 +232,10 @@ def main(tf, until=None, live=False, start="2024-01-01"):
             f["htf_seq"] = hS[hi]["cd"][side] or 0
             f["htf_combo"] = hS[hi]["combo"][side] or 0
         f["origin_t"] = B[O[2]]["t"].isoformat()
+        if live: f["origin_p"] = O[1]; f["extreme_t"] = B[iE]["t"].isoformat()
         return f, fl
 
-    X, Rr = [], []
+    X, Rr, St = [], [], []
     for i in range(len(B)):
         s = st[i]
         if s is None or i < CLEAN + 100 or gapk(B[i - CLEAN]["t"].timestamp(), known[i]): continue
@@ -251,6 +252,14 @@ def main(tf, until=None, live=False, start="2024-01-01"):
                               y=(trav / a_) if trav is not None else "", secs=secs if secs is not None else "",
                               term=(E + sg * trav) if trav is not None else "", cens=int(trav is None),
                               cands=json.dumps({k_: round(v, 1) for k_, v in cands.items()}), **f))
+        if live and i == len(B) - 1 and not s["fresh"] and not s["rev"]:
+            # observation only: the active move's state at the latest bar (no new extreme, no reversal)
+            d, E = s["d"], s["E"]
+            cm = common(i, d, E, s["iE"], s["nsw"]); cx = context(i, d, E)
+            if cm and cx:
+                f, fl = cm; g, lv = cx; f.update(g)
+                St.append(dict(t=B[i]["known"].isoformat(), dir=d, E=E, atr=a_, close=C[i],
+                               cands=json.dumps({k_: round(v, 1) for k_, v in {**fl, **lv}.items()}), **f))
         if s["rev"]:
             od, E0, iE0 = s["term"]; d = s["d"]; En = s["E"]           # terminated old move; new move direction d
             cm = common(i, d, En, s["iE"], s["nsw"]); cx = context(i, d, En)
@@ -267,7 +276,7 @@ def main(tf, until=None, live=False, start="2024-01-01"):
                                term=(En + sg * trav) if trav is not None else "", cens=int(trav is None),
                                secs=secs if secs is not None else "",
                                cands=json.dumps({k_: round(v, 1) for k_, v in cands.items()}), **f))
-    if live: return X, Rr
+    if live: return X, Rr, St
     for name, rows in (("X", X), ("R", Rr)):
         keys = []
         for r in rows:

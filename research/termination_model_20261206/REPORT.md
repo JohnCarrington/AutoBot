@@ -95,19 +95,45 @@ Reading this table:
 
 ### 2.4 The 4 December case (development case: illustration only, not evidence)
 
-The observation model was fitted on data to 3 Dec only. The actual day low was 12917.3, and the 4h move low was the
-same price.
+- **Model:** fitted on data to 3 Dec only.
+- **Hours shown:** only these hours were illustrated; the other hours of 4 Dec were not run.
+- **Actual FX day (3 Dec 22:00 to 4 Dec 22:00 UTC):** low 12917.3 at 10:15, high 13012.7 at 13:35.
+- **Errors:** measured against the actual termination under each model's own definition.
 
-| Time (UTC) | Day-scale projected low (q10 band) | P(low already in) | Swing scale |
-|---|---|---|---|
-| 3 Dec 23:00 | 12929.0 (to 12892.7) | 0.38 | — |
-| 06:00 | 12915.9 (to 12873.6) | 0.28 | — |
-| 08:00 | 12905.0 (to 12862.2) | 0.33 | 4h extension projects **12917.5** (band to 12890.6) |
-| 10:00 | 12893.2 (to 12854.0) | 0.18 | 1h reversal (down) projects 12911.8 |
+**Day scale (final low/high of the FX day):**
 
-The 06:00 day projection and the 08:00 4h projection were within half a pip and 1.4 pips. The 23:00 projection was
-12 pips out, where Range Projection was 7 pips out. A single day, which was also the development case, says nothing
-about reliability.
+| As of (UTC) | Side | So far | Projected | 50% band | 80% band | P(extreme in) | Actual | Error |
+|---|---|---|---|---|---|---|---|---|
+| 3 Dec 23:00 | low (other side) | 12958.6 | 12929.0 | 12958.6–12916.2 | 12958.6–12892.7 | 0.38 | 12917.3 | 11.7 |
+| 3 Dec 23:00 | high (active) | 12969.7 | 12995.5 | 12969.7–13020.2 | 12969.7–13046.1 | 0.08 | 13012.7 | 17.2 |
+| 06:00 | low (active) | 12943.1 | 12915.9 | 12943.1–12897.3 | 12943.1–12873.6 | 0.29 | 12917.3 | 1.4 |
+| 08:00 | low (active) | 12931.8 | 12905.0 | 12931.8–12885.8 | 12931.8–12862.2 | 0.33 | 12917.3 | 12.3 |
+| 10:00 | low (active) | 12922.5 | 12893.2 | 12922.5–12874.1 | 12922.5–12854.0 | **0.18** | 12917.3 at 10:15 | 24.1 |
+| 12:00 | low (other side) | 12917.3 | 12913.8 | 12917.3–12908.8 | 12917.3–12880.3 | 0.80 | 12917.3 | 3.5 |
+| 12:00 | high (active) | 12972.2 | 12972.2 | 12972.2–12992.1 | 12972.2–13013.9 | 0.49 | 13012.7 | 40.5 |
+
+**Swing scale (termination of the active 1h/4h move):**
+
+| As of (UTC) | Model | Projected | 50% band | 80% band | P(exhausted) | Actual | Error |
+|---|---|---|---|---|---|---|---|
+| 3 Dec 23:00 | 1h extension, down from 12958.6 | 12955.9 | 12958.6–12955.5 | 12958.6–12941.6 | 0.73 | 12917.3 (10:15) | 38.6, outside the band |
+| 06:00 | 1h reversal, up from 12943.1 | 12960.2 | 12959.7–12970.8 | 12959.4–12982.6 | — | about 12959.5 (06:00) | about 0.7 |
+| 08:00 | 1h extension, down from 12931.8 | 12930.6 | 12931.8–12924.4 | 12931.8–12922.6 | 0.61 | 12931.8 (08:00) | 1.2 |
+| 08:00 | 4h extension, down from 12931.8 | 12917.5 | 12931.8–12909.8 | 12931.8–12890.6 | 0.43 | 12917.3 (10:15) | 0.2 |
+| 10:00 | 1h reversal, down from 12952.9 | 12911.8 | 12919.4–12905.1 | 12921.9–12886.1 | — | 12917.3 (10:15) | 5.5 |
+| 12:00 | 1h reversal, up from 12917.3 | 12960.2 | 12951.0–12966.5 | 12949.2–12986.9 | — | 13012.7 (13:35) | **52.5, outside the band** |
+| 12:00 | 4h extension, down (low 12917.3) | 12917.3 | 12917.3 | 12917.3–12885.6 | 0.92 | 12917.3 | 0, but recorded 1 h 45 min after the low |
+
+**What the day shows:**
+
+- **Close calls:** the 08:00 4h extension and the 10:00 1h reversal both bracketed the low.
+- **Misses at the turn:**
+  - At 10:00, 15 minutes before the low, the day-scale model rated the low as **unlikely** to be in (0.18).
+  - At 23:00 the 1h extension called the move exhausted (0.73), 41 pips above the low.
+  - The 12:00 reversal model, the one that passed the frozen test, projected a rally to 12960 against an actual
+    13012.7.
+
+One day, which was also the development case, says nothing about reliability in either direction.
 
 ## 3. What the methodology is now
 
@@ -132,37 +158,57 @@ The honest limits:
 - No tested analytical family narrows this further on 2026 data.
 - The model's value over a simple clock-and-range table is small. Its value over single formula levels is large.
 
-## 4. Prospective observation (prepared, not started)
+## 4. Prospective observation (ACTIVE since 6 December 2026, owner's instruction)
 
-**observe.py** records, before the outcome is known, at each hourly close:
+The owner asked for every methodology to be kept for observation, including those that failed their historical
+criteria (the 4h extension model, the day model and the level families). The recorder runs hourly from the
+autobot user's crontab (`4 * * * *`) and skips itself while the market is closed. Its first prospective record is
+expected at the 23:00 UTC close on Sunday 6 December. It reads the candle store read-only, writes only to
+`~/research/termination_observation/`, and touches nothing in the bot.
 
-- for the current FX day and both sides: the projected termination price, the q10–q90 band and P(extreme in);
-- for 1h/4h: the extension and reversal projections whenever a bar sets a fresh extreme or confirms a turn;
-- the readings of every analytical family (TD counts, Range Projection, pivots, measured moves, divergence, REI),
-  so that their contribution keeps being measured on new data.
+At each hourly close it records the following, before any outcome is known:
 
-How it runs:
+- **Day scale:** the FX day's low and high, both sides.
+- **Swing scale:** the active 1h move at every 1h close, and the active 4h move at every 4h close:
+  - *extension* when the bar made a new extreme;
+  - *reversal* when it confirmed a turn;
+  - otherwise *state*, carrying the latest model projection of that move with its own timestamp.
+- **Active move:** direction, origin (price and time), extreme so far, close, ATR/ADR.
+- **Every methodology's projection:** projected termination price, range and remaining projected travel from the
+  current price. The methodologies are:
+  - the day model;
+  - the 1h/4h extension and reversal models;
+  - Fibonacci extension, Fibonacci retracement and measured move (equal leg);
+  - classic pivots and TD Range Projection;
+  - prior day/week extremes, ADR target and round numbers.
+- **Exhaustion assessment:** model probability; TD setup / Sequential / Combo on the move's own and higher
+  timeframes (day scale: 1h, 4h and the FX day); RSI divergence; TD REI; the wave-position proxy.
 
-- The models are fitted to 3 Dec 2026 (model_*.pkl).
-- It reads the candle store read-only and writes only to `~/research/termination_observation/`.
-- One run takes about 9 seconds and 190 MB.
-- **score.py** grades completed days: error against B1 and against each logged level, band coverage, and
-  probability calibration.
+Records are append-only and timestamped (`recorded_at`). Each carries a digest, and completed days' files become
+read-only.
 
-To start it (owner's decision; it touches nothing in the bot):
+**score.py** writes outcomes separately (`resolutions.jsonl`, keyed by record id):
 
-```
-crontab -e   →   4 * * * 0-5 /home/autobot/worktrees/autobot-termination-model/research/termination_model_20261206/run_observe.sh
-```
+- the actual termination price and time, using the same 1.5 × ATR rule, or the FX day's final extreme;
+- the reversal confirmation time and the recognition lag;
+- further travel and the actual exhaustion outcome;
+- per methodology: error, range hit, warning time, and **advance** or **after the event**. Only advance projections
+  enter the accuracy tables.
 
-Records written so far are illustrations only (`illustrations*.jsonl`, 4 Dec). The prospective record
-(`records.jsonl`) is empty.
+The **daily review** is `~/research/termination_observation/review/YYYY-MM-DD.md` (also `latest.md`), refreshed
+every hour. It contains:
+
+- each termination of the day with every methodology's projections in time order;
+- cumulative accuracy by methodology;
+- exhaustion readings against outcomes, singly and combined;
+- model error by how many other methodologies agreed.
+
+The 4 Dec replays are kept separately as illustrations (`illustrations/`, `review_illustrations/`). They are
+labelled "after the event" and never mixed with the prospective record.
 
 ## 5. Decisions for the owner
 
-1. Start the hourly prospective record (above), or not.
-2. Whether the day-scale model counts as credible. It narrowly missed two frozen criteria: the edge over the clock
-   table, and band coverage 90% against an 88% limit. Alternatively, observe only the swing-scale reversal model,
-   which met its criterion.
-3. Whether any further family should be added to the logged readings, for example the external analyst's forecast
-   levels if they become available as data. The record would then measure them prospectively by the same rules.
+1. After a few weeks of records: which methodologies, alone or combined, carry useful advance information about
+   exhaustion and reversal. The daily review accumulates the evidence.
+2. Whether to add the external analyst's forecast levels as a further logged methodology, if they become available
+   as data.
