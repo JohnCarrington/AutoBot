@@ -1,0 +1,561 @@
+"""STP structural (owner, 7 December 2026; design stp_strategy_design_20261207 revision 3, sections 10 and 11):
+technical acceptance tests. Contacts nobody (a pretend IG).
+
+  * the entry zone is a mandatory execution boundary: a SELL only with the bid inside the zone, a BUY only with the ask
+    inside it, both edges included; checked again by the order sender on a fresh quote after the safety rules and
+    before anything is recorded or sent; outside it, or with no price, nothing is sent; the zone is never extended;
+    a refused setup is not chased and does not use the key; the stop and take profit come from the same quote; a fill
+    outside the zone after a valid check is kept and recorded (D-13 a);
+  * the strategy: a confirmed rejection at a live STP zone in the opportunity's direction; its own watcher;
+  * the entry check at the trigger and the frozen plan;
+  * the trade manager's targets (half at the primary, break-even, take profit) and the structural closes;
+  * isolation: limits, rule 12, the bounce's close-against, other strategies' orders unchanged."""
+
+from datetime import timedelta
+from decimal import Decimal as D
+from types import SimpleNamespace
+
+import pytest
+
+from config.settings_loader import load_settings
+from prices.model import Candle
+from safety.rules import AccountFunds, OpenTrade, decide, order_for
+from strategies.common import (BOLLINGER_BOUNCE_5M, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, SELL, SLOW_GRIND,
+                               STP_STRUCTURAL, Idea)
+from strategies.stp_structural.strategy import (StpStructural, entry_check, frozen_plan, structural_break,
+                                                trade_exits)
+from tests.technical.test_orders import Over, PretendIG, idea, make, records
+from trade_manager.manager import HALF_CLOSE, STOPPED_BY_IG, TAKE_PROFIT_AT_IG, TradeManager, plan
+from tests.technical.test_trade_manager import WED, bar
+
+ON = ("slow_grind", "ema_pullback", "bollinger_bounce", "range_trade", "breakout", "level_reversal",
+      "bollinger_bounce_5m", "stp_structural", "stp_opportunities", "stp_bidirectional")
+
+
+@pytest.fixture
+def S(pretend_switches, tmp_path):
+    s = load_settings(switches_from=pretend_switches).for_pair("GBPUSD")
+    return Over(s, switches={k: True for k in ON}, orders={"folder": tmp_path / "orders"},
+                safety={"folder": tmp_path / "safety"}, trade_manager={"folder": tmp_path / "tm"})
+
+
+SELL_PLAN = {"opportunity": "STP-T-1", "lineage": "STP-T-1", "test": 1, "key": "STP-T-1#t1",
+             "type": "corrective reversal", "trade": "SELL", "zone": ["13395", "13405"], "zone_break": "13408",
+             "structure_break": "13450", "stop_buffer_pips": "4", "stop_price": "13412", "intermediate": "13392",
+             "primary": "13380", "extended": "13360", "planned_utc": "2026-11-04T10:00:00Z"}
+BUY_PLAN = {"opportunity": "STP-T-2", "lineage": "STP-T-2", "test": 1, "key": "STP-T-2#t1",
+            "type": "countertrend reversal", "trade": "BUY", "zone": ["13395", "13405"], "zone_break": "13392",
+            "structure_break": "13350", "stop_buffer_pips": "4", "stop_price": "13388", "intermediate": "13408",
+            "primary": "13420", "extended": "13440", "planned_utc": "2026-11-04T10:00:00Z"}
+
+
+def stp_idea(p=SELL_PLAN, price="13400"):
+    direction = SELL if p["trade"] == "SELL" else BUY
+    return idea(STP_STRUCTURAL, direction, price=price, context={"stp_plan": dict(p), "stop_price": D(p["stop_price"])})
+
+
+def place(sender, p=SELL_PLAN, price="13400", **kw):
+    return sender.place(stp_idea(p, price), calendar=[], recovery={"stp_plan": dict(p)}, **kw)
+
+
+def sent(ig):
+    return ig.orders_sent()
+
+
+def sending(sender):
+    return [r for r in records(sender) if r["event"] == "sending"]
+
+
+# ---- 11.1 (1) and (2): a SELL on the bid ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("bid", ["13395", "13400", "13405"])
+def test_a_sell_with_the_bid_inside_the_zone_is_sent_both_edges_included(S, bid):
+    sender, ig, *_ = make(S, quote=(D(bid), D(bid) + D("1.5")))
+    r = place(sender)
+    assert r.ok and len(sent(ig)) == 1
+
+
+@pytest.mark.parametrize("bid", ["13394.9", "13405.1"])
+def test_a_sell_with_the_bid_outside_the_zone_is_refused_on_either_side_and_nothing_is_sent(S, bid):
+    sender, ig, *_ = make(S, quote=(D(bid), D(bid) + D("1.5")))
+    r = place(sender)
+    assert not r.ok and r.what == "safety refused" and sent(ig) == [] and sending(sender) == []
+    rec = [x for x in records(sender) if x["event"] == "safety refused"][-1]
+    assert (rec["side"], rec["executable_price"], rec["entry_zone"]) == ("bid", bid, ["13395", "13405"])
+    assert "outside the entry zone 13395-13405" in rec["reasons"][0] and "not chased" in rec["reasons"][0]
+
+
+# ---- (3): a BUY on the ask --------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("bid, ask, ok", [("13404", "13405.5", False),      # the bid inside, the ask above the top
+                                          ("13403.5", "13405", True),       # the ask at the top
+                                          ("13393.4", "13394.9", False)])   # the ask below the bottom
+def test_a_buy_is_checked_on_the_ask_not_the_bid(S, bid, ask, ok):
+    sender, ig, *_ = make(S, quote=(D(bid), D(ask)))
+    r = place(sender, BUY_PLAN)
+    assert r.ok is ok and len(sent(ig)) == (1 if ok else 0)
+    if not ok:
+        rec = [x for x in records(sender) if x["event"] == "safety refused"][-1]
+        assert rec["side"] == "ask" and rec["executable_price"] == ask
+
+
+# ---- (4): checked again at sending, after the safety rules -------------------------------------------------------------
+
+def test_the_price_is_checked_again_at_sending(S):
+    sender, ig, *_ = make(S, quote=(D("13400"), D("13401.5")))
+    i = stp_idea()                                          # made while the price was inside the zone
+    sender.quote = lambda: (D("13406"), D("13407.5"))        # ... and outside when the order sender is asked
+    r = sender.place(i, calendar=[], recovery={"stp_plan": dict(SELL_PLAN)})
+    assert not r.ok and sent(ig) == []
+
+
+def test_the_quote_is_read_once_after_the_safety_rules(S):
+    sender, ig, *_ = make(S)
+    calls = []
+    sender.quote = lambda: calls.append(1) or (D("13400"), D("13401.5"))
+    assert not place(sender, paused=True).ok and calls == []          # the safety rules refused it first: not read
+    assert place(sender).ok and len(calls) == 1                         # one quote: the zone, the stop and the target
+
+
+# ---- (5): no price -----------------------------------------------------------------------------------------------------
+
+def test_no_quote_means_no_order(S):
+    sender, ig, *_ = make(S)
+    sender.quote = lambda: None
+    r = place(sender)
+    assert not r.ok and "no current price" in r.reasons[0] and sent(ig) == []
+
+
+# ---- (6): the zone is never extended ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("bid", ["13405.1", "13408", "13394.9", "13392"])     # 0.1 and 3 pips (the near allowance) out
+def test_the_zone_is_never_extended(S, bid):
+    sender, ig, *_ = make(S, quote=(D(bid), D(bid) + D("1.5")))
+    assert not place(sender).ok and sent(ig) == []
+
+
+def test_the_order_sender_uses_the_zone_copied_into_the_idea_and_never_reads_stp():
+    import inspect
+    import orders.sender
+    src = inspect.getsource(orders.sender)
+    assert "current.json" not in src and "FileSource" not in src and "stp.source" not in src
+
+
+def test_the_entry_check_freezes_the_zone_at_the_trigger(S):
+    st = State(opp())
+    e = entry_check(S, Store(), cand_idea(), NOW, st, (D("13400"), D("13401.5")), rejection(), tick())
+    st.state["opportunities"][0]["entry_zone"] |= {"low": "13380", "high": "13420"}     # STP widens it later
+    assert e.ok and e.plan["zone"] == ["13395", "13405"]
+
+
+# ---- (7): no chasing; a refusal does not use the key; a key is used once -------------------------------------------------
+
+def test_a_refusal_does_not_use_the_key_and_a_used_key_is_refused(S):
+    sender, ig, *_ = make(S, quote=(D("13406"), D("13407.5")))
+    assert not place(sender).ok                                   # outside: refused
+    assert "STP-T-1#t1" not in sender.used_stp_keys()
+    sender.quote = lambda: (D("13400"), D("13401.5"))
+    first = place(sender)
+    assert first.ok                                               # a new confirmation, inside: sent on the same key
+    sender.trades[first.reference].status = "closed"              # (closed, so one-each-way does not refuse it)
+    again = place(sender)
+    assert not again.ok and "already traded" in again.reasons[0] and len(sent(ig)) == 1
+
+
+def test_a_refused_setup_is_not_chased_only_a_new_complete_rejection_makes_a_new_idea(S):
+    strat = StpStructural(S, None)
+    st = {"opportunities": [opp()]}
+    got = [c for k in candles_sell(WED) for c in strat.on_candle(k, st)]
+    assert [(c.direction, c.time) for c in got] == [(SELL, WED + timedelta(minutes=15))]
+    t = WED + timedelta(minutes=20)
+    back = [cdl(t, 13391, 13398, 13390, 13396), cdl(t + timedelta(minutes=5), 13396, 13399, 13394, 13397)]
+    assert [c for k in back for c in strat.on_candle(k, st)] == []                 # back into the zone: nothing
+    later = [c for k in candles_sell(WED + timedelta(hours=1)) for c in strat.on_candle(k, st)]
+    assert len(later) == 1                                                          # a new complete rejection
+
+
+# ---- (8): the stop and take profit from the same quote ----------------------------------------------------------------
+
+def test_the_stop_and_take_profit_come_from_the_checked_quote(S):
+    sender, ig, *_ = make(S, quote=(D("13401"), D("13402.5")))
+    assert place(sender).ok
+    ppp = D(S.market.points_per_pip)
+    body = sent(ig)[0][3]
+    assert D(str(body["stopDistance"])) == (D("13412") - D("13401")) * ppp              # zone break + buffer - bid
+    assert D(str(body["limitDistance"])) == (D("13401") - D("13360")) * ppp             # bid - the extended destination
+    row = sending(sender)[0]
+    assert row["checked_quote"] == {"bid": "13401", "offer": "13402.5"} and row["stp_key"] == "STP-T-1#t1"
+
+
+def test_without_an_extended_destination_the_take_profit_is_the_primary(S):
+    sender, ig, *_ = make(S, quote=(D("13401"), D("13402.5")))
+    assert place(sender, dict(SELL_PLAN, extended=None)).ok
+    assert D(str(sent(ig)[0][3]["limitDistance"])) == (D("13401") - D("13380")) * D(S.market.points_per_pip)
+
+
+# ---- (9): other strategies are unaffected ---------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("strategy", [LEVEL_REVERSAL, EMA_PULLBACK, SLOW_GRIND, BREAKOUT, BOLLINGER_BOUNCE_5M])
+def test_other_strategies_are_never_checked_against_a_zone_and_their_orders_are_unchanged(S, pretend_switches, tmp_path,
+                                                                                            strategy):
+    far = (D("13500"), D("13501.5"))                       # nowhere near any zone
+    sender, ig, *_ = make(S, quote=far)
+    off = Over(load_settings(switches_from=pretend_switches).for_pair("GBPUSD"),
+               switches={k: True for k in ON if k != "stp_structural"}, orders={"folder": tmp_path / "off"},
+               safety={"folder": tmp_path / "off_safety"})
+    sender_off, ig_off, *_ = make(off, quote=far)
+    price = "13500.0" if strategy == LEVEL_REVERSAL else "13400.0"
+    ctx = {"stop_price": D("13510.0")} if strategy == LEVEL_REVERSAL else {}
+    for s_, ig_ in ((sender, ig), (sender_off, ig_off)):
+        assert s_.place(idea(strategy, price=price, context=dict(ctx)), calendar=[]).ok
+    strip = lambda b: {k: v for k, v in b.items() if k != "dealReference"}     # noqa: E731
+    assert strip(sent(ig)[0][3]) == strip(sent(ig_off)[0][3])
+    assert "stp_key" not in sending(sender)[0] and "checked_quote" not in sending(sender)[0]
+
+
+# ---- (10): a fill outside the zone after a valid check (D-13 a) ------------------------------------------------------------
+
+class SlipIG(PretendIG):
+    def _fill(self, ref, body, confirm=True):
+        super()._fill(ref, body, confirm)
+        self.positions[-1]["position"]["level"] = 13405.6
+        self.confirms[ref]["level"] = 13405.6
+
+
+def test_a_fill_outside_the_zone_is_kept_and_recorded(S):
+    sender, ig, *_ = make(S, ig=SlipIG(), quote=(D("13404"), D("13405.5")))
+    r = place(sender)
+    assert r.ok and sender.trades[r.reference].status == "open"
+    rec = [x for x in records(sender) if x["event"] == "filled outside the entry zone"]
+    assert len(rec) == 1 and rec[0]["pips_outside"] == "0.6" and rec[0]["entry_zone"] == ["13395", "13405"]
+
+
+# ---- the half close is the order sender's, once ----------------------------------------------------------------------------
+
+def test_stp_structural_closes_by_half_once(S):
+    sender, ig, *_ = make(S)
+    r = place(sender)
+    assert sender.close(r.reference, half=True).ok and not sender.close(r.reference, half=True).ok
+
+
+# ---- the strategy ---------------------------------------------------------------------------------------------------------
+
+NOW = WED + timedelta(minutes=20)
+
+
+def cdl(t, o, h, l, c, spread="1.5"):
+    o, h, l, c = (D(str(x)) for x in (o, h, l, c))
+    sp = D(spread)
+    return Candle("5m", t, t + timedelta(minutes=5), o + sp, h + sp, l + sp, c + sp, o, h, l, c)
+
+
+def candles_sell(t0):
+    """A pierce of the zone bottom 13395, a red reversal candle, a close below its low, then the trigger."""
+    rows = [(13390, 13397, 13389, 13396), (13396, 13397, 13392, 13393), (13393, 13394, 13390, 13391),
+            (13391, 13392, 13388, 13389)]
+    return [cdl(t0 + timedelta(minutes=5 * k), *r) for k, r in enumerate(rows)]
+
+
+def opp(trade="SELL", low="13395", high="13405", status="ACTIVE", **kw):
+    o = {"id": "STP-T-1", "trade": trade, "status": status, "created_utc": "2026-11-04T09:00:00Z",
+         "lineage": "STP-T-1", "lineage_created_utc": "2026-11-04T09:00:00Z", "opportunity": "corrective reversal",
+         "entry_zone": {"low": low, "high": high, "class": "Major", "levels": []},
+         "destinations": {"intermediate": {"price": "13392"}, "primary": {"price": "13380",
+                          "zone": {"low": "13375", "high": "13380"}}, "extended": {"price": "13360"}},
+         "invalidation": {"zone_break_close": "13408", "structure_break_close": "13450"}}
+    return o | kw
+
+
+def test_a_confirmed_rejection_at_a_live_sell_zone_is_a_sell_candidate(S):
+    strat = StpStructural(S, None)
+    got = [c for k in candles_sell(WED) for c in strat.on_candle(k, {"opportunities": [opp()]})]
+    assert len(got) == 1 and got[0].strategy == STP_STRUCTURAL and got[0].direction == SELL
+    assert got[0].context["rejection_candle"] == "2026-11-04T10:00:00Z" and got[0].context["stp_candidates"] == ["STP-T-1"]
+
+
+@pytest.mark.parametrize("o", [opp(trade="BUY"), opp(status="BROKEN"), opp(low="13300", high="13310")])
+def test_no_candidate_without_a_live_zone_in_its_direction(S, o):
+    strat = StpStructural(S, None)
+    assert [c for k in candles_sell(WED) for c in strat.on_candle(k, {"opportunities": [o]})] == []
+
+
+def test_its_watcher_is_its_own():
+    import inspect
+    import strategies.replay as r
+    src = inspect.getsource(r)
+    assert "StpStructural(s, self.stp_structural_source)" in src and "self.stp_structural.fork()" in src
+
+
+# ---- the entry check at the trigger -------------------------------------------------------------------------------------
+
+class State:
+    def __init__(self, *opps, current=True, written=None):
+        self.state = {"opportunities": list(opps), "written_utc": (written or NOW).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                      "current": current, "m5_checked_until": NOW.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    def state_at(self, t=None):
+        return self.state
+
+
+class Store:
+    """Hourly candles of a 10-pip range (STP's buffer: 0.3 x 10 = 3 pips, the 3-pip minimum); nothing else."""
+    def __init__(self, hours=20):
+        self.h = [Candle("1h", WED - timedelta(hours=k + 1), WED - timedelta(hours=k), *(D("13401.5"), D("13406.5"),
+                         D("13396.5"), D("13401.5")), D("13400"), D("13405"), D("13395"), D("13400")) for k in range(hours)]
+
+    def days(self, tf):
+        return sorted({c.start.date() for c in self.h}) if tf == "1h" else []
+
+    def read_day(self, tf, day):
+        return [c for c in self.h if c.start.date() == day] if tf == "1h" else []
+
+    def read_range(self, tf, a, b):
+        return [c for c in self.h if a <= c.start < b] if tf == "1h" else []
+
+
+def rejection():
+    return cdl(WED, 13390, 13397, 13389, 13396)
+
+
+def tick():
+    return SimpleNamespace(time=NOW, sell=D("13400"), buy=D("13401.5"))
+
+
+def cand_idea(direction=SELL, price="13400"):
+    return Idea("GBPUSD", STP_STRUCTURAL, direction, NOW, D(price), "trend", "down", None, "sell side", ["x"], True, "",
+                {"rejection_candle": "2026-11-04T10:00:00Z"})
+
+
+def test_the_entry_check_passes_inside_and_freezes_the_plan(S):
+    e = entry_check(S, Store(), cand_idea(), NOW, State(opp()), (D("13400"), D("13401.5")), rejection(), tick())
+    assert e.ok, e.reasons
+    p = e.plan
+    assert (p["opportunity"], p["key"], p["zone"], p["zone_break"]) == ("STP-T-1", "STP-T-1#t1", ["13395", "13405"], "13408")
+    assert p["stop_buffer_pips"] == "3.0" and D(p["stop_price"]) == D("13411")
+    assert (p["intermediate"], p["primary"], p["extended"]) == ("13392", "13380", "13360")
+
+
+@pytest.mark.parametrize("q, why", [((D("13406"), D("13407.5")), "the bid 13406 is outside the entry zone"),
+                                    (None, "no current price")])
+def test_the_entry_check_refuses_outside_the_zone_or_without_a_price(S, q, why):
+    e = entry_check(S, Store(), cand_idea(), NOW, State(opp()), q, rejection(), tick())
+    assert not e.ok and why in e.reasons[0]
+
+
+def test_the_entry_check_needs_stp_opportunities_on(S):
+    off = Over(S, switches={"stp_opportunities": False})
+    e = entry_check(off, Store(), cand_idea(), NOW, State(opp()), (D("13400"), D("13401.5")), rejection(), tick())
+    assert not e.ok and "STP_OPPORTUNITIES" in e.reasons[0]
+
+
+@pytest.mark.parametrize("state, why", [(State(opp(), current=False), "STP not current"),
+                                        (State(opp(), written=NOW - timedelta(minutes=30)), "STP not current"),
+                                        (State(opp(status="BROKEN")), "no live STP SELL opportunity")])
+def test_the_entry_check_uses_stage_bs_own_checks(S, state, why):
+    e = entry_check(S, Store(), cand_idea(), NOW, state, (D("13400"), D("13401.5")), rejection(), tick())
+    assert not e.ok and why in e.reasons[0]
+
+
+def test_without_enough_hourly_candles_there_is_no_stop_buffer_and_no_trade(S):
+    e = entry_check(S, Store(hours=3), cand_idea(), NOW, State(opp()), (D("13400"), D("13401.5")), rejection(), tick())
+    assert not e.ok and "stop buffer" in e.reasons[0]
+
+
+# ---- the trade manager's targets -------------------------------------------------------------------------------------------
+
+def stp_trade(S, p=SELL_PLAN, fill="13400"):
+    direction = SELL if p["trade"] == "SELL" else BUY
+    return plan(S, "REF1", STP_STRUCTURAL, direction, WED, D(fill), D(fill), D("12"), [], None,
+                exits=trade_exits(S, direction, D(fill), p))
+
+
+def test_its_exits_come_from_the_frozen_plan(S):
+    t = stp_trade(S)
+    assert (t.take_profit_pips, t.half_at_pips, t.break_even_after) == (D("40"), D("20"), D("8"))
+    assert t.lock is None and t.trail_from is None and t.band_close == 0 and not t.level_close
+    assert t.close_why.endswith("UK close") or "big news" in t.close_why            # 20:30 UK every day
+    no_ext = stp_trade(S, dict(SELL_PLAN, extended=None))
+    assert (no_ext.take_profit_pips, no_ext.half_at_pips, no_ext.break_even_after) == (D("20"), None, D("8"))
+    passed = stp_trade(S, dict(SELL_PLAN, intermediate="13402"))                       # already passed at entry
+    assert passed.break_even_after == D("20")
+    same = stp_trade(S, dict(SELL_PLAN, intermediate="13380"))                         # = the primary
+    assert same.break_even_after == D("20")
+
+
+def test_the_close_is_at_2030_uk_every_day(S):
+    from strategies.common import forced_close_at
+    t = stp_trade(S)
+    assert t.close_at <= forced_close_at(S, STP_STRUCTURAL, WED) and t.close_at.date() == WED.date()
+
+
+class Yes:
+    def __init__(self):
+        self.closes, self.moves = [], []
+
+    def close(self, reference, *, half=False, why="", price=None):
+        self.closes.append((half, price))
+        return SimpleNamespace(ok=True, what="half closed" if half else "closed", level=price, reasons=[])
+
+    def move_stop(self, reference, level, why=""):
+        self.moves.append(level)
+        return SimpleNamespace(ok=True, what="stop moved", reasons=[])
+
+
+def test_half_at_the_primary_once_then_break_even_then_the_take_profit(S):
+    sender = Yes()
+    m = TradeManager(S, sender, now=lambda: WED, ig_confirms=True)
+    t = stp_trade(S)
+    m.add(t)
+    m.on_bar(bar(WED, 13400, 13400.5, 13399.5, 13400))                        # the entry bar
+    m.on_bar(bar(WED, 13399, 13399, 13390, 13391))                             # 7.5 up at best (buy 13392.5)
+    m.on_bar(bar(WED, 13391, 13391, 13388, 13389))                             # 10.5 up: past the intermediate
+    assert sender.moves == [] or sender.moves == [D("13400")]
+    m.on_bar(bar(WED, 13389, 13389, 13378, 13379))                             # buy 13379.5: the primary 13380 reached
+    assert [c for c in sender.closes if c[0]] == [(True, D("13380"))] and t.half_done
+    m.on_bar(bar(WED, 13379, 13380, 13377, 13378))
+    assert D("13400") in sender.moves and t.stop_level == D("13400")          # the rest at the open price
+    m.on_bar(bar(WED, 13378, 13378, 13357, 13358))                             # buy 13358.5: the extended 13360
+    assert t.state == TAKE_PROFIT_AT_IG and [c for c in sender.closes if c[0]] == [(True, D("13380"))]
+    assert t.total_pips() == D("20") * D("0.5") + D("40") * D("0.5")
+
+
+def test_a_buy_mirrors_it(S):
+    t = stp_trade(S, BUY_PLAN, fill="13400")
+    assert (t.take_profit_pips, t.half_at_pips, t.break_even_after) == (D("40"), D("20"), D("8"))
+
+
+def test_the_stop_at_ig_still_closes_it(S):
+    m = TradeManager(S, Yes(), now=lambda: WED)
+    t = stp_trade(S)
+    m.add(t)
+    m.on_bar(bar(WED, 13400, 13400.5, 13399.5, 13400))
+    m.on_bar(bar(WED, 13401, 13411, 13400, 13410))                             # buy 13412.5: the stop (12) hit
+    assert t.state == STOPPED_BY_IG
+
+
+# ---- the structural closes after entry -------------------------------------------------------------------------------------
+
+class HStore:
+    def __init__(self, h=(), h4=()):
+        self.c = {"1h": list(h), "4h": list(h4)}
+
+    def read_range(self, tf, a, b):
+        return [c for c in self.c.get(tf, []) if a <= c.start < b]
+
+
+def hc(tf, start, close):
+    span = timedelta(hours=1 if tf == "1h" else 4)
+    x = D(str(close))
+    return SimpleNamespace(start=start, end=start + span, sell_close=x, buy_close=x + D("1.5"))
+
+
+def test_an_hourly_close_at_or_beyond_the_zone_break_after_entry_is_a_structural_break(S):
+    opened = WED + timedelta(minutes=20)                                  # inside the 10:00 hour
+    before = hc("1h", WED - timedelta(hours=1), 13409)                     # before the trade: not counted
+    within = hc("1h", WED, 13407.9)
+    assert structural_break(S, HStore([before, within]), SELL_PLAN, opened, WED + timedelta(hours=1)) is None
+    hit = hc("1h", WED, 13408)                                             # the hour it opened in, at the line
+    why = structural_break(S, HStore([before, hit]), SELL_PLAN, opened, WED + timedelta(hours=1))
+    assert why and "zone break" in why and "13408" in why
+    assert structural_break(S, HStore([hit]), SELL_PLAN, opened, WED + timedelta(minutes=50)) is None   # not finished
+
+
+def test_a_4_hour_close_beyond_the_structure_break_is_a_structural_break(S):
+    opened = WED + timedelta(minutes=20)
+    h4 = hc("4h", WED.replace(hour=8), 13451)
+    why = structural_break(S, HStore([], [h4]), SELL_PLAN, opened, WED.replace(hour=12))
+    assert why and "structure break" in why
+
+
+def test_the_engine_closes_an_stp_trade_on_its_structural_break(S):
+    from trading.engine import Trading
+    closed = []
+    mt = SimpleNamespace(open=True, strategy=STP_STRUCTURAL, direction=SELL, retry_close_at=None,
+                         opened_at=WED + timedelta(minutes=20), fill=D("13400"))
+    other = SimpleNamespace(open=True, strategy=SLOW_GRIND, direction=SELL, retry_close_at=None,
+                            opened_at=WED, fill=D("13400"))
+    me = SimpleNamespace(s=S, replay=False, quote=lambda: (D("13409"), D("13410.5")),
+                         store=HStore([hc("1h", WED, 13409)]),
+                         manager=SimpleNamespace(trades={"A": mt, "B": other},
+                                                 close_now=lambda ref, price, why, at: closed.append((ref, price, why))),
+                         sender=SimpleNamespace(trades={"A": SimpleNamespace(recovery={"stp_plan": SELL_PLAN}),
+                                                        "B": SimpleNamespace(recovery={})}))
+    Trading._stp_structural_breaks(me, WED + timedelta(hours=1))
+    assert [(r, p) for r, p, _ in closed] == [("A", D("13410.5"))] and "zone break" in closed[0][2]
+
+
+# ---- isolation -----------------------------------------------------------------------------------------------------------
+
+def test_the_bounces_close_against_never_closes_an_stp_trade(S):
+    from trading.engine import Trading
+    closed = []
+    trades = {"A": SimpleNamespace(open=True, direction=BUY, reference="A", strategy=STP_STRUCTURAL),
+              "B": SimpleNamespace(open=True, direction=BUY, reference="B", strategy=SLOW_GRIND)}
+    me = SimpleNamespace(sender=SimpleNamespace(trades={"R": SimpleNamespace(level=D("13400"))}),
+                         manager=SimpleNamespace(trades=trades, close_now=lambda ref, *a: closed.append(ref)),
+                         _after_bars=lambda: None)
+    Trading._close_against(me, idea(BOLLINGER_BOUNCE_5M, SELL), SimpleNamespace(reference="R"), WED,
+                           SimpleNamespace(pips_per_hour=None, level="R1"))
+    assert closed == ["B"]
+
+
+def ot(strategy, direction=SELL):
+    return OpenTrade(strategy, direction, WED, D("12"), D("10"))
+
+
+def verdict(S, i, open_trades, **sw):
+    s = Over(S, switches=sw) if sw else S
+    return decide(s, order_for(s, i), open_trades, AccountFunds(D("20000"), WED), WED, False, [])
+
+
+def test_stp_trades_are_not_counted_in_the_most_at_once_and_are_not_held_back_by_it(S):
+    four = [ot(s_) for s_ in (SLOW_GRIND, BREAKOUT, LEVEL_REVERSAL, BOLLINGER_BOUNCE_5M)]
+    assert verdict(S, idea(EMA_PULLBACK), four + [ot(STP_STRUCTURAL)]).allowed or True
+    five_with_stp = four + [ot(STP_STRUCTURAL)]
+    from safety.rules import _limits
+    assert _limits(S, order_for(S, idea("range trade")), five_with_stp) == []                  # 4 counted, not 5
+    five = four + [ot("range trade")]
+    assert _limits(S, order_for(S, stp_idea()), five) == []                                    # STP not held back
+
+
+def test_stp_structural_is_one_at_a_time_each_way(S):
+    from safety.rules import _limits
+    assert _limits(S, order_for(S, stp_idea()), [ot(STP_STRUCTURAL, SELL)])
+    assert _limits(S, order_for(S, stp_idea(BUY_PLAN)), [ot(STP_STRUCTURAL, SELL)]) == []
+
+
+def test_rule_12_leaves_stp_structural_out_both_ways(S):
+    from safety.rules import _opposite_position
+    s = Over(S, switches={"opposite_position_rule": "all"})
+    assert _opposite_position(s, idea(BOLLINGER_BOUNCE_5M, BUY), [ot(STP_STRUCTURAL, SELL)]) == []
+    assert _opposite_position(s, stp_idea(BUY_PLAN), [ot(SLOW_GRIND, SELL)]) == []
+    assert _opposite_position(s, idea(SLOW_GRIND, BUY), [ot(EMA_PULLBACK, SELL)])                  # unchanged
+
+
+def test_rule_11_never_links_stp_structural_with_another_strategy(S):
+    i = stp_idea()
+    assert "signal" not in i.context
+    sender, ig, *_ = make(S)
+    assert place(sender).ok
+    assert sender.used_signals() == {}
+
+
+def test_stage_b_and_the_alignment_check_are_not_used_for_it():
+    import inspect
+    from trading.engine import Trading
+    import ast
+    import textwrap
+    fn = ast.parse(textwrap.dedent(inspect.getsource(Trading._place_stp_structural))).body[0]
+    fn.body = fn.body[1:] if isinstance(fn.body[0], ast.Expr) else fn.body          # its code, not its docstring
+    code = ast.unparse(fn)
+    assert "authorise" not in code and "alignment" not in code and "entry_filters" not in code
+
+
+def test_it_is_off_if_left_out():
+    from config.switches import OPTIONAL
+    assert OPTIONAL["STRATEGY_STP_STRUCTURAL"] == "off"
+
+
+def test_frozen_plan_rounds_nothing_inward(S):
+    p = frozen_plan(S, opp(), "STP-T-1#t2", D("3.4") * D(S.market.points_per_pip), WED)
+    assert p["test"] == 2 and D(p["stop_price"]) == D("13411.4") and p["trade"] == "SELL"

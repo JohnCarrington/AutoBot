@@ -89,12 +89,12 @@ from typing import Any, Callable
 from ig.errors import IGRequestError
 from safety.refusals import min_stop_pips, on_refusal
 from safety.rules import AccountFunds, OpenTrade, decide, order_for
-from strategies.common import BOLLINGER_BOUNCE_5M, RANGE_TRADE, stop_price, take_profit_pips
+from strategies.common import BOLLINGER_BOUNCE_5M, RANGE_TRADE, STP_STRUCTURAL, stop_price, take_profit_pips
 
 # The strategies the trade manager closes by half (trade_manager.manager.band_close_share): the range trade, and Step 3's
 # Bollinger bounce (Bollinger bounce 5m) at the opposite band (owner, 11 November 2026; Step 3, restored 6 December 2026;
 # the sender's side restored 7 December 2026). The hourly-band Bollinger bounce stays closed in full (15 November 2026).
-HALF_CLOSED = (RANGE_TRADE, BOLLINGER_BOUNCE_5M)
+HALF_CLOSED = (RANGE_TRADE, BOLLINGER_BOUNCE_5M, STP_STRUCTURAL)
 
 log = logging.getLogger("autobot.orders")
 
@@ -835,14 +835,14 @@ class OrderSender:
                     return None
         return None
 
-    def _stop_distance(self, idea: Any, order: Any) -> tuple[Decimal | None, str]:
+    def _stop_distance(self, idea: Any, order: Any, q: Any = None) -> tuple[Decimal | None, str]:
         """The stop as a distance in IG's points. The level reversal's and the session sweep's stop price becomes the
         distance from the current price (the bid for a sell, the offer for a buy: the price it opens at) at the
         moment of sending."""
         sp = stop_price(self.s, idea)
         if sp is None:
             return (order.stop_pips * self.ppp), ""
-        q = self.quote()
+        q = q if q is not None else self.quote()           # STP structural: the quote its entry zone was checked on
         if not q:
             return None, f"no current price to turn the {idea.strategy}'s stop price into a distance"
         bid, offer = (Decimal(str(x)) for x in q)
@@ -852,6 +852,63 @@ class OrderSender:
             return None, (f"the price ({bid if idea.direction == 'sell' else offer}) is already past the "
                           f"{idea.strategy}'s stop price ({sp})")
         return dist, ""
+
+    # ---- STP structural (owner, 7 December 2026; strategies/stp_structural) ------------------------------------------
+
+    def used_stp_keys(self) -> set[str]:
+        """The STP structural keys (<lineage>#t<n>) of every trade opened (open or closed) and every order sent and
+        not yet settled (D-8): one trade per key. A refused order does not use its key."""
+        key = lambda rec: ((rec or {}).get("stp_plan") or {}).get("key")      # noqa: E731
+        return ({key(t.recovery) for t in self.trades.values() if key(t.recovery)}
+                | {key(u.get("recovery")) for u in self.unresolved.values() if key(u.get("recovery"))}
+                | {key(u.get("recovery")) for u in self.not_placed.values() if key(u.get("recovery"))})
+
+    def _stp_boundary(self, idea: Any) -> tuple[dict | None, Any]:
+        """An STP structural order may go out only with its executable price inside its entry zone: the bid for a sell,
+        the ask for a buy, on a quote taken now (the entry zone is a mandatory execution boundary; owner, 7 December
+        2026). Also refused: no frozen plan, its key already used (D-8), no current price. (refusal, quote)."""
+        from strategies.stp_structural.strategy import executable, outside_zone
+        plan = (getattr(idea, "context", None) or {}).get("stp_plan")
+        if not plan:
+            return {"reasons": ["no STP plan with the idea: not sent"]}, None
+        if plan["key"] in self.used_stp_keys():
+            return {"reasons": [f"STP opportunity test {plan['key']} already traded (one trade per test, D-8)"]}, None
+        q = self.quote()
+        if not q:
+            return {"reasons": ["no current price (none from the stream in the last 60 seconds): the entry zone "
+                                "cannot be checked, not sent"], "entry_zone": plan["zone"]}, None
+        bid, offer = (Decimal(str(x)) for x in q)
+        why = outside_zone(plan, idea.direction, bid, offer)
+        if why:
+            name, price = executable(idea.direction, bid, offer)
+            return {"reasons": [why], "entry_zone": plan["zone"], "side": name, "executable_price": str(price),
+                    "bid": str(bid), "offer": str(offer)}, None
+        return None, (bid, offer)
+
+    def _stp_take_profit(self, idea: Any, q: Any) -> tuple[Decimal | None, str]:
+        """STP structural's take profit as a distance in pips from the executable price of the checked quote: to the
+        extended destination when there is one, else to the primary (D-5)."""
+        from strategies.stp_structural.strategy import executable, take_profit_level
+        level = take_profit_level(idea.context["stp_plan"])
+        _, price = executable(idea.direction, q[0], q[1])
+        dist = (((price - level) if idea.direction == "sell" else (level - price)) / self.ppp).quantize(Decimal("0.1"))
+        if dist <= 0:
+            return None, f"the price ({price}) is already at or past the take profit ({level})"
+        return dist, ""
+
+    def _stp_fill(self, ref: str, t: Trade) -> None:
+        """D-13 (a), owner, 7 December 2026: a fill outside the entry zone after a valid check is kept, and recorded
+        with how far outside the zone it is."""
+        plan = (t.recovery or {}).get("stp_plan")
+        if t.strategy != STP_STRUCTURAL or not plan or t.level is None:
+            return
+        low, high = Decimal(plan["zone"][0]), Decimal(plan["zone"][1])
+        if low <= t.level <= high:
+            return
+        out = ((low - t.level) if t.level < low else (t.level - high)) / self.ppp
+        self._record("filled outside the entry zone", reference=ref, strategy=t.strategy, direction=t.direction,
+                     level=t.level, entry_zone=plan["zone"], pips_outside=out.quantize(Decimal("0.1")),
+                     note="the zone was checked before sending; IG filled it outside: the trade is kept (D-13 a)")
 
     def place(self, idea: Any, *, paused: bool = False, trend_day: str | None = None,
               calendar: list | None = None, day: Any = None, recovery: dict | None = None) -> Result:
@@ -872,13 +929,30 @@ class OrderSender:
                                               "by IG"] if held else [])
                 self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=reasons)
                 return Result(False, "safety refused", reasons=reasons)
-            stop_points, why = self._stop_distance(idea, order)
+            q = None
+            if idea.strategy == STP_STRUCTURAL:
+                # the entry zone is a mandatory execution boundary (owner, 7 December 2026): checked again here, on a
+                # fresh quote, after the safety rules and before the order is recorded or sent; the stop and take
+                # profit distances are worked out from this same quote
+                refusal, q = self._stp_boundary(idea)
+                if refusal is not None:
+                    self._record("safety refused", strategy=idea.strategy, direction=idea.direction, **refusal)
+                    return Result(False, "safety refused", reasons=list(refusal["reasons"]))
+            # (STP structural only passes its checked quote: every other strategy's call is exactly as before)
+            stop_points, why = (self._stop_distance(idea, order, q) if idea.strategy == STP_STRUCTURAL
+                                else self._stop_distance(idea, order))
             if stop_points is None:
                 self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
                 return Result(False, "safety refused", reasons=[why])
+            if idea.strategy == STP_STRUCTURAL:
+                tp, why = self._stp_take_profit(idea, q)
+                if tp is None:
+                    self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
+                    return Result(False, "safety refused", reasons=[why])
+            else:
+                tp = take_profit_pips(self.s, idea.strategy, now, self.pair, calendar, direction=idea.direction,
+                                      trend_day=trend_day)
             ref = self._reference()
-            tp = take_profit_pips(self.s, idea.strategy, now, self.pair, calendar, direction=idea.direction,
-                                  trend_day=trend_day)
             body = {                                                # exactly AutoBot 161's 17 fields
                 "currencyCode": self.o.currency,
                 "direction": idea.direction.upper(),
@@ -905,6 +979,8 @@ class OrderSender:
                    "take_profit_pips": tp, "idea_time": idea.time, "idea_price": idea.entry_price}
             row |= ({"once_a_day": once} if once else {}) | ({"signal": signal} if signal else {})
             row |= {"recovery": recovery} if recovery else {}
+            if idea.strategy == STP_STRUCTURAL:
+                row |= {"stp_key": idea.context["stp_plan"]["key"], "checked_quote": {"bid": str(q[0]), "offer": str(q[1])}}
             self._record("sending", **row, body=body)              # written and flushed before IG is contacted
             self.unresolved[ref] = self._pending_of(json.loads(json.dumps(
                 {k: (str(v) if isinstance(v, Decimal) else _iso(v) if isinstance(v, datetime) else v)
@@ -942,12 +1018,13 @@ class OrderSender:
         level = Decimal(str(q[1] if idea.direction == "buy" else q[0]))
         t = Trade(ref, idea.strategy, idea.direction, Decimal(sent["size"]), Decimal(sent["stop_pips"]), self.now(),
                   f"PAPER-{ref}", level, once_a_day=sent.get("once_a_day") or "",
-                  signal=sent.get("signal") or "")
+                  signal=sent.get("signal") or "", recovery=sent.get("recovery") or {})
         self.trades[ref] = t
         self._record("opened", reference=ref, strategy=t.strategy, direction=t.direction, size=t.size,
                      stop_pips=t.stop_pips, opened_utc=t.opened_at, deal_id=t.deal_id, level=t.level,
                      **({"once_a_day": t.once_a_day} if t.once_a_day else {}),
                      **({"signal": t.signal} if t.signal else {}))
+        self._stp_fill(ref, t)
         return Result(True, "opened", ref, t.deal_id, t.level)
 
     def _on_confirmation(self, ref: str, idea: Any, order: Any, c: dict) -> Result:
@@ -963,6 +1040,7 @@ class OrderSender:
                          stop_level=c.get("stopLevel"), limit_level=c.get("limitLevel"),
                          **({"once_a_day": t.once_a_day} if t.once_a_day else {}),
                      **({"signal": t.signal} if t.signal else {}))
+            self._stp_fill(ref, t)
             self._read_funds("a trade opened")
             return Result(True, "opened", ref, t.deal_id, t.level)
         return self._refused(ref, idea, order, c.get("reason") or c.get("dealStatus") or "no reason given")

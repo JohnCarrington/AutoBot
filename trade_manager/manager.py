@@ -36,6 +36,10 @@ a bar whose open, high, low and close are the same), in this order (as the resea
      Every confirmed stop move (trail or ladder) is kept on the trade (ManagedTrade.stop_moves) and recorded;
   3. the range trade's half close at the opposite band (range_trade.close_percent_at_opposite_band, 50%),
      the band as it stood at the last finished candle; the bot closes that part;
+     3b. a strategy's own targets, worked out by the strategy when the trade opens and given to plan() as `exits`
+     (owner, 7 December 2026): IG's take profit, a half close by the bot once
+     half_at_pips up, and break-even (break_even_after, the same path as the bounce's) once that many pips up. The
+     trade manager does not know where they come from;
   4. the take profit at IG (strategies.common.take_profit_pips: 100 on a big-news day or in a trend day's
      direction where the design gives it);
   5. the close on a confirmed rejection at a level against the trade (the analyser's rejection part: a bounce
@@ -173,6 +177,8 @@ class ManagedTrade:
     ladder_asked: Decimal | None = None     # the ladder's level last asked for: asked again only for a new step, or
                                             # after the next finished candle (as the trail's pace)
     stop_moves: list[dict] = field(default_factory=list)   # every confirmed stop move (owner, 21 November 2026)
+    half_at_pips: Decimal | None = None     # a strategy's own half-close target: half closed once this many pips up,
+                                            # the rest to IG's take profit (given by plan()'s `exits`; 7 December 2026)
 
     @property
     def open(self) -> bool:
@@ -212,9 +218,10 @@ def day_news_direction(settings: Any, pair: str, t: datetime, calendar: list | N
 
 def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at: datetime, entry_price: Decimal,
          fill: Decimal, stop_pips: Decimal, calendar: list | None = None, trend_day: str | None = None,
-         market_state: str | None = None) -> ManagedTrade:
+         market_state: str | None = None, exits: dict | None = None) -> ManagedTrade:
     """A trade's exits, worked out when it opens. `market_state`: the analyser's state recorded on the trade when it
-    opened (e.g. "emerging trend down"), for the emerging-trend ladder."""
+    opened (e.g. "emerging trend down"), for the emerging-trend ladder. `exits`: a strategy's own targets in pips from
+    the fill ("take_profit_pips", "half_at_pips", "break_even_after"; 3b), replacing the settings' ones."""
     from news.calendar import big_news_windows
     from datetime import timedelta
     pair = settings.market.pair
@@ -226,12 +233,16 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
         news = [w.close_open_trades_at for w in windows if w.close_open_trades_at > opened_at]
         if news and min(news) < close_at:
             close_at, why = min(news), "closed 15 minutes before big news"
-    return ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
-                        Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy),
-                        band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),
-                        trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
-                        break_even_after=break_even_after(settings, strategy),
-                        market_state=market_state)
+    t = ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
+                     Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy),
+                     band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),
+                     trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
+                     break_even_after=break_even_after(settings, strategy),
+                     market_state=market_state)
+    for k in ("take_profit_pips", "half_at_pips", "break_even_after"):
+        if exits and k in exits:
+            setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
+    return t
 
 
 def trail_from(settings: Any, strategy: str) -> Decimal | None:
@@ -357,6 +368,16 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
             t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
             t.decisions.append(d)
             out.append(d)
+    if t.half_at_pips is not None and not t.half_done and best >= t.half_at_pips:   # 3b. a strategy's own half
+        price = (t.fill - t.half_at_pips * ppp) if sell else (t.fill + t.half_at_pips * ppp)   # close target
+        if (g("open") <= price) if sell else (g("open") >= price):
+            price = g("open")                                           # opened past it: closed at the open
+        share = Decimal("0.5")
+        d = Decision(HALF_CLOSE, price, pips(price), "its half-close target (the rest to its take profit)", share,
+                     bar.start)
+        t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
+        t.decisions.append(d)
+        out.append(d)
     if best >= t.take_profit_pips:                                     # 4. the take profit at IG
         price = (t.fill - t.take_profit_pips * ppp) if sell else (t.fill + t.take_profit_pips * ppp)
         return finish(TAKE_PROFIT_AT_IG, price, f"the take profit at IG ({t.take_profit_pips} pips)")

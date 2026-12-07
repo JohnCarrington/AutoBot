@@ -58,7 +58,7 @@ from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
 from prices.model import Candle
-from strategies.common import SESSION_STRATEGIES, most_trail_candles, opens_at_next_candle
+from strategies.common import SESSION_STRATEGIES, STP_STRUCTURAL, most_trail_candles, opens_at_next_candle
 from strategies import entry_filters
 from stp.gate import gated as stp_gated
 from strategies.replay import StrategyRunner
@@ -83,9 +83,22 @@ def broker_exits(mt: Any, t: Any) -> None:
 def recovery_of(idea: Any, td: str | None) -> dict:
     """What the records and the trade manager need if IG accounts for this order only later (owner, 27 November
     2026): recorded with the order before IG is contacted (orders/sender.py place)."""
-    return {"entry_price": str(idea.entry_price),
-            "market_state": f"{idea.state} {idea.state_direction}" + (f", {idea.trend_type}" if idea.trend_type else ""),
-            "reason": one_line(idea), "level": level_note(idea), "steps": list(idea.steps), "trend_day": td}
+    out = {"entry_price": str(idea.entry_price),
+           "market_state": f"{idea.state} {idea.state_direction}" + (f", {idea.trend_type}" if idea.trend_type else ""),
+           "reason": one_line(idea), "level": level_note(idea), "steps": list(idea.steps), "trend_day": td}
+    plan_ = (getattr(idea, "context", None) or {}).get("stp_plan")
+    if plan_:                                               # STP structural's frozen plan travels with its order
+        out["stp_plan"] = plan_
+    return out
+
+
+def stp_exits(settings: Any, direction: str, fill: Any, stp_plan: dict | None) -> dict | None:
+    """An STP structural trade's targets from its frozen plan (strategies/stp_structural trade_exits); None for every
+    other trade, whose targets are its strategy's settings, as before."""
+    if not stp_plan or fill is None:
+        return None
+    from strategies.stp_structural.strategy import trade_exits
+    return trade_exits(settings, direction, fill, stp_plan)
 
 
 def analyser_rejections(watcher: Any, at: datetime) -> list[Rejection]:
@@ -155,7 +168,8 @@ class Trading:
                 # the analyser's state as recorded on the trade when it opened (the emerging-trend ladder)
                 mt = plan(self.s, t.reference, t.strategy, t.direction, t.opened_at, t.level, t.level, t.stop_pips,
                           self.calendar, self._trend_day(t.opened_at),
-                          market_state=(self.meta.get(t.reference) or {}).get("market_state"))
+                          market_state=(self.meta.get(t.reference) or {}).get("market_state"),
+                          exits=stp_exits(self.s, t.direction, t.level, (t.recovery or {}).get("stp_plan")))
                 if t.half_closed:
                     mt.half_done, mt.state = True, "half close"
                 if t.stop_level is not None:                # the bounce's stop already moved by its trail at IG
@@ -236,6 +250,7 @@ class Trading:
                                    trend_type=ch.trend_type, line=ch.line() if hasattr(ch, "line") else str(ch))
             self._changes_seen = len(self.tracker.changes)
             self._take_new_candles()
+            self._stp_structural_breaks(now)                # STP structural's closes on STP's own breaks
             self._levels = None                             # the forming candle's levels again, with this candle stored
             self._sync_ig()
             if self.trading_on:
@@ -347,6 +362,8 @@ class Trading:
         pace = "" if verdict.pips_per_hour is None else f" ({verdict.pips_per_hour.quantize(Decimal('0.1'))} pips an hour)"
         why = f"a Bollinger bounce {idea.direction} opened at {verdict.level}, price moving slowly{pace}"
         for mt in list(self.manager.trades.values()):
+            if mt.strategy == STP_STRUCTURAL:
+                continue                                    # D-9 (owner, 7 December 2026): not another strategy's to close
             if mt.open and mt.direction != idea.direction and mt.reference != r.reference:
                 self.manager.close_now(mt.reference, price, why, opened_at)
         self._after_bars()
@@ -362,6 +379,8 @@ class Trading:
         return paused
 
     def _place(self, idea: Any, td: str | None) -> Any:
+        if idea.strategy == STP_STRUCTURAL:
+            return self._place_stp_structural(idea, td)
         # STP_AUTHORISES_ENTRIES (owner, 24 November 2026; stp/authorise.py): an idea of a strategy STP authorises
         # opens only at a live STP opportunity in its direction; checked once, here, after the try was recorded
         bypass: frozenset = frozenset()
@@ -423,6 +442,57 @@ class Trading:
                            reference=r.reference, reasons=r.reasons, level=r.level)
         return r
 
+    def _place_stp_structural(self, idea: Any, td: str | None) -> Any:
+        """STP structural (owner, 7 December 2026; strategies/stp_structural): its own entry check at the trigger (STP's
+        opportunity, its frozen plan, the executable price inside the entry zone), then the order sender, which applies
+        the safety rules and checks the entry zone again on a fresh quote just before sending. Stage B, the alignment
+        check and the entry filters are other strategies' rules: not applied to it, and not changed."""
+        from strategies.stp_structural.strategy import entry_check
+        e = entry_check(self.s, self.store, idea, self.now(), getattr(self.runner, "stp_structural_source", None),
+                        self.sender.quote, None if self.replay else self.partial,
+                        None if self.replay else self._last_tick)
+        if not e.ok:
+            self.book.decision("STP structural refused", self.now(), strategy=idea.strategy, direction=idea.direction,
+                               idea_time=idea.time, entry_price=idea.entry_price, why="; ".join(e.reasons),
+                               opportunity=(e.plan or {}).get("opportunity"), entry_zone=(e.plan or {}).get("zone"))
+            log.info("%s %s at %s not opened: %s", idea.strategy, idea.direction, idea.entry_price, "; ".join(e.reasons))
+            r = Result(False, "STP structural refused", reasons=list(e.reasons))
+            self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
+                               reference=r.reference, reasons=r.reasons, level=r.level)
+            return r
+        idea.context = dict(idea.context) | {"stp_plan": e.plan, "stop_price": Decimal(e.plan["stop_price"])}
+        idea.steps.extend(e.steps)
+        r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
+                              recovery=recovery_of(idea, td))
+        self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
+                           reference=r.reference, reasons=r.reasons, level=r.level, stp_key=e.plan["key"])
+        return r
+
+    def _stp_structural_breaks(self, now: datetime) -> None:
+        """Each open STP structural trade, after each finished candle: closed by the bot at STP's zone break (an hourly
+        close at or beyond its plan's zone-break price) or structure break (a 4-hour close at or beyond it), the hour
+        or four hours it opened in included (D-4 B; design 2.6)."""
+        from strategies.stp_structural.strategy import structural_break
+        for ref, mt in list(self.manager.trades.items()):
+            if not mt.open or mt.strategy != STP_STRUCTURAL:
+                continue
+            if mt.retry_close_at is not None and now < mt.retry_close_at:
+                continue                                    # a close IG did not confirm: tried again by the manager
+            t = self.sender.trades.get(ref)
+            p = ((t.recovery if t is not None else None) or {}).get("stp_plan")
+            if not p:
+                continue
+            why = structural_break(self.s, self.store, p, mt.opened_at, now)
+            if why is None:
+                continue
+            q = self.quote() if not self.replay else None
+            if q:
+                price = Decimal(str(q[1] if mt.direction == "sell" else q[0]))
+            else:
+                last = self.store.newest("5m")
+                price = (last.buy_close if mt.direction == "sell" else last.sell_close) if last is not None else mt.fill
+            self.manager.close_now(ref, price, why, now)
+
     def _unbooked_recoveries(self) -> None:
         """After a restart (review R2): every adopted trade in the order journal that the records do not have yet is
         handed over again (an "adopted" record written, the process stopped before the records): recorded as opened
@@ -457,7 +527,8 @@ class Trading:
             mt = self.manager.trades.get(ref)
             if mt is None:
                 mt = plan(self.s, ref, t.strategy, t.direction, t.opened_at, entry, t.level, t.stop_pips, self.calendar,
-                          td, market_state=ctx.get("market_state"))
+                          td, market_state=ctx.get("market_state"),
+                          exits=stp_exits(self.s, t.direction, t.level, ctx.get("stp_plan")))
                 mt.bars = 1                                 # already open: every later price is after it
                 self.manager.add(mt)
             broker_exits(mt, t)
@@ -517,7 +588,8 @@ class Trading:
         t = self.sender.trades[r.reference]
         state = f"{idea.state} {idea.state_direction}" + (f", {idea.trend_type}" if idea.trend_type else "")
         mt = plan(self.s, r.reference, idea.strategy, idea.direction, opened_at, idea.entry_price, r.level,
-                  t.stop_pips, self.calendar, td, market_state=state)
+                  t.stop_pips, self.calendar, td, market_state=state,
+                  exits=stp_exits(self.s, idea.direction, r.level, (getattr(idea, "context", None) or {}).get("stp_plan")))
         if not self.replay:
             mt.bars = 1                                     # opened at the market: every later price is after it
         self.manager.add(mt)
@@ -531,6 +603,8 @@ class Trading:
                "take_profit_pips": mt.take_profit_pips, "take_profit_price": mt.fill + sign * mt.take_profit_pips * ppp,
                "take_profit_kind": take_profit_kind(self.s, idea, mt.take_profit_pips, td),
                "reason": one_line(idea), "level": level_note(idea), "steps": list(idea.steps)}
+        if (getattr(idea, "context", None) or {}).get("stp_plan"):
+            rec["stp"] = idea.context["stp_plan"]           # STP structural: its opportunity, key and frozen plan
         self.meta[r.reference] = rec
         self.book.opened(rec)
         if self.trading_on:
@@ -763,6 +837,8 @@ class Trading:
             allowed = [a for a in allowed if a != EMA_PULLBACK]   # trend only (EMA_PULLBACK_TREND_ONLY, 25 Nov 2026)
         allowed.append("Bollinger bounce")                  # in every state (owner, 15 November 2026)
         allowed += list(SESSION_STRATEGIES)                 # in every state (owner, 16 November 2026)
+        if getattr(self.s.switches, "stp_structural", False):
+            allowed.append(STP_STRUCTURAL)                  # not governed by the analyser's state (D-10)
         by_name = {n.lower(): n for n in SWITCH}
         switches = {name: bool(getattr(self.s.switches, key, False)) for name, key in SWITCH.items()}
         trades = []

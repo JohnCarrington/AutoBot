@@ -100,6 +100,11 @@ class StrategyRunner:
         # strategies' level list (stp/levels.py); None while it is off, and then nothing is read or added
         from stp.source import source_for
         self.stp = source_for(settings)
+        # STRATEGY_STP_STRUCTURAL (owner, 7 December 2026): STP's own trades, with its own watcher at the live STP
+        # zones only (strategies/stp_structural); None while it is off, and then nothing is read
+        from strategies.stp_structural.strategy import source_for as stp_structural_source
+        self.stp_structural_source = stp_structural_source(settings)
+        self.stp_structural = None
 
     def levels_at(self, t: datetime, memo: Any = None) -> Any:
         """The strategies' levels for the candle starting at t: the bot's levels (levels.current.build, from `memo`,
@@ -135,6 +140,9 @@ class StrategyRunner:
         self.sessions = [AsianRangeBreakout(s), SessionSweep(s), NewYorkOpenReversal(s)]
         for x in self.sessions:
             x.warm(self.warm)
+        if self.stp_structural_source is not None:
+            from strategies.stp_structural.strategy import StpStructural
+            self.stp_structural = StpStructural(s, self.stp_structural_source)
 
     def _hourly(self, end: datetime) -> HourlyTrendReader:
         return HourlyTrendReader(self.s, last_candles(self.memo, "1h", end, self.s.ema_pullback.hourly_history_candles))
@@ -182,6 +190,7 @@ class StrategyRunner:
         breakout, grind, pullback, reversal = fork(self.breakout), fork(self.grind), fork(self.pullback), fork(self.reversal)
         bounce = fork(self.bounce)
         sessions = [fork(x) for x in self.sessions]
+        stp_structural = self.stp_structural.fork() if self.stp_structural is not None else None
         events = watcher.on_candle(partial, band, levels if levels is not None else self.levels_at(partial.start))
         cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start))
                  + grind.on_candle(partial, sg_ema.get(partial.start))
@@ -189,7 +198,8 @@ class StrategyRunner:
                  + bounce.on_candle(partial) + bounce_5m_candidates(watcher, events, self.stp is not None)
                  + range_candidates(watcher, events)
                  + reversal.on_candle(partial, watcher, events)
-                 + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)])
+                 + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
+                 + (stp_structural.on_candle(partial) if stp_structural is not None else []))
         st = self.state_after(len(self.week) - 1)
         e100 = ema100.get(self.week[-1].start)
         return [check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100) for cand in cands]
@@ -236,7 +246,8 @@ class StrategyRunner:
                      + self.bounce.on_candle(c) + bounce_5m_candidates(self.watcher, events, self.stp is not None)
                      + range_candidates(self.watcher, events)
                      + self.reversal.on_candle(c, self.watcher, events)
-                     + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)])
+                     + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
+                     + (self.stp_structural.on_candle(c) if self.stp_structural is not None else []))
             if cands:
                 st = self.state_after(i - 1)
                 e100 = ema100.get(self.week[i - 1].start) if i > 0 else None

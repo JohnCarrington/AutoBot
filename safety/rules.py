@@ -36,6 +36,9 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
      "all" (option A): no new entry in the opposite direction to any of the bot's open trades (or orders sent and
      not yet settled); "stp" (option B): the same, except an entry STP Stage B authorised (the idea's context has
      STP's opportunity, set only when stp/authorise.py allowed it); "off": not checked.
+ STP structural (owner, 7 December 2026; D-10): at most limits.max_open_trades_per_strategy (1) open each way; its
+     trades are not counted in the most at once (5), so they never hold back another strategy; left out of rule 12 both
+     ways. Rules 9 and 11 never apply to it (it is not a reversal trade and carries no shared signal key).
  10. once a day (owner, 16 November 2026): the Asian range breakout one trade each way per day, the session sweep
      one trade per level per day, the New York open reversal one trade a day: counted from the trades that opened
      (the idea's context "once_a_day", kept with each trade in the order record).
@@ -51,8 +54,8 @@ from decimal import Decimal
 from typing import Any
 
 from analyser.states import EMERGING, POSSIBLE_REVERSAL, STRONG_PUSH, TREND
-from strategies.common import (BOLLINGER_BOUNCE_5M, EMA_PULLBACK, LEVEL_REVERSAL, NEW_YORK_OPEN_REVERSAL, SESSION_SWEEP, SWITCH,
-                               WITHOUT_HINDRANCE, counts_towards_most_at_once, may_open, stop_loss_pips, stop_price)
+from strategies.common import (BOLLINGER_BOUNCE_5M, EMA_PULLBACK, LEVEL_REVERSAL, NEW_YORK_OPEN_REVERSAL, SESSION_SWEEP,
+                               STP_STRUCTURAL, SWITCH, WITHOUT_HINDRANCE, counts_towards_most_at_once, may_open, stop_loss_pips, stop_price)
 
 
 @dataclass(frozen=True)
@@ -120,7 +123,8 @@ def _limits(settings: Any, order: Order, open_trades: list[OpenTrade]) -> list[s
     # limit as the others, one open at a time (owner, 21 November 2026)
     if idea.strategy != EMA_PULLBACK or switch_on(settings, "ema_pullback_one_at_a_time"):
         mine = [t for t in open_trades if t.strategy == idea.strategy]
-        if idea.strategy in WITHOUT_HINDRANCE:           # one at a time in each direction (owner, 15 and 16 November 2026)
+        if idea.strategy in WITHOUT_HINDRANCE + (STP_STRUCTURAL,):   # one at a time in each direction (owner, 15
+            # and 16 November 2026; STP structural, D-10, 7 December 2026)
             same = [t for t in mine if t.direction == idea.direction]
             if len(same) >= lim.max_open_trades_per_strategy:
                 out.append(f"{idea.strategy} already has {len(same)} {idea.direction} trade(s) open "
@@ -249,8 +253,10 @@ def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade]) -
     mode = getattr(getattr(settings, "switches", None), "opposite_position_rule", "off") or "off"
     if mode == "off":
         return []
-    other = [t for t in open_trades if t.direction != idea.direction]
-    if not other:
+    if idea.strategy == STP_STRUCTURAL:            # STP structural is left out both ways (D-10, 7 December 2026): it
+        return []                                   # is never refused for another strategy's position ...
+    other = [t for t in open_trades if t.direction != idea.direction and t.strategy != STP_STRUCTURAL]   # ... nor
+    if not other:                                   # does its position refuse another strategy's entry
         return []
     if mode == "stp" and (((getattr(idea, "context", None) or {}).get("stp") or {}).get("opportunity")):
         return []

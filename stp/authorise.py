@@ -144,14 +144,23 @@ def _catch_up(settings: Any, store: Any, state: dict, o: dict, now: datetime, pa
 def authorise(settings: Any, store: Any, idea: Any, now: datetime, source: Any, partial: Any = None,
               tick: Any = None) -> Verdict:
     sw = settings.switches
-    side = side_of(settings)
-    sell = idea.direction == "sell"
-    limit = timedelta(minutes=int(settings.analyser.out_of_date_after_minutes))
     refuse = lambda *why: Verdict(False, list(why))     # noqa: E731
     if not (getattr(sw, "stp_opportunities", False) and getattr(sw, "stp_bidirectional", False)):
         return refuse("STP authorisation needs STP_OPPORTUNITIES and STP_BIDIRECTIONAL on (OD-24, OD-29)")
     if not getattr(sw, "one_signal_one_trade", False):
         return refuse("STP authorisation needs ONE_SIGNAL_ONE_TRADE on: duplicates could not be refused (OD-32)")
+    return opportunity_check(settings, store, idea, now, source, partial, tick)
+
+
+def opportunity_check(settings: Any, store: Any, idea: Any, now: datetime, source: Any, partial: Any = None,
+                      tick: Any = None) -> Verdict:
+    """Checks 2 to 5 and the binding of the module text, without check 1's switches: Stage B's authorise() after its
+    switches, and STP structural's own entry check (strategies/stp_structural; owner, 7 December 2026), for its own
+    ideas only. Read only."""
+    side = side_of(settings)
+    sell = idea.direction == "sell"
+    limit = timedelta(minutes=int(settings.analyser.out_of_date_after_minutes))
+    refuse = lambda *why: Verdict(False, list(why))     # noqa: E731
     state = source.state_at(now) if source is not None else None
     if not state or not isinstance(state.get("opportunities"), list) or not state.get("written_utc"):
         return refuse("STP not current: its opportunities file is missing or unreadable")

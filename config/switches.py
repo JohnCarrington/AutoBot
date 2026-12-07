@@ -10,6 +10,9 @@
   STRATEGY_BOLLINGER_BOUNCE   on or off (the hourly-pierce bounce of 15 November 2026)
   STRATEGY_BOLLINGER_BOUNCE_5M  on or off (the first build's 5-minute band and level bounce, kept and renamed;
                               owner, 19 November 2026)
+  STRATEGY_STP_STRUCTURAL     on or off (OFF if left out; owner, 7 December 2026): the Structural Trade Planner's own
+                              trades at its live zones (strategies/stp_structural); needs STP_OPPORTUNITIES on; no
+                              authority over any other strategy
   PULLBACK_ENTRY              on or off (ON if left out; owner, approved 19 November 2026): the breakout and the Asian
                               range breakout wait for a pullback to the 5-minute 8 EMA and a close back beyond it,
                               within [pullback_entry] wait_candles (6), and open at the next candle's open; a close
@@ -229,6 +232,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STRATEGY_ASIAN_RANGE_BREAKOUT": ("asian_range_breakout", _on_off),
     "STRATEGY_SESSION_SWEEP": ("session_sweep", _on_off),
     "STRATEGY_NEW_YORK_OPEN_REVERSAL": ("new_york_open_reversal", _on_off),
+    "STRATEGY_STP_STRUCTURAL": ("stp_structural", _on_off),
     "TRADING": ("trading", _on_off),
     "STOP_LOSS_PIPS": ("stop_loss_pips", _pips(1, 100)),
     "STOP_LOSS_PIPS_EMA_PULLBACK": ("stop_loss_pips_ema_pullback", _pips(1, 100)),
@@ -274,7 +278,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "OPPOSITE_POSITION_RULE": "off",
                             # the STP strategy integration (owner, 24 November 2026, OD-29): all OFF until the
                             # owner's separate activation approval
-                            "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off"}
+                            "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off",
+                            # STP as an independent strategy (owner, 7 December 2026; design revision 3): OFF until
+                            # the owner switches it on
+                            "STRATEGY_STP_STRUCTURAL": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

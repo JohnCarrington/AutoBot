@@ -1,0 +1,259 @@
+"""STP structural: the Structural Trade Planner's own trades at its own zones (owner, 7 December 2026; design
+stp_strategy_design_20261207, revision 3, in the reports repository). Switch STRATEGY_STP_STRUCTURAL, off if left out;
+it reads STP's opportunities file (current.json, through stp.source) only, and needs STP_OPPORTUNITIES on.
+STP gains no authority over any other strategy: nothing here reads, changes, admits or refuses another strategy's idea
+or trade, and Stage B (STP_AUTHORISES_ENTRIES) and the alignment check are not used.
+
+Entry (D-3 a, amended by the owner: the entry zone is a mandatory execution boundary):
+  1. a confirmed rejection at a live STP zone in the opportunity's direction: the strategies' own rejection rule
+     (rejection/watch.py, design_only, the bounce version, exactly as the Bollinger bounce 5m and the level reversal
+     use it), run by this strategy's OWN watcher, whose only levels are the live STP zones' edges and the fixed levels
+     STP lists inside them (stp/levels.py); a SELL from a sell setup at a SELL opportunity's zone, a BUY the mirror;
+  2. at the trigger, Stage B's own read-only checks for this idea (stp/authorise.py opportunity_check): STP's file
+     fresh and current, the rejection candle interacts with the zone, the catch-up shows no zone break, structure break
+     or primary destination, the entry not at or beyond the zone-break price; the oldest lineage binds;
+  3. the executable price inside the opportunity's entry zone, low to high, both edges included: the BID for a SELL,
+     the ASK for a BUY. Checked here at the trigger (entry_check) and again by the order sender immediately before
+     the order is sent (orders/sender.py). Outside it: no trade. The zone is never extended (no near-level, spread or
+     buffer allowance) and price is never chased: a refused setup is over, and only a new complete confirmed
+     rejection makes a new idea. A refusal does not use the key.
+The plan is frozen at the trigger (frozen_plan) and travels with the order (the order record's "recovery"), so it
+survives a restart:
+  * stop (D-4 B): the broker stop at the zone-break price plus STP's stop buffer ([stp_technical]
+    stop_buffer_range_share of the H1 average high-low range over [stp_technical] avg_range_candles finished hourly
+    candles, at least STP's break-beyond distance; STP's own technical rule); the bot also closes the trade
+    at an hourly close at or beyond the zone-break price, and at a 4-hour close at or beyond the structure break
+    (structural_break, run by trading/engine.py after each finished candle);
+  * take profit (D-5): the broker take profit at the extended destination when there is one, the half at the primary
+    destination closed by the bot (trade_manager/manager.py); otherwise the whole at the primary destination;
+  * break-even (D-6): the stop to the open price once the intermediate destination is reached; with the half close
+    when the intermediate is not before the primary;
+  * closed at 20:30 UK every day and 15 minutes before big news (strategies.common, as every other strategy);
+  * one trade per key <lineage>#t<n> (D-8; the D-25 test containing the rejection candle), refused by the order
+    sender once used; at most one open each way, not counted in the most at once (D-10; safety/rules.py).
+Ideas and checks only: it never contacts IG and never places, changes or closes a trade.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from decimal import ROUND_CEILING, Decimal
+from typing import Any
+
+from levels.current import LevelList
+from prices.model import plain, uk_short
+from rejection.watch import RejectionWatcher
+from strategies.common import BUY, SELL, STP_STRUCTURAL, Candidate
+
+AUTHORISING = ("WAITING", "ACTIVE")
+
+
+def _d(x: Any) -> Decimal:
+    return Decimal(str(x))
+
+
+def _iso(t: datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def live(state: dict | None) -> list[dict]:
+    """The live opportunities (WAITING or Watch & Wait) in STP's file."""
+    return [o for o in ((state or {}).get("opportunities") or []) if o.get("status") in AUTHORISING]
+
+
+def zone_levels(state: dict | None, t: datetime) -> LevelList:
+    """The live STP zones as the only levels of this strategy's own watcher (stp/levels.py's own rule)."""
+    from stp.levels import with_stp
+    return with_stp(LevelList(t, t, None, None, [], []), state)
+
+
+def source_for(settings: Any) -> Any:
+    """STP's file, read only, while STRATEGY_STP_STRUCTURAL is on; None otherwise (nothing is read)."""
+    if getattr(getattr(settings, "switches", None), "stp_structural", False):
+        from stp.source import FileSource
+        return FileSource(settings)
+    return None
+
+
+class StpStructural:
+    """This strategy's own rejection watcher at the live STP zones. Give it every finished candle (on_candle); a copy
+    (fork) takes the forming one live."""
+
+    def __init__(self, settings: Any, source: Any):
+        self.s, self.source = settings, source
+        self.watcher = RejectionWatcher(settings, design_only=True)
+
+    def fork(self) -> "StpStructural":
+        other = object.__new__(StpStructural)
+        other.s, other.source, other.watcher = self.s, self.source, self.watcher.fork()
+        return other
+
+    def on_candle(self, c: Any, state: dict | None = None) -> list[Candidate]:
+        if state is None and self.source is not None:
+            state = self.source.state_at(c.start)
+        events = self.watcher.on_candle(c, None, zone_levels(state, c.start))
+        opps = live(state)
+        out: list[Candidate] = []
+        seen: set = set()
+        for e in events:
+            if e.version != "bounce" or e.kind != "trigger" or (e.time, e.direction) in seen:
+                continue
+            st = self.watcher.setups[e.setup - 1]
+            zones = {tuple(p["zone"]) for p in st.pierced if "zone" in p}
+            want = "SELL" if e.direction == SELL else "BUY"
+            mine = [o for o in opps if o.get("trade") == want
+                    and (_d(o["entry_zone"]["low"]), _d(o["entry_zone"]["high"])) in zones]
+            if not mine:
+                continue
+            seen.add((e.time, e.direction))
+            steps = [x.describe() for x in self.watcher.events if x.setup == e.setup and x.kind != "ignored"]
+            steps.append("confirmed rejection at the live STP " + want + " zone(s) "
+                         + "; ".join(f"{o['id']} {o['entry_zone']['low']}-{o['entry_zone']['high']}" for o in mine))
+            out.append(Candidate(STP_STRUCTURAL, SELL if e.direction == SELL else BUY, e.time, e.price, steps,
+                                 {"rejection_candle": _iso(st.pierce.start),
+                                  "stp_candidates": [o["id"] for o in mine]}))
+        return out
+
+
+def stop_buffer(settings: Any, store: Any, now: datetime) -> Decimal | None:
+    """STP's stop buffer (STP's own technical rule): [stp_technical] stop_buffer_range_share of the average high-low of
+    the last [stp_technical] avg_range_candles finished hourly candles (chart price), at least STP's
+    break-beyond distance (stp.source.break_beyond_pips), rounded up to a tenth of a pip (IG's price step). None
+    without enough hourly candles."""
+    from analyser.indicators import last_candles
+    from stp.source import break_beyond_pips
+    t = settings.stp_technical
+    side = settings.chart.price
+    ppp = Decimal(settings.market.points_per_pip)
+    cs = last_candles(store, "1h", now, int(t.avg_range_candles))
+    if len(cs) < int(t.avg_range_candles):
+        return None
+    avg = sum((getattr(c, f"{side}_high") - getattr(c, f"{side}_low") for c in cs), Decimal(0)) / len(cs)
+    raw = max(break_beyond_pips(settings) * ppp, Decimal(str(t.stop_buffer_range_share)) * avg)
+    return (raw / ppp).quantize(Decimal("0.1"), ROUND_CEILING) * ppp     # IG's tenth of a pip, never inside the line
+
+
+def frozen_plan(settings: Any, opportunity: dict, key: str, buffer: Decimal, now: datetime) -> dict:
+    """The trade's plan, frozen at the trigger: what the order sender, the trade manager and the records use."""
+    o = opportunity
+    sell = o["trade"] == "SELL"
+    ppp = Decimal(settings.market.points_per_pip)
+    inv = o.get("invalidation") or {}
+    zb = _d(inv["zone_break_close"])
+    stop = zb + buffer if sell else zb - buffer
+    dest = o.get("destinations") or {}
+    price = lambda k: (dest.get(k) or {}).get("price")          # noqa: E731
+    lineage, test = key.rsplit("#t", 1)
+    return {"opportunity": o["id"], "lineage": lineage, "test": int(test), "key": key,
+            "type": o.get("opportunity"), "trade": o["trade"],
+            "zone": [plain(_d(o["entry_zone"]["low"])), plain(_d(o["entry_zone"]["high"]))],
+            "zone_break": plain(zb), "structure_break": inv.get("structure_break_close"),
+            "stop_buffer_pips": plain((buffer / ppp).quantize(Decimal("0.1"))), "stop_price": plain(stop),
+            "intermediate": price("intermediate"), "primary": price("primary"), "extended": price("extended"),
+            "planned_utc": _iso(now)}
+
+
+def take_profit_level(plan: dict) -> Decimal:
+    """The broker take profit: the extended destination when there is one (the half closes at the primary), else the
+    primary destination (D-5)."""
+    return _d(plan["extended"]) if plan.get("extended") else _d(plan["primary"])
+
+
+def executable(direction: str, bid: Decimal, offer: Decimal) -> tuple[str, Decimal]:
+    """The price an order opens at: the bid for a sell, the ask (offer) for a buy."""
+    return ("bid", Decimal(str(bid))) if direction == SELL else ("ask", Decimal(str(offer)))
+
+
+def outside_zone(plan: dict, direction: str, bid: Decimal, offer: Decimal) -> str | None:
+    """Why the executable price is outside the entry zone (both edges inside), or None when it is inside. The zone is
+    the plan's, exactly as STP published it: never extended."""
+    low, high = _d(plan["zone"][0]), _d(plan["zone"][1])
+    name, price = executable(direction, bid, offer)
+    if low <= price <= high:
+        return None
+    return (f"the {name} {plain(price)} is outside the entry zone {plain(low)}-{plain(high)}: not opened (the entry "
+            f"zone is a mandatory execution boundary; it is not extended and price is not chased)")
+
+
+@dataclass
+class Entry:
+    ok: bool
+    reasons: list[str] = field(default_factory=list)
+    plan: dict | None = None
+    steps: list[str] = field(default_factory=list)
+
+
+def entry_check(settings: Any, store: Any, idea: Any, now: datetime, source: Any, quote: Any,
+                partial: Any = None, tick: Any = None) -> Entry:
+    """The strategy's own check at the trigger: STP's opportunity (Stage B's read-only checks), the frozen plan, and
+    the executable price inside the entry zone. `quote`: the current (bid, offer), or None."""
+    from stp.authorise import opportunity_check
+    if not getattr(settings.switches, "stp_opportunities", False):
+        return Entry(False, ["STP structural needs STP_OPPORTUNITIES on (STP's opportunities are not tracked)"])
+    v = opportunity_check(settings, store, idea, now, source, partial, tick)
+    if not v.allowed:
+        return Entry(False, list(v.reasons))
+    o = v.opportunity
+    buffer = stop_buffer(settings, store, now)
+    if buffer is None:
+        return Entry(False, [f"not enough finished hourly candles for STP's stop buffer "
+                             f"({settings.stp_technical.avg_range_candles} needed)"])
+    plan = frozen_plan(settings, o, v.stp_key, buffer, now)
+    q = quote() if callable(quote) else quote
+    if not q:
+        return Entry(False, ["no current price: the entry zone cannot be checked"], plan)
+    why = outside_zone(plan, idea.direction, q[0], q[1])
+    if why:
+        return Entry(False, [why], plan)
+    name, price = executable(idea.direction, q[0], q[1])
+    steps = [f"STP structural: {o['trade']} opportunity {o['id']} ({o.get('opportunity') or 'unlabelled'}, "
+             f"{o.get('label') or o.get('status')}), zone {plan['zone'][0]}-{plan['zone'][1]}, key {plan['key']}; "
+             f"the {name} {plain(price)} is inside the zone; stop {plan['stop_price']} (zone break "
+             f"{plan['zone_break']} + {plan['stop_buffer_pips']} pips), take profit {plain(take_profit_level(plan))}"
+             + (f", half at the primary {plan['primary']}" if plan.get("extended") else "")
+             + (f", break-even from the intermediate {plan['intermediate']}" if plan.get("intermediate") else "")]
+    return Entry(True, [], plan, steps)
+
+
+def structural_break(settings: Any, store: Any, plan: dict, opened_at: datetime, now: datetime) -> str | None:
+    """After entry (design 2.3, 2.6): the first hourly candle finished after the trade opened (the hour it opened in
+    included) that closed at or beyond the plan's zone-break price, or 4-hour candle at or beyond its structure break
+    (chart price, as STP). None while neither has happened."""
+    side = settings.chart.price
+    sell = plan["trade"] == "SELL"
+    for tf, name, level in (("1h", "hourly", plan.get("zone_break")), ("4h", "4-hour", plan.get("structure_break"))):
+        if level is None:
+            continue
+        lv = _d(level)
+        span = timedelta(hours=1 if tf == "1h" else 4)
+        for c in store.read_range(tf, opened_at - span, now):
+            if c.end <= opened_at or c.end > now:
+                continue
+            close = getattr(c, f"{side}_close")
+            if (close >= lv) if sell else (close <= lv):
+                what = "zone break" if tf == "1h" else "structure break"
+                return (f"STP's {what}: the {uk_short(c.start)} {name} candle closed at {plain(close)}, at or "
+                        f"{'above' if sell else 'below'} {plain(lv)} (opportunity {plan['opportunity']})")
+    return None
+
+
+def trade_exits(settings: Any, direction: str, fill: Decimal, plan: dict) -> dict:
+    """The trade manager's targets for an STP structural trade (trade_manager/manager.py plan(), `exits`), in pips from
+    its fill on the price it closes on: the take profit at the extended destination with the half close at the
+    primary, or the take profit at the primary without an extended destination (D-5); break-even from the
+    intermediate destination when it lies ahead of the fill and before the primary, otherwise with the half close
+    (D-6)."""
+    ppp = Decimal(settings.market.points_per_pip)
+    fill = Decimal(str(fill))
+    away = lambda price: ((fill - _d(price)) if direction == SELL else (_d(price) - fill)) / ppp   # noqa: E731
+    primary = away(plan["primary"])
+    tp, half = (away(plan["extended"]), primary) if plan.get("extended") else (primary, None)
+    inter = away(plan["intermediate"]) if plan.get("intermediate") else None
+    if inter is not None and Decimal(0) < inter < primary:
+        be = inter
+    elif half is not None and half > 0:
+        be = half
+    else:
+        be = None
+    return {"take_profit_pips": tp, "half_at_pips": half, "break_even_after": be}

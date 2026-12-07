@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable
 
@@ -72,3 +73,8 @@ def source_for(settings: Any) -> FileSource | None:
     if getattr(getattr(settings, "switches", None), "stp_authorises_entries", False):
         return FileSource(settings)
     return None
+
+
+def break_beyond_pips(settings: Any) -> Decimal:
+    """STP's own minimum distance beyond a line ([planner] break_beyond_pips), for STP structural's stop buffer."""
+    return Decimal(str(settings.planner.break_beyond_pips))

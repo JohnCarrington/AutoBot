@@ -1,0 +1,589 @@
+{
+ "STP-GBPUSD-20261203-1000-95": {
+  "id": "STP-GBPUSD-20261203-1000-95",
+  "instrument": "GBPUSD",
+  "created_utc": "2026-12-03T10:00:07Z",
+  "trade": "SELL",
+  "opportunity": "healthy-trend pullback",
+  "dominant_direction": "BEARISH",
+  "condition": "CONTINUATION",
+  "entry_zone": {
+   "low": "12981.2",
+   "high": "12991.8",
+   "class": "Major",
+   "families": [
+    "higher-timeframe structure",
+    "pivot",
+    "session"
+   ],
+   "daily_or_weekly_level": true,
+   "tests": 2,
+   "reference": {
+    "price": "12982.4",
+    "name": "daily S2",
+    "role": "",
+    "family": "pivot",
+    "timeframe": "daily",
+    "origin_utc": "2026-12-02T00:00:00Z",
+    "daily_or_weekly": true,
+    "fixed": true,
+    "note": "daily candle Wed 02 Dec (sell H 13035.6 L 13000.4 C 13016.9)"
+   },
+   "levels": [
+    {
+     "price": "12981.2",
+     "name": "London session high (so far)",
+     "fixed": false
+    },
+    {
+     "price": "12982.4",
+     "name": "daily S2",
+     "fixed": true
+    },
+    {
+     "price": "12991.8",
+     "name": "historical daily swing high",
+     "fixed": true
+    }
+   ]
+  },
+  "reference_entry": {
+   "price": "12982.4",
+   "level": "daily S2"
+  },
+  "destinations": {
+   "intermediate": {
+    "price": "12964.5",
+    "zone": {
+     "low": "12964.5",
+     "high": "12964.5",
+     "class": "Minor",
+     "families": [
+      "pivot"
+     ],
+     "levels": [
+      "daily S3 12964.5"
+     ]
+    }
+   },
+   "primary": {
+    "price": "12956.7",
+    "zone": {
+     "low": "12948.8",
+     "high": "12956.7",
+     "class": "Major",
+     "families": [
+      "pivot",
+      "psychological",
+      "session",
+      "structure"
+     ],
+     "levels": [
+      "weekly S2 12948.8",
+      "round number 12950",
+      "London session low (so far) 12951.5",
+      "hourly swing low 12956.7"
+     ]
+    }
+   },
+   "extended": null
+  },
+  "invalidation": {
+   "zone_break_close": "12994.8",
+   "zone_break_timeframe": "1h",
+   "structure_break_close": "13038.6",
+   "structure_break_timeframe": "4h",
+   "destination_first": "12956.7",
+   "destination_first_applies": true,
+   "conditions": [
+    "an hourly close at or above 12994.8 (3 pips beyond the zone top)",
+    "a 4-hour close at or above 13038.6 (beyond the last 4-hour swing high 13035.6)",
+    "(the 4-hour direction, BEARISH, is context only: OD-06)",
+    "price reaching the primary destination 12956.7 before the zone"
+   ]
+  },
+  "identity": [
+   "SELL",
+   [
+    [
+     "daily S2",
+     "12982.4"
+    ],
+    [
+     "historical daily swing high",
+     "12991.8"
+    ]
+   ]
+  ],
+  "far_edge": "12991.8",
+  "label": null,
+  "_live_from_utc": "2026-12-03T10:20:00Z",
+  "_live_until_utc": "2026-12-03T22:10:00Z"
+ },
+ "STP-GBPUSD-20261207-0900-108": {
+  "id": "STP-GBPUSD-20261207-0900-108",
+  "instrument": "GBPUSD",
+  "created_utc": "2026-12-07T09:00:02Z",
+  "trade": "SELL",
+  "opportunity": "corrective reversal",
+  "dominant_direction": "BEARISH",
+  "condition": "CORRECTION_ACTIVE",
+  "entry_zone": {
+   "low": "13007.6",
+   "high": "13018",
+   "class": "Major",
+   "families": [
+    "higher-timeframe structure",
+    "pivot",
+    "session",
+    "structure"
+   ],
+   "daily_or_weekly_level": true,
+   "tests": 8,
+   "reference": {
+    "price": "13007.6",
+    "name": "daily R3",
+    "role": "",
+    "family": "pivot",
+    "timeframe": "daily",
+    "origin_utc": "2026-12-06T00:00:00Z",
+    "daily_or_weekly": true,
+    "fixed": true,
+    "note": "daily candle Sun 06 Dec (sell H 12989.3 L 12972.8 C 12983.7)"
+   },
+   "levels": [
+    {
+     "price": "13007.6",
+     "name": "daily R3",
+     "fixed": true
+    },
+    {
+     "price": "13009.7",
+     "name": "historical daily swing low",
+     "fixed": true
+    },
+    {
+     "price": "13010.1",
+     "name": "daily swing low",
+     "fixed": true
+    },
+    {
+     "price": "13010.1",
+     "name": "4-hour swing low",
+     "fixed": true
+    },
+    {
+     "price": "13010.1",
+     "name": "hourly swing low",
+     "fixed": true
+    },
+    {
+     "price": "13010.5",
+     "name": "hourly swing high",
+     "fixed": true
+    },
+    {
+     "price": "13012.7",
+     "name": "hourly swing high",
+     "fixed": true
+    },
+    {
+     "price": "13012.7",
+     "name": "New York session high",
+     "fixed": true
+    },
+    {
+     "price": "13013.9",
+     "name": "4-hour swing low",
+     "fixed": true
+    },
+    {
+     "price": "13013.9",
+     "name": "hourly swing low",
+     "fixed": true
+    },
+    {
+     "price": "13014.2",
+     "name": "historical daily swing high",
+     "fixed": true
+    },
+    {
+     "price": "13016.9",
+     "name": "hourly swing low",
+     "fixed": true
+    },
+    {
+     "price": "13018",
+     "name": "hourly swing high",
+     "fixed": true
+    }
+   ]
+  },
+  "reference_entry": {
+   "price": "13007.6",
+   "level": "daily R3"
+  },
+  "destinations": {
+   "intermediate": {
+    "price": "13000.5",
+    "zone": {
+     "low": "12989.3",
+     "high": "13000.5",
+     "class": "Major",
+     "families": [
+      "higher-timeframe structure",
+      "moving average",
+      "pivot",
+      "psychological",
+      "session",
+      "structure"
+     ],
+     "levels": [
+      "previous day high 12989.3",
+      "hourly swing high 12990.5 (former resistance, now support)",
+      "daily R1 12991.1",
+      "historical daily swing high 12991.8 (former resistance, now support)",
+      "H1 EMA100 12997.8",
+      "daily R2 12998.4",
+      "round number 13000",
+      "weekly pivot 13000.5"
+     ]
+    }
+   },
+   "primary": {
+    "price": "13000.5",
+    "zone": {
+     "low": "12989.3",
+     "high": "13000.5",
+     "class": "Major",
+     "families": [
+      "higher-timeframe structure",
+      "moving average",
+      "pivot",
+      "psychological",
+      "session",
+      "structure"
+     ],
+     "levels": [
+      "previous day high 12989.3",
+      "hourly swing high 12990.5 (former resistance, now support)",
+      "daily R1 12991.1",
+      "historical daily swing high 12991.8 (former resistance, now support)",
+      "H1 EMA100 12997.8",
+      "daily R2 12998.4",
+      "round number 13000",
+      "weekly pivot 13000.5"
+     ]
+    }
+   },
+   "extended": {
+    "price": "12981.9",
+    "zone": {
+     "low": "12972.8",
+     "high": "12981.9",
+     "class": "Major",
+     "families": [
+      "pivot",
+      "session",
+      "structure"
+     ],
+     "levels": [
+      "previous day low 12972.8",
+      "hourly swing low 12972.8",
+      "daily S1 12974.6",
+      "hourly swing low 12975.3",
+      "daily pivot 12981.9"
+     ]
+    }
+   }
+  },
+  "invalidation": {
+   "zone_break_close": "13021",
+   "zone_break_timeframe": "1h",
+   "structure_break_close": "13038.6",
+   "structure_break_timeframe": "4h",
+   "destination_first": "13000.5",
+   "destination_first_applies": true,
+   "conditions": [
+    "an hourly close at or above 13021 (3 pips beyond the zone top)",
+    "a 4-hour close at or above 13038.6 (beyond the last 4-hour swing high 13035.6)",
+    "(the 4-hour direction, BEARISH, is context only: OD-06)",
+    "price reaching the primary destination 13000.5 before the zone"
+   ]
+  },
+  "identity": [
+   "SELL",
+   [
+    [
+     "4-hour swing low",
+     "13010.1"
+    ],
+    [
+     "4-hour swing low",
+     "13013.9"
+    ],
+    [
+     "New York session high",
+     "13012.7"
+    ],
+    [
+     "daily R3",
+     "13007.6"
+    ],
+    [
+     "daily swing low",
+     "13010.1"
+    ],
+    [
+     "historical daily swing high",
+     "13014.2"
+    ],
+    [
+     "historical daily swing low",
+     "13009.7"
+    ],
+    [
+     "hourly swing high",
+     "13010.5"
+    ],
+    [
+     "hourly swing high",
+     "13012.7"
+    ],
+    [
+     "hourly swing high",
+     "13018"
+    ],
+    [
+     "hourly swing low",
+     "13010.1"
+    ],
+    [
+     "hourly swing low",
+     "13013.9"
+    ],
+    [
+     "hourly swing low",
+     "13016.9"
+    ]
+   ]
+  ],
+  "far_edge": "13018",
+  "label": null,
+  "_live_from_utc": "2026-12-07T09:10:00Z",
+  "_live_until_utc": "2026-12-07T09:40:00Z"
+ },
+ "STP-GBPUSD-20261207-1000-110": {
+  "id": "STP-GBPUSD-20261207-1000-110",
+  "instrument": "GBPUSD",
+  "created_utc": "2026-12-07T10:00:01Z",
+  "trade": "BUY",
+  "opportunity": "countertrend reversal",
+  "dominant_direction": "BEARISH",
+  "condition": "CORRECTION_ACTIVE",
+  "entry_zone": {
+   "low": "12989.3",
+   "high": "13000.5",
+   "class": "Major",
+   "families": [
+    "higher-timeframe structure",
+    "moving average",
+    "pivot",
+    "psychological",
+    "session",
+    "structure"
+   ],
+   "daily_or_weekly_level": true,
+   "tests": 7,
+   "reference": {
+    "price": "13000.5",
+    "name": "weekly pivot",
+    "role": "",
+    "family": "pivot",
+    "timeframe": "weekly",
+    "origin_utc": "2026-11-29T00:00:00Z",
+    "daily_or_weekly": true,
+    "fixed": true,
+    "note": "weekly candle Sun 29 Nov 00:00 GMT"
+   },
+   "levels": [
+    {
+     "price": "12989.3",
+     "name": "previous day high",
+     "fixed": true
+    },
+    {
+     "price": "12990.5",
+     "name": "hourly swing high",
+     "fixed": true
+    },
+    {
+     "price": "12991.1",
+     "name": "daily R1",
+     "fixed": true
+    },
+    {
+     "price": "12991.8",
+     "name": "historical daily swing high",
+     "fixed": true
+    },
+    {
+     "price": "12997.7",
+     "name": "H1 EMA100",
+     "fixed": false
+    },
+    {
+     "price": "12998.4",
+     "name": "daily R2",
+     "fixed": true
+    },
+    {
+     "price": "13000",
+     "name": "round number",
+     "fixed": true
+    },
+    {
+     "price": "13000.5",
+     "name": "weekly pivot",
+     "fixed": true
+    }
+   ]
+  },
+  "reference_entry": {
+   "price": "13000.5",
+   "level": "weekly pivot"
+  },
+  "destinations": {
+   "intermediate": {
+    "price": "13007.6",
+    "zone": {
+     "low": "13007.6",
+     "high": "13018",
+     "class": "Major",
+     "families": [
+      "higher-timeframe structure",
+      "pivot",
+      "session",
+      "structure"
+     ],
+     "levels": [
+      "daily R3 13007.6",
+      "historical daily swing low 13009.7 (former support, now resistance)",
+      "daily swing low 13010.1 (former support, now resistance)",
+      "4-hour swing low 13010.1 (former support, now resistance)",
+      "hourly swing low 13010.1 (former support, now resistance)",
+      "hourly swing high 13010.5",
+      "hourly swing high 13012.7",
+      "New York session high 13012.7",
+      "4-hour swing low 13013.9 (former support, now resistance)",
+      "hourly swing low 13013.9 (former support, now resistance)",
+      "historical daily swing high 13014.2",
+      "hourly swing low 13016.9 (former support, now resistance)",
+      "hourly swing high 13018"
+     ]
+    }
+   },
+   "primary": {
+    "price": "13007.6",
+    "zone": {
+     "low": "13007.6",
+     "high": "13018",
+     "class": "Major",
+     "families": [
+      "higher-timeframe structure",
+      "pivot",
+      "session",
+      "structure"
+     ],
+     "levels": [
+      "daily R3 13007.6",
+      "historical daily swing low 13009.7 (former support, now resistance)",
+      "daily swing low 13010.1 (former support, now resistance)",
+      "4-hour swing low 13010.1 (former support, now resistance)",
+      "hourly swing low 13010.1 (former support, now resistance)",
+      "hourly swing high 13010.5",
+      "hourly swing high 13012.7",
+      "New York session high 13012.7",
+      "4-hour swing low 13013.9 (former support, now resistance)",
+      "hourly swing low 13013.9 (former support, now resistance)",
+      "historical daily swing high 13014.2",
+      "hourly swing low 13016.9 (former support, now resistance)",
+      "hourly swing high 13018"
+     ]
+    }
+   },
+   "extended": {
+    "price": "13027.1",
+    "zone": {
+     "low": "13027.1",
+     "high": "13037.3",
+     "class": "Major",
+     "families": [
+      "higher-timeframe structure",
+      "moving average",
+      "structure"
+     ],
+     "levels": [
+      "hourly swing low 13027.1 (former support, now resistance)",
+      "hourly swing low 13027.6 (former support, now resistance)",
+      "H1 EMA200 13032.3",
+      "4-hour swing high 13035.6",
+      "hourly swing high 13035.6",
+      "historical daily swing low 13037.3 (former support, now resistance)"
+     ]
+    }
+   }
+  },
+  "invalidation": {
+   "zone_break_close": "12986.3",
+   "zone_break_timeframe": "1h",
+   "structure_break_close": "12914.3",
+   "structure_break_timeframe": "4h",
+   "destination_first": "13007.6",
+   "destination_first_applies": true,
+   "conditions": [
+    "an hourly close at or below 12986.3 (3 pips beyond the zone bottom)",
+    "a 4-hour close at or below 12914.3 (beyond the last 4-hour swing low 12917.3)",
+    "(the 4-hour direction, BEARISH, is context only: OD-06)",
+    "price reaching the primary destination 13007.6 before the zone"
+   ]
+  },
+  "identity": [
+   "BUY",
+   [
+    [
+     "daily R1",
+     "12991.1"
+    ],
+    [
+     "daily R2",
+     "12998.4"
+    ],
+    [
+     "historical daily swing high",
+     "12991.8"
+    ],
+    [
+     "hourly swing high",
+     "12990.5"
+    ],
+    [
+     "previous day high",
+     "12989.3"
+    ],
+    [
+     "round number",
+     "13000"
+    ],
+    [
+     "weekly pivot",
+     "13000.5"
+    ]
+   ]
+  ],
+  "far_edge": "12989.3",
+  "label": null,
+  "_live_from_utc": "2026-12-07T10:10:00Z",
+  "_live_until_utc": "2026-12-07T11:20:00Z"
+ }
+}

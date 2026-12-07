@@ -44,11 +44,14 @@ BOLLINGER_BOUNCE_5M = "Bollinger bounce 5m"
 ASIAN_RANGE_BREAKOUT, SESSION_SWEEP, NEW_YORK_OPEN_REVERSAL = (
     "Asian range breakout", "session sweep", "New York open reversal")
 SESSION_STRATEGIES = (ASIAN_RANGE_BREAKOUT, SESSION_SWEEP, NEW_YORK_OPEN_REVERSAL)
+# The Structural Trade Planner as an independent strategy (owner, 7 December 2026; design stp_strategy_design_20261207,
+# revision 3; strategies/stp_structural): its own trades at STP's own zones, with no authority over any other strategy.
+STP_STRUCTURAL = "STP structural"
 SWITCH = {SLOW_GRIND: "slow_grind", EMA_PULLBACK: "ema_pullback", BOLLINGER_BOUNCE: "bollinger_bounce",
           RANGE_TRADE: "range_trade", BREAKOUT: "breakout", LEVEL_REVERSAL: "level_reversal",
           BOLLINGER_BOUNCE_5M: "bollinger_bounce_5m",
           ASIAN_RANGE_BREAKOUT: "asian_range_breakout", SESSION_SWEEP: "session_sweep",
-          NEW_YORK_OPEN_REVERSAL: "new_york_open_reversal"}
+          NEW_YORK_OPEN_REVERSAL: "new_york_open_reversal", STP_STRUCTURAL: "stp_structural"}
 # Open without hindrance (owner, 15 and 16 November 2026): not checked against the analyser's state or the direction
 # rule; in the safety rules one at a time in each direction, not held back by the most at once.
 WITHOUT_HINDRANCE = (BOLLINGER_BOUNCE,) + SESSION_STRATEGIES
@@ -69,9 +72,10 @@ OWN_HOURS = (EMA_PULLBACK, BREAKOUT)
 # May open in a big-news window and not closed before big news (owner, 7 and 8 November 2026).
 NEWS_ALLOWED = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND)
 # Not closed on a rejection at a level (owner, 7 and 8 November 2026).
-NO_LEVEL_CLOSE = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE) + SESSION_STRATEGIES
+NO_LEVEL_CLOSE = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE, STP_STRUCTURAL) + SESSION_STRATEGIES
 # The direction rule (section 2.3) does not apply to these (owner, 7 and 8 November 2026).
-NO_DIRECTION_RULE = (RANGE_TRADE, BOLLINGER_BOUNCE, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE_5M) + SESSION_STRATEGIES
+NO_DIRECTION_RULE = (RANGE_TRADE, BOLLINGER_BOUNCE, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE_5M,
+                     STP_STRUCTURAL) + SESSION_STRATEGIES
 BUY, SELL = "buy", "sell"
 # Section 2.2: which states allow which strategy: "any" direction, only in the trend's direction
 # ("trend"), or only against it ("against").
@@ -94,6 +98,8 @@ EMA_PULLBACK_TREND_ONLY_IN = {TREND: "trend"}
 # the session strategies: every state, either way, not checked (owner, 16 November 2026: "like the bounce")
 for _name in SESSION_STRATEGIES:
     ALLOWED_IN[_name] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
+# STP structural: not governed by the analyser's state (D-10: STP has its own direction model): every state, either way
+ALLOWED_IN[STP_STRUCTURAL] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
 
 
 @dataclass
@@ -345,8 +351,9 @@ def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = Non
 
 
 def counts_towards_most_at_once(strategy: str) -> bool:
-    """Section 6: "most at once: 5" counts every open trade except the EMA pullback's."""
-    return strategy != EMA_PULLBACK
+    """Section 6: "most at once: 5" counts every open trade except the EMA pullback's and STP structural's (D-10,
+    7 December 2026: an STP trade never takes a place another strategy could use, and is not held back by them)."""
+    return strategy not in (EMA_PULLBACK, STP_STRUCTURAL)
 
 
 def stop_loss_pips(settings: Any, strategy: str) -> int:
@@ -380,8 +387,9 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
     reached past (or short of) the level (the idea's context); the session sweep's,
     session_sweep.stop_beyond_furthest_pips (1) beyond the sweep's furthest point and at least
     session_sweep.min_stop_pips (12) from the entry (worked out by the strategy, in the idea's context).
+    STP structural's: the opportunity's zone-break price plus STP's stop buffer (D-4 B; in the idea's context).
     None for every other strategy, whose stop is stop_loss_pips() from the entry."""
-    if idea.strategy not in (LEVEL_REVERSAL, SESSION_SWEEP):
+    if idea.strategy not in (LEVEL_REVERSAL, SESSION_SWEEP, STP_STRUCTURAL):
         return None
     return idea.context["stop_price"]
 
