@@ -59,7 +59,7 @@
     IG's buy and sell prices (from that position read) and its minimum stop distance (GET /markets/{epic}) are read
     and recorded with it, and a level on the wrong side of IG's price or inside the minimum is sent as the nearest
     level IG allows (owner, 17 November 2026). Paper: recorded, nothing sent.
-  * It closes trades when the trade manager says so, in full, or by half for the range trade, and confirms
+  * It closes trades when the trade manager says so, in full, or by half (HALF_CLOSED, once only), and confirms
     each close with IG. The close matches AutoBot 161's close_sb_now.py exactly: POST /positions/otc with
     VERSION 1 and _method DELETE, the body dealId, direction (the opposite), orderType MARKET and size only
     (never the epic or expiry: IG refuses dealId with either). After a part close IG leaves the rest as a
@@ -89,7 +89,12 @@ from typing import Any, Callable
 from ig.errors import IGRequestError
 from safety.refusals import min_stop_pips, on_refusal
 from safety.rules import AccountFunds, OpenTrade, decide, order_for
-from strategies.common import RANGE_TRADE, stop_price, take_profit_pips
+from strategies.common import BOLLINGER_BOUNCE_5M, RANGE_TRADE, stop_price, take_profit_pips
+
+# The strategies the trade manager closes by half (trade_manager.manager.band_close_share): the range trade, and Step 3's
+# Bollinger bounce (Bollinger bounce 5m) at the opposite band (owner, 11 November 2026; Step 3, restored 6 December 2026;
+# the sender's side restored 7 December 2026). The hourly-band Bollinger bounce stays closed in full (15 November 2026).
+HALF_CLOSED = (RANGE_TRADE, BOLLINGER_BOUNCE_5M)
 
 log = logging.getLogger("autobot.orders")
 
@@ -1034,7 +1039,7 @@ class OrderSender:
                           datetime.fromisoformat(when.replace("Z", "+00:00")) if when else None, source)
 
     def close(self, reference: str, *, half: bool = False, why: str = "", price: Decimal | None = None) -> Result:
-        """Close one of the bot's trades in full, or by half (the range trade only), when the trade manager says so.
+        """Close one of the bot's trades in full, or by half (HALF_CLOSED only, and only once), when the trade manager says so.
         `price`: the trade manager's price (a paper close is recorded at it)."""
         with self._lock:
             if reference in self.gone:
@@ -1042,9 +1047,9 @@ class OrderSender:
             t = self.trades.get(reference)
             if t is None or t.status != OPEN:
                 return Result(False, "not open", reference, reasons=["not one of the bot's open trades"])
-            if half and (t.strategy != RANGE_TRADE or t.half_closed):
+            if half and (t.strategy not in HALF_CLOSED or t.half_closed):
                 return Result(False, "refused", reference, t.deal_id,
-                              reasons=["only a range trade is closed by half, and only once"])
+                              reasons=["only a range trade or a Bollinger bounce 5m is closed by half, and only once"])
             size = (t.size / 2) if half else t.size
             if self.paper:
                 q = self.quote()

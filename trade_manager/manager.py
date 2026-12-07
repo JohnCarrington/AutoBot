@@ -156,6 +156,9 @@ class ManagedTrade:
     expected_at_ig: tuple | None = None     # live: IG's stop or take profit expected, not yet confirmed
     retry_close_at: datetime | None = None  # live: a close IG did not confirm is tried again from this time
     close_attempts: int = 0                 # live: closes sent that IG did not confirm
+    half_retry_at: datetime | None = None   # live: a half close not done is tried again from this time (its own
+                                            # timer: a failed half close never holds back a full close; 7 Dec 2026)
+    half_attempts: int = 0                  # live: half closes sent that IG did not confirm
     trail_from: Decimal | None = None       # the bounce: its stop trails once this many pips up
     break_even_after: Decimal | None = None  # Step 3's bounce: its stop moves to break-even once this many pips up
     trail_candles: int = 3                  # ... beyond the last this many finished candles
@@ -453,8 +456,40 @@ class TradeManager:
             self._move_stop(t)
             before = self._before(t)
             kept: list[Decision] = []                   # bot closes IG confirmed in this bar (a half close)
-            for d in step(self.s, t, bar, band, rejections):
+            decided = step(self.s, t, bar, band, rejections)
+            for i, d in enumerate(decided):
                 sent = None
+                if d.kind == HALF_CLOSE and self.ig_confirms:
+                    # A half close not done (owner, 7 December 2026) undoes only itself: the best pips, the bars and
+                    # every other exit of this bar stand, so break-even, the trail, the ladder, the lock, the take
+                    # profit and the full closes carry on as if no half close had been asked for.
+                    if t.half_retry_at is not None and self.now() < t.half_retry_at:
+                        self._undo_half(t, before, d, decided[i + 1:])     # not tried again yet
+                        continue
+                    sent = self.sender.close(t.reference, half=True, why=d.why, price=d.price)
+                    if getattr(sent, "what", "") in GONE:
+                        self._put_back(t, before, kept)
+                        self._closed_at_ig(t, sent)
+                        done.append((t, t.decisions[-1]))
+                        break
+                    if not getattr(sent, "ok", False):
+                        self._undo_half(t, before, d, decided[i + 1:])
+                        t.half_attempts += 1
+                        t.half_retry_at = self.now() + timedelta(seconds=self.s.orders.close_retry_seconds)
+                        why = "; ".join(getattr(sent, "reasons", None) or [getattr(sent, "what", "no answer")])
+                        self._record(t, Decision(CLOSE_NOT_DONE, d.price, None,
+                                                 f"{d.kind} ({d.why}) not done: IG did not confirm it ({why}); the trade "
+                                                 f"stays open in full, its other exits carry on, and the half close is "
+                                                 f"tried again in {self.s.orders.close_retry_seconds} seconds", d.part),
+                                     sent)
+                        continue
+                    t.half_retry_at = None
+                    d = self._at_igs_level(t, d, sent)          # IG's confirmed price and time
+                    t.half_pips = d.pips
+                    kept.append(d)
+                    self._record(t, d, sent)
+                    done.append((t, d))
+                    continue
                 if d.kind in BOT_CLOSES and self.ig_confirms and t.retry_close_at is not None \
                         and self.now() < t.retry_close_at:
                     self._put_back(t, before, kept)     # a close IG did not confirm: not tried again yet
@@ -702,6 +737,19 @@ class TradeManager:
     def _before(cls, t: ManagedTrade) -> dict:
         return {k: getattr(t, k) for k in cls._KEEP} | {"decisions": len(t.decisions)}
 
+    @staticmethod
+    def _undo_half(t: ManagedTrade, before: dict, d: Decision, later: list[Decision]) -> None:
+        """A half close not done (owner, 7 December 2026): only the half close is taken back (the trade is whole
+        again, in the state it had before this bar); its best pips and bars are kept. A later close of this bar
+        then closes the whole trade, not the rest."""
+        t.half_done, t.half_pips, t.half_share = before["half_done"], before["half_pips"], before["half_share"]
+        at = next((i for i in range(len(t.decisions) - 1, -1, -1) if t.decisions[i] is d), None)
+        if at is not None:
+            del t.decisions[at]
+        for x in later:
+            x.part = Decimal(1)
+        t.state = later[-1].kind if later else before["state"]
+
     @classmethod
     def _put_back(cls, t: ManagedTrade, before: dict, kept: list[Decision]) -> None:
         """The trade as it was before this bar, plus the half close IG confirmed in it (if any)."""
@@ -743,7 +791,8 @@ class TradeManager:
         ppp = Decimal(self.s.market.points_per_pip)
         pips = ((t.fill - level) if t.direction == SELL else (level - t.fill)) / ppp
         new = Decision(d.kind, level, pips, d.why + (" (IG's level)" if level != d.price else ""), d.part, when or d.at)
-        t.decisions[-1] = new
+        at = next((i for i in range(len(t.decisions) - 1, -1, -1) if t.decisions[i] is d), len(t.decisions) - 1)
+        t.decisions[at] = new                           # this decision (a half close may have later ones in its bar)
         return new
 
     def closed_at_ig(self, reference: str, found: Any = None) -> None:

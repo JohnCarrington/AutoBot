@@ -572,13 +572,15 @@ def test_an_unclear_half_close_finds_the_rest_under_its_new_deal_id(S):
     assert sender.trades[r.reference].status == "open"
 
 
-def test_only_the_range_trade_closes_by_half(S):
-    """The Bollinger bounce no longer closes half at the opposite band (owner, 15 November 2026)."""
+def test_only_the_range_trade_and_the_bounce_5m_close_by_half(S):
+    """The hourly-band Bollinger bounce no longer closes half at the opposite band (owner, 15 November 2026); Step 3's
+    bounce (Bollinger bounce 5m) does again (owner, 7 December 2026: tests/technical/test_bounce_half_close_20261207.py)."""
     for strategy in (BREAKOUT, BOLLINGER_BOUNCE):
         sender, ig, *_ = make(S)
         r = sender.place(idea(strategy), calendar=[])
         c = sender.close(r.reference, half=True)
-        assert not c.ok and "only a range trade is closed by half" in c.reasons[0] and not closes(ig)
+        assert not c.ok and "only a range trade or a Bollinger bounce 5m is closed by half" in c.reasons[0]
+        assert not closes(ig)
 
 
 def test_it_never_closes_a_position_it_did_not_open(S):
