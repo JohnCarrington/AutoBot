@@ -178,6 +178,8 @@ class Trading:
                 mt.bars = 1                                 # already open: no entry-candle rule
                 if self.manager.restore(mt, saved):         # its best pips so far, half close, watching
                     log.info("Trade %s: its saved best (%s pips) restored.", t.reference, mt.best)
+                if t.half_closed and t.strategy == STP_STRUCTURAL:  # the order journal's half close stands over a
+                    mt.half_done, mt.state = True, "half close"     # trade manager state saved before it
                 self.manager.add(mt)
             self._unbooked_recoveries()                     # from the journal, not a memory queue (review R2)
             self._take_recovered()                          # orders IG accounted for only after they were sent

@@ -640,3 +640,288 @@ def test_a_replays_structural_close_is_at_the_candle_that_ended_now_not_the_newe
                          sender=SimpleNamespace(trades={"A": SimpleNamespace(recovery={"stp_plan": SELL_PLAN})}))
     Trading._stp_structural_breaks(me, now)
     assert closed == [at_now.buy_close]
+
+
+# ---- the half close never executes twice; the rest keeps its stop and take profit at IG (owner, 7 December 2026) ----
+
+class KeepsIG(PretendIG):
+    """IG as it attaches orders: the stop and limit as levels on the position, kept on the rest after a part close."""
+    def _fill(self, ref, body, confirm=True):
+        super()._fill(ref, body, confirm)
+        p = self.positions[-1]["position"]
+        sign = 1 if body["direction"] == "SELL" else -1
+        p["stopLevel"] = round(p["level"] + sign * body["stopDistance"], 1)
+        p["limitLevel"] = round(p["level"] - sign * body["limitDistance"], 1)
+
+
+class DropsIG(KeepsIG):
+    """An IG that leaves the rest of a part close without its stop and limit."""
+    def _close(self, body):
+        super()._close(body)
+        for p in self.positions:
+            p["position"].pop("stopLevel", None)
+            p["position"].pop("limitLevel", None)
+
+
+def close_posts(ig):
+    return [c for c in ig.calls if c[0] == "POST" and c[1] == "/positions/otc" and (c[4] or {}).get("_method")]
+
+
+def opened_stp(S, ig):
+    sender, ig, alerts, *_ = make(S, ig=ig, quote=(D("13400"), D("13401.5")))
+    r = place(sender)
+    assert r.ok
+    return sender, ig, alerts, r.reference
+
+
+def test_a_second_half_close_is_refused_and_after_a_restart_too(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    assert sender.close(ref, half=True).ok
+    assert not sender.close(ref, half=True).ok
+    again, *_ = make(S, ig=ig)                                   # a restart: the same journal
+    assert again.trades[ref].half_closed and not again.close(ref, half=True).ok
+    assert len(close_posts(ig)) == 1
+
+
+def test_an_unclear_half_close_carried_out_late_at_ig_is_never_sent_again(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    ig.close_answer = "timeout"                                  # no answer, and IG has not done it (yet)
+    first = sender.close(ref, half=True)
+    assert not first.ok and first.what == "close not done"
+    deal = sender.trades[ref].deal_id
+    ig._close({"dealId": deal, "size": 5.0})                     # ... IG carries it out late: the rest is a new deal
+    ig.close_answer = "accept"
+    again = sender.close(ref, half=True)                         # the trade manager tries again
+    assert again.ok and again.what == "half closed" and len(close_posts(ig)) == 1      # nothing more sent
+    t = sender.trades[ref]
+    assert t.half_closed and t.size == D("5") and t.deal_id != deal
+    assert [x["how"] for x in records(sender) if x["event"] == "half closed"] == [
+        "an earlier half close found done at IG: not sent again"]
+
+
+def test_no_half_close_is_sent_while_igs_position_cannot_be_read(S):
+    from ig.client import IGRequestError
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    ig.close_answer = "timeout"
+    assert not sender.close(ref, half=True).ok                   # an unclear half close, position unchanged
+    posts = len(close_posts(ig))
+    real = ig.request
+
+    def failing(method, path, *a, **k):
+        if method == "GET" and path.startswith("/positions/"):
+            ig.calls.append((method, path, None, None, {}))
+            raise IGRequestError("checking a position", 500, "error.public-api.failure")
+        return real(method, path, *a, **k)
+    ig.request = failing
+    r = sender.close(ref, half=True)                             # the retry: IG's position cannot be read
+    assert not r.ok and r.what == "close not done" and len(close_posts(ig)) == posts
+    assert not sender.trades[ref].half_closed
+
+
+def sent_then_lost(sender, ref):
+    """The order sender journals "close sending" (by half) before it sends; the process stops before the answer."""
+    t = sender.trades[ref]
+    sender._record("close sending", reference=ref, deal_id=t.deal_id, size=t.size / 2, half=True, why="primary")
+
+
+def test_a_half_close_done_at_ig_before_a_restart_is_never_sent_again_new_deal_id(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    deal = sender.trades[ref].deal_id
+    sent_then_lost(sender, ref)
+    ig._close({"dealId": deal, "size": 5.0})                     # IG did it: the rest is a new deal
+    again, *_ = make(S, ig=ig)                                   # a restart: start-up takes IG's size (5)
+    r = again.close(ref, half=True)
+    assert r.ok and close_posts(ig) == []                        # nothing sent
+    t = again.trades[ref]
+    assert t.half_closed and t.size == D("5") and t.deal_id != deal
+    third, *_ = make(S, ig=ig)                                   # and after a further restart: still done
+    assert third.trades[ref].half_closed and not third.close(ref, half=True).ok and close_posts(ig) == []
+
+
+def test_a_half_close_done_at_ig_before_a_restart_is_never_sent_again_same_deal_id(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    sent_then_lost(sender, ref)
+    ig.positions[-1]["position"]["size"] = 5.0                   # IG kept the deal ID, halved
+    again, *_ = make(S, ig=ig)
+    r = again.close(ref, half=True)
+    assert r.ok and close_posts(ig) == [] and again.trades[ref].half_closed
+
+
+def test_a_half_close_sent_but_not_done_at_ig_before_a_restart_is_sent_once(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    sent_then_lost(sender, ref)                                  # IG never received it
+    again, *_ = make(S, ig=ig)
+    assert again.close(ref, half=True).ok and len(close_posts(ig)) == 1
+    assert [p["position"]["size"] for p in ig.positions] == [5.0]
+
+
+def test_a_position_gone_at_ig_is_never_replaced_by_the_owners_position_of_half_the_size(S):
+    from tests.technical.test_orders import EPIC
+    sender, ig, alerts, ref = opened_stp(S, KeepsIG())
+    deal = sender.trades[ref].deal_id
+    ig.system_close(deal, 13399.0, "2026-11-04T11:00:00", channel="WEB")          # the owner closes it by hand
+    ig.positions.append({"position": {"dealId": "DIOWNER", "dealReference": "OWNERREF", "direction": "SELL",
+                                      "size": 5.0, "level": 13390.0}, "market": {"epic": EPIC}})
+    from ig.client import IGRequestError
+    real_close = ig._close
+
+    def as_ig(body):                                             # IG refuses a close of a deal it no longer has
+        if not any(p["position"]["dealId"] == body["dealId"] for p in ig.positions):
+            raise IGRequestError("closing a position", 404, "error.service.otc.position.not.found")
+        real_close(body)
+    ig._close = as_ig
+    sender.close(ref, half=True)
+    t = sender.trades[ref]
+    assert t.deal_id != "DIOWNER" and not t.half_closed
+    assert not [c for c in ig.calls if c[0] == "PUT" and "DIOWNER" in c[1]]
+
+
+def test_with_no_half_close_ever_sent_the_half_close_is_sent_as_before(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    calls = len(ig.calls)
+    assert sender.close(ref, half=True).ok
+    assert ig.calls[calls][:2] == ("POST", "/positions/otc")     # no position read first
+    assert len(close_posts(ig)) == 1
+
+
+def test_the_rest_keeps_its_stop_and_extended_take_profit_and_break_even_keeps_the_take_profit(S):
+    sender, ig, alerts, ref = opened_stp(S, KeepsIG())
+    before = dict(ig.positions[-1]["position"])
+    assert sender.close(ref, half=True).ok
+    rest = next(p["position"] for p in ig.positions if p["position"]["dealId"] == sender.trades[ref].deal_id)
+    assert (rest["stopLevel"], rest["limitLevel"]) == (before["stopLevel"], before["limitLevel"])
+    assert before["limitLevel"] == 13360.5                       # the fill 13400.5 less 40: the extended destination
+    rec = [x for x in records(sender) if x["event"] == "rest protection"]
+    assert rec and rec[-1]["limit_level"] == "13360.5"
+    assert not [c for c in ig.calls if c[0] == "PUT"] and not alerts.sent
+    ig.min_stop = 0.0                                            # (IG's minimum stop distance aside)
+    assert sender.move_stop(ref, D("13400.5"), why="break-even").ok       # the rest to its open price
+    put = [c for c in ig.calls if c[0] == "PUT"][-1][3]
+    assert put["limitLevel"] == 13360.5 and put["stopLevel"] is not None     # the take profit is never removed
+
+
+def test_a_rest_without_its_stop_or_limit_at_ig_gets_them_back_and_the_owner_is_alerted(S):
+    sender, ig, alerts, ref = opened_stp(S, DropsIG())
+    assert sender.close(ref, half=True).ok
+    put = [c for c in ig.calls if c[0] == "PUT"][-1][3]
+    assert put["stopLevel"] == 13412.0 and put["limitLevel"] == 13360.0      # the plan's stop and extended
+    assert "rest protection restored" in [x["event"] for x in records(sender)]
+    assert [k for k, _ in alerts.sent if k.startswith("stp-rest-")]
+
+
+def test_other_strategies_half_closes_are_sent_exactly_as_before(S):
+    from strategies.common import BOLLINGER_BOUNCE_5M as B5
+    sender, ig, *_ = make(S, ig=KeepsIG())
+    r = sender.place(idea(B5, SELL), calendar=[])
+    calls = len(ig.calls)
+    assert sender.close(r.reference, half=True).ok
+    after = [c[:2] for c in ig.calls[calls:]]
+    assert after[0] == ("POST", "/positions/otc")                # sent first, with no position read before it
+    assert not [x for x in records(sender) if x["event"].startswith("rest protection")]
+
+
+def test_after_a_restart_the_order_journals_half_close_stands_over_an_older_trade_manager_state(S, monkeypatch, tmp_path):
+    import json as _json
+    from tests.technical import test_trading as TT
+    st = Over(S, records={"folder": tmp_path / "records"}, trading={"pause_file": tmp_path / "pause"},
+              dashboard={"status_folder": tmp_path / "status"}, trade_manager={"folder": tmp_path / "tm"})
+    plan100 = dict(SELL_PLAN, zone=["99", "101"], zone_break="102", stop_price="103", structure_break="110",
+                   intermediate="98", primary="95", extended="90")
+    e, ig, *_ = TT.make(st, monkeypatch, TT.C, {}, trading_on=True, ig=KeepsIG())
+    e.start(TT.WED)
+    r = e.sender.place(stp_idea(plan100, price="100"), calendar=[], recovery={"stp_plan": dict(plan100)})
+    assert r.ok and e.sender.close(r.reference, half=True).ok
+    folder = tmp_path / "tm" / "GBPUSD"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "open_trades.json").write_text(_json.dumps({r.reference: {
+        "best": "1", "bars": 3, "half_done": False, "half_pips": None, "half_share": "0.5", "watching": False,
+        "opened_at": "2026-11-04T10:00:00Z", "stop_moves": []}}))                 # saved before the half close
+    again, *_ = TT.make(st, monkeypatch, TT.C[2:], {}, trading_on=True, ig=ig)    # a restart
+    again.start(TT.WED + timedelta(minutes=20))
+    mt = again.manager.trades[r.reference]
+    assert mt.half_done and mt.state == "half close"
+
+
+def test_a_half_close_ig_refused_never_lets_the_owners_position_be_taken_as_the_rest(S):
+    from tests.technical.test_orders import EPIC
+    sender, ig, alerts, ref = opened_stp(S, KeepsIG())
+    ig.close_answer = "reject"
+    assert not sender.close(ref, half=True).ok                   # IG refused it: the position is whole
+    ig.close_answer = "accept"
+    deal = sender.trades[ref].deal_id
+    ig.system_close(deal, 13399.0, "2026-11-04T11:00:00", channel="WEB")
+    ig.positions.append({"position": {"dealId": "DIOWNER", "dealReference": "OWNERREF", "direction": "SELL",
+                                      "size": 5.0, "level": 13400.5}, "market": {"epic": EPIC}})   # even at its level
+    from ig.client import IGRequestError
+    real_close = ig._close
+
+    def as_ig(body):
+        if not any(p["position"]["dealId"] == body["dealId"] for p in ig.positions):
+            raise IGRequestError("closing a position", 404, "error.service.otc.position.not.found")
+        real_close(body)
+    ig._close = as_ig
+    sender.close(ref, half=True)
+    t = sender.trades[ref]
+    assert t.deal_id != "DIOWNER" and not t.half_closed
+    assert not [c for c in ig.calls if c[0] == "PUT" and "DIOWNER" in c[1]]
+
+
+def test_after_an_unclear_half_close_a_rest_at_another_level_is_not_taken(S):
+    from tests.technical.test_orders import EPIC
+    sender, ig, alerts, ref = opened_stp(S, KeepsIG())
+    ig.close_answer = "timeout"
+    assert not sender.close(ref, half=True).ok
+    deal = sender.trades[ref].deal_id
+    ig.system_close(deal, 13399.0, "2026-11-04T11:00:00", channel="WEB")
+    ig.positions.append({"position": {"dealId": "DIOWNER", "dealReference": "OWNERREF", "direction": "SELL",
+                                      "size": 5.0, "level": 13390.0}, "market": {"epic": EPIC}})
+    ig.close_answer = "accept"
+    real_close = ig._close
+    from ig.client import IGRequestError
+
+    def as_ig(body):
+        if not any(p["position"]["dealId"] == body["dealId"] for p in ig.positions):
+            raise IGRequestError("closing a position", 404, "error.service.otc.position.not.found")
+        real_close(body)
+    ig._close = as_ig
+    sender.close(ref, half=True)
+    assert sender.trades[ref].deal_id != "DIOWNER" and not sender.trades[ref].half_closed
+
+
+def test_a_position_neither_whole_nor_half_after_an_unclear_half_close_is_held_and_alerted(S):
+    sender, ig, alerts, ref = opened_stp(S, KeepsIG())
+    ig.close_answer = "timeout"
+    assert not sender.close(ref, half=True).ok
+    posts = len(close_posts(ig))
+    ig.positions[-1]["position"]["size"] = 7.0                   # the owner closed 3 by hand
+    r = sender.close(ref, half=True)
+    assert not r.ok and len(close_posts(ig)) == posts and not sender.trades[ref].half_closed
+    assert [k for k, _ in alerts.sent if k.startswith("stp-half-held-")]
+
+
+def test_an_unreadable_journal_sends_no_half_close(S, monkeypatch):
+    from pathlib import Path
+    sender, ig, alerts, ref = opened_stp(S, KeepsIG())
+    real = Path.read_text
+
+    def broken(self, *a, **k):
+        if self == sender.journal:
+            raise OSError("unreadable")
+        return real(self, *a, **k)
+    monkeypatch.setattr(Path, "read_text", broken)
+    r = sender.close(ref, half=True)
+    assert not r.ok and close_posts(ig) == []
+
+
+def test_a_full_close_sent_after_a_lost_half_close_never_hides_it(S):
+    sender, ig, _, ref = opened_stp(S, KeepsIG())
+    deal = sender.trades[ref].deal_id
+    sent_then_lost(sender, ref)
+    ig._close({"dealId": deal, "size": 5.0})                     # IG did the half; the process stopped
+    again, *_ = make(S, ig=ig)
+    ig.close_answer = "timeout"
+    assert not again.close(ref).ok                               # a full close, unclear, IG still has 5
+    ig.close_answer = "accept"
+    posts = len(close_posts(ig))
+    r = again.close(ref, half=True)                              # the half close asked again
+    assert r.ok and len(close_posts(ig)) == posts and again.trades[ref].half_closed     # booked, not sent

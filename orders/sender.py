@@ -897,6 +897,146 @@ class OrderSender:
             return None, f"the price ({price}) is already at or past the take profit ({level})"
         return dist, ""
 
+    def _stp_half_sent(self, t: Trade) -> tuple[Decimal, bool | None]:
+        """From the order journal, which a restart does not change: the size the trade opened with, and whether a
+        half close sent for it may have been carried out at IG (a "close sending" by half that IG did not refuse)
+        while none is recorded as done. The size the sender holds is no guide after a restart: start-up takes IG's
+        size. None: the journal could not be read (no half close is then sent)."""
+        full, sent, last_half = None, False, False
+        try:
+            lines = self.journal.read_text().splitlines() if self.journal.exists() else []
+        except OSError:
+            return t.size, None
+        for line in lines:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("reference") != t.reference:
+                continue
+            if r.get("event") in ("opened", "adopted") and full is None and r.get("size") is not None:
+                full = Decimal(str(r["size"]))
+            elif r.get("event") == "close sending":
+                last_half = bool(r.get("half"))
+                sent = sent or last_half                    # a full close sent later never hides a half close
+            elif r.get("event") == "close refused" and last_half:
+                sent = False                                # IG refused the half close itself: not carried out
+        return (full if full is not None else t.size), sent and not t.half_closed
+
+    def _stp_half_seen(self, t: Trade) -> Result | None:
+        """STP structural, before a half close is sent (owner, 7 December 2026: the partial close never executes
+        twice). When the journal shows a half close was already sent for this trade (an unclear answer, or a restart
+        between sending it and recording it), IG's position is read first: smaller than the size the trade opened
+        with, or gone with its rest left as a new position, that half close is booked and nothing is sent again. IG's
+        position not readable: nothing is sent now (the trade manager tries again). With no half close ever sent,
+        or with IG's position as large as it opened: None, the half close goes ahead exactly as before (a position
+        gone at IG is then found gone by the close's refusal, and no other position is ever taken for it)."""
+        full, sent = self._stp_half_sent(t)
+        if sent is None:
+            return self._stp_half_held(t, "the order journal could not be read to check for an earlier half close")
+        if not sent:
+            return None
+        try:
+            r = self.client.request("GET", f"/positions/{t.deal_id}", "2", what="checking a position",
+                                    headers=_headers("2"))
+        except IGRequestError as e:
+            if e.status == 404:
+                new = self._stp_rest_of(t, full / 2)
+                if new is not None:
+                    return self._stp_half_found(t, full, full / 2, new)
+                return None
+            self._record("close not done", reference=t.reference, deal_id=t.deal_id,
+                         note=f"IG's position could not be read before a half close ({e.error_code or e.status}): "
+                              "not sent")
+            return Result(False, "close not done", t.reference, t.deal_id,
+                          reasons=["IG's position could not be read before the half close: not sent"])
+        now_size = _dec(((r.json() or {}).get("position") or {}).get("size"))
+        if now_size is not None and now_size == full / 2:
+            return self._stp_half_found(t, full, now_size, t.deal_id)
+        if now_size is not None and 0 < now_size < full:            # neither whole nor half: not the bot's half
+            return self._stp_half_held(t, f"IG shows {now_size} of the {full} opened after a half close was sent: "
+                                          "neither whole nor half")
+        return None
+
+    def _stp_rest_of(self, t: Trade, rest: Decimal) -> str | None:
+        """The rest of the trade's part close as a new position at IG: of the pair, its direction, the rest's size,
+        and its opening level (a part close keeps it), not another of the bot's trades; exactly one, or None."""
+        others = {x.deal_id for x in self.trades.values() if x.status == OPEN and x is not t}
+        try:
+            positions = self._positions()
+        except IGRequestError:
+            return None
+        found = [p["position"]["dealId"] for p in positions
+                 if p.get("market", {}).get("epic") == self.epic
+                 and p["position"].get("direction") == t.direction.upper()
+                 and _dec(p["position"].get("size")) == rest and p["position"]["dealId"] not in others
+                 and t.level is not None and _dec(p["position"].get("level")) == t.level]
+        return found[0] if len(found) == 1 else None
+
+    def _stp_half_held(self, t: Trade, why: str) -> Result:
+        """No half close sent and none booked: the owner is alerted (once per trade) to look at the position."""
+        self._record("close not done", reference=t.reference, deal_id=t.deal_id, note=f"{why}: half close not sent")
+        self.alerts.problem(f"stp-half-held-{t.reference}", f"STP structural trade {t.deal_id}: {why}. The half "
+                                                            "close is not sent; please check the position at IG.")
+        return Result(False, "close not done", t.reference, t.deal_id, reasons=[f"{why}: half close not sent"])
+
+    def _stp_half_found(self, t: Trade, full: Decimal, rest: Decimal, deal_id: str) -> Result:
+        """An earlier half close found done at IG: booked once (journalled as "half closed", so a restart keeps it),
+        nothing sent."""
+        if deal_id != t.deal_id:
+            self._record("deal id changed", reference=t.reference, old_deal_id=t.deal_id, deal_id=deal_id,
+                         note="IG left the rest of an earlier half close as a new position")
+            t.deal_id = deal_id
+        t.half_closed, t.size = True, rest
+        self._record("half closed", reference=t.reference, deal_id=t.deal_id, size=full - rest, remaining_size=rest,
+                     level=None, profit=None, how="an earlier half close found done at IG: not sent again")
+        self._stp_rest_protection(t)
+        self._read_funds("a trade closed")
+        return Result(True, "half closed", t.reference, t.deal_id, None, [], self.now())
+
+    def _stp_rest_protection(self, t: Trade) -> None:
+        """STP structural, after its half close (owner, 7 December 2026): the rest keeps its stop and its take
+        profit at the extended destination at IG. Read and recorded; a stop or limit IG does not show is put back
+        (the stop as the bot last had it, the limit at the plan's extended destination) and the owner is alerted."""
+        plan = (t.recovery or {}).get("stp_plan") or {}
+        if self.paper or not plan.get("extended"):
+            return
+        try:
+            r = self.client.request("GET", f"/positions/{t.deal_id}", "2", what="checking a position",
+                                    headers=_headers("2"))
+            pos = (r.json() or {}).get("position") or {}
+        except IGRequestError as e:
+            self._record("rest protection not checked", reference=t.reference, deal_id=t.deal_id,
+                         reason=str(e.error_code or e.status))
+            self.alerts.problem(f"stp-rest-{t.reference}", f"After half closing STP structural trade {t.deal_id}, "
+                                                           "IG's position could not be read to check its stop and limit.")
+            return
+        stop, limit = _dec(pos.get("stopLevel")), _dec(pos.get("limitLevel"))
+        self._record("rest protection", reference=t.reference, deal_id=t.deal_id, stop_level=stop, limit_level=limit)
+        if stop is not None and limit is not None:
+            return
+        want_stop = stop if stop is not None else (t.stop_level if t.stop_level is not None
+                                                   else Decimal(str(plan["stop_price"])))
+        want_limit = limit if limit is not None else Decimal(str(plan["extended"]))
+        body = {"stopLevel": float(want_stop), "limitLevel": float(want_limit), "trailingStop": False,
+                "trailingStopDistance": None, "trailingStopIncrement": None, "guaranteedStop": False}
+        self._record("rest protection sending", reference=t.reference, deal_id=t.deal_id, body=body)
+        c = None
+        try:
+            rr = self.client.request("PUT", f"/positions/otc/{t.deal_id}", "2", body, what="moving a stop",
+                                     headers=_headers("2"))
+            ref = (rr.json() or {}).get("dealReference")
+            c = self._confirmation(ref, self.o.confirm_attempts) if ref else None
+        except IGRequestError:
+            pass
+        ok = c is not None and c.get("dealStatus") == "ACCEPTED"
+        self._record("rest protection restored" if ok else "rest unprotected", reference=t.reference,
+                     deal_id=t.deal_id, stop_level=want_stop, limit_level=want_limit)
+        self.alerts.problem(f"stp-rest-{t.reference}",
+                            f"After half closing STP structural trade {t.deal_id}, IG showed stop {stop} and limit "
+                            f"{limit}: " + ("put back at " if ok else "NOT put back (check it at IG): ")
+                            + f"stop {want_stop}, limit {want_limit}.")
+
     def _stp_fill(self, ref: str, t: Trade) -> None:
         """D-13 (a), owner, 7 December 2026: a fill outside the entry zone after a valid check is kept, and recorded
         with how far outside the zone it is."""
@@ -1129,6 +1269,10 @@ class OrderSender:
             if half and (t.strategy not in HALF_CLOSED or t.half_closed):
                 return Result(False, "refused", reference, t.deal_id,
                               reasons=["only a range trade or a Bollinger bounce 5m is closed by half, and only once"])
+            if half and not self.paper and t.strategy == STP_STRUCTURAL:
+                seen = self._stp_half_seen(t)               # never a second half: IG's position is read first
+                if seen is not None:
+                    return seen
             size = (t.size / 2) if half else t.size
             if self.paper:
                 q = self.quote()
@@ -1314,6 +1458,8 @@ class OrderSender:
                 self._record("deal id changed", reference=t.reference, old_deal_id=t.deal_id, deal_id=new,
                              note="IG left the rest of the part close as a new position")
                 t.deal_id = new
+            if new is not None and t.strategy == STP_STRUCTURAL:
+                self._stp_rest_protection(t)
         else:
             t.status = CLOSED
             source = PAPER_PRICE if self.paper else (IG_CONFIRMATION if level is not None else BOT_PRICE)
