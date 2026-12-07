@@ -177,6 +177,7 @@ class ManagedTrade:
     ladder_asked: Decimal | None = None     # the ladder's level last asked for: asked again only for a new step, or
                                             # after the next finished candle (as the trail's pace)
     stop_moves: list[dict] = field(default_factory=list)   # every confirmed stop move (owner, 21 November 2026)
+    ladder: bool = True                     # False: a strategy's own exits leave out the emerging-trend ladder
     half_at_pips: Decimal | None = None     # a strategy's own half-close target: half closed once this many pips up,
                                             # the rest to IG's take profit (given by plan()'s `exits`; 7 December 2026)
 
@@ -221,7 +222,8 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
          market_state: str | None = None, exits: dict | None = None) -> ManagedTrade:
     """A trade's exits, worked out when it opens. `market_state`: the analyser's state recorded on the trade when it
     opened (e.g. "emerging trend down"), for the emerging-trend ladder. `exits`: a strategy's own targets in pips from
-    the fill ("take_profit_pips", "half_at_pips", "break_even_after"; 3b), replacing the settings' ones."""
+    the fill ("take_profit_pips", "half_at_pips", "break_even_after"; 3b), replacing the settings' ones, and
+    "ladder": False to leave out the emerging-trend ladder."""
     from news.calendar import big_news_windows
     from datetime import timedelta
     pair = settings.market.pair
@@ -242,6 +244,8 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     for k in ("take_profit_pips", "half_at_pips", "break_even_after"):
         if exits and k in exits:
             setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
+    if exits and exits.get("ladder") is False:
+        t.ladder = False
     return t
 
 
@@ -284,7 +288,8 @@ def _trail_candles(settings: Any, strategy: str) -> int:
 
 def ladder_applies(settings: Any, t: ManagedTrade) -> bool:
     """Johnny's emerging-trend ladder runs this trade: the switch is on and the trade opened in "emerging trend"."""
-    return bool(getattr(settings.switches, "emerging_ladder", False)) and (t.market_state or "").startswith(EMERGING)
+    return (bool(getattr(settings.switches, "emerging_ladder", False)) and t.ladder
+            and (t.market_state or "").startswith(EMERGING))
 
 
 def ladder_stop_pips(settings: Any, t: ManagedTrade) -> Decimal | None:

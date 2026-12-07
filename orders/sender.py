@@ -562,6 +562,7 @@ class OrderSender:
                      stop_pips=t.stop_pips, opened_utc=t.opened_at, deal_id=t.deal_id, level=t.level, note=note,
                      recovery=t.recovery, **({"once_a_day": t.once_a_day} if t.once_a_day else {}),
                      **({"signal": t.signal} if t.signal else {}))
+        self._stp_fill(ref, t)                              # D-13 (a): an adopted fill is recorded as a confirmed one
         if recovered:
             self.recovered_new.append(t)
             self.alerts.problem(f"order-recovered-{ref}",

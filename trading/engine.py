@@ -488,8 +488,9 @@ class Trading:
             q = self.quote() if not self.replay else None
             if q:
                 price = Decimal(str(q[1] if mt.direction == "sell" else q[0]))
-            else:
-                last = self.store.newest("5m")
+            else:                                       # the 5-minute candle that ended at `now` (a replay's store
+                done = [c for c in self.store.read_range("5m", now - timedelta(minutes=15), now) if c.end <= now]
+                last = done[-1] if done else self.store.newest("5m")      # holds later days too)
                 price = (last.buy_close if mt.direction == "sell" else last.sell_close) if last is not None else mt.fill
             self.manager.close_now(ref, price, why, now)
 

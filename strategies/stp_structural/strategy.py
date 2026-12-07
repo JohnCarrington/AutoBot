@@ -154,6 +154,15 @@ def frozen_plan(settings: Any, opportunity: dict, key: str, buffer: Decimal, now
             "planned_utc": _iso(now)}
 
 
+def _spread(tick: Any, partial: Any, q: Any) -> Decimal:
+    """The spread at the trigger: the tick's, else the forming candle's close, else the quote's."""
+    if tick is not None and getattr(tick, "buy", None) is not None and getattr(tick, "sell", None) is not None:
+        return Decimal(str(tick.buy)) - Decimal(str(tick.sell))
+    if partial is not None:
+        return Decimal(str(partial.buy_close)) - Decimal(str(partial.sell_close))
+    return Decimal(str(q[1])) - Decimal(str(q[0]))
+
+
 def take_profit_level(plan: dict) -> Decimal:
     """The broker take profit: the extended destination when there is one (the half closes at the primary), else the
     primary destination (D-5)."""
@@ -203,6 +212,14 @@ def entry_check(settings: Any, store: Any, idea: Any, now: datetime, source: Any
     q = quote() if callable(quote) else quote
     if not q:
         return Entry(False, ["no current price: the entry zone cannot be checked"], plan)
+    # design 10.2 row 1: the trigger price itself inside the zone on the executable side (the trigger is the chart's
+    # sell price: the bid; a BUY's ask is the trigger plus the spread at the trigger), so a confirmation late at its
+    # trigger is not taken when price comes back later (a finished candle after a gap in the price stream)
+    spread = _spread(tick, partial, q)
+    trig = Decimal(str(idea.entry_price))
+    late = outside_zone(plan, idea.direction, trig, trig + spread)
+    if late:
+        return Entry(False, [f"at the trigger: {late}"], plan)
     why = outside_zone(plan, idea.direction, q[0], q[1])
     if why:
         return Entry(False, [why], plan)
@@ -243,7 +260,7 @@ def trade_exits(settings: Any, direction: str, fill: Decimal, plan: dict) -> dic
     its fill on the price it closes on: the take profit at the extended destination with the half close at the
     primary, or the take profit at the primary without an extended destination (D-5); break-even from the
     intermediate destination when it lies ahead of the fill and before the primary, otherwise with the half close
-    (D-6)."""
+    (D-6). Nothing else moves its stop: the emerging-trend ladder is left out (D-5, D-6; review of cb29b47)."""
     ppp = Decimal(settings.market.points_per_pip)
     fill = Decimal(str(fill))
     away = lambda price: ((fill - _d(price)) if direction == SELL else (_d(price) - fill)) / ppp   # noqa: E731
@@ -256,4 +273,4 @@ def trade_exits(settings: Any, direction: str, fill: Decimal, plan: dict) -> dic
         be = half
     else:
         be = None
-    return {"take_profit_pips": tp, "half_at_pips": half, "break_even_after": be}
+    return {"take_profit_pips": tp, "half_at_pips": half, "break_even_after": be, "ladder": False}

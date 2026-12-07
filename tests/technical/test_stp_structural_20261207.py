@@ -559,3 +559,84 @@ def test_it_is_off_if_left_out():
 def test_frozen_plan_rounds_nothing_inward(S):
     p = frozen_plan(S, opp(), "STP-T-1#t2", D("3.4") * D(S.market.points_per_pip), WED)
     assert p["test"] == 2 and D(p["stop_price"]) == D("13411.4") and p["trade"] == "SELL"
+
+
+# ---- review of cb29b47 (7 December 2026): the corrections ------------------------------------------------------------
+
+class SlipAdoptIG(PretendIG):
+    """IG fills outside the zone and gives no confirmation: the order sender adopts the position."""
+    def _fill(self, ref, body, confirm=True):
+        super()._fill(ref, body, confirm)
+        self.positions[-1]["position"]["level"] = 13405.6
+        if ref in self.confirms:
+            self.confirms[ref]["level"] = 13405.6
+
+
+def test_an_adopted_fill_outside_the_zone_is_recorded_too(S):
+    ig = SlipAdoptIG()
+    ig.post_open = "timeout-position-only"
+    sender, ig, *_ = make(S, ig=ig, quote=(D("13404"), D("13405.5")))
+    place(sender)
+    ev = [x["event"] for x in records(sender)]
+    assert "adopted" in ev
+    rec = [x for x in records(sender) if x["event"] == "filled outside the entry zone"]
+    assert len(rec) == 1 and rec[0]["pips_outside"] == "0.6"
+    assert [t for t in sender.trades.values() if t.strategy == STP_STRUCTURAL and t.status == "open"]   # kept
+
+
+@pytest.mark.parametrize("direction, trigger, why", [(SELL, "13393", "at the trigger: the bid 13393"),
+                                                     (BUY, "13404", "at the trigger: the ask 13405.5")])
+def test_a_trigger_outside_the_zone_is_refused_even_if_price_is_back_inside_when_checked(S, direction, trigger, why):
+    o = opp() if direction == SELL else opp(trade="BUY", invalidation={"zone_break_close": "13392",
+                                                                         "structure_break_close": "13350"},
+                                             destinations={"intermediate": {"price": "13408"},
+                                                           "primary": {"price": "13420", "zone": {"low": "13420", "high": "13425"}},
+                                                           "extended": None})
+    e = entry_check(S, Store(), cand_idea(direction, trigger), NOW, State(o), (D("13400"), D("13401.5")),
+                    rejection(), tick())
+    assert not e.ok and why in e.reasons[0]
+
+
+def test_a_trigger_inside_the_zone_with_the_quote_inside_passes(S):
+    e = entry_check(S, Store(), cand_idea(SELL, "13396"), NOW, State(opp()), (D("13398"), D("13399.5")),
+                    rejection(), tick())
+    assert e.ok, e.reasons
+
+
+def test_the_emerging_trend_ladder_never_moves_an_stp_trades_stop(S):
+    from trade_manager.manager import ladder_stop_pips
+    on = Over(S, switches={"emerging_ladder": True})
+    t = plan(on, "R", STP_STRUCTURAL, SELL, WED, D("13400"), D("13400"), D("12"), [], None,
+             market_state="emerging trend down", exits=trade_exits(on, SELL, D("13400"), SELL_PLAN))
+    t.best = D("16")
+    assert ladder_stop_pips(on, t) is None
+    other = plan(on, "R2", SLOW_GRIND, SELL, WED, D("13400"), D("13400"), D("12"), [], None,
+                 market_state="emerging trend down")
+    other.best = D("16")
+    assert ladder_stop_pips(on, other) is not None                     # every other strategy: as before
+
+
+def test_a_replays_structural_close_is_at_the_candle_that_ended_now_not_the_newest_in_the_store(S):
+    from trading.engine import Trading
+    closed = []
+    now = WED + timedelta(hours=1)
+    at_now = cdl(now - timedelta(minutes=5), 13409, 13410, 13408, 13409)
+    later = cdl(now + timedelta(days=3), 13300, 13301, 13299, 13300)
+
+    class St(HStore):
+        def read_range(self, tf, a, b):
+            if tf == "5m":
+                return [c for c in (at_now, later) if a <= c.start < b]
+            return super().read_range(tf, a, b)
+
+        def newest(self, tf):
+            return later
+
+    mt = SimpleNamespace(open=True, strategy=STP_STRUCTURAL, direction=SELL, retry_close_at=None,
+                         opened_at=WED + timedelta(minutes=20), fill=D("13400"))
+    me = SimpleNamespace(s=S, replay=True, quote=lambda: None, store=St([hc("1h", WED, 13409)]),
+                         manager=SimpleNamespace(trades={"A": mt},
+                                                 close_now=lambda ref, price, why, at: closed.append(price)),
+                         sender=SimpleNamespace(trades={"A": SimpleNamespace(recovery={"stp_plan": SELL_PLAN})}))
+    Trading._stp_structural_breaks(me, now)
+    assert closed == [at_now.buy_close]
