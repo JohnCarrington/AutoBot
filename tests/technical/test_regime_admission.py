@@ -14,7 +14,8 @@ from analyser.journey import ZoneRef
 from analyser.regime import CONTINUATION, REJECTION, EdgeEvent, admission
 from config.settings_loader import load_settings
 from strategies import common
-from strategies.common import (CONTINUATION_STRATEGIES, REJECTION_STRATEGIES, STP_STRUCTURAL, SWITCH, Candidate, allowed,
+from strategies.common import (CONTINUATION_STRATEGIES, INDEPENDENT_OF_MARKET_INTELLIGENCE, LEVEL_REVERSAL, NOT_APPLIED,
+                               REJECTION_STRATEGIES, STP_STRUCTURAL, SWITCH, Candidate, allowed,
                                check)
 from tests.technical.test_trade_manager import Over
 
@@ -153,15 +154,16 @@ def on(S, value=True):
 STATE = SimpleNamespace(state="emerging trend", direction="down", trend_type=None, since=None)
 
 
-def test_every_strategy_is_in_exactly_one_group_and_stp_structural_is_a_rejection_strategy():
-    names = set(SWITCH)
+def test_every_strategy_but_stp_structural_is_in_exactly_one_group():
+    """P4-Q1 superseded (owner, 8 December 2026): STP structural is independent of the programme, in neither group."""
+    names = set(SWITCH) - set(INDEPENDENT_OF_MARKET_INTELLIGENCE)
+    assert INDEPENDENT_OF_MARKET_INTELLIGENCE == (STP_STRUCTURAL,)
     assert set(CONTINUATION_STRATEGIES) | set(REJECTION_STRATEGIES) == names
     assert not set(CONTINUATION_STRATEGIES) & set(REJECTION_STRATEGIES)
-    assert STP_STRUCTURAL in REJECTION_STRATEGIES
 
 
-@pytest.mark.parametrize("strategy", sorted(SWITCH))
-def test_the_regime_reason_reaches_every_strategy_including_the_exempt_ones(S, strategy):
+@pytest.mark.parametrize("strategy", sorted(set(SWITCH) - {STP_STRUCTURAL}))
+def test_the_regime_reason_reaches_every_strategy_but_stp_structural(S, strategy):
     reasons, _ = allowed(on(S), strategy, "sell", D("12990.8"), STATE, None, None, TUE, ranging(rejected_top()))
     assert any("regime RANGING 12975.3-13007" in r for r in reasons), strategy
 
@@ -176,8 +178,22 @@ def test_switch_off_nothing_changes(S):
     assert not any("market regime" in st for st in idea.steps)
 
 
+def test_stp_structural_gets_no_regime_reason_in_any_regime_and_the_idea_says_not_applied(S):
+    """P4-Q1 superseded: the same mid-range sell the regime refuses for the level reversal is not refused for STP
+    structural; its idea records that the regime was not applied."""
+    for ctx in (ranging(rejected_top()), None):
+        reasons, _ = allowed(on(S), STP_STRUCTURAL, "sell", D("12990.8"), STATE, None, None, TUE, ctx)
+        assert not any("regime" in r for r in reasons)
+    lr, _ = allowed(on(S), LEVEL_REVERSAL, "sell", D("12990.8"), STATE, None, None, TUE, ranging(rejected_top()))
+    assert any("chasing after the rejection" in r for r in lr)
+    idea = check(on(S), "GBPUSD", Candidate(STP_STRUCTURAL, "sell", TUE, D("12990.8"), ["x"], {}), STATE, None, None,
+                 ranging(rejected_top()))
+    assert "regime" not in (idea.blocked_by or "")
+    assert f"market regime at entry: {NOT_APPLIED}" in idea.steps
+
+
 def test_the_idea_records_what_the_regime_read(S):
-    cand = Candidate(STP_STRUCTURAL, "sell", TUE, D("12990.8"), ["x"], {})
+    cand = Candidate(LEVEL_REVERSAL, "sell", TUE, D("12990.8"), ["x"], {})
     idea = check(on(S), "GBPUSD", cand, STATE, None, None, ranging(rejected_top()))
     assert not idea.allowed and "chasing after the rejection" in idea.blocked_by
     assert any(st.startswith("market regime at entry: regime RANGING") for st in idea.steps)
@@ -246,3 +262,44 @@ def test_the_engine_gives_the_runner_the_live_context_only_with_the_switch():
     src = Path(eng.__file__).read_text()
     assert 'getattr(settings.switches, "regime_admission", False)' in src
     assert "ContextBefore(settings, store if replay_end is not None else None)" in src
+
+
+# ---- STP structural independent of the Market Intelligence programme (owner, 8 December 2026; P4-Q1 superseded) ---
+
+def every_regime():
+    """A context in every regime that refuses a sell somewhere: RANGING after a top rejection (A-1/A-2), AT BARRIER at
+    the journey's destination (A-3), REVERSAL RISK after a rejection (A-3), and the 4-hour journey arrived at its
+    destination (Phase 6 X-1)."""
+    rej = {"low": 13003.8, "high": 13014.2, "class": "Major", "test": 1, "time_utc": "2026-12-04T13:50:00Z"}
+    h4 = SimpleNamespace(direction="down", status="ARRIVED", destination=z("12938.7", "12950"), rejected_at=None,
+                         destination_tests=1)
+    at_barrier = journey_ctx("AT BARRIER", "down", destination=z("12938.7", "12950"))
+    emerging = SimpleNamespace(regime=SimpleNamespace(regime="EMERGING", direction="down"), journey=None, h4_journey=h4,
+                               barriers=[], points_per_pip=D("1"))
+    return [ranging(rejected_top()), at_barrier,
+            journey_ctx("REVERSAL RISK", "up", rejected=rej, barriers=(barrier("12989.9", "13000"),)), emerging, None]
+
+
+@pytest.mark.parametrize("side, price", [("sell", "12990.8"), ("buy", "12990.8"), ("sell", "12940.8"),
+                                         ("buy", "12940.8"), ("sell", "12983.7")])
+def test_stp_structural_is_never_refused_by_the_programme_whatever_the_classification(S, side, price):
+    """Every programme switch on (MARKET_CONTEXT, REGIME_ADMISSION, REGIME_MANAGEMENT, REGIME_EXHAUSTION): no regime
+    reason for STP structural in any regime, any side; the same check refuses a subject strategy at least once."""
+    from strategies.common import regime_admission
+    s = Over(S, switches={**{k: True for k in SWITCH.values()}, "market_context": True, "regime_admission": True,
+                          "regime_management": True, "regime_exhaustion": True})
+    for c in every_regime():
+        assert regime_admission(s, STP_STRUCTURAL, side, D(price), c) == (None, NOT_APPLIED)
+        reasons, _ = allowed(s, STP_STRUCTURAL, side, D(price), STATE, None, None, TUE, c)
+        assert not any("regime" in r or "journey" in r for r in reasons), (c, reasons)
+    refused = [regime_admission(s, g, side, D(price), c)[0] for c in every_regime()
+               for g in (LEVEL_REVERSAL, "slow grind")]
+    assert any(refused)
+
+
+def test_stp_structural_gets_no_premise_so_no_phase_5_or_6_management(S):
+    from strategies.common import trade_premise
+    s = Over(S, switches={**{k: True for k in SWITCH.values()}, "market_context": True, "regime_management": True,
+                          "regime_exhaustion": True})
+    for c in every_regime():
+        assert trade_premise(s, STP_STRUCTURAL, "sell", c) is None

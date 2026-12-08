@@ -82,8 +82,8 @@ ENTRIES = [
     (T(7, 15, 58), "level reversal", "sell", "12991", "latest edge event at the top"),
     (T(7, 17, 10), "breakout", "buy", "13002", "moves within the range are not a trend"),
     (T(8, 7, 45), "level reversal", "sell", "12991", "chasing after the rejection"),
-    (T(8, 7, 45), "STP structural", "sell", "12991", "chasing after the rejection"),
-    (T(8, 9, 22), "STP structural", "buy", "12989.2", "chasing after the rejection"),
+    (T(8, 7, 45), "STP structural", "sell", "12991", ADMIT),     # independent (P4-Q1 superseded, 8 Dec 2026)
+    (T(8, 9, 22), "STP structural", "buy", "12989.2", ADMIT),
 ]
 
 
@@ -110,12 +110,14 @@ def test_p4_fac2_every_entry_of_4_to_8_december_gets_the_designs_result(verdicts
     assert read                                                     # what the regime read is always recorded
 
 
-def test_p4_fac3_tuesday_07_45_both_sells_refused_stp_structural_included(verdicts):
-    tue = [verdicts[k][0] for k, e in enumerate(ENTRIES) if e[0] == T(8, 7, 45)]
-    assert len(tue) == 2
-    for why in tue:
-        assert "regime RANGING 12975.3-13007" in why and "inner zone Major 12987.9-12997.9" in why
-        assert "rejected at the top Major 12999.1-13010.1" in why
+def test_p4_fac3_tuesday_07_45_the_level_reversal_refused_stp_structural_independent(verdicts):
+    """P4-FAC-3 as amended (owner, 8 December 2026, P4-Q1 superseded): the level reversal is refused; STP structural,
+    in the same context, is not subject to the regime."""
+    tue = {ENTRIES[k][1]: verdicts[k] for k, e in enumerate(ENTRIES) if e[0] == T(8, 7, 45)}
+    why = tue["level reversal"][0]
+    assert "regime RANGING 12975.3-13007" in why and "inner zone Major 12987.9-12997.9" in why
+    assert "rejected at the top Major 12999.1-13010.1" in why
+    assert tue["STP structural"][0] is None and "not applied" in tue["STP structural"][1]
 
 
 def test_p4_fac4_monday_continuation_refused_the_edge_entries_admitted_the_mid_range_refused(verdicts):

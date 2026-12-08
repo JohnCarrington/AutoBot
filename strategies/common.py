@@ -102,10 +102,17 @@ for _name in SESSION_STRATEGIES:
 ALLOWED_IN[STP_STRUCTURAL] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
 # Strategy admission by the market regime (owner, 8 December 2026: market intelligence Phase 4, P4-D1): what each
 # strategy trades. Continuation: a move continuing in its direction. Rejection: a turn at a level or zone. The
-# ranging-market requirements (PD-09) apply to every strategy, STP structural included (P4-Q1).
+# ranging-market requirements (PD-09) apply to every strategy except STP structural.
 CONTINUATION_STRATEGIES = (SLOW_GRIND, EMA_PULLBACK, BREAKOUT, ASIAN_RANGE_BREAKOUT)
 REJECTION_STRATEGIES = (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER_BOUNCE_5M, SESSION_SWEEP,
-                        NEW_YORK_OPEN_REVERSAL, STP_STRUCTURAL)
+                        NEW_YORK_OPEN_REVERSAL)
+# STP structural is independent of the Market Intelligence programme (owner, 8 December 2026, superseding P4-Q1): no
+# regime admission (Phase 4), no structural trade management (Phase 5), no exhaustion rule (Phase 6) and no range
+# trading correction. It keeps its own recommendation, rejection confirmation, entry zone, invalidation, stop, target
+# and trade management, and the account-wide risk, news and trading-hours controls; it has no authority over others.
+INDEPENDENT_OF_MARKET_INTELLIGENCE = (STP_STRUCTURAL,)
+NOT_APPLIED = ("not applied: STP structural is independent of the Market Intelligence programme (owner, 8 December "
+               "2026; P4-Q1 superseded)")
 
 
 def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
@@ -116,6 +123,8 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
     what it read); (None, "") while the switch is off."""
     if not switch_on(settings, "regime_admission"):
         return None, ""
+    if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
+        return None, NOT_APPLIED
     from analyser.regime import CONTINUATION, REJECTION, admission
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
     # REGIME_EXHAUSTION (owner, 8 December 2026: Phase 6, P6-D1): also the confirmed 4-hour journey (X-1)
@@ -126,8 +135,9 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
     """REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D1; off if left out): the trade's structural premise,
     destination and invalidation from the context of the candles finished before it opened (analyser/regime.py
-    premise), or None (the switch off, STP structural (M-7), or no premise: its existing exits only)."""
-    if not switch_on(settings, "regime_management") or strategy == STP_STRUCTURAL:
+    premise), or None (the switch off, STP structural (M-7; independent of the programme), or no premise: its existing
+    exits only)."""
+    if not switch_on(settings, "regime_management") or strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
         return None
     from analyser.regime import CONTINUATION, JOURNEY, REJECTION, h4_premise, premise
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
@@ -478,7 +488,7 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     if rule.side != need and strategy not in NO_DIRECTION_RULE:
         reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
     reasons += bounce_reasons(settings, strategy, t)
-    why, _ = regime_admission(settings, strategy, direction, price, context)   # every strategy (P4-Q1)
+    why, _ = regime_admission(settings, strategy, direction, price, context)   # every strategy but STP structural
     if why:
         reasons.append(why)
     return reasons, rule

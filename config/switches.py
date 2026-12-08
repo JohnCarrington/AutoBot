@@ -69,7 +69,8 @@
                               engine, published for trading (analyser.context.current) and recorded; Phase 1 builds
                               it, the later phases use it in trading decisions
   REGIME_ADMISSION            on or off (off if left out; owner, 8 December 2026: market intelligence Phase 4, P4-D1 to
-                              P4-D7): every strategy's idea, STP structural included, is also checked against the
+                              P4-D7): every strategy's idea except STP structural's (independent of the programme;
+                              owner, 8 December 2026, P4-Q1 superseded) is also checked against the
                               Market Context's market regime: in a confirmed range continuation waits for a confirmed
                               breakout, and a rejection strategy enters only at its boundary (testing or rejected there)
                               inside the band before the first inner zone; the same at a journey's destination; nothing

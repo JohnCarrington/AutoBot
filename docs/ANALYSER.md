@@ -214,8 +214,15 @@ reads it yet**: strategy admission (Phase 4) is designed next, with approval.
 
 Owner's approval, 8 December 2026: P4-D1 to P4-D7. Switch `REGIME_ADMISSION` (off if left out; needs
 `MARKET_CONTEXT`). Code: `analyser/regime.py` `admission`, read by `strategies/common.py` `allowed()` for **every**
-strategy, STP structural and the strategies exempt from the state check included. It only adds refusal reasons, and
-the existing checks stay as they are.
+strategy except STP structural, the strategies exempt from the state check included. It only adds refusal reasons,
+and the existing checks stay as they are.
+
+**STP structural is independent of the Market Intelligence programme** (owner, 8 December 2026, superseding P4-Q1;
+`strategies/common.py` `INDEPENDENT_OF_MARKET_INTELLIGENCE`). It gets no regime admission (Phases 4 and 6), no premise
+and so no structural trade management (Phases 5 and 6), and no range trading correction. Its idea records "market
+regime at entry: not applied ...". It keeps its own recommendation, rejection confirmation, entry zone,
+invalidation, stop, target and trade management, and the account-wide risk, news and trading-hours controls. It has
+no directional authority over other strategies.
 
 - **Context:** the one for the candles finished before the idea (`analyser.context.ContextBefore`).
   - Live, that is the context the price service published (`published_before`; the last 12 are kept).
@@ -224,7 +231,7 @@ the existing checks stay as they are.
     "no regime".
 - **Strategy groups:**
   - **continuation:** slow grind, EMA pullback, breakout, Asian range breakout;
-  - **rejection:** range trade, level reversal, both bounces, session sweep, New York open reversal, STP structural.
+  - **rejection:** range trade, level reversal, both bounces, session sweep, New York open reversal.
 - **A-1 (RANGING):** continuation is refused until the hourly layer confirms a breakout.
 - **A-2 (RANGING):** a rejection strategy needs the range's latest edge event at its own boundary (a sell at the
   top, a buy at the bottom; testing or rejected). Its entry must also lie inside the **band** between that edge zone
