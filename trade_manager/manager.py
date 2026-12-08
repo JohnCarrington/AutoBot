@@ -794,6 +794,13 @@ class TradeManager:
             text = f"structure: {ev}: {why}"
             if ev == "continuation":
                 self._record(t, Decision(HOLD, why=text + " (no action; its stop stays where it is)"))
+            elif ev == "developing reversal":           # Phase 6 X-2 (P6-D2): break-even only if in profit
+                now = price_for(t)
+                ahead = (now < t.fill) if t.direction == SELL else (now > t.fill)
+                if ahead:
+                    self._structure_break_even(t, text)
+                else:
+                    self._record(t, Decision(HOLD, why=text + " (not in profit: left to its stop)"))
             elif ev == "arrival":
                 t.premise = dict(q) | {"arrival_why": text}
                 if not t.half_done:

@@ -118,7 +118,9 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
         return None, ""
     from analyser.regime import CONTINUATION, REJECTION, admission
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-    return admission(context, group, direction, price, settings.rejection.near_level_within_pips)
+    # REGIME_EXHAUSTION (owner, 8 December 2026: Phase 6, P6-D1): also the confirmed 4-hour journey (X-1)
+    return admission(context, group, direction, price, settings.rejection.near_level_within_pips,
+                     exhaustion=switch_on(settings, "regime_exhaustion"))
 
 
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
@@ -127,9 +129,12 @@ def trade_premise(settings: Any, strategy: str, direction: str, context: Any) ->
     premise), or None (the switch off, STP structural (M-7), or no premise: its existing exits only)."""
     if not switch_on(settings, "regime_management") or strategy == STP_STRUCTURAL:
         return None
-    from analyser.regime import CONTINUATION, REJECTION, premise
+    from analyser.regime import CONTINUATION, JOURNEY, REJECTION, h4_premise, premise
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-    return premise(context, group, direction)
+    p = premise(context, group, direction)
+    if p is not None and p["kind"] == JOURNEY and switch_on(settings, "regime_exhaustion"):
+        p = p | h4_premise(context, direction)          # Phase 6 X-1: the confirmed 4-hour journey at entry
+    return p
 
 
 def premise_text(p: dict | None) -> str:
@@ -139,9 +144,13 @@ def premise_text(p: dict | None) -> str:
 
 def structure_event(settings: Any, p: dict, context: Any, high: Any, low: Any) -> tuple[str | None, str, dict]:
     """Phase 5 (M-2 to M-5): the structural event for a trade's premise in the context of the candle just finished
-    (analyser/regime.py management_event)."""
-    from analyser.regime import management_event
-    return management_event(p, context, high, low, settings.rejection.near_level_within_pips)
+    (analyser/regime.py management_event); then, with REGIME_EXHAUSTION (Phase 6, P6-D1, P6-D2), the 4-hour
+    destination of a journey trade with no hourly one and the developing reversal (exhaustion_event)."""
+    from analyser.regime import exhaustion_event, management_event
+    ev, why, q = management_event(p, context, high, low, settings.rejection.near_level_within_pips)
+    if ev is None and switch_on(settings, "regime_exhaustion"):
+        ev, why, q = exhaustion_event(q, context)
+    return ev, why, q
 
 
 @dataclass

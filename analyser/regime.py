@@ -342,7 +342,18 @@ def _band(ctx: Any, z: Any, sell: bool, price: Decimal, how: str, fallback: Deci
             f"{plain(fallback)}: chasing after the rejection"), desc
 
 
-def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal) -> tuple[str | None, str]:
+def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal,
+              exhaustion: bool = False) -> tuple[str | None, str]:
+    """The regime's reason to refuse (A-1 to A-4), then, with `exhaustion` (REGIME_EXHAUSTION, Phase 6 X-1), the
+    4-hour journey's (exhaustion_admission) for an idea A-1 to A-4 admit outside RANGING."""
+    why, read = _admission(ctx, group, direction, price, near_pips)
+    if why is not None or not exhaustion:
+        return why, read
+    x_why, x_read = exhaustion_admission(ctx, group, direction, price, near_pips)
+    return x_why, read + (f"; {x_read}" if x_read else "")
+
+
+def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal) -> tuple[str | None, str]:
     """The regime's reason to refuse an idea, or None, and what it read (for the idea's steps). `group`: CONTINUATION
     or REJECTION (strategies/common.py, P4-D1); `direction`: buy / sell; `near_pips`: the existing 3-pip distance
     ([rejection] near_level_within_pips). A-1 to A-4 of the design; it never admits what the other checks refuse."""
@@ -588,3 +599,121 @@ def management_event(p: dict, ctx: Any, high: Decimal | None, low: Decimal | Non
             q["arrived"] = True
             return ARRIVAL, f"arrived at the inner zone {dest.text()}", q
     return None, "", q
+
+
+# ---- Phase 6: exhaustion and reversal (owner's approval, 8 December 2026: P6-D1 to P6-D6; design
+# phase6_exhaustion_reversal_design_20261208.md): confirmed structure only, no predictive exhaustion (P6-D3) ----------
+
+def _h4_at_destination(ctx: Any) -> Any:
+    """The confirmed 4-hour journey while it is ARRIVED at its destination or REJECTED there (not yet continued), else
+    None (X-1)."""
+    h = getattr(ctx, "h4_journey", None) if ctx is not None else None
+    if h is None or not getattr(h, "status", "") or h.direction not in (UP, DOWN):
+        return None
+    if h.status == ARRIVED and h.destination is not None:
+        return h
+    if h.status == REJECTED and h.rejected_at:
+        # a rejection counts while the zone it was rejected at is not yet behind price (J-4's own rule: for a down
+        # journey a zone is behind once price is at or below its bottom, for an up journey at or above its top); the
+        # re-plan may redraw the destination lower or higher, so the rejected zone itself is read (P6-FAC-3, RB-6)
+        price = getattr(ctx, "price", None)
+        lo, hi = Decimal(str(h.rejected_at["low"])), Decimal(str(h.rejected_at["high"]))
+        if price is not None and ((price <= lo) if h.direction == DOWN else (price >= hi)):
+            return None
+        return h
+    return None
+
+
+def exhaustion_admission(ctx: Any, group: str, direction: str, price: Decimal,
+                         near_pips: Decimal) -> tuple[str | None, str]:
+    """X-1 in admission (A-3 one level up): while the 4-hour journey is at its destination (arrived, or rejected and
+    not continued), a continuation strategy in its direction waits until it continues through; a rejection strategy
+    against it is positioned by Phase 4's band against that zone. Nothing in RANGING (the range rules decide), UNKNOWN
+    or without a confirmed 4-hour journey."""
+    r = getattr(ctx, "regime", None) if ctx is not None else None
+    if r is None or r.regime in (RANGING, UNKNOWN):
+        return None, ""
+    h = _h4_at_destination(ctx)
+    if h is None:
+        return None, ""
+    sell = direction == "sell"
+    with_h4 = (not sell) == (h.direction == UP)
+    if h.status == ARRIVED:
+        z, how = h.destination, (f"the 4-hour {h.direction} journey is at its destination {h.destination.text()}"
+                                 + (f" (test {h.destination_tests})" if h.destination_tests else ""))
+    else:
+        ra = h.rejected_at
+        z = ZoneRef(Decimal(str(ra["low"])), Decimal(str(ra["high"])), ra["class"], "rejected zone")
+        how = (f"the 4-hour {h.direction} journey was rejected at {plain(z.low)}-{plain(z.high)} "
+               f"({ra['time_utc'][11:16]}, test {ra['test']})")
+    if with_h4:
+        if group == CONTINUATION:
+            return (f"4-hour journey: {how}: continuation into the 4-hour journey's destination waits until it "
+                    f"continues through it"), f"4-hour journey: {how}"
+        return None, f"4-hour journey: {how} (a rejection strategy with it: the existing checks decide)"
+    near = Decimal(near_pips) * ctx.points_per_pip
+    fb = z.low - near if sell else z.high + near
+    why, desc = _band(ctx, z, sell, price, how, fb, "the rejection line")
+    return (None if why is None else f"4-hour journey: {why}"), f"4-hour journey: {desc}"
+
+
+DEVELOPING_REVERSAL = "developing reversal"
+
+
+def h4_premise(ctx: Any, direction: str) -> dict:
+    """X-1 in management: what a journey trade records of the confirmed 4-hour journey at entry (its direction and
+    whether it had already arrived), for a journey trade whose hourly journey has no destination."""
+    h = getattr(ctx, "h4_journey", None) if ctx is not None else None
+    side = DOWN if direction == "sell" else UP
+    if h is None or not getattr(h, "status", "") or h.direction != side:
+        return {}
+    return {"h4": {"direction": h.direction, "destination": _zone_json(h.destination),
+                   "arrived": h.status == ARRIVED, "arrived_before_entry": h.status == ARRIVED}}
+
+
+def exhaustion_event(p: dict, ctx: Any) -> tuple[str | None, str, dict]:
+    """Phase 6 in management, for a journey trade (read after M-2 to M-5 found nothing):
+      X-1 a journey trade with no hourly destination takes the confirmed 4-hour journey's (its direction): arrival
+          there gives ARRIVAL (M-2), its confirmed rejection there (after entry) REJECTION_EVENT (M-3);
+      X-2 the hourly layer's developing reversal against it, after entry: DEVELOPING_REVERSAL, once (the trade
+          manager moves the stop to break-even if the trade is in profit).
+    (event or None, cause, premise updated)."""
+    r = getattr(ctx, "regime", None) if ctx is not None else None
+    if not p or p.get("done") or p.get("kind") != JOURNEY or r is None:
+        return None, "", p
+    q = dict(p)
+    opened = q["read_candle_utc"]
+    hourly = getattr(ctx, "hourly", None)
+    if (not q.get("reversal_warned") and r.regime == REVERSAL_RISK and r.direction == q["journey"]
+            and getattr(hourly, "state", "") == "developing reversal" and _after(r.since_utc, opened)):     # X-2
+        q["reversal_warned"] = True
+        return DEVELOPING_REVERSAL, f"the hourly layer's developing reversal against the {q['journey']} journey: " \
+                                    f"{getattr(hourly, 'reason', '')}", q
+    j = ctx.journey
+    if q.get("destination") is not None or (j is not None and j.destination is not None):
+        return None, "", q                                # the hourly destination decides (M-2, M-3)
+    h = getattr(ctx, "h4_journey", None)
+    if h is None or not getattr(h, "status", "") or h.direction != q["journey"]:
+        return None, "", q
+    x = dict(q.get("h4") or {"direction": h.direction, "arrived": False, "arrived_before_entry": False})
+    ra = h.rejected_at
+    if h.status == REJECTED and ra and ra.get("time_utc", "") > opened:                                   # M-3
+        q["done"] = True
+        return REJECTION_EVENT, (f"the 4-hour {h.direction} journey was rejected at {ra['class']} "
+                                 f"{plain(Decimal(str(ra['low'])))}-{plain(Decimal(str(ra['high'])))} "
+                                 f"({ra['time_utc'][11:16]}, test {ra['test']})"), q
+    dest = h.destination
+    old = _zone(x.get("destination"))
+    if dest is not None and (old is None or dest.overlap(old.low, old.high) < 0):
+        x["destination"], x["arrived"] = _zone_json(dest), False            # a new 4-hour destination
+    elif dest is not None:
+        x["destination"] = _zone_json(dest)
+    q["h4"] = x
+    if dest is not None and not x["arrived"] and h.status == ARRIVED:                                     # M-2
+        x["arrived"] = True
+        q["h4"] = x
+        return ARRIVAL, (f"the 4-hour {h.direction} journey arrived at its destination {dest.text()}"
+                         + (f" (test {h.destination_tests})" if h.destination_tests else "")
+                         + " (no hourly destination)"), q
+    return None, "", q
+

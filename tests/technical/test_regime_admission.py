@@ -205,7 +205,9 @@ def test_only_the_admission_path_reads_the_regime_and_the_context():
     structural events, all through strategies/common.py; the context source in the runner and the engine."""
     allowed_reads = {"strategies/common.py": {"analyser.regime.CONTINUATION", "analyser.regime.REJECTION",
                                               "analyser.regime.admission", "analyser.regime.premise",
-                                              "analyser.regime.premise_text", "analyser.regime.management_event"},
+                                              "analyser.regime.premise_text", "analyser.regime.management_event",
+                                              "analyser.regime.JOURNEY", "analyser.regime.h4_premise",
+                                              "analyser.regime.exhaustion_event"},
                      "strategies/replay.py": {"analyser.context.ContextBefore"},
                      "trading/engine.py": {"analyser.context.ContextBefore"}}
     for pkg in TRADING:

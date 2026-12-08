@@ -383,6 +383,15 @@ class H4JourneyLayer:
     remaining_near_pips: Decimal | None
     remaining_far_pips: Decimal | None
     arrived: bool
+    # REGIME_EXHAUSTION (Phase 6, X-1): the confirmed events (J-6 to J-8, as the hourly journey's); "" while off
+    status: str = ""                         # UNDER WAY / ARRIVED / REJECTED
+    destination_tests: int = 0
+    rejected_at: dict | None = None
+    passed: tuple = ()
+
+    @property
+    def confirmed(self) -> bool:
+        return self.status != ""
 
     def describe(self) -> str:
         if self.direction == "none":
@@ -391,7 +400,9 @@ class H4JourneyLayer:
                 + (f", {plain(self.travelled_pips)} pips" if self.travelled_pips is not None else "")
                 + f", {self.condition}"
                 + (f"; destination {self.destination.text()}" if self.destination else "; no Major destination in the map")
-                + (" (arrived)" if self.arrived else ""))
+                + (" (arrived)" if self.arrived else "")
+                + (f" [{self.status}" + (f", test {self.destination_tests}" if self.destination_tests else "") + "]"
+                   if self.status else ""))
 
 
 def _ahead(barriers: Any, price: Decimal, up: bool, classes: tuple[str, ...]) -> list[ZoneRef]:
@@ -460,3 +471,53 @@ def h4_journey_layer(settings: Any, higher: Any, price: Decimal | None, last: An
             arrived = last is not None and interacts(settings, last, z.low, z.high, from_below=d == UP)
     return H4JourneyLayer(d, origin, h.move_start, h.move_extreme, h.move_pips, h.move_adr, h.condition, h.invalidation,
                           z, pips(near), pips(far), arrived)
+
+
+# ---- Phase 6, X-1: the 4-hour journey's confirmed events (owner's approval, 8 December 2026: P6-D1, P6-D5; design
+# phase6_exhaustion_reversal_design_20261208.md section 4) ----------------------------------------------------------------
+
+class H4JourneyTracker(JourneyTracker):
+    """The 4-hour journey given the hourly journey's own confirmation rules, with no number new: arrival (J-6, the
+    planner's 3-pip touch from the journey's side, each a test, re-armed by a candle wholly clear of the zone),
+    continuation (J-7, 2 closes beyond the far edge; the next Major zone becomes the destination) and rejection (J-8,
+    2 closes back beyond the near edge, outside the 3-pip distance), on the same code path (_destination). Its
+    direction and origin still come from the 4-hour layer (STP's swing calculations, context only); its condition class
+    is not read. A new 4-hour direction starts a new journey. Stepped on every finished 5-minute candle from the
+    context's anchor, so a live run, a restart and a replay agree. Behind REGIME_EXHAUSTION only."""
+
+    def step4(self, t: datetime, high: Decimal, low: Decimal, close: Decimal, higher: Any) -> None:
+        h = higher.h4
+        d = {"BULLISH": UP, "BEARISH": DOWN}.get(getattr(h, "direction", None))
+        j = self.journey
+        if d is None:
+            self.journey = None
+            return
+        if j is None or j.direction != d:
+            origin = (h.last_swing_low if d == UP else h.last_swing_high) or (low if d == UP else high)
+            self.journey = Journey(d, t, f"4-hour {h.direction}", origin, t, high if d == UP else low, t, tracked=True)
+            j = self.journey
+        if (high > j.extreme) if j.up else (low < j.extreme):
+            j.extreme, j.extreme_utc = (high if j.up else low), t
+        self._destination(t, high, low, close, higher)
+
+    def _emit(self, t: datetime, kind: str, detail: str) -> None:
+        j = self.journey
+        if j is not None:
+            detail = detail.replace(f"the {j.direction} journey", f"the {j.direction} 4-hour journey", 1)
+            j.reason, j.changed_utc = detail, t
+        self.events.append((t, {"layer": "4-hour journey", "kind": kind, "detail": detail}))
+
+
+def h4_confirmed(layer: H4JourneyLayer | None, tracker: H4JourneyTracker | None) -> H4JourneyLayer | None:
+    """The 4-hour journey layer with the tracker's confirmed destination, arrival, tests, rejection and passed zones
+    in place of the per-candle reading (X-1)."""
+    if layer is None or tracker is None:
+        return layer
+    j = tracker.journey
+    if j is None or j.direction != layer.direction:
+        return layer
+    import dataclasses
+    return dataclasses.replace(layer, destination=j.destination, arrived=j.at_destination, status=j.status,
+                               destination_tests=j.tests, rejected_at=j.rejected_at,
+                               passed=tuple(z for z, _ in j.passed))
+

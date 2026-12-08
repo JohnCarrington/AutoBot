@@ -62,8 +62,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from analyser.context_hourly import HourlyClassifier, HourlyView
-from analyser.journey import (DOWN, UP, H4JourneyLayer, JourneyLayer, JourneyTracker, creation_index,
-                              h4_journey_layer, journey_layer)
+from analyser.journey import (DOWN, UP, H4JourneyLayer, H4JourneyTracker, JourneyLayer, JourneyTracker,
+                              creation_index, h4_confirmed, h4_journey_layer, journey_layer)
 from analyser.regime import RANGING, RegimeLayer, RegimeTracker, cause_of, classify, regime_layer
 from analyser.features import compute
 from analyser.indicators import last_candles
@@ -464,6 +464,9 @@ class ContextEngine:
         self.today: tuple[datetime, Decimal, Decimal] | None = None   # (day start, high, low)
         self.journeys = JourneyTracker(settings)
         self.regimes = RegimeTracker(settings)
+        # REGIME_EXHAUSTION (Phase 6, X-1): the 4-hour journey's confirmed events; None while the switch is off
+        self.exhaustion = bool(getattr(getattr(settings, "switches", None), "regime_exhaustion", False))
+        self.h4_journeys = H4JourneyTracker(settings) if self.exhaustion else None
 
     def anchor_for(self, as_of: datetime) -> datetime:
         week_open = self.hours.session(as_of)[0]
@@ -482,6 +485,7 @@ class ContextEngine:
         self.done_until, self.last_candle, self.since, self.today = None, None, None, None
         self.journeys = JourneyTracker(self.s)
         self.regimes = RegimeTracker(self.s)
+        self.h4_journeys = H4JourneyTracker(self.s) if self.exhaustion else None
 
     def _higher_at(self, mark: datetime) -> Higher:
         """The hourly re-plan at `mark`, memoised (stored candles never change; the journey needs it at every hour
@@ -555,7 +559,12 @@ class ContextEngine:
             r, d = classify(step[6][0], step[6][1], self.journeys.journey)
             if self.regimes.transition(step[0], r, d, cause_of(extra[i][2], jev)):
                 changed_at.append((i, r))
+            if self.h4_journeys is not None:             # Phase 6 X-1: every candle, from the anchor, on the re-plan
+                self.h4_journeys.step4(step[0], step[2], step[3], step[4],      # at the last 4-hour close
+                                       self._higher_at(self._h4_mark(step[1])))
         self.hourly_changes += self.journeys.take_events()
+        if self.h4_journeys is not None:
+            self.hourly_changes += self.h4_journeys.take_events()
         if self.regimes.regime == RANGING:
             # the live range began at its last change into RANGING in this batch, or before it (already tracked)
             start = changed_at[-1][0] if changed_at else 0
@@ -564,6 +573,11 @@ class ContextEngine:
                 self.regimes.edges(t, hi, lo, close, extra[i][0], extra[i][1], self._higher_at(hour_mark(self.s, end)))
         self.hourly_changes += self.regimes.take_events()
         self.hourly_changes.sort(key=lambda x: x[0])
+
+    def _h4_mark(self, end: datetime) -> datetime:
+        """Phase 6 X-1: the last 4-hour candle close at or before `end`. The 4-hour journey's direction changes only at a
+        4-hour close, and its destination map is re-planned there (the 4-hour layer's own cadence)."""
+        return Boundaries(self.s.candles, self.hours).regular("4h", end)[0]
 
     def take_hourly_events(self) -> list[tuple[datetime, dict]]:
         out, self.hourly_changes = self.hourly_changes, []
@@ -583,7 +597,8 @@ class ContextEngine:
                              self.today[1] if day_ok else None, self.today[2] if day_ok else None, h.h4, hourly, m,
                              h.barriers, h.warnings, h.price,
                              journey_layer(self.s, self.journeys.journey, h, getattr(c, f"{side}_close") if c else None),
-                             h4_journey_layer(self.s, h, getattr(c, f"{side}_close") if c else None, c),
+                             h4_confirmed(h4_journey_layer(self.s, h, getattr(c, f"{side}_close") if c else None, c),
+                                          self.h4_journeys),
                              regime_layer(self.regimes, hourly, h, getattr(c, f"{side}_close") if c else None,
                                           cls.consolidating, m5))
 

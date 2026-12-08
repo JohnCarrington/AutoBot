@@ -278,3 +278,36 @@ P5-D6 (reports repository `phase5_trade_management_design_20261208.md`).
   - `tests/technical/test_regime_management.py`;
   - `tests/functional/test_regime_management_real_candles.py`, the 4–8 December examples and the engine replay with
     the switch off and on.
+
+## Exhaustion and reversal by confirmed structure (Phase 6 of the market intelligence roadmap)
+
+Behind `REGIME_EXHAUSTION` (off if left out; needs `MARKET_CONTEXT`). Owner's approval, 8 December 2026: P6-D1 to
+P6-D6 (reports repository `phase6_exhaustion_reversal_design_20261208.md`).
+
+**No predictive exhaustion (P6-D3).** There is no travel, ADR, count, divergence or projection threshold. The 4–6
+December research found none that did better than its controls. Phase 6 acts only on structure that has confirmed it.
+
+- **X-1, the 4-hour journey's confirmations** (`analyser/journey.py` `H4JourneyTracker`). The 4-hour journey gets the
+  hourly journey's own rules, on the same code path:
+  - arrival: the 3-pip touch, each a test, re-armed by a candle wholly clear of the zone;
+  - continuation: 2 closes beyond the far edge, and the next Major zone becomes the destination;
+  - rejection: 2 closes back beyond the near edge.
+
+  It is stepped on every candle from the context's anchor. Its destination map is re-planned at each 4-hour close
+  (the 4-hour layer's own cadence; about 45 s more start-up over a full week). Its direction and origin come from the
+  4-hour layer; its condition class is not read. With the switch off, the 4-hour journey layer is the per-candle
+  reading as before. Its events go to the change journal as layer "4-hour journey", and to the daily review when there
+  are any.
+  - **Admission** (`exhaustion_admission`, after A-1 to A-4, outside RANGING). While the 4-hour journey is at its
+    destination (arrived, or rejected while the rejected zone is not yet behind price):
+    - continuation in its direction waits until it continues through;
+    - a rejection strategy against it is positioned by the Phase 4 band against that zone.
+  - **Management** (`exhaustion_event`). A journey trade whose hourly journey has no destination takes the 4-hour
+    journey's: arrival there gives M-2, and its rejection after entry gives M-3.
+- **X-2, developing reversal** (`exhaustion_event`). When the hourly layer's developing reversal comes against an open
+  journey trade after entry, the trade manager moves its stop to break-even once, only if the trade is in profit and
+  the move is tighter. The confirmed reversal still closes the trade (M-4).
+- **Tests:**
+  - `tests/technical/test_regime_exhaustion.py`;
+  - `tests/functional/test_regime_exhaustion_real_candles.py`, Friday 4 December and the 23 entries of 4–8 December,
+    the same with Phase 6 on and off.
