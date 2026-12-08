@@ -1,6 +1,6 @@
 """Strategy admission by the market regime (owner's approval, 8 December 2026: Phase 4 of the market intelligence
 roadmap, P4-D1 to P4-D7; PD-09, P4-Q1, P4-R1). Technical tests on made-up contexts: A-1 to A-4 (P4-FAC-6 to P4-FAC-8),
-the switch off (P4-FAC-1), every strategy grouped, STP structural included, and what may read the regime and the
+the switch off (P4-FAC-1), every strategy but STP structural grouped (P-STP-IND), and what may read the regime and the
 context (P4-FAC-9). The real 4-8 December entries are tested in tests/functional/test_regime_admission_real_candles.py."""
 import ast
 from datetime import datetime, timedelta, timezone
@@ -223,7 +223,8 @@ def test_only_the_admission_path_reads_the_regime_and_the_context():
                                               "analyser.regime.admission", "analyser.regime.premise",
                                               "analyser.regime.premise_text", "analyser.regime.management_event",
                                               "analyser.regime.JOURNEY", "analyser.regime.h4_premise",
-                                              "analyser.regime.exhaustion_event"},
+                                              "analyser.regime.exhaustion_event", "analyser.regime.reach_override",
+                                              "analyser.regime.exhaustion_admission"},
                      "strategies/replay.py": {"analyser.context.ContextBefore"},
                      "trading/engine.py": {"analyser.context.ContextBefore"}}
     for pkg in TRADING:

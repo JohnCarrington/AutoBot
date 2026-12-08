@@ -42,7 +42,7 @@ from strategies.bollinger_bounce.strategy import BollingerBounce
 from strategies.bollinger_bounce_5m.strategy import candidates as bounce_5m_candidates
 from strategies.common import Idea, check
 from strategies.ema_pullback.strategy import EmaPullback, HourlyTrendReader
-from strategies.range_trade.strategy import candidates as range_candidates
+from strategies.range_trade.strategy import candidates as range_candidates, edge_entry
 from strategies.slow_grind.strategy import SlowGrind
 from strategies.breakout.strategy import Breakout
 from strategies.level_reversal.strategy import LevelReversal
@@ -206,12 +206,21 @@ class StrategyRunner:
                  + range_candidates(watcher, events)
                  + reversal.on_candle(partial, watcher, events)
                  + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
-                 + (stp_structural.on_candle(partial) if stp_structural is not None else []))
+                 + (stp_structural.on_candle(partial) if stp_structural is not None else [])
+                 + self._edge_entries(partial))
         st = self.state_after(len(self.week) - 1)
         e100 = ema100.get(self.week[-1].start)
         ctx = self.context_before(partial.start) if cands else None
         return [check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100, ctx)
                 for cand in cands]
+
+    def _edge_entries(self, c: Any) -> list:
+        """EDGE_ENTRY (range trading correction RT-2; off if left out): the range trade's idea at the open of the
+        candle straight after the regime's confirmed rejection at a range edge (strategies/range_trade edge_entry),
+        from the Market Context of the candles finished before `c`. Nothing is read while the switch is off."""
+        if not (switch_on(self.s, "edge_entry") and switch_on(self.s, "regime_admission")) or self.context is None:
+            return []
+        return edge_entry(self.s, self.context_before(c.start), c)
 
     def waiting_for_finished_candle(self, start: datetime) -> bool:
         """True while the 5-minute candle before the forming one (starting at `start`) is not yet taken: in the
@@ -256,7 +265,8 @@ class StrategyRunner:
                      + range_candidates(self.watcher, events)
                      + self.reversal.on_candle(c, self.watcher, events)
                      + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
-                     + (self.stp_structural.on_candle(c) if self.stp_structural is not None else []))
+                     + (self.stp_structural.on_candle(c) if self.stp_structural is not None else [])
+                     + self._edge_entries(c))
             if cands:
                 st = self.state_after(i - 1)
                 e100 = ema100.get(self.week[i - 1].start) if i > 0 else None

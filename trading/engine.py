@@ -313,7 +313,8 @@ class Trading:
                     continue
                 if idea.allowed and not sent_live:
                     tried.add(key)
-                if idea.allowed and not sent_live and opens_at_next_candle(self.s, idea.strategy) and not self.replay:
+                if idea.allowed and not sent_live and (opens_at_next_candle(self.s, idea.strategy)
+                                                       or idea.context.get("edge_entry")) and not self.replay:
                     # it opens at the candle's open; the live prices did not show it: never sent late
                     self.book.decision("bounce not sent" if idea.strategy == "Bollinger bounce" else "not sent late",
                                        idea.time, strategy=idea.strategy, direction=idea.direction,

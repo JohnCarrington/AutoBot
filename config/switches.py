@@ -68,6 +68,21 @@
                               worked out after the market states on every new 5-minute candle, before the trading
                               engine, published for trading (analyser.context.current) and recorded; Phase 1 builds
                               it, the later phases use it in trading decisions
+  RANGE_REGIME_TIMING         on or off (off if left out; owner, 8 December 2026: range trading corrections, RT-D1):
+                              while the Market Context's regime is RANGING, the 5-minute state table is not applied to
+                              the rejection strategies (range trade, level reversal, both bounces, session sweep, New
+                              York open reversal, STP structural); the regime's edge rule (A-2) is their permission and
+                              the 5-minute state is timing only. Every other regime, and no context, as before. Needs
+                              REGIME_ADMISSION
+  EDGE_ENTRY                  on or off (off if left out; owner, 8 December 2026: range trading corrections, RT-D2): in a
+                              RANGING regime the range trade also enters at the open of the candle after the regime
+                              confirms a rejection at a range edge (a buy after the bottom's, a sell after the top's),
+                              once per edge test, never sent late, its band checked at the executable price. Needs
+                              REGIME_ADMISSION (and RANGE_REGIME_TIMING to pass the 5-minute state table)
+  EDGE_REACH                  on or off (off if left out; owner, 8 December 2026: range trading corrections, RT-D3): in a
+                              RANGING regime the band of a rejection strategy never ends inside the edge's own reach (the
+                              rejection line: the edge zone and the existing 3-pip distance) when the first inner zone
+                              lies within it. Not at a journey's destination. Needs REGIME_ADMISSION
   REGIME_ADMISSION            on or off (off if left out; owner, 8 December 2026: market intelligence Phase 4, P4-D1 to
                               P4-D7): every strategy's idea except STP structural's (independent of the programme;
                               owner, 8 December 2026, P4-Q1 superseded) is also checked against the
@@ -223,6 +238,9 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PLANNER_OBSERVE": ("planner_observe", _on_off),
     "STRUCTURE_OBSERVE": ("structure_observe", _on_off),
     "MARKET_CONTEXT": ("market_context", _on_off),
+    "RANGE_REGIME_TIMING": ("range_regime_timing", _on_off),
+    "EDGE_ENTRY": ("edge_entry", _on_off),
+    "EDGE_REACH": ("edge_reach", _on_off),
     "REGIME_ADMISSION": ("regime_admission", _on_off),
     "REGIME_MANAGEMENT": ("regime_management", _on_off),
     "REGIME_EXHAUSTION": ("regime_exhaustion", _on_off),
@@ -275,6 +293,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STRUCTURE_OBSERVE": "off",
                             # the Market Context, Phase 1 of the market intelligence roadmap (owner, 8 December 2026)
                             "MARKET_CONTEXT": "off",
+                            # the range trading corrections RT-1, RT-2, RT-3 (owner, 8 December 2026)
+                            "RANGE_REGIME_TIMING": "off", "EDGE_ENTRY": "off", "EDGE_REACH": "off",
                             # strategy admission by the market regime, Phase 4 (owner, 8 December 2026)
                             "REGIME_ADMISSION": "off",
                             # trade management by structure, Phase 5 (owner, 8 December 2026)

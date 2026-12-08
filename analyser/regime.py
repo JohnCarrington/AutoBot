@@ -408,6 +408,44 @@ def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: 
     return None, f"regime {name} (the existing checks decide)"                           # A-4
 
 
+# ---- Range trading correction RT-3 (owner, 8 December 2026: RT-D3, ranging markets only; design
+# range_trading_corrections_design_20261208.md section 5) -------------------------------------------------------------
+
+
+def reach_override(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Any) -> tuple[str | None, str] | None:
+    """RT-3: in RANGING, a rejection strategy's band never ends inside the edge's own reach. When the first inner
+    Major or Moderate zone lies within it (the rejection line, the edge zone's near side less (a sell) or plus (a buy)
+    the existing 3-pip distance, is at or inside the inner zone), the band ends at the rejection line instead of the
+    inner zone: (reason or None, what it read). None when RT-3 does not apply (not RANGING, a continuation strategy,
+    the latest edge event not at the strategy's boundary, no inner zone, or the inner zone beyond the reach): A-2's
+    own answer stands. Pure: it reads only the context passed in; never at a journey's destination (RT-D3)."""
+    r = getattr(ctx, "regime", None) if ctx is not None else None
+    if r is None or r.regime != RANGING or group != REJECTION:
+        return None
+    sell = direction == "sell"
+    edge = "top" if sell else "bottom"
+    e = r.last_edge
+    if e is None or e.edge != edge:
+        return None
+    limit, text = _inner_limit(ctx, e.zone, sell, r.bottom_zone if sell else r.top_zone)
+    if limit is None:
+        return None
+    near = Decimal(near_pips) * ctx.points_per_pip
+    line = e.zone.low - near if sell else e.zone.high + near
+    if (line > limit) if sell else (line < limit):
+        return None                                     # the inner zone is beyond the reach: A-2 unchanged
+    where = f"regime RANGING {plain(r.range_low)}-{plain(r.range_high)}"
+    how = f"{e.kind} at the {edge} {e.zone.text()} ({e.time_utc:%a %H:%M}, test {e.test})"
+    side = "above" if sell else "below"
+    desc = (f"{where}: {how}; the inner zone {text} lies within the edge's reach: the band ends at the rejection line "
+            f"{plain(line)} (RT-3): an entry at or {side} {plain(line)}")
+    if (price >= line) if sell else (price <= line):
+        return None, desc
+    return (f"{where}: the entry {plain(price)} is past the band at the {edge} ({how}): "
+            f"{'below' if sell else 'above'} the rejection line {plain(line)} (the inner zone {text} lies within "
+            f"the edge's reach): chasing after the rejection"), desc
+
+
 # ---- Phase 5: trade management by structure (owner's approval, 8 December 2026: P5-D1 to P5-D6; design
 # phase5_trade_management_design_20261208.md, M-1 to M-7) -------------------------------------------------------------
 #
