@@ -139,11 +139,17 @@ def test_the_updater_starts_its_own_process_and_never_raises(S):
 
 
 def test_nothing_in_trading_imports_it():
+    """Nothing in trading reads the recorder. The Market Context's hourly layer (analyser/context_hourly.py; owner,
+    8 December 2026, Phase 1, P1-D4/P1-D5) reuses the recorder's classification RULES (structure_watch/classify.py),
+    never its records, its runs or its keeper."""
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2]
     for folder in ("trading", "strategies", "safety", "trade_manager", "analyser", "orders"):
         for f in (root / folder).rglob("*.py") if (root / folder).exists() else []:
-            assert "structure_watch" not in f.read_text(), f
+            text = f.read_text()
+            if f.relative_to(root).as_posix() == "analyser/context_hourly.py":
+                text = text.replace("from structure_watch.classify import", "")
+            assert "structure_watch" not in text, f
 
 
 def test_a_recorder_run_appends_and_writes_the_daily_review(S, tmp_path):

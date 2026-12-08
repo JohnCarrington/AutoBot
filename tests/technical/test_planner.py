@@ -534,9 +534,17 @@ def test_the_planner_imports_nothing_that_can_reach_ig_or_a_trade():
 
 
 def test_no_trading_part_uses_the_planner_and_there_is_no_authorisation_switch_yet():
+    # The Market Context (owner, 8 December 2026: Phase 1 P1-D3, Phase 2) reads STP's 4-hour calculations and zone map
+    # as context only: never its recommendations, lifecycle or authority (tests/technical/test_market_context.py)
+    reads_as_context = {"analyser/context.py", "analyser/context_hourly.py", "analyser/journey.py"}
     for folder in ("strategies", "trading", "orders", "trade_manager", "safety", "rejection", "analyser", "levels"):
         for f in (ROOT / folder).rglob("*.py"):
-            assert "planner" not in f.read_text(), f"{f} mentions the planner"
+            src = f.read_text()
+            if str(f.relative_to(ROOT)) in reads_as_context:
+                for forbidden in ("planner.keeper", "planner.opportunities", "planner.panel", "PLANNER_AUTHORISES"):
+                    assert forbidden not in src, f"{f} uses {forbidden}"
+                continue
+            assert "planner" not in src, f"{f} mentions the planner"
     from config.switches import SWITCHES
     assert "PLANNER_AUTHORISES_BOUNCE" not in SWITCHES
     assert not hasattr(S.switches if hasattr(S, "switches") else SimpleNamespace(), "planner_authorises_bounce")

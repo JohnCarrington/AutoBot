@@ -399,6 +399,9 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
     "structure_watch": {
         "folder": _absolute_folder,
     },
+    "market_context": {
+        "folder": _absolute_folder,
+    },
     "stp_technical": {
         "enabled": _yes_no,
         "h1_ema_period": _whole_number(2, 500),

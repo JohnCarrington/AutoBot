@@ -273,9 +273,16 @@ def _feed(ps: Any, now: Callable[[], datetime], on_store_problem: Callable[[str]
     if getattr(getattr(ps, "switches", None), "structure_observe", False):
         from structure_watch.keeper import StructureUpdater
         planner = (*planner, StructureUpdater(ps))
+    # The Market Context (analyser/context.py; owner, 8 December 2026), only while MARKET_CONTEXT is on: right after the
+    # market states (it copies their state) and before the trading engine, so the engine can read it on the same candle.
+    states = StatesUpdater(ps, store)
+    context = ()
+    if getattr(getattr(ps, "switches", None), "market_context", False):
+        from analyser.context import ContextUpdater
+        context = (ContextUpdater(ps, store, states),)
     feed: PriceFeed = PriceFeed(ps, store, now=now, disk_check=lambda: check_free_space(
         ps.candles.folder, ps.housekeeping.min_free_disk_mb, feed.warn),
-        after_new_candle=_after_candle(LevelsUpdater(ps, store), StatesUpdater(ps, store), *extra, *planner),
+        after_new_candle=_after_candle(LevelsUpdater(ps, store), states, *context, *extra, *planner),
         on_store_problem=on_store_problem)
     return feed
 

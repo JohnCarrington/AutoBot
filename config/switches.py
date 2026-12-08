@@ -63,6 +63,11 @@
                               recorder (structure_watch/), OBSERVE ONLY: after each new 5-minute candle it records the
                               hourly-structure classification beside the analyser's state, for daily review; nothing in
                               trading reads it
+  MARKET_CONTEXT              on or off (off if left out; owner, 8 December 2026): the Market Context
+                              (analyser/context.py), the Market Analyser's layered, persistent view of the market,
+                              worked out after the market states on every new 5-minute candle, before the trading
+                              engine, published for trading (analyser.context.current) and recorded; Phase 1 builds
+                              it, the later phases use it in trading decisions
   PLANNER_OBSERVE             on or off (off if left out): the Structural Trade Planner (planner/), OBSERVE ONLY
   STP_OPPORTUNITIES           on or off (OFF if left out; owner, 24 November 2026, OD-01/OD-02/OD-29): STP's tracker
                               keeps several opportunities, each ended only by its own conditions (planner/opportunities.py);
@@ -198,6 +203,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "BOUNCE_ONLY_NEAR_TIMES": ("bounce_only_near_times", _on_off),
     "PLANNER_OBSERVE": ("planner_observe", _on_off),
     "STRUCTURE_OBSERVE": ("structure_observe", _on_off),
+    "MARKET_CONTEXT": ("market_context", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
@@ -245,6 +251,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
 OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": "off", "ONE_SIGNAL_ONE_TRADE": "off",
                             # the structural classification recorder, observe only (owner, 6 December 2026)
                             "STRUCTURE_OBSERVE": "off",
+                            # the Market Context, Phase 1 of the market intelligence roadmap (owner, 8 December 2026)
+                            "MARKET_CONTEXT": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",

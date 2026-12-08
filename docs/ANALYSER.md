@@ -91,3 +91,50 @@ Anything that depends on a **condition** needs it for **2 candles in a row** (fl
 
 **This week (2 to 6 November) with the strong-level rule:** 220 state changes (130 inside trading hours, 90 outside); median length 20 minutes; 70 lasted under 15 minutes, 116 from 15 to 60 minutes, 34 over an hour. Many short consolidation and emerging-trend spells: a known issue to check in the no-trading run (design section 12).
 
+
+## The Market Context (Phase 1 of the market intelligence roadmap)
+
+**Owner's approval, 8 December 2026** (reports repository: `phase1_market_context_timeframes_20261208.md`, decisions
+P1-D1 to P1-D6). Code: `analyser/context.py` (the layers, the engine, live publication, records),
+`analyser/context_hourly.py` (the hourly layer), `analyser/context_report.py` (command line, daily review). Switch
+`MARKET_CONTEXT` (off if left out) while it is built and tested.
+
+It is the foundation the later phases use in trading, not an observer. The price service works it out after the five
+market states on every new 5-minute candle, **before** the trading engine takes the candle, and publishes it.
+Trading code reads it with `analyser.context.current(settings, now)` live, or `context_at(settings, store, t)` in a
+replay; both give the same answer for the same moment. `current()` gives `None` when the context is out of date
+(the analyser's own 10-minute rule) or failed, and the caller must treat `None` as "no context". In Phase 1 no
+trading decision reads it yet: strategy admission (Phase 4) and trade management (Phase 5) will.
+
+| Layer | Question | From (existing code, reused) | Changes |
+| --- | --- | --- | --- |
+| Daily | Where are we? | Daily swings (110 pips), previous day's and week's high and low, ADR, today's range, the day's exception directions | At each finished hourly candle (the daily candle is in it) |
+| 4-hour | Which way is the journey going, and how far along? | STP's direction and condition (`planner/assess.py`), read as context only; the current move and its size in ADR; the structural invalidation | At each finished hourly candle |
+| Hourly | Trending or ranging, between which boundaries? | The recorder's classifier on the planner's hourly swings, with H-1 to H-3 below | On 5-minute closes, by its own confirmation rule (2 closes) |
+| 5-minute | What is price doing now? | The analyser's five states, copied | As the analyser |
+| Barriers | What stands in the way? | The planner's zone map: the Major and Moderate zones, the nearest above and below price, distance in pips and ADR | Zones at each finished hourly candle; distances every 5 minutes |
+
+**Hourly corrections.**
+- **H-1.** A correction inside an established hourly trend starts and ends on finished hourly closes against the hourly
+  Bollinger middle band (STP's own correction rule). It does not follow the analyser's 5-minute calls.
+- **H-2.** Two swing highs (or lows) within `planner.break_beyond_pips` (3) of each other are equal. They make a
+  range, not a trend.
+- **H-3.** A false breakout's extreme is the range's outer limit, not a higher high (or lower low). It counts as a
+  real swing only after 2 five-minute closes beyond it.
+
+**Persistence.** The hourly layer is worked out from the open of the previous trading week, one candle at a time, so
+a restart, a replay and an unbroken run agree, and the weekly open does not reset it. The daily, 4-hour and barrier
+layers come from the stored candles at their time. The five market states keep their own weekly start, unchanged.
+
+**What later phases can ask it:** `room("buy"/"sell")` (pips to the nearest barrier in the trade's way, 0 inside
+one), `nearest_barrier()`, `h4_relation()` ("with", "against" or "none"), `hourly_position()` (0–100 in the hourly
+range) and `today_adr_share()`, plus every layer's fields.
+
+**Records:** `data/market_context/<PAIR>/current.json`, `context_changes.jsonl` (append-only, with LIVE or
+RECONSTRUCTED provenance), `daily/<UK date>.md`.
+
+**Command line:** `.venv/bin/python -m analyser.context_report show --at 2026-12-07T09:25:00Z`,
+`... timeline FROM TO [--markdown FILE]`, `... review --date 2026-12-07`.
+
+**Tests:** `tests/technical/test_market_context.py` and `tests/functional/test_market_context_real_candles.py`
+(acceptance criteria FAC-1 to FAC-14 on 4–8 December 2026).

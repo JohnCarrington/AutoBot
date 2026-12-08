@@ -118,6 +118,19 @@ class Classifier:
         self.origin_box: tuple[Decimal, Decimal, datetime] | None = None   # the range an emerging trend broke out of
         self.reason = "waiting for two hourly swing highs and two swing lows"
 
+    # ---- what calls a move against (or with) the trend: the analyser here; the Market Context's hourly layer
+    # overrides these three (analyser/context_hourly.py, owner 8 December 2026, H-1). Text and behaviour unchanged.
+    notes_analyser = True
+
+    def _call(self, analyser_state: str, analyser_direction: str) -> str:
+        return analyser_direction if analyser_state in DIRECTIONAL else NONE
+
+    def _why_against(self, analyser_state: str, a_dir: str, d: str) -> str:
+        return f"the analyser calls {analyser_state} {a_dir} against the {d} trend"
+
+    def _why_again(self, d: str) -> str:
+        return f"the analyser calls {d} again"
+
     # ---- helpers ---------------------------------------------------------------------------------------------
 
     def _p(self, x: Decimal | None) -> str:
@@ -200,7 +213,7 @@ class Classifier:
                 self._set(t, ev, NOT_YET, NONE, f"too few known hourly swings: {h.why}")
         else:
             sh, sl = h.highs[-1].price, h.lows[-1].price
-            a_dir = analyser_direction if analyser_state in DIRECTIONAL else NONE
+            a_dir = self._call(analyser_state, analyser_direction)
             fresh = self._fresh(h, self.changed_at)
             st = self.state
             if st == NOT_YET:
@@ -222,15 +235,15 @@ class Classifier:
                     resumed = (close > sh) if d == UP else (close < sl)
                     if resumed or a_dir == d:
                         why = (f"price beyond the last swing {'high' if d == UP else 'low'} "
-                               f"{self._p(sh if d == UP else sl)}" if resumed else f"the analyser calls {d} again")
+                               f"{self._p(sh if d == UP else sl)}" if resumed else self._why_again(d))
                         self._set(t, ev, EST_UP if d == UP else EST_DOWN, d, f"the {d} trend resumed ({why}); "
                                   f"protected by the swing {'low' if d == UP else 'high'} {self._p(protect)}",
                                   boundary=protect)
                     else:
                         self.boundary = protect
                 elif a_dir == _opp(d):
-                    self._set(t, ev, CORRECTION, _opp(d), f"the analyser calls {analyser_state} {a_dir} against the "
-                              f"{d} trend; price {self._p(close)} still inside its structure (protecting swing "
+                    self._set(t, ev, CORRECTION, _opp(d), f"{self._why_against(analyser_state, a_dir, d)}; price "
+                              f"{self._p(close)} still inside its structure (protecting swing "
                               f"{self._p(protect)} not broken)", trend=d, boundary=protect)
                 else:
                     self.boundary = protect
@@ -294,7 +307,7 @@ class Classifier:
                     else:
                         pos = int((close - lo) / (up - lo) * 100) if up > lo else 50
                         note = f"inside the range {self._p(lo)} - {self._p(up)} ({pos}% of the way up)"
-                        if analyser_state == "emerging trend":
+                        if self.notes_analyser and analyser_state == "emerging trend":
                             note += (f"; the analyser's emerging {analyser_direction} call is movement between the "
                                      f"boundaries, toward the {'top' if analyser_direction == UP else 'bottom'}")
             if self.state in (REVERSAL, EMERGING) and self.extreme is None:   # it starts at the breaking candle

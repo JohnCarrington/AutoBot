@@ -696,6 +696,14 @@ bypass_filters = ["analyser_state", "hourly_context", "rsi_stretch", "counter_tr
 # persistence_candles. Where it writes: folder/<PAIR>/ (current.json, candles/, events.jsonl, daily/<UK date>.md).
 folder = "/opt/autobot/data/structure_watch"
 
+[market_context]
+# The Market Context (analyser/context.py; owner's approval, 8 December 2026: Phase 1 of the market intelligence
+# roadmap): the Market Analyser's layered, persistent view of the market (daily location, the 4-hour journey, the
+# hourly structure, the 5-minute state, the nearest structural barriers), for the later phases to use in trading. It
+# runs only while the switch MARKET_CONTEXT in .env is on (off if left out). It uses existing numbers only. Where it
+# writes: folder/<PAIR>/ (current.json, context_changes.jsonl, daily/<UK date>.md).
+folder = "/opt/autobot/data/market_context"
+
 [planner]
 # The Structural Trade Planner V1 (planner/; owner's approval of 17 November 2026). OBSERVE ONLY: it forecasts and
 # records; it never authorises, refuses, opens, changes or closes a trade. It runs only while the switch

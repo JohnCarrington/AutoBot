@@ -431,5 +431,8 @@ def test_the_levels_part_never_contacts_ig():
 
 def test_the_live_run_and_the_service_update_the_levels():
     assert "after_new_candle=LevelsUpdater(settings, store)" in (ROOT / "prices/run.py").read_text()
-    assert "after_new_candle=_after_candle(LevelsUpdater(ps, store), StatesUpdater(ps, store), *extra, *planner)" in \
-        (ROOT / "prices/service.py").read_text()   # each pair's own levels, then its market states (the planner, last)
+    src = (ROOT / "prices/service.py").read_text()
+    # each pair's own levels, then its market states, then the Market Context while MARKET_CONTEXT is on (owner,
+    # 8 December 2026: Phase 1, before the engine), the engine, and the planner last
+    assert "states = StatesUpdater(ps, store)" in src
+    assert "after_new_candle=_after_candle(LevelsUpdater(ps, store), states, *context, *extra, *planner)" in src

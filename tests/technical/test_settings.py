@@ -124,6 +124,7 @@ EXPECTED = {
     "possible_reversal": {"min_trend_move_pips": 30},
     "breakout": {"trigger_within_candles": 3, "stop_loss_pips": 12, "take_profit_pips": 50},   # stop 12: Step 3
     "structure_watch": {"folder": Path("/opt/autobot/data/structure_watch")},      # owner, 6 December 2026
+    "market_context": {"folder": Path("/opt/autobot/data/market_context")},        # owner, 8 December 2026
     "planner": {"folder": Path("/opt/autobot/data/planner"), "adr_weekdays": 20,         # owner, 17 November 2026
                 "h4_swing_candles_each_side": 3, "h4_swing_min_move_pips": 40, "h4_swing_move_within_candles": 6,
                 "daily_swing_candles_each_side": 3, "daily_swing_min_move_pips": 110,
