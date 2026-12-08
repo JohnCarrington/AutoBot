@@ -138,3 +138,38 @@ RECONSTRUCTED provenance), `daily/<UK date>.md`.
 
 **Tests:** `tests/technical/test_market_context.py` and `tests/functional/test_market_context_real_candles.py`
 (acceptance criteria FAC-1 to FAC-14 on 4–8 December 2026).
+
+## The price journey (Phase 2 of the market intelligence roadmap)
+
+**Owner's approval, 8 December 2026** (reports repository: `phase2_price_journey_design_20261208.md`, decisions
+P2-D1 to P2-D6). Code: `analyser/journey.py`, stepped by the Market Context engine on every 5-minute candle after the
+hourly layer. It is part of the Market Context: no switch, file or process of its own (`MARKET_CONTEXT`).
+
+**The active journey** (`ctx.journey`) is the move price is making now:
+- the hourly layer starts it with a confirmed move;
+- a confirmation in the same direction resumes it (a continuation that keeps its origin);
+- a confirmation in the opposite direction reverses it.
+
+**The 4-hour journey** (`ctx.h4_journey`) is the move it sits inside: STP's 4-hour calculations, read as context.
+
+| Rule | What it says | Existing rule reused |
+| --- | --- | --- |
+| J-2 origin | The most extreme price against the journey since the hourly layer last confirmed a move the other way; known at once | finished 5-minute candles |
+| J-3 distance | Origin to extreme, in pips and ADR; retracement since | the planner's ADR |
+| J-4 destination | Primary = the first Major zone not yet behind price; intermediate = the nearest Moderate or Major; extended = the next Major; structural limit = the 4-hour invalidation for a journey against the 4-hour direction. The destination keeps its identity while a redrawn zone overlaps it | the planner's destination rule and zone map |
+| J-5 remaining | Pips to the destination's near and far edges and to the limit | — |
+| J-6 arrival | A candle within 3 pips of the destination, from the journey's side; each arrival is a test, re-armed by a candle wholly clear of it | `planner/zones.py` `interacts`, `wholly_clear` |
+| J-7 continuation | 2 closes beyond the far edge: the zone is passed and the next Major becomes the destination | `[market_states] persistence_candles` |
+| J-8 rejection | After arrival, 2 closes back beyond the near edge, outside the 3-pip arrival distance | the same |
+| J-9 | Hourly stall: PAUSED. Hourly false breakout: REJECTED. Opposite confirmation: REVERSED. Hourly close 3 pips beyond the origin: INVALIDATED | the hourly layer; `[planner] break_beyond_pips` |
+
+**What later phases ask:** `journey_for("buy"/"sell")`, `remaining(...)`, `at_destination()`, `rejected_at()`,
+`passed_destinations()`.
+
+**Replays and restarts.** Arrival, continuation and rejection need the zone map as it stood at each hourly re-plan.
+They are tracked from the creation of the journey that is live now, so a live run, a restart and a replay agree. The
+re-plans are memoised in memory. A restart during a long journey re-plans each of its hours once, at about 1.5 s
+each.
+
+Changes go to `context_changes.jsonl` (layer `journey`) and the daily review. Tests: `tests/technical/test_journey.py`
+and `tests/functional/test_market_context_real_candles.py` (P2-FAC-1 to P2-FAC-8).

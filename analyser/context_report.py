@@ -67,7 +67,7 @@ def timeline(settings: Any, store: Any, start: datetime, end: datetime) -> list[
         if eng.done_until != before:
             for when, e in events:
                 if when >= start:
-                    rows.append({"time_utc": when, "layer": "hourly", "kind": e["kind"],
+                    rows.append({"time_utc": when, "layer": e.get("layer", "hourly"), "kind": e["kind"],
                                  "detail": e.get("detail", ""), "to": e.get("to", "")})
             keys = c.keys()
             if last is not None:
@@ -84,7 +84,7 @@ def markdown(settings: Any, rows: list[dict], start: datetime, end: datetime, ti
     out = [f"# {title}", "",
            f"{settings.market.pair}, {start:%a %d %b %H:%M} to {end:%a %d %b %H:%M} UTC. Market Context (analyser/context.py): "
            "worked out from finished candles only, as the live engine does.", ""]
-    for layer in ("4-hour", "daily", "hourly", "barriers", "5-minute"):
+    for layer in ("4-hour", "daily", "hourly", "journey", "barriers", "5-minute"):
         mine = [r for r in rows if r["layer"] == layer]
         out += [f"## {layer} ({len(mine)} change{'s' if len(mine) != 1 else ''})", ""]
         if not mine:

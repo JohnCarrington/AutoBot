@@ -23,7 +23,11 @@ higher one only through that layer's own confirmation rule, never by a 5-minute 
             H-1 to H-3).
   5-minute  WHAT IS PRICE DOING WITHIN THAT STRUCTURE? The analyser's own five states, copied, never recalculated.
   barriers  The nearest Major and Moderate structural zones above and below price, from the planner's zone map
-            (planner/zones.py), with the distance in pips and as a share of the ADR. (Projected destinations: Phase 2.)
+            (planner/zones.py), with the distance in pips and as a share of the ADR.
+  journey   WHERE DID THIS MOVE START, WHERE IS IT GOING, AND WHAT HAPPENED THERE? (Phase 2, owner's approval of
+            8 December 2026, P2-D1 to P2-D6: analyser/journey.py.) The active journey's origin, direction, distance,
+            destination, the 4-hour structural limit, remaining travel, arrival, continuation, rejection, pause,
+            reversal and invalidation; and the 4-hour journey it sits inside.
 The tick is execution only and is not part of the context.
 
 TIMING AND KNOWN-AT-TIME. The daily, 4-hour and barrier layers are worked out as at the end of the last finished
@@ -53,6 +57,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from analyser.context_hourly import HourlyClassifier, HourlyView
+from analyser.journey import (DOWN, UP, H4JourneyLayer, JourneyLayer, JourneyTracker, creation_index,
+                              h4_journey_layer, journey_layer)
 from analyser.features import compute
 from analyser.indicators import last_candles
 from analyser.states import StateMachine
@@ -66,6 +72,8 @@ LIVE_WITHIN = timedelta(minutes=15)
 FEATURE_WINDOW = 300            # 5-minute candles before each new one for the window-based compression reading
 BARRIERS_EACH_SIDE = 3
 BARRIER_CLASSES = ("Major", "Moderate")
+HIGHER_MEMO_SIZE = 3000         # hourly re-plans kept in memory (about four months of trading hours)
+_HIGHER_MEMO: dict[tuple, "Higher"] = {}
 log = logging.getLogger("autobot.analyser.context")
 
 
@@ -190,6 +198,8 @@ class MarketContext:
     barriers: tuple[Barrier, ...]
     warnings: tuple[str, ...] = ()
     barrier_reference_price: Decimal | None = None   # the price at the last hourly re-plan
+    journey: JourneyLayer | None = None              # Phase 2: the active journey
+    h4_journey: H4JourneyLayer | None = None         # Phase 2: the 4-hour journey it sits inside
 
     # ---- what the later phases ask -------------------------------------------------------------------------------
 
@@ -229,6 +239,32 @@ class MarketContext:
         if self.h4.direction not in ("BEARISH", "BULLISH"):
             return "none"
         return "with" if (self.h4.direction == "BULLISH") == (direction == "buy") else "against"
+
+    # ---- the price journey (Phase 2) -------------------------------------------------------------------------------
+
+    def journey_for(self, direction: str) -> JourneyLayer | None:
+        """The live active journey if it goes the way of a "buy" (up) or a "sell" (down); otherwise None."""
+        j = self.journey
+        want = UP if direction == "buy" else DOWN
+        return j if j is not None and j.live and j.direction == want else None
+
+    def remaining(self, direction: str) -> Decimal | None:
+        """Pips left to the journey's primary destination for a trade with it (0 at or inside it); None when the
+        journey goes the other way, has ended, or has no destination in the map."""
+        j = self.journey_for(direction)
+        return None if j is None else j.remaining_near_pips
+
+    def at_destination(self) -> bool:
+        j = self.journey
+        return bool(j is not None and j.live and j.at_destination)
+
+    def rejected_at(self) -> dict | None:
+        """The zone the live journey was last rejected at (low, high, class, test, time, extreme), if any."""
+        j = self.journey
+        return j.rejected_at if j is not None and j.live else None
+
+    def passed_destinations(self) -> tuple:
+        return () if self.journey is None else self.journey.passed
 
     def today_adr_share(self) -> Decimal | None:
         if self.today_high is None or self.today_low is None or not self.daily.adr:
@@ -271,6 +307,8 @@ class MarketContext:
             "barriers": {"inside": above(self.barriers_inside()),
                          "above": above(self.barriers_above()[:BARRIERS_EACH_SIDE]),
                          "below": above(self.barriers_below()[:BARRIERS_EACH_SIDE])},
+            "journey": None if self.journey is None else _num(asdict(self.journey)),
+            "h4_journey": None if self.h4_journey is None else _num(asdict(self.h4_journey)),
             "warnings": list(self.warnings),
         }
 
@@ -303,6 +341,10 @@ class MarketContext:
         if layer == "hourly":
             h = self.hourly
             return f"hourly {h.state} ({h.direction}): {h.reason}"
+        if layer == "journey":
+            return "no journey yet" if self.journey is None else self.journey.describe()
+        if layer == "4-hour journey":
+            return "no 4-hour journey" if self.h4_journey is None else self.h4_journey.describe()
         if layer == "5-minute":
             m = self.m5
             return f"5-minute {m.state} ({m.direction}{', ' + m.trend_type if m.trend_type else ''})"
@@ -410,6 +452,7 @@ class ContextEngine:
         self.hourly_changes: list[tuple[datetime, dict]] = []   # (candle start, event) since the last take
         self.since: datetime | None = None
         self.today: tuple[datetime, Decimal, Decimal] | None = None   # (day start, high, low)
+        self.journeys = JourneyTracker(settings)
 
     def anchor_for(self, as_of: datetime) -> datetime:
         week_open = self.hours.session(as_of)[0]
@@ -426,6 +469,22 @@ class ContextEngine:
         self.anchor, self.cls, self.view, self.view_hours = anchor, HourlyClassifier(self.s), None, -1
         self.cons_machine = StateMachine(self.s, anchor)
         self.done_until, self.last_candle, self.since, self.today = None, None, None, None
+        self.journeys = JourneyTracker(self.s)
+
+    def _higher_at(self, mark: datetime) -> Higher:
+        """The hourly re-plan at `mark`, memoised (stored candles never change; the journey needs it at every hour
+        of the live journey)."""
+        if self.higher is not None and self.higher.at == mark:
+            return self.higher
+        key = (type(self.store).__qualname__, str(getattr(self.store, "folder", "")), self.s.market.pair, mark)
+        h = _HIGHER_MEMO.get(key) if self.calendar is None else None
+        if h is None:
+            h = higher_layers(self.s, self.store, mark, self.calendar)
+            if self.calendar is None:
+                if len(_HIGHER_MEMO) >= HIGHER_MEMO_SIZE:
+                    _HIGHER_MEMO.pop(next(iter(_HIGHER_MEMO)))
+                _HIGHER_MEMO[key] = h
+        return h
 
     def advance(self, as_of: datetime, m5: Any = None) -> MarketContext:
         """`m5`: the analyser's current state (analyser.states.MarketState), if there is one."""
@@ -441,6 +500,7 @@ class ContextEngine:
             feats = compute(warm + new, self.s)[len(warm):]
             side = self.s.chart.price
             day_b = Boundaries(self.s.candles, self.hours)
+            steps = []
             for c, f in zip(new, feats):
                 cons, _ = self.cons_machine.consolidation(f)
                 hi, lo, close = (getattr(c, f"{side}_high"), getattr(c, f"{side}_low"), getattr(c, f"{side}_close"))
@@ -450,17 +510,32 @@ class ContextEngine:
                     self.since = c.start
                 for e in st.events:
                     self.hourly_changes.append((c.start, e))
+                steps.append((c.start, c.end, hi, lo, close, before, (st.state, st.direction), self.cls.reason,
+                              hour_mark(self.s, c.end) == c.end))
                 d0 = day_b.regular("1d", c.start)[0]
                 if self.today is None or self.today[0] != d0:
                     self.today = (d0, hi, lo)
                 else:
                     self.today = (d0, max(self.today[1], hi), min(self.today[2], lo))
+            self._journey(steps)
             self.done_until = new[-1].end
             self.last_candle = new[-1]
         mark = hour_mark(self.s, as_of)
         if self.higher is None or self.higher.at != mark:
-            self.higher = higher_layers(self.s, self.store, mark, self.calendar)
+            self.higher = self._higher_at(mark)
         return self._compose(as_of, m5)
+
+    def _journey(self, steps: list[tuple]) -> None:
+        """Phase 2: the active journey, candle by candle. Destinations are tracked from the creation of the journey
+        live after these candles (analyser/journey.py: so a live run, a restart and a replay agree)."""
+        k = creation_index(self.journeys, steps)
+        for i, step in enumerate(steps):
+            j = self.journeys.journey
+            track = i >= k or (j is not None and j.tracked and j.live)
+            mark = hour_mark(self.s, step[1])
+            self.journeys.step(*step, higher=(lambda m=mark: self._higher_at(m)) if track else None, track_new=i >= k)
+        self.hourly_changes += self.journeys.take_events()
+        self.hourly_changes.sort(key=lambda x: x[0])
 
     def take_hourly_events(self) -> list[tuple[datetime, dict]]:
         out, self.hourly_changes = self.hourly_changes, []
@@ -478,7 +553,9 @@ class ContextEngine:
         return MarketContext(self.s.market.pair, as_of, c.start if c else None,
                              getattr(c, f"{side}_close") if c else None, self.ppp, h.daily,
                              self.today[1] if day_ok else None, self.today[2] if day_ok else None, h.h4, hourly, m,
-                             h.barriers, h.warnings, h.price)
+                             h.barriers, h.warnings, h.price,
+                             journey_layer(self.s, self.journeys.journey, h, getattr(c, f"{side}_close") if c else None),
+                             h4_journey_layer(self.s, h, getattr(c, f"{side}_close") if c else None, c))
 
 
 def context_at(settings: Any, store: CandleStore, as_of: datetime, m5: Any = None,
