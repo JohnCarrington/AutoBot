@@ -28,6 +28,11 @@ higher one only through that layer's own confirmation rule, never by a 5-minute 
             8 December 2026, P2-D1 to P2-D6: analyser/journey.py.) The active journey's origin, direction, distance,
             destination, the 4-hour structural limit, remaining travel, arrival, continuation, rejection, pause,
             reversal and invalidation; and the 4-hour journey it sits inside.
+  regime    WHAT KIND OF MARKET IS THIS, AND WHAT CHANGED IT? (Phase 3, owner's approval of 8 December 2026, P3-D1 to
+            P3-D5 and the ranging-market requirements PD-09: analyser/regime.py.) TREND, EMERGING, AT BARRIER,
+            REVERSAL RISK, CORRECTION, RANGING or UNKNOWN, from the hourly layer and the journey, changed only by their
+            confirmations; in RANGING the boundaries, position, edge zones and the latest test or rejection at an edge.
+            The analyser's 5-minute state is published beside it as timing and never changes it.
 The tick is execution only and is not part of the context.
 
 TIMING AND KNOWN-AT-TIME. The daily, 4-hour and barrier layers are worked out as at the end of the last finished
@@ -59,6 +64,7 @@ from typing import Any, Callable
 from analyser.context_hourly import HourlyClassifier, HourlyView
 from analyser.journey import (DOWN, UP, H4JourneyLayer, JourneyLayer, JourneyTracker, creation_index,
                               h4_journey_layer, journey_layer)
+from analyser.regime import RANGING, RegimeLayer, RegimeTracker, cause_of, classify, regime_layer
 from analyser.features import compute
 from analyser.indicators import last_candles
 from analyser.states import StateMachine
@@ -200,6 +206,7 @@ class MarketContext:
     barrier_reference_price: Decimal | None = None   # the price at the last hourly re-plan
     journey: JourneyLayer | None = None              # Phase 2: the active journey
     h4_journey: H4JourneyLayer | None = None         # Phase 2: the 4-hour journey it sits inside
+    regime: RegimeLayer | None = None                # Phase 3: the market regime, with the 5-minute state as timing
 
     # ---- what the later phases ask -------------------------------------------------------------------------------
 
@@ -309,6 +316,7 @@ class MarketContext:
                          "below": above(self.barriers_below()[:BARRIERS_EACH_SIDE])},
             "journey": None if self.journey is None else _num(asdict(self.journey)),
             "h4_journey": None if self.h4_journey is None else _num(asdict(self.h4_journey)),
+            "regime": None if self.regime is None else _num(asdict(self.regime)),
             "warnings": list(self.warnings),
         }
 
@@ -343,6 +351,8 @@ class MarketContext:
             return f"hourly {h.state} ({h.direction}): {h.reason}"
         if layer == "journey":
             return "no journey yet" if self.journey is None else self.journey.describe()
+        if layer == "regime":
+            return "no regime yet" if self.regime is None else self.regime.describe()
         if layer == "4-hour journey":
             return "no 4-hour journey" if self.h4_journey is None else self.h4_journey.describe()
         if layer == "5-minute":
@@ -453,6 +463,7 @@ class ContextEngine:
         self.since: datetime | None = None
         self.today: tuple[datetime, Decimal, Decimal] | None = None   # (day start, high, low)
         self.journeys = JourneyTracker(settings)
+        self.regimes = RegimeTracker(settings)
 
     def anchor_for(self, as_of: datetime) -> datetime:
         week_open = self.hours.session(as_of)[0]
@@ -470,6 +481,7 @@ class ContextEngine:
         self.cons_machine = StateMachine(self.s, anchor)
         self.done_until, self.last_candle, self.since, self.today = None, None, None, None
         self.journeys = JourneyTracker(self.s)
+        self.regimes = RegimeTracker(self.s)
 
     def _higher_at(self, mark: datetime) -> Higher:
         """The hourly re-plan at `mark`, memoised (stored candles never change; the journey needs it at every hour
@@ -500,7 +512,7 @@ class ContextEngine:
             feats = compute(warm + new, self.s)[len(warm):]
             side = self.s.chart.price
             day_b = Boundaries(self.s.candles, self.hours)
-            steps = []
+            steps, extra = [], []
             for c, f in zip(new, feats):
                 cons, _ = self.cons_machine.consolidation(f)
                 hi, lo, close = (getattr(c, f"{side}_high"), getattr(c, f"{side}_low"), getattr(c, f"{side}_close"))
@@ -512,12 +524,13 @@ class ContextEngine:
                     self.hourly_changes.append((c.start, e))
                 steps.append((c.start, c.end, hi, lo, close, before, (st.state, st.direction), self.cls.reason,
                               hour_mark(self.s, c.end) == c.end))
+                extra.append((st.upper, st.lower, list(st.events)))
                 d0 = day_b.regular("1d", c.start)[0]
                 if self.today is None or self.today[0] != d0:
                     self.today = (d0, hi, lo)
                 else:
                     self.today = (d0, max(self.today[1], hi), min(self.today[2], lo))
-            self._journey(steps)
+            self._journey(steps, extra)
             self.done_until = new[-1].end
             self.last_candle = new[-1]
         mark = hour_mark(self.s, as_of)
@@ -525,16 +538,31 @@ class ContextEngine:
             self.higher = self._higher_at(mark)
         return self._compose(as_of, m5)
 
-    def _journey(self, steps: list[tuple]) -> None:
+    def _journey(self, steps: list[tuple], extra: list[tuple]) -> None:
         """Phase 2: the active journey, candle by candle. Destinations are tracked from the creation of the journey
-        live after these candles (analyser/journey.py: so a live run, a restart and a replay agree)."""
+        live after these candles (analyser/journey.py: so a live run, a restart and a replay agree).
+        Phase 3: the regime after it on each candle (R-2, R-3, R-6); then the range's edges (RB-1), from the start of
+        the range live after these candles, on the same principle."""
         k = creation_index(self.journeys, steps)
+        changed_at = []                                  # (index, regime) of each regime change in this batch
         for i, step in enumerate(steps):
             j = self.journeys.journey
             track = i >= k or (j is not None and j.tracked and j.live)
             mark = hour_mark(self.s, step[1])
+            n = len(self.journeys.events)
             self.journeys.step(*step, higher=(lambda m=mark: self._higher_at(m)) if track else None, track_new=i >= k)
+            jev = [e for _, e in self.journeys.events[n:]]
+            r, d = classify(step[6][0], step[6][1], self.journeys.journey)
+            if self.regimes.transition(step[0], r, d, cause_of(extra[i][2], jev)):
+                changed_at.append((i, r))
         self.hourly_changes += self.journeys.take_events()
+        if self.regimes.regime == RANGING:
+            # the live range began at its last change into RANGING in this batch, or before it (already tracked)
+            start = changed_at[-1][0] if changed_at else 0
+            for i in range(start, len(steps)):
+                t, end, hi, lo, close = steps[i][:5]
+                self.regimes.edges(t, hi, lo, close, extra[i][0], extra[i][1], self._higher_at(hour_mark(self.s, end)))
+        self.hourly_changes += self.regimes.take_events()
         self.hourly_changes.sort(key=lambda x: x[0])
 
     def take_hourly_events(self) -> list[tuple[datetime, dict]]:
@@ -555,7 +583,9 @@ class ContextEngine:
                              self.today[1] if day_ok else None, self.today[2] if day_ok else None, h.h4, hourly, m,
                              h.barriers, h.warnings, h.price,
                              journey_layer(self.s, self.journeys.journey, h, getattr(c, f"{side}_close") if c else None),
-                             h4_journey_layer(self.s, h, getattr(c, f"{side}_close") if c else None, c))
+                             h4_journey_layer(self.s, h, getattr(c, f"{side}_close") if c else None, c),
+                             regime_layer(self.regimes, hourly, h, getattr(c, f"{side}_close") if c else None,
+                                          cls.consolidating, m5))
 
 
 def context_at(settings: Any, store: CandleStore, as_of: datetime, m5: Any = None,

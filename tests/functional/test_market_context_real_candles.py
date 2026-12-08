@@ -252,3 +252,118 @@ def test_p2_fac8_every_journey_change_explains_itself(at):
     assert "up journey REJECTED from 12917.3" in c.describe("journey")
     d = c.as_dict()
     assert d["journey"]["origin"] == 12917.3 and d["h4_journey"]["direction"] == "down"
+
+
+# ---- Phase 3: the market regime (owner's approval, 8 December 2026: P3-D1 to P3-D5 with P3-FAC-9 to P3-FAC-12; the
+# ranging-market requirements PD-09). P3-FAC-1 (determinism, known-at-time) is FAC-1 and FAC-2 above: as_dict()
+# carries the regime. P3-FAC-8 is technical: tests/technical/test_regime.py.
+
+@pytest.fixture(scope="module")
+def regime_rows(store):
+    from analyser.context_report import timeline
+    rows = timeline(SETTINGS, store, T(4, 0), T(8, 7, 50))
+    return [r for r in rows if r["layer"] == "regime"]
+
+
+def changes(rows):
+    return [(r["time_utc"], r["to"], r["detail"].split(": ")[1]) for r in rows if r["kind"] == "regime change"]
+
+
+@pytest.fixture(scope="module")
+def with_timing(store):
+    """The context at a time with the analyser's recorded 5-minute state beside it (R-5)."""
+    from analyser.context_report import _M5, analyser_states
+    journal = analyser_states(SETTINGS)
+
+    def get(t):
+        rows = [r for r in journal if r[0] + FIVE <= t]
+        return context_at(SETTINGS, store, t, m5=_M5(rows[-1]) if rows else None)
+    return get
+
+
+def test_p3_fac2_and_fac3_friday_breakout_down_arrival_stall_rally_rejection_and_range(regime_rows):
+    fri = [c for c in changes(regime_rows) if c[0] < T(5, 0)]
+    assert fri == [
+        (T(4, 5, 35), "EMERGING down", "breakout"),
+        (T(4, 6, 5), "RANGING", "false breakout"),
+        (T(4, 6, 20), "EMERGING down", "breakout"),
+        (T(4, 8, 15), "AT BARRIER down", "arrival"),
+        (T(4, 8, 55), "EMERGING down", "destination re-planned"),
+        (T(4, 12, 15), "RANGING", "stall"),
+        (T(4, 12, 50), "EMERGING up", "breakout"),
+        (T(4, 13, 5), "RANGING", "false breakout"),
+        (T(4, 13, 35), "AT BARRIER up", "breakout"),
+        (T(4, 13, 50), "REVERSAL RISK up", "rejection"),
+        (T(4, 15, 0), "AT BARRIER up", "arrival"),
+        (T(4, 15, 5), "REVERSAL RISK up", "rejection"),
+        (T(4, 15, 35), "RANGING", "stall"),
+    ]
+
+
+def test_p3_fac3_against_the_4_hour_journey_and_the_range_held_over_the_weekend(at):
+    r = at(T(4, 12, 55)).regime
+    assert (r.regime, r.direction, r.relation_to_h4) == ("EMERGING", "up", "against")
+    r = at(T(4, 13, 40)).regime
+    assert (r.regime, r.five_state, r.five_direction) == ("AT BARRIER", "possible reversal", "down")
+    for t in (T(4, 21, 55), T(6, 21, 0)):
+        r = at(t).regime
+        assert (r.regime, r.range_low, r.range_high, r.since_utc) == ("RANGING", D("12917.3"), D("13012.7"),
+                                                                       T(4, 15, 35))
+
+
+def test_p3_fac4_monday_one_range_except_the_breakout_into_resistance(regime_rows):
+    mon = [c for c in changes(regime_rows) if c[0] >= T(5, 0)]
+    assert mon == [(T(7, 8, 40), "AT BARRIER up", "breakout"), (T(7, 9, 20), "RANGING", "false breakout")]
+
+
+def test_p3_fac5_fifteen_changes_from_the_friday_range_each_with_its_cause(regime_rows):
+    ch = [r for r in regime_rows if r["kind"] == "regime change"]
+    assert len(ch) == 15
+    assert all(r["detail"].split(": ")[1] not in ("", "structure") for r in ch)
+
+
+def test_p3_fac6_tests_and_rejections_at_the_range_top_do_not_change_the_regime(regime_rows):
+    edges = [(r["time_utc"], r["kind"]) for r in regime_rows if r["kind"] != "regime change"]
+    for e in [(T(7, 9, 40), "rejected at the top"), (T(7, 11, 15), "testing the top"),
+              (T(7, 11, 30), "rejected at the top"), (T(7, 13, 10), "rejected at the bottom")]:
+        assert e in edges
+    assert not [c for c in changes(regime_rows) if T(7, 9, 25) <= c[0] <= T(8, 7, 50)]
+
+
+def test_p3_fac7_and_fac10_mondays_5_minute_trend_calls_are_timing_inside_the_range(with_timing):
+    for t, state, direction in [(T(7, 10, 50), "emerging trend", "down"), (T(7, 11, 25), "emerging trend", "up")]:
+        r = with_timing(t).regime
+        assert (r.regime, r.five_state, r.timing_state, r.timing_direction) == ("RANGING", "ranging", state, direction)
+        assert "inside RANGING" in r.disagreement and "not a new trend" in r.disagreement
+
+
+def test_p3_fac9_tuesday_07_45_mid_range_inside_a_major_zone_after_the_rejection_at_the_top(with_timing):
+    c = with_timing(T(8, 7, 45))
+    r = c.regime
+    assert (r.regime, r.range_low, r.range_high, r.position, r.since_utc) == ("RANGING", D("12975.3"), D("13007.0"),
+                                                                              51, T(7, 9, 20))
+    assert (r.top_zone.low, r.top_zone.high, r.bottom_zone.low, r.bottom_zone.high) == (
+        D("12999.1"), D("13010.1"), D("12972.8"), D("12979.8"))
+    e = r.last_edge
+    assert (e.edge, e.kind, e.time_utc, e.test, e.extreme) == ("top", "rejected", T(8, 7, 30), 2, D("12998.1"))
+    assert [(b.low, b.high, b.klass) for b in c.barriers_inside()] == [(D("12987.9"), D("12997.9"), "Major")]
+    assert (r.timing_state, r.timing_direction) == ("emerging trend", "down") and "position 51" in r.disagreement
+
+
+def test_p3_fac11_genuine_breakouts_change_the_regime_and_false_ones_return_it(regime_rows):
+    ch = changes(regime_rows)
+    for t in (T(4, 5, 35), T(4, 6, 20), T(4, 12, 50), T(4, 13, 35), T(7, 8, 40)):
+        assert any(c[0] == t and c[2] == "breakout" for c in ch)
+    for t in (T(4, 6, 5), T(4, 13, 5), T(7, 9, 20)):
+        assert (t, "RANGING", "false breakout") in ch
+
+
+@pytest.mark.parametrize("t, position", [
+    (T(7, 6, 20), 74), (T(7, 8, 0), 79), (T(7, 8, 20), 94), (T(7, 9, 40), 78), (T(7, 10, 45), 57),
+    (T(7, 11, 20), 83), (T(7, 11, 35), 71), (T(7, 12, 50), 30), (T(7, 13, 15), 29), (T(7, 15, 55), 41),
+    (T(7, 17, 10), 58), (T(8, 7, 45), 51)])
+def test_p3_fac12_what_phase_4_needs_at_each_acceptance_example(at, t, position):
+    r = at(t).regime
+    assert (r.regime, r.position) == ("RANGING", position)
+    assert r.range_low is not None and r.top_zone is not None and r.bottom_zone is not None
+    assert r.last_edge is not None

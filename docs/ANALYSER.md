@@ -173,3 +173,39 @@ each.
 
 Changes go to `context_changes.jsonl` (layer `journey`) and the daily review. Tests: `tests/technical/test_journey.py`
 and `tests/functional/test_market_context_real_candles.py` (P2-FAC-1 to P2-FAC-8).
+
+## The market regime (Phase 3 of the market intelligence roadmap)
+
+Owner's approval, 8 December 2026: P3-D1 to P3-D5, including P3-FAC-9 to P3-FAC-12, and the ranging-market
+requirements PD-09. Code: `analyser/regime.py`, stepped by the Market Context engine after the journey on every
+5-minute candle. It is part of `MARKET_CONTEXT`, with no switch, file or process of its own. **No trading decision
+reads it yet**: strategy admission (Phase 4) is designed next, with approval.
+
+| Regime | From |
+|---|---|
+| TREND / EMERGING (up, down) | the hourly layer's established / emerging trend |
+| AT BARRIER | the journey ARRIVED at its destination, in the hourly direction |
+| REVERSAL RISK | the journey REJECTED at its destination since its latest start or resumption; or a developing hourly reversal (the direction at risk) |
+| CORRECTION | a temporary hourly correction (the trend's direction) |
+| RANGING | the hourly range; carries its boundaries, price's position (0 bottom, 100 top), each edge's zone and the latest test or rejection at an edge |
+| UNKNOWN | not enough hourly structure |
+
+- **It changes only by the existing confirmations** (the hourly 2-close breakout and false breakout, the 24-candle
+  stall; the journey's 3-pip arrival and 2-close continuation and rejection). No number is new.
+- **The analyser's 5-minute state is timing only** (`ctx.regime.timing_state`). It never changes the regime. A
+  5-minute trend call inside RANGING is flagged as "a move within the range, not a new trend".
+- **Every change carries its cause**, for example breakout, false breakout, stall, arrival, rejection or destination
+  re-planned. Changes go to `context_changes.jsonl` (layer `regime`), the daily review and the timeline.
+- **Range edges.** An edge's zone is the Major (else Moderate) zone holding the boundary, otherwise the boundary
+  itself. A **test** is a candle within 3 pips of that zone from inside the range (`planner/zones.py interacts`). A
+  **rejection** is 2 closes in a row more than 3 pips back inside after a test. A new test needs a candle wholly clear
+  of the zone. A boundary that moves inside its zone keeps the edge's count.
+- **The 4-hour journey qualifies a directional regime** (with / against) and its condition is carried. It never
+  decides.
+- **`five_state` / `five_direction`** give the analyser's five-state equivalent (R-7), a proposal for Phase 4:
+  - TREND and CORRECTION read as trend;
+  - EMERGING reads as emerging trend;
+  - AT BARRIER and REVERSAL RISK read as possible reversal;
+  - RANGING reads as ranging, or as consolidation under compression.
+- **Acceptance tests:** `tests/functional/test_market_context_real_candles.py` (P3-FAC-2 to P3-FAC-12, 4–8 December).
+  Technical tests are in `tests/technical/test_regime.py`.

@@ -84,7 +84,7 @@ def markdown(settings: Any, rows: list[dict], start: datetime, end: datetime, ti
     out = [f"# {title}", "",
            f"{settings.market.pair}, {start:%a %d %b %H:%M} to {end:%a %d %b %H:%M} UTC. Market Context (analyser/context.py): "
            "worked out from finished candles only, as the live engine does.", ""]
-    for layer in ("4-hour", "daily", "hourly", "journey", "barriers", "5-minute"):
+    for layer in ("4-hour", "daily", "hourly", "journey", "regime", "barriers", "5-minute"):
         mine = [r for r in rows if r["layer"] == layer]
         out += [f"## {layer} ({len(mine)} change{'s' if len(mine) != 1 else ''})", ""]
         if not mine:

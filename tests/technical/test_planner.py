@@ -536,7 +536,8 @@ def test_the_planner_imports_nothing_that_can_reach_ig_or_a_trade():
 def test_no_trading_part_uses_the_planner_and_there_is_no_authorisation_switch_yet():
     # The Market Context (owner, 8 December 2026: Phase 1 P1-D3, Phase 2) reads STP's 4-hour calculations and zone map
     # as context only: never its recommendations, lifecycle or authority (tests/technical/test_market_context.py)
-    reads_as_context = {"analyser/context.py", "analyser/context_hourly.py", "analyser/journey.py"}
+    reads_as_context = {"analyser/context.py", "analyser/context_hourly.py", "analyser/journey.py",
+                        "analyser/regime.py"}
     for folder in ("strategies", "trading", "orders", "trade_manager", "safety", "rejection", "analyser", "levels"):
         for f in (ROOT / folder).rglob("*.py"):
             src = f.read_text()

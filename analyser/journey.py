@@ -233,10 +233,14 @@ class JourneyTracker:
         j.destination = ahead[0] if ahead else None
         j.destination_mark = higher.at
         j.tests, j.armed, j.at_destination, j.beyond_far, j.beyond_near = 0, True, False, 0, 0
-        if j.status == ARRIVED:
+        was_arrived = j.status == ARRIVED
+        if was_arrived:
             j.status = UNDER_WAY                          # the zone it had arrived at is no longer in the map
         if j.destination is not None:
             self._emit(t, "destination", f"the {j.direction} journey's primary destination: {j.destination.text()} ({why})")
+        elif was_arrived:                                 # explained, like every journey change (P2-FAC-8)
+            self._emit(t, "destination", f"the {j.direction} journey's destination left the Major zones at the hourly "
+                                         f"re-plan; no Major destination in the map")
 
     def _destination(self, t: datetime, high: Decimal, low: Decimal, close: Decimal, higher: Any) -> None:
         from planner.zones import interacts, wholly_clear
