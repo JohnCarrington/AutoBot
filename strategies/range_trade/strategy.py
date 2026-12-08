@@ -13,8 +13,11 @@ as a trigger only if it opened past the trigger price. Ideas only.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
+from analyser.states import switch_on
+from prices.model import plain
 from strategies.common import BUY, RANGE_TRADE, SELL, Candidate
 
 
@@ -36,3 +39,43 @@ def from_rejection(watcher: Any, events: list, version: str, strategy: str) -> l
 
 def candidates(watcher: Any, events: list) -> list[Candidate]:
     return from_rejection(watcher, events, "range", RANGE_TRADE)
+
+
+# ---- The edge entry: range trading correction RT-2 (owner, 8 December 2026: RT-D2, RT-D4; design
+# range_trading_corrections_design_20261208.md section 4) -------------------------------------------------------------
+
+FIVE_MINUTES = timedelta(minutes=5)
+
+
+def edge_entry(settings: Any, context: Any, candle: Any) -> list[Candidate]:
+    """EDGE_ENTRY (off if left out; needs REGIME_ADMISSION): the range trade's second trigger. `context`: the Market
+    Context of the candles finished before `candle` (the one forming, or just finished in a replay). When the regime is
+    RANGING and its latest edge event is a confirmed rejection on the candle straight before `candle` (2 closes back
+    beyond the rejection line), one idea in the rejection's direction (a buy after the bottom's, a sell after the
+    top's) at `candle`'s open: once per edge test, because only the candle straight after the rejection has it; none
+    after a gap. Its entry price is the open on the chart price, as for every strategy; its executable price (the
+    offer for a buy, the bid for a sell) is carried in its context, and the band (A-2) is checked at it
+    (strategies/common.py check). It opens at the candle's open and is never sent late (trading/engine.py). Every
+    other check, its stop, take profit and exits are the range trade's own."""
+    if not (switch_on(settings, "edge_entry") and switch_on(settings, "regime_admission")) or context is None:
+        return []
+    r = getattr(context, "regime", None)
+    e = getattr(r, "last_edge", None)
+    at = getattr(context, "candle_utc", None)
+    if r is None or r.regime != "RANGING" or e is None or e.kind != "rejected" or at is None:
+        return []
+    if e.time_utc != at or candle.start != at + FIVE_MINUTES:
+        return []
+    buy = e.edge == "bottom"
+    side = settings.chart.price
+    entry = getattr(candle, f"{side}_open")
+    executable = candle.buy_open if buy else candle.sell_open
+    steps = [f"{e.time_utc:%a %d %b %H:%M} GMT  the regime confirmed a rejection at the range {e.edge} "
+             f"{e.zone.text()} (test {e.test}): extreme {plain(e.extreme)}"
+             + (f", confirming close {plain(e.close)}" if e.close is not None else ""),
+             f"{candle.start:%a %d %b %H:%M} GMT  edge entry {'buy' if buy else 'sell'} at this candle's open: "
+             f"{plain(entry)} on the chart price, executable {plain(executable)} ({'offer' if buy else 'bid'}); "
+             f"once per edge test (RT-2, EDGE_ENTRY)"]
+    ctx = {"edge_entry": True, "executable_price": executable, "edge": e.edge, "edge_test": e.test,
+           "rejection_candle": e.time_utc.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    return [Candidate(RANGE_TRADE, BUY if buy else SELL, candle.start, entry, steps, ctx)]

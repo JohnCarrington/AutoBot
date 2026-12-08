@@ -437,10 +437,12 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
 
 
 def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state: Any, pivot: Decimal | None,
-            ema100: Decimal | None, t: datetime | None = None, context: Any = None) -> tuple[list[str], Any]:
+            ema100: Decimal | None, t: datetime | None = None, context: Any = None,
+            regime_price: Decimal | None = None) -> tuple[list[str], Any]:
     """Every reason the switch, the state (2.2), the direction rule (2.3) or the market regime (REGIME_ADMISSION,
     Phase 4; `context`: the Market Context of the candles finished before the idea) does not allow this strategy in
-    this direction at this price (empty: allowed), and the direction rule."""
+    this direction at this price (empty: allowed), and the direction rule. `regime_price`: the price the regime's band
+    is checked at, when not `price` (the range trade's edge entry, EDGE_ENTRY: its executable price)."""
     rule = decide(price, "the price", pivot, ema100, "5m 100 EMA", ema100 is not None)
     reasons = []
     if not getattr(settings.switches, SWITCH[strategy]):
@@ -455,6 +457,8 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         pass                                            # STP authorises it instead (OD-05; stp/authorise.py at entry)
     # STP_KEEPS_CONSOLIDATION (owner, 3 December 2026; off if left out): in consolidation the state check is made for
     # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
+    elif range_regime_decides(settings, strategy, context):
+        pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
     elif state.state not in ok_in:
         reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
                        + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
@@ -469,10 +473,51 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     if rule.side != need and strategy not in NO_DIRECTION_RULE:
         reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
     reasons += bounce_reasons(settings, strategy, t)
-    why, _ = regime_admission(settings, strategy, direction, price, context)   # every strategy (P4-Q1)
+    why, _ = range_admission(settings, strategy, direction, price if regime_price is None else regime_price,
+                             context)                   # every strategy (P4-Q1), with RT-3 (EDGE_REACH)
     if why:
         reasons.append(why)
     return reasons, rule
+
+
+# ---- Range trading corrections (owner, 8 December 2026: RT-D1 to RT-D4; design
+# range_trading_corrections_design_20261208.md) ------------------------------------------------------------------------
+
+RANGING_REGIME = "RANGING"                              # the Market Context's regime name (analyser/regime.py)
+
+
+def _regime_name(context: Any) -> str | None:
+    r = getattr(context, "regime", None) if context is not None else None
+    return getattr(r, "regime", None)
+
+
+def range_regime_decides(settings: Any, strategy: str, context: Any) -> bool:
+    """RANGE_REGIME_TIMING (RT-1, RT-D1; off if left out; needs REGIME_ADMISSION): while the Market Context's regime is
+    RANGING, the 5-minute state table (section 2.2) is not applied to a rejection strategy: the regime's A-2 (the
+    latest edge event at its boundary, the entry inside the band) is its permission, and the 5-minute state is timing
+    only. False in every other regime, with no context, for a continuation strategy, or with either switch off. Never
+    for STP structural (owner, 8 December 2026, P-STP-IND: independent of the programme, RT-1 to RT-3 included)."""
+    if strategy == STP_STRUCTURAL:                      # owner, 8 December 2026 (P-STP-IND): no RT intervention
+        return False
+    return (switch_on(settings, "range_regime_timing") and switch_on(settings, "regime_admission")
+            and strategy in REJECTION_STRATEGIES and _regime_name(context) == RANGING_REGIME)
+
+
+def range_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
+    """The market regime's reason to refuse this idea and what it read (regime_admission, Phase 4), with EDGE_REACH
+    (RT-3, RT-D3; off if left out; RANGING only): when the first inner zone lies within the edge's own reach, the band
+    ends at the rejection line instead (analyser/regime.py reach_override). Never for STP structural (owner, 8 December
+    2026, P-STP-IND)."""
+    why, read = regime_admission(settings, strategy, direction, price, context)
+    if strategy == STP_STRUCTURAL:                      # owner, 8 December 2026 (P-STP-IND): no RT intervention
+        return why, read
+    if switch_on(settings, "edge_reach") and switch_on(settings, "regime_admission"):
+        from analyser.regime import CONTINUATION, REJECTION, reach_override
+        group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
+        got = reach_override(context, group, direction, price, settings.rejection.near_level_within_pips)
+        if got is not None:
+            return got
+    return why, read
 
 
 def _stp_bypassed(settings: Any, strategy: str, name: str) -> bool:
@@ -521,13 +566,18 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
           ema100: Decimal | None, context: Any = None) -> Idea:
     """Turn a candidate into an idea, or a blocked one with every reason. `context`: the Market Context of the
     candles finished before the idea (REGIME_ADMISSION; None: no regime, the existing checks decide)."""
-    reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context)
+    at = c.context.get("executable_price")             # the range trade's edge entry (EDGE_ENTRY): its band at it
+    reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context,
+                            regime_price=at)
     idea = Idea(pair, c.strategy, c.direction, c.time, c.entry_price, state.state, state.direction,
                 state.trend_type, rule.side, list(c.steps), context=dict(c.context),
                 state_since=getattr(state, "since", None))
-    _, read = regime_admission(settings, c.strategy, c.direction, c.entry_price, context)
+    _, read = range_admission(settings, c.strategy, c.direction, c.entry_price if at is None else at, context)
     if read:
         idea.steps.append(f"market regime at entry: {read}")
+    if range_regime_decides(settings, c.strategy, context):
+        idea.steps.append(f"5-minute state {state.state} {state.direction}: timing only; in the RANGING regime the "
+                          f"regime's edge rule permits {c.strategy} (RT-1, RANGE_REGIME_TIMING)")
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:
