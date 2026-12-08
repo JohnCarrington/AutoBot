@@ -209,3 +209,35 @@ reads it yet**: strategy admission (Phase 4) is designed next, with approval.
   - RANGING reads as ranging, or as consolidation under compression.
 - **Acceptance tests:** `tests/functional/test_market_context_real_candles.py` (P3-FAC-2 to P3-FAC-12, 4–8 December).
   Technical tests are in `tests/technical/test_regime.py`.
+
+## Strategy admission by the market regime (Phase 4 of the market intelligence roadmap)
+
+Owner's approval, 8 December 2026: P4-D1 to P4-D7. Switch `REGIME_ADMISSION` (off if left out; needs
+`MARKET_CONTEXT`). Code: `analyser/regime.py` `admission`, read by `strategies/common.py` `allowed()` for **every**
+strategy, STP structural and the strategies exempt from the state check included. It only adds refusal reasons, and
+the existing checks stay as they are.
+
+- **Context:** the one for the candles finished before the idea (`analyser.context.ContextBefore`).
+  - Live, that is the context the price service published (`published_before`; the last 12 are kept).
+  - A replay steps its own engine on the stored candles.
+  - With no context, an out-of-date one, or a failure, the regime gives no reason and the idea records
+    "no regime".
+- **Strategy groups:**
+  - **continuation:** slow grind, EMA pullback, breakout, Asian range breakout;
+  - **rejection:** range trade, level reversal, both bounces, session sweep, New York open reversal, STP structural.
+- **A-1 (RANGING):** continuation is refused until the hourly layer confirms a breakout.
+- **A-2 (RANGING):** a rejection strategy needs the range's latest edge event at its own boundary (a sell at the
+  top, a buy at the bottom; testing or rejected). Its entry must also lie inside the **band** between that edge zone
+  and the first Major or Moderate zone inside the range.
+  - If there is no inner zone, the band ends at the close that confirmed the rejection, or at the rejection line
+    during a test.
+  - Past the band is chasing.
+- **A-3 (AT BARRIER, REVERSAL RISK):**
+  - continuation into the journey's destination is refused until the journey continues through it;
+  - a rejection strategy against the journey follows A-2, with the destination or rejected zone as the edge.
+- **A-4:** no reason in TREND, EMERGING, CORRECTION or UNKNOWN.
+- **Records:** every idea records "market regime at entry: ..." in its steps; a refusal is in `blocked_by`.
+- **Tests:**
+  - `tests/functional/test_regime_admission_real_candles.py`: all 23 entries of 4–8 December, breakouts, and the
+    switch off changing nothing;
+  - `tests/technical/test_regime_admission.py`.

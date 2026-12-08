@@ -196,10 +196,15 @@ def test_the_layer_relates_a_directional_regime_to_the_4_hour_journey(S):
     assert (lay.relation_to_h4, lay.disagreement) == ("with", None)
 
 
-def test_nothing_in_trading_reads_the_regime_yet():
+def test_only_the_admission_path_reads_the_regime():
+    """Phase 4 (owner, 8 December 2026): strategies/common.py reads the regime's admission, behind REGIME_ADMISSION
+    (tests/technical/test_regime_admission.py); nothing else in trading does."""
     for folder in ("strategies", "trading", "orders", "trade_manager", "safety", "stp", "planner"):
         for f in (ROOT / folder).rglob("*.py"):
             src = f.read_text()
+            if f.relative_to(ROOT).as_posix() == "strategies/common.py":
+                assert "regime_layer" not in src and 'switch_on(settings, "regime_admission")' in src
+                continue
             assert "analyser.regime" not in src and "regime_layer" not in src, f"{f} reads the regime"
 
 

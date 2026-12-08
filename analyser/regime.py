@@ -96,6 +96,7 @@ class EdgeEvent:
     extreme: Decimal             # the test's furthest price toward the edge
     test: int                    # the test's number at this edge since the range began
     zone: ZoneRef
+    close: Decimal | None = None # a rejection: the close that confirmed it
 
 
 class RegimeTracker:
@@ -187,7 +188,7 @@ class RegimeTracker:
             e["back"] = e["back"] + 1 if ((close < line) if top else (close > line)) else 0
             if e["back"] >= self.need:
                 e["testing"] = False
-                self.last_edge = EdgeEvent(edge, "rejected", t, e["extreme"], e["tests"], z)
+                self.last_edge = EdgeEvent(edge, "rejected", t, e["extreme"], e["tests"], z, close)
                 self.events.append((t, {"layer": "regime", "kind": f"rejected at the {edge}",
                                         "detail": f"rejected at the range {edge} {z.text()} (test {e['tests']}): "
                                                   f"{self.need} closes back {'below' if top else 'above'} "
@@ -294,3 +295,103 @@ def regime_layer(tracker: RegimeTracker, hourly: Any, higher: Any, price: Decima
     return RegimeLayer(r, d, tracker.since, tracker.cause, tracker.cause_detail, rel,
                        getattr(higher.h4, "condition", "") if higher else "", fs, fd, compression, lo_, hi_, pos, top,
                        bottom, tracker.last_edge if r == RANGING else None, ts, td, dis)
+
+
+# ---- Phase 4: strategy admission (owner's approval, 8 December 2026: P4-D1 to P4-D7; design
+# phase4_strategy_admission_design_20261208.md; PD-09, P4-Q1, P4-R1) ---------------------------------------------------
+
+CONTINUATION, REJECTION = "continuation", "rejection"
+
+
+def _inner_limit(ctx: Any, z: Any, sell: bool, far: Any = None) -> tuple[Decimal | None, str]:
+    """The first Major or Moderate zone inside the move from the edge zone `z` (below it for a sell, above it for a
+    buy), short of the opposite edge zone `far` when there is one: (its near side to the edge, its text)."""
+    inner = []
+    for b in ctx.barriers:
+        if b.klass not in ("Major", "Moderate"):
+            continue
+        if sell and b.high < z.low and (far is None or b.low > far.high):
+            inner.append(b)
+        elif not sell and b.low > z.high and (far is None or b.high < far.low):
+            inner.append(b)
+    if not inner:
+        return None, ""
+    b = max(inner, key=lambda b: b.high) if sell else min(inner, key=lambda b: b.low)
+    return (b.high if sell else b.low), f"{b.klass} {plain(b.low)}-{plain(b.high)} ({b.reference})"
+
+
+def _band(ctx: Any, z: Any, sell: bool, price: Decimal, how: str, fallback: Decimal, fallback_text: str,
+          far: Any = None) -> tuple[str | None, str]:
+    """A-2 / A-3 positioning: admitted while the entry is between the edge zone and the first inner zone (a sell
+    above its top, a buy below its bottom); without an inner zone, at or beyond `fallback` (the rejection's own
+    close, or the rejection line during a test). (reason or None, description)."""
+    limit, text = _inner_limit(ctx, z, sell, far)
+    side = "above" if sell else "below"
+    if limit is not None:
+        ok = price > limit if sell else price < limit
+        desc = f"{how}; the band ends at the inner zone {text}: an entry {side} {plain(limit)}"
+        if ok:
+            return None, desc
+        return (f"the entry {plain(price)} is past the band at the {'top' if sell else 'bottom'} ({how}): at or "
+                f"{'below' if sell else 'above'} the inner zone {text}: chasing after the rejection"), desc
+    ok = price >= fallback if sell else price <= fallback
+    desc = f"{how}; no inner zone: the band ends at {fallback_text} {plain(fallback)}"
+    if ok:
+        return None, desc
+    return (f"the entry {plain(price)} is past the band ({how}): {'below' if sell else 'above'} {fallback_text} "
+            f"{plain(fallback)}: chasing after the rejection"), desc
+
+
+def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal) -> tuple[str | None, str]:
+    """The regime's reason to refuse an idea, or None, and what it read (for the idea's steps). `group`: CONTINUATION
+    or REJECTION (strategies/common.py, P4-D1); `direction`: buy / sell; `near_pips`: the existing 3-pip distance
+    ([rejection] near_level_within_pips). A-1 to A-4 of the design; it never admits what the other checks refuse."""
+    r = getattr(ctx, "regime", None) if ctx is not None else None
+    if r is None or r.regime == UNKNOWN:
+        return None, "no regime (the existing checks decide)"
+    sell = direction == "sell"
+    near = Decimal(near_pips) * ctx.points_per_pip
+    name = r.regime + (f" {r.direction}" if r.direction != NONE else "")
+    if r.regime == RANGING:
+        where = f"regime RANGING {plain(r.range_low)}-{plain(r.range_high)}"
+        if group == CONTINUATION:                                                        # A-1
+            return (f"{where}: moves within the range are not a trend (continuation waits for a confirmed "
+                    f"breakout)"), where
+        edge = "top" if sell else "bottom"                                               # A-2
+        e = r.last_edge
+        if e is None or e.edge != edge:
+            last = f"the latest is {e.kind} at the {e.edge} ({e.time_utc:%a %H:%M})" if e else "there is none yet"
+            return (f"{where}: a {direction} needs the range's latest edge event at the {edge} (testing or "
+                    f"rejected), and {last}"), where
+        how = f"{e.kind} at the {edge} {e.zone.text()} ({e.time_utc:%a %H:%M}, test {e.test})"
+        far = r.bottom_zone if sell else r.top_zone
+        if e.kind == "rejected" and e.close is not None:
+            fb, fbt = e.close, "the close that confirmed the rejection"
+        else:
+            fb = e.zone.low - near if sell else e.zone.high + near
+            fbt = "the rejection line"
+        why, desc = _band(ctx, e.zone, sell, price, how, fb, fbt, far)
+        return (None if why is None else f"{where}: {why}"), f"{where}: {desc}"
+    if r.regime in (AT_BARRIER, REVERSAL_RISK):                                          # A-3
+        up = r.direction == UP
+        with_journey = (not sell) == up
+        if with_journey:
+            if group == CONTINUATION:
+                return (f"regime {name}: continuation into the journey's destination waits until the journey "
+                        f"continues through it"), f"regime {name}"
+            return None, f"regime {name}: a rejection strategy with the journey (the existing checks decide)"
+        j = ctx.journey
+        z = None
+        if r.regime == AT_BARRIER and j is not None and j.destination is not None:
+            z, how = j.destination, f"the journey is at its destination {j.destination.text()}"
+        elif j is not None and j.rejected_at:
+            ra = j.rejected_at
+            z = ZoneRef(Decimal(str(ra["low"])), Decimal(str(ra["high"])), ra["class"], "rejected zone")
+            how = f"the journey was rejected at {plain(z.low)}-{plain(z.high)} ({ra['time_utc'][11:16]}, test {ra['test']})"
+        if z is None:
+            return None, f"regime {name}: no zone to position against (the existing checks decide)"
+        against_sell = sell                                   # against an up journey: a sell from its top
+        fb = z.low - near if against_sell else z.high + near
+        why, desc = _band(ctx, z, against_sell, price, how, fb, "the rejection line")
+        return (None if why is None else f"regime {name}: {why}"), f"regime {name}: {desc}"
+    return None, f"regime {name} (the existing checks decide)"                           # A-4

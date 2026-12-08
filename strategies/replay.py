@@ -30,7 +30,7 @@ from typing import Any
 
 from analyser.indicators import last_candles
 from analyser.market_state import MemoStore, StateTracker
-from analyser.states import CONSOLIDATION, NONE
+from analyser.states import CONSOLIDATION, NONE, switch_on
 from config.pairs import check_same_pair
 from levels.current import build
 from levels.rules import PIVOT
@@ -105,6 +105,13 @@ class StrategyRunner:
         from strategies.stp_structural.strategy import source_for as stp_structural_source
         self.stp_structural_source = stp_structural_source(settings)
         self.stp_structural = None
+        # REGIME_ADMISSION (owner, 8 December 2026: market intelligence Phase 4): t -> the Market Context of the
+        # candles finished before t (analyser.context.ContextBefore), set by whoever runs the strategies; None: no
+        # regime, the existing checks decide
+        self.context: Any = None
+
+    def context_before(self, t: datetime) -> Any:
+        return None if self.context is None else self.context(t)
 
     def levels_at(self, t: datetime, memo: Any = None) -> Any:
         """The strategies' levels for the candle starting at t: the bot's levels (levels.current.build, from `memo`,
@@ -202,7 +209,9 @@ class StrategyRunner:
                  + (stp_structural.on_candle(partial) if stp_structural is not None else []))
         st = self.state_after(len(self.week) - 1)
         e100 = ema100.get(self.week[-1].start)
-        return [check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100) for cand in cands]
+        ctx = self.context_before(partial.start) if cands else None
+        return [check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100, ctx)
+                for cand in cands]
 
     def waiting_for_finished_candle(self, start: datetime) -> bool:
         """True while the 5-minute candle before the forming one (starting at `start`) is not yet taken: in the
@@ -251,8 +260,9 @@ class StrategyRunner:
             if cands:
                 st = self.state_after(i - 1)
                 e100 = ema100.get(self.week[i - 1].start) if i > 0 else None
+                ctx = self.context_before(c.start)
                 for cand in cands:
-                    out.append((c, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100)))
+                    out.append((c, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx)))
         self.done = len(hist)
         return out
 
@@ -265,6 +275,9 @@ def run(settings: Any, store: CandleStore, start: datetime, end: datetime) -> Re
     if not tracker.history:
         return Replay([])
     runner = StrategyRunner(settings, memo, tracker, hourly_end=end)
+    if switch_on(settings, "regime_admission"):         # Phase 4: the context stepped on the stored candles
+        from analyser.context import ContextBefore
+        runner.context = ContextBefore(settings, store)
     ideas = [idea for c, idea in runner.step() if start <= c.start < end]
     out = Replay(ideas, states={c.start: runner.state_after(i) for i, c in enumerate(runner.week)})
     out.notes = {"slow grind": runner.grind.notes, "EMA pullback": runner.pullback.notes, "breakout": runner.breakout.notes,

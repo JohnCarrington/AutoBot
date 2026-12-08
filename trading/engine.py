@@ -134,6 +134,15 @@ class Trading:
         # start-up; owner, 11 November 2026)
         self.tracker = StateTracker(settings, store)
         self.runner = StrategyRunner(settings, store, self.tracker, hourly_end=replay_end)
+        # REGIME_ADMISSION (owner, 8 December 2026: market intelligence Phase 4, P4-D6; off if left out): the ideas are
+        # checked against the market regime of the candles finished before them: live, the Market Context the price
+        # service published (it needs MARKET_CONTEXT); a replay, its own context engine on the stored candles
+        if getattr(settings.switches, "regime_admission", False):
+            from analyser.context import ContextBefore
+            self.runner.context = ContextBefore(settings, store if replay_end is not None else None)
+            if replay_end is None and not getattr(settings.switches, "market_context", False):
+                log.warning("REGIME_ADMISSION is on but MARKET_CONTEXT is off: no context is published, so the regime "
+                            "refuses nothing and the existing checks decide.")
         self.quote = quote
         kw = {"sleep": sleep} if sleep is not None else {}
         self.sender = OrderSender(settings, client, alerts, now=now, quote=quote, paper=not trading_on, **kw)

@@ -598,12 +598,58 @@ def context_at(settings: Any, store: CandleStore, as_of: datetime, m5: Any = Non
 # ---- live: the latest context, for trading to read ------------------------------------------------------------------
 
 _LATEST: dict[str, MarketContext] = {}
+_RECENT: dict[str, dict[datetime, MarketContext]] = {}   # the last few published, by the start of their last candle
+RECENT_KEPT = 12
 _LOCK = threading.Lock()
 
 
 def publish(ctx: MarketContext) -> None:
     with _LOCK:
         _LATEST[ctx.pair] = ctx
+        if ctx.candle_utc is not None:
+            recent = _RECENT.setdefault(ctx.pair, {})
+            recent[ctx.candle_utc] = ctx
+            for k in sorted(recent)[:-RECENT_KEPT]:
+                del recent[k]
+
+
+def published_before(settings: Any, t: datetime) -> MarketContext | None:
+    """Phase 4: the published context of exactly the candles finished before `t` (its last candle ends at `t`), or
+    None (never published, or no longer kept). The live strategies' ideas at a candle are checked with it, as the
+    state after the last finished candle is."""
+    with _LOCK:
+        return _RECENT.get(settings.market.pair, {}).get(t - FIVE)
+
+
+class ContextBefore:
+    """Phase 4: the context of the candles finished before `t`, for strategy admission.
+    Live: the one the price service published (published_before). A replay (`store` given): its own engine stepped on
+    the stored candles, identical to the live one (P1-FAC-1). A failure gives None: the existing checks decide, as
+    with no context (Phase 1's isolation)."""
+
+    def __init__(self, settings: Any, store: Any = None):
+        self.s, self.store = settings, store
+        self.eng = ContextEngine(settings, store) if store is not None else None
+        self.last: tuple[datetime, MarketContext | None] | None = None
+        self.warned = False
+
+    def __call__(self, t: datetime) -> MarketContext | None:
+        if self.last is not None and self.last[0] == t:
+            return self.last[1]
+        try:
+            if self.eng is None:
+                ctx = published_before(self.s, t)
+            elif self.last is not None and t < self.last[0]:
+                ctx = context_at(self.s, self.store, t)
+            else:
+                ctx = self.eng.advance(t)
+        except Exception as e:                            # noqa: BLE001 - admission must never stop the strategies
+            if not self.warned:
+                log.warning("Market Context for strategy admission failed (%s): the existing checks decide.", e)
+                self.warned = True
+            ctx = None
+        self.last = (t, ctx)
+        return ctx
 
 
 def current(settings: Any, now: datetime) -> MarketContext | None:

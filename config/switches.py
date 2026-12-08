@@ -68,6 +68,12 @@
                               worked out after the market states on every new 5-minute candle, before the trading
                               engine, published for trading (analyser.context.current) and recorded; Phase 1 builds
                               it, the later phases use it in trading decisions
+  REGIME_ADMISSION            on or off (off if left out; owner, 8 December 2026: market intelligence Phase 4, P4-D1 to
+                              P4-D7): every strategy's idea, STP structural included, is also checked against the
+                              Market Context's market regime: in a confirmed range continuation waits for a confirmed
+                              breakout, and a rejection strategy enters only at its boundary (testing or rejected there)
+                              inside the band before the first inner zone; the same at a journey's destination; nothing
+                              changes in a trend. Needs MARKET_CONTEXT
   PLANNER_OBSERVE             on or off (off if left out): the Structural Trade Planner (planner/), OBSERVE ONLY
   STP_OPPORTUNITIES           on or off (OFF if left out; owner, 24 November 2026, OD-01/OD-02/OD-29): STP's tracker
                               keeps several opportunities, each ended only by its own conditions (planner/opportunities.py);
@@ -204,6 +210,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PLANNER_OBSERVE": ("planner_observe", _on_off),
     "STRUCTURE_OBSERVE": ("structure_observe", _on_off),
     "MARKET_CONTEXT": ("market_context", _on_off),
+    "REGIME_ADMISSION": ("regime_admission", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
@@ -253,6 +260,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STRUCTURE_OBSERVE": "off",
                             # the Market Context, Phase 1 of the market intelligence roadmap (owner, 8 December 2026)
                             "MARKET_CONTEXT": "off",
+                            # strategy admission by the market regime, Phase 4 (owner, 8 December 2026)
+                            "REGIME_ADMISSION": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",

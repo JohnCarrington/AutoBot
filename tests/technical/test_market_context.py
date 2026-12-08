@@ -226,16 +226,19 @@ def test_the_price_service_runs_it_after_the_market_states_and_before_the_tradin
 TRADING = ("trading", "strategies", "safety", "orders", "trade_manager", "stp", "planner")
 
 
-def test_no_trading_decision_reads_the_context_yet():
-    """Phase 1 builds the context; Phase 4 (strategy admission) and Phase 5 (trade management) will read it. Until
-    they are approved, nothing that decides a trade imports it."""
+def test_only_strategy_admission_reads_the_context():
+    """Phase 4 (owner, 8 December 2026): the strategies' runner and the engine take the context of the candles finished
+    before an idea (analyser.context.ContextBefore), behind REGIME_ADMISSION; nothing else that decides a trade
+    imports it (tests/technical/test_regime_admission.py checks the names)."""
+    readers = {"strategies/replay.py", "trading/engine.py"}
     for pkg in TRADING:
         for p in (ROOT / pkg).rglob("*.py"):
             tree = ast.parse(p.read_text())
             for n in ast.walk(tree):
                 names = [a.name for a in n.names] if isinstance(n, ast.Import) else \
                     [n.module or ""] if isinstance(n, ast.ImportFrom) else []
-                assert not any(x.startswith("analyser.context") for x in names), p
+                if any(x.startswith("analyser.context") for x in names):
+                    assert p.relative_to(ROOT).as_posix() in readers, p
 
 
 def test_the_context_never_imports_stp_authority_or_the_broker():

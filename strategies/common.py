@@ -100,6 +100,25 @@ for _name in SESSION_STRATEGIES:
     ALLOWED_IN[_name] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
 # STP structural: not governed by the analyser's state (D-10: STP has its own direction model): every state, either way
 ALLOWED_IN[STP_STRUCTURAL] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
+# Strategy admission by the market regime (owner, 8 December 2026: market intelligence Phase 4, P4-D1): what each
+# strategy trades. Continuation: a move continuing in its direction. Rejection: a turn at a level or zone. The
+# ranging-market requirements (PD-09) apply to every strategy, STP structural included (P4-Q1).
+CONTINUATION_STRATEGIES = (SLOW_GRIND, EMA_PULLBACK, BREAKOUT, ASIAN_RANGE_BREAKOUT)
+REJECTION_STRATEGIES = (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER_BOUNCE_5M, SESSION_SWEEP,
+                        NEW_YORK_OPEN_REVERSAL, STP_STRUCTURAL)
+
+
+def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
+    """REGIME_ADMISSION (owner, 8 December 2026: Phase 4, P4-D1 to P4-D7; off if left out): the market regime's reason
+    to refuse this idea (analyser/regime.py admission: in RANGING, continuation waits for a confirmed breakout and a
+    rejection strategy enters only at its boundary, inside the band before the first inner zone; the same at a
+    journey's destination; nothing in TREND, EMERGING, CORRECTION, UNKNOWN or without a context). (reason or None,
+    what it read); (None, "") while the switch is off."""
+    if not switch_on(settings, "regime_admission"):
+        return None, ""
+    from analyser.regime import CONTINUATION, REJECTION, admission
+    group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
+    return admission(context, group, direction, price, settings.rejection.near_level_within_pips)
 
 
 @dataclass
@@ -395,9 +414,10 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
 
 
 def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state: Any, pivot: Decimal | None,
-            ema100: Decimal | None, t: datetime | None = None) -> tuple[list[str], Any]:
-    """Every reason the switch, the state (2.2) or the direction rule (2.3) does not allow
-    this strategy in this direction at this price (empty: allowed), and the direction rule."""
+            ema100: Decimal | None, t: datetime | None = None, context: Any = None) -> tuple[list[str], Any]:
+    """Every reason the switch, the state (2.2), the direction rule (2.3) or the market regime (REGIME_ADMISSION,
+    Phase 4; `context`: the Market Context of the candles finished before the idea) does not allow this strategy in
+    this direction at this price (empty: allowed), and the direction rule."""
     rule = decide(price, "the price", pivot, ema100, "5m 100 EMA", ema100 is not None)
     reasons = []
     if not getattr(settings.switches, SWITCH[strategy]):
@@ -426,6 +446,9 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     if rule.side != need and strategy not in NO_DIRECTION_RULE:
         reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
     reasons += bounce_reasons(settings, strategy, t)
+    why, _ = regime_admission(settings, strategy, direction, price, context)   # every strategy (P4-Q1)
+    if why:
+        reasons.append(why)
     return reasons, rule
 
 
@@ -472,12 +495,16 @@ def signal_context(direction: str, rejection_start: datetime, furthest: Decimal 
 
 
 def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | None,
-          ema100: Decimal | None) -> Idea:
-    """Turn a candidate into an idea, or a blocked one with every reason."""
-    reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time)
+          ema100: Decimal | None, context: Any = None) -> Idea:
+    """Turn a candidate into an idea, or a blocked one with every reason. `context`: the Market Context of the
+    candles finished before the idea (REGIME_ADMISSION; None: no regime, the existing checks decide)."""
+    reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context)
     idea = Idea(pair, c.strategy, c.direction, c.time, c.entry_price, state.state, state.direction,
                 state.trend_type, rule.side, list(c.steps), context=dict(c.context),
                 state_since=getattr(state, "since", None))
+    _, read = regime_admission(settings, c.strategy, c.direction, c.entry_price, context)
+    if read:
+        idea.steps.append(f"market regime at entry: {read}")
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:
