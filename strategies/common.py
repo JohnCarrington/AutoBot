@@ -121,6 +121,29 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
     return admission(context, group, direction, price, settings.rejection.near_level_within_pips)
 
 
+def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
+    """REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D1; off if left out): the trade's structural premise,
+    destination and invalidation from the context of the candles finished before it opened (analyser/regime.py
+    premise), or None (the switch off, STP structural (M-7), or no premise: its existing exits only)."""
+    if not switch_on(settings, "regime_management") or strategy == STP_STRUCTURAL:
+        return None
+    from analyser.regime import CONTINUATION, REJECTION, premise
+    group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
+    return premise(context, group, direction)
+
+
+def premise_text(p: dict | None) -> str:
+    from analyser.regime import premise_text as text
+    return text(p)
+
+
+def structure_event(settings: Any, p: dict, context: Any, high: Any, low: Any) -> tuple[str | None, str, dict]:
+    """Phase 5 (M-2 to M-5): the structural event for a trade's premise in the context of the candle just finished
+    (analyser/regime.py management_event)."""
+    from analyser.regime import management_event
+    return management_event(p, context, high, low, settings.rejection.near_level_within_pips)
+
+
 @dataclass
 class Candidate:
     """A strategy's entry price was reached (before the checks)."""

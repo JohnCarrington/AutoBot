@@ -241,3 +241,40 @@ the existing checks stay as they are.
   - `tests/functional/test_regime_admission_real_candles.py`: all 23 entries of 4–8 December, breakouts, and the
     switch off changing nothing;
   - `tests/technical/test_regime_admission.py`.
+
+## Trade management by structure (Phase 5 of the market intelligence roadmap)
+
+Behind `REGIME_MANAGEMENT` (off if left out; needs `MARKET_CONTEXT`). Owner's approval, 8 December 2026: P5-D1 to
+P5-D6 (reports repository `phase5_trade_management_design_20261208.md`).
+
+- **M-1, the premise** (`analyser/regime.py` `premise`, through `strategies/common.py` `trade_premise`). When a trade
+  opens, the engine records its premise from the context of the candles finished before it, the same context its
+  admission read:
+  - an **edge trade**: RANGING, a rejection strategy's sell from the top or buy from the bottom. Its destination is the
+    opposite edge's zone; it is invalidated by a confirmed breakout through the edge it traded from;
+  - a **journey trade**: EMERGING, TREND or AT BARRIER, with the journey. Its destination is the journey's; it is
+    invalidated when the journey's breakout fails or stalls (RANGING), or it reverses or is invalidated;
+  - a **turn trade**: AT BARRIER or REVERSAL RISK, against the journey. Its destination is the first inner Major or
+    Moderate zone; it is invalidated when the journey continues through the zone it turned from;
+  - otherwise **none**, and the trade keeps only its existing exits. STP structural never gets a premise (M-7).
+
+  The premise is saved with the trade in the trade manager's `open_trades.json`. Its text goes into the opened record
+  (`premise`).
+- **M-2 to M-5, the events** (`management_event`). After each finished candle, once the trade's own exits have run,
+  the engine (`_structure`) hands the context of that candle to the trade manager (`on_structure`):
+  - **arrival** at the destination: half close (never twice) and stop to break-even if tighter than the stop IG holds;
+  - **rejection** there, or the premise **invalidated**: the bot closes the trade (or the rest);
+  - **continuation** through the destination: recorded, no action. A journey trade takes the journey's next
+    destination.
+
+  Only the confirmed events of Phases 2–3 count (the journey's arrival, continuation and rejection; the range's edge
+  tests and rejections; the regime's changes). A turn trade's arrival is the 3-pip touch of its inner zone by the
+  finished candle. No number is new.
+- **M-6, the paths.** Only the existing paths are used: `close_now`, the order sender's half close and `_move_stop`.
+  Each counts only once IG confirms it, with the existing retries; a half close IG does not confirm is tried again
+  after the next candle. Nothing widens a stop, moves a take profit or reopens. Every decision is recorded with
+  `structure: <event>: <cause>`.
+- **Tests:**
+  - `tests/technical/test_regime_management.py`;
+  - `tests/functional/test_regime_management_real_candles.py`, the 4–8 December examples and the engine replay with
+    the switch off and on.

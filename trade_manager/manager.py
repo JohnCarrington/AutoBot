@@ -180,6 +180,10 @@ class ManagedTrade:
     ladder: bool = True                     # False: a strategy's own exits leave out the emerging-trend ladder
     half_at_pips: Decimal | None = None     # a strategy's own half-close target: half closed once this many pips up,
                                             # the rest to IG's take profit (given by plan()'s `exits`; 7 December 2026)
+    premise: dict | None = None             # REGIME_MANAGEMENT (Phase 5, M-1): its structural premise, destination and
+                                            # invalidation, recorded at entry (analyser/regime.py premise), and how far
+                                            # it has got (arrived, done); saved and restored with the trade
+    structure_pending: str | None = None    # live: a structural half close IG did not confirm, tried again (M-6)
 
     @property
     def open(self) -> bool:
@@ -434,7 +438,7 @@ class TradeManager:
         return {"best": None if t.best is None else str(t.best), "bars": t.bars, "half_done": t.half_done,
                 "half_pips": None if t.half_pips is None else str(t.half_pips), "half_share": str(t.half_share),
                 "watching": t.watching, "opened_at": t.opened_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "stop_moves": list(t.stop_moves)}
+                "stop_moves": list(t.stop_moves)} | ({"premise": t.premise} if t.premise else {})
 
     def save_state(self) -> None:
         """Save each open trade's best pips so far, half close and watching (only when something changed)."""
@@ -466,6 +470,7 @@ class TradeManager:
         t.half_share = Decimal(saved["half_share"])
         t.watching = bool(saved["watching"])
         t.stop_moves = list(saved.get("stop_moves") or [])
+        t.premise = saved.get("premise")
         if t.half_done and t.state == HOLD:
             t.state = HALF_CLOSE
         return True
@@ -756,6 +761,95 @@ class TradeManager:
         self._record(t, d, sent)
         self.save_state()
         return d
+
+    def on_structure(self, ctx: Any, high: Decimal | None, low: Decimal | None, price_for: Any,
+                     at: datetime) -> list[tuple[ManagedTrade, str, str]]:
+        """REGIME_MANAGEMENT (owner, 8 December 2026: market intelligence Phase 5, P5-D1 to P5-D6): after each finished
+        candle, once its other exits have run (M-6), each open trade with a premise is read against the Market Context
+        of that candle (analyser/regime.py management_event):
+          M-2 arrival at its destination: half closed by the bot (unless a half close is already done: never twice),
+              and its stop moved to break-even at IG if that is tighter than the stop IG holds;
+          M-3 rejection at the destination, M-4 the premise invalidated: the bot closes it (in full, or the rest);
+          M-5 continuation: nothing (recorded).
+        Through the existing paths only (close_now, the order sender's half close, _move_stop): live, each counts only
+        once IG confirms it, with the existing retries. It never widens a stop, moves a take profit or reopens.
+        A trade with no premise is not touched (M-7: strategies/common.py trade_premise decides which trades get
+        one). `price_for(trade)`: the closing-side price now. Returns (trade, event, cause) for each event."""
+        from strategies.common import structure_event
+        out = []
+        for t in [t for t in self.trades.values() if t.open and t.premise]:
+            if t.structure_pending == "arrival" and not t.half_done:
+                if t.half_retry_at is None or self.now() >= t.half_retry_at:
+                    self._structure_half(t, price_for(t), t.premise.get("arrival_why", "arrival"), at)
+            if t.retry_close_at is not None and self.now() < t.retry_close_at:
+                continue                                # a close IG did not confirm: tried again by the manager
+            try:
+                ev, why, q = structure_event(self.s, t.premise, ctx, high, low)
+            except Exception:                           # noqa: BLE001 - management never stops the trade's own exits
+                continue
+            t.premise = q
+            if ev is None:
+                continue
+            out.append((t, ev, why))
+            text = f"structure: {ev}: {why}"
+            if ev == "continuation":
+                self._record(t, Decision(HOLD, why=text + " (no action; its stop stays where it is)"))
+            elif ev == "arrival":
+                t.premise = dict(q) | {"arrival_why": text}
+                if not t.half_done:
+                    self._structure_half(t, price_for(t), text, at)
+                self._structure_break_even(t, text)
+            else:
+                self.close_now(t.reference, price_for(t), text, at)
+        self.save_state()
+        return out
+
+    def _structure_half(self, t: ManagedTrade, price: Decimal, why: str, at: datetime) -> None:
+        """M-2's half close, through the order sender's half close as step()'s own (counted only once IG confirms
+        it; otherwise recorded as not done and tried again after orders.close_retry_seconds)."""
+        ppp = Decimal(self.s.market.points_per_pip)
+        pips = ((t.fill - price) if t.direction == SELL else (price - t.fill)) / ppp
+        share = Decimal("0.5")
+        d = Decision(HALF_CLOSE, price, pips, why, share, at)
+        sent = self.sender.close(t.reference, half=True, why=why, price=price)
+        if self.ig_confirms and getattr(sent, "what", "") in GONE:
+            t.structure_pending = None
+            self._closed_at_ig(t, sent)
+            return
+        if self.ig_confirms and not getattr(sent, "ok", False):
+            t.structure_pending = "arrival"
+            t.half_attempts += 1
+            t.half_retry_at = self.now() + timedelta(seconds=self.s.orders.close_retry_seconds)
+            reason = "; ".join(getattr(sent, "reasons", None) or [getattr(sent, "what", "no answer")])
+            self._record(t, Decision(CLOSE_NOT_DONE, price, None,
+                                     f"half close ({why}) not done: IG did not confirm it ({reason}); the trade stays "
+                                     f"open in full and the half close is tried again after the next candle from "
+                                     f"{self.s.orders.close_retry_seconds} seconds", share), sent)
+            return
+        t.structure_pending, t.half_retry_at = None, None
+        t.half_done, t.half_pips, t.half_share, t.state = True, pips, share, HALF_CLOSE
+        t.decisions.append(d)
+        if self.ig_confirms:
+            d = self._at_igs_level(t, d, sent)
+            t.half_pips = d.pips
+        self._record(t, d, sent)
+
+    def _structure_break_even(self, t: ManagedTrade, why: str) -> None:
+        """M-2's break-even: the stop to the open price through _move_stop, only if tighter than the stop IG holds and
+        than a move already waiting (never backwards)."""
+        if not t.open:
+            return
+        ppp = Decimal(self.s.market.points_per_pip)
+        now = t.stop_level if t.stop_level is not None else (
+            (t.fill + t.stop_pips * ppp) if t.direction == SELL else (t.fill - t.stop_pips * ppp))
+        if not _closer(t.direction, t.fill, now):
+            return
+        if t.trail_want is not None and not _closer(t.direction, t.fill, t.trail_want):
+            return
+        t.trail_want, t.want_by = t.fill, "structure"
+        t.want_why = f"{why}: the stop moves to the open price {t.fill}"
+        t.retry_move_at, t.move_attempts = None, 0
+        self._move_stop(t)
 
     _KEEP = ("state", "best", "bars", "half_done", "half_pips", "half_share", "expected_at_ig")
 

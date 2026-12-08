@@ -395,3 +395,196 @@ def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: D
         why, desc = _band(ctx, z, against_sell, price, how, fb, "the rejection line")
         return (None if why is None else f"regime {name}: {why}"), f"regime {name}: {desc}"
     return None, f"regime {name} (the existing checks decide)"                           # A-4
+
+
+# ---- Phase 5: trade management by structure (owner's approval, 8 December 2026: P5-D1 to P5-D6; design
+# phase5_trade_management_design_20261208.md, M-1 to M-7) -------------------------------------------------------------
+#
+# M-1 premise() is recorded when a trade opens, from the same context its admission read: an EDGE trade (RANGING, a
+#     rejection strategy's sell from the top or buy from the bottom: destination the opposite edge's zone, invalidated
+#     by a confirmed breakout through the edge it traded from), a JOURNEY trade (EMERGING, TREND or AT BARRIER, with
+#     the journey: destination the journey's, invalidated when the journey's breakout fails or stalls (RANGING), or it
+#     reverses or is invalidated), a TURN trade (AT BARRIER or REVERSAL RISK, against the journey: destination the
+#     first inner Major or Moderate zone, invalidated when the journey continues through the zone it turned from:
+#     EMERGING or TREND again its way), otherwise none. A plain JSON dict, saved with the trade.
+# management_event() reads the context of each finished candle against it: ARRIVAL at the destination (M-2), REJECTION
+#     there (M-3), the premise INVALIDATED (M-4), CONTINUATION through the destination (M-5, no action). Only the
+#     confirmed structural events of Phases 2-3 count; no number is new (the 3-pip touch is [rejection]
+#     near_level_within_pips, as the journey's and the edges' own).
+
+EDGE, JOURNEY, TURN = "edge trade", "journey trade", "turn trade"
+ARRIVAL, REJECTION_EVENT, INVALIDATION, CONTINUATION_EVENT = "arrival", "rejection", "invalidation", "continuation"
+
+
+def _zone_json(z: Any) -> dict | None:
+    return None if z is None else {"low": str(z.low), "high": str(z.high), "klass": z.klass, "reference": z.reference}
+
+
+def _zone(d: dict | None) -> ZoneRef | None:
+    return None if not d else ZoneRef(Decimal(d["low"]), Decimal(d["high"]), d["klass"], d["reference"])
+
+
+def _inner_zone(ctx: Any, z: Any, sell: bool, far: Any = None) -> ZoneRef | None:
+    """The first Major or Moderate zone inside the move from `z` (as _inner_limit), as a zone."""
+    limit, _ = _inner_limit(ctx, z, sell, far)
+    if limit is None:
+        return None
+    for b in ctx.barriers:
+        if b.klass in ("Major", "Moderate") and (b.high if sell else b.low) == limit:
+            return zone_of(b)
+    return None
+
+
+def premise(ctx: Any, group: str, direction: str) -> dict | None:
+    """M-1: the trade's premise, destination and invalidation from the context it was admitted with, or None (CORRECTION,
+    UNKNOWN, no context, or a trade none of the three fits: its existing exits only). `group`: CONTINUATION or
+    REJECTION (strategies/common.py); `direction`: buy / sell."""
+    r = getattr(ctx, "regime", None) if ctx is not None else None
+    if r is None or ctx.candle_utc is None:
+        return None
+    sell = direction == "sell"
+    side = DOWN if sell else UP
+    at = _iso(ctx.candle_utc)                               # the last candle the premise read (its start)
+    base = {"side": direction, "read_candle_utc": at, "arrived": False, "done": False}
+    if r.regime == RANGING:
+        if group != REJECTION:
+            return None
+        edge, far_edge = ("top", "bottom") if sell else ("bottom", "top")
+        z = r.top_zone if sell else r.bottom_zone
+        dest = r.bottom_zone if sell else r.top_zone
+        bound = r.range_high if sell else r.range_low
+        if dest is None and (r.range_low if sell else r.range_high) is not None:
+            lvl = r.range_low if sell else r.range_high
+            dest = ZoneRef(lvl, lvl, "boundary", f"hourly range boundary {plain(lvl)}")
+        inval = f"a confirmed breakout {'above' if sell else 'below'} {plain(bound)}" if bound is not None else \
+            "a confirmed breakout through it"
+        return base | {"kind": EDGE, "edge": edge, "far_edge": far_edge, "from_zone": _zone_json(z),
+                       "destination": _zone_json(dest), "invalidation": inval,
+                       "range": [str(r.range_low), str(r.range_high)]}
+    j = ctx.journey
+    if r.regime in (EMERGING, TREND, AT_BARRIER) and r.direction == side:
+        dest = j.destination if (j is not None and j.live and j.direction == side) else None
+        arrived = bool(dest is not None and (j.at_destination or j.status == ARRIVED))
+        return base | {"kind": JOURNEY, "journey": side, "destination": _zone_json(dest), "arrived": arrived,
+                       "arrived_before_entry": arrived,
+                       "invalidation": "the journey's breakout fails or stalls (RANGING), or it reverses or is "
+                                       "invalidated"}
+    if r.regime in (AT_BARRIER, REVERSAL_RISK) and r.direction == _opp(side):
+        z = None
+        if r.regime == AT_BARRIER and j is not None and j.destination is not None:
+            z = j.destination
+        elif j is not None and j.rejected_at:
+            ra = j.rejected_at
+            z = ZoneRef(Decimal(str(ra["low"])), Decimal(str(ra["high"])), ra["class"], "rejected zone")
+        if z is None:
+            return None
+        return base | {"kind": TURN, "journey": r.direction, "from_zone": _zone_json(z),
+                       "destination": _zone_json(_inner_zone(ctx, z, sell)),
+                       "invalidation": f"the {r.direction} journey continues through {z.text()} (EMERGING or TREND "
+                                       f"{r.direction} again)"}
+    return None
+
+
+def premise_text(p: dict | None) -> str:
+    """The premise in words, for the trade's opened record."""
+    if not p:
+        return "no premise (its existing exits only)"
+    dest = _zone(p.get("destination"))
+    bits = [f"premise: {p['kind']}"]
+    if p["kind"] == EDGE:
+        fz = _zone(p.get("from_zone"))
+        bits[0] += f" from the {p['edge']}" + (f" {fz.text()}" if fz else "")
+    elif p["kind"] == JOURNEY:
+        bits[0] += f" with the {p['journey']} journey"
+    else:
+        fz = _zone(p.get("from_zone"))
+        bits[0] += f" against the {p['journey']} journey at {fz.text()}"
+    bits.append(f"destination: {dest.text() if dest else 'none in the map'}"
+                + (" (already arrived at entry)" if p.get("arrived_before_entry") else ""))
+    bits.append(f"invalidated by {p['invalidation']}")
+    return "; ".join(bits)
+
+
+def _after(t: datetime | None, iso: str) -> bool:
+    return t is not None and _iso(t) > iso
+
+
+def management_event(p: dict, ctx: Any, high: Decimal | None, low: Decimal | None,
+                     near_pips: Decimal) -> tuple[str | None, str, dict]:
+    """M-2 to M-5: the structural event for a trade with premise `p` in the context of the candle just finished (its
+    sell-price `high` and `low`, for a turn trade's touch), as (event or None, its cause, the premise updated). The
+    invalidation is read first, then the rejection, then the arrival; an event acted on is never given again."""
+    r = getattr(ctx, "regime", None) if ctx is not None else None
+    if not p or p.get("done") or r is None:
+        return None, "", p
+    q = dict(p)
+    sell = q["side"] == "sell"
+    side = DOWN if sell else UP
+    opened = q["read_candle_utc"]
+    near = Decimal(near_pips) * ctx.points_per_pip
+    dest = _zone(q.get("destination"))
+    name = r.regime + (f" {r.direction}" if r.direction != NONE else "")
+    because = f"{r.cause}: {r.cause_detail}" if r.cause else name
+    if q["kind"] == EDGE:
+        if r.regime in (EMERGING, TREND, AT_BARRIER, REVERSAL_RISK) and _after(r.since_utc, opened):
+            q["done"] = True
+            if r.direction == _opp(side):                                                   # M-4
+                return INVALIDATION, f"the range's {q['edge']} gave way ({name}): {because}", q
+            return CONTINUATION_EVENT, f"the range broke out its way ({name}): {because}", q  # M-5
+        e = r.last_edge if r.regime == RANGING else None
+        if e is not None and e.edge == q["far_edge"] and _after(e.time_utc, opened):
+            where = f"the {e.edge} {e.zone.text()} ({e.time_utc:%a %H:%M}, test {e.test})"
+            if e.kind == "rejected":                                                         # M-3
+                q["done"] = True
+                return REJECTION_EVENT, f"rejected at the destination: {where}", q
+            if not q["arrived"]:                                                             # M-2
+                q["arrived"] = True
+                return ARRIVAL, f"arrived at the destination: testing {where}", q
+        return None, "", q
+    if q["kind"] == JOURNEY:
+        j = ctx.journey
+        if r.regime == RANGING and _after(r.since_utc, opened):                                 # M-4
+            q["done"] = True
+            return INVALIDATION, f"the {q['journey']} journey's premise is gone (RANGING): {because}", q
+        if r.regime in (EMERGING, TREND, AT_BARRIER) and r.direction == _opp(side) and _after(r.since_utc, opened):
+            q["done"] = True
+            return INVALIDATION, f"the structure reversed ({name}): {because}", q
+        if j is not None and _after(j.changed_utc or j.started_utc, opened) and (
+                j.status in ("REVERSED", "INVALIDATED") or j.direction != q["journey"]):
+            q["done"] = True
+            return INVALIDATION, f"the {q['journey']} journey ended ({j.status}): {j.reason}", q
+        if j is None or j.direction != q["journey"]:
+            return None, "", q
+        ra = j.rejected_at
+        if j.status == REJECTED and ra and ra.get("time_utc", "") > opened:                  # M-3
+            q["done"] = True
+            return REJECTION_EVENT, (f"the {q['journey']} journey was rejected at {ra['class']} "
+                                     f"{plain(Decimal(str(ra['low'])))}-{plain(Decimal(str(ra['high'])))} "
+                                     f"({ra['time_utc'][11:16]}, test {ra['test']})"), q
+        now = j.destination
+        if dest is not None and (now is None or now.overlap(dest.low, dest.high) < 0):
+            passed = any(z.overlap(dest.low, dest.high) >= 0 for z in j.passed)
+            q["destination"], q["arrived"], q["arrived_before_entry"] = _zone_json(now), False, False
+            if passed:                                                                       # M-5
+                return CONTINUATION_EVENT, (f"continued through {dest.text()}; next destination "
+                                            f"{now.text() if now else 'none in the map'}"), q
+            dest = now
+        elif now is not None and (dest is None or now != dest):
+            q["destination"] = _zone_json(now)                    # the same zone, redrawn at a re-plan (or new)
+            dest = now
+        if dest is not None and not q["arrived"] and (j.at_destination or j.status == ARRIVED):   # M-2
+            q["arrived"] = True
+            return ARRIVAL, f"the {q['journey']} journey arrived at its destination {dest.text()} (test " \
+                            f"{j.destination_tests})", q
+        return None, "", q
+    # TURN
+    if r.regime in (EMERGING, TREND) and r.direction == q["journey"] and _after(r.since_utc, opened):   # M-4
+        q["done"] = True
+        fz = _zone(q.get("from_zone"))
+        return INVALIDATION, f"the {q['journey']} journey continued through {fz.text()} ({name}): {because}", q
+    if dest is not None and not q["arrived"] and high is not None and low is not None:
+        touched = (low <= dest.high + near) if sell else (high >= dest.low - near)          # M-2
+        if touched:
+            q["arrived"] = True
+            return ARRIVAL, f"arrived at the inner zone {dest.text()}", q
+    return None, "", q

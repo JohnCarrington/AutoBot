@@ -201,8 +201,11 @@ TRADING = ("trading", "strategies", "safety", "orders", "trade_manager", "stp", 
 
 
 def test_only_the_admission_path_reads_the_regime_and_the_context():
+    """Phase 4's admission and, since Phase 5 (owner, 8 December 2026: P5-D1 to P5-D6), the trade's premise and its
+    structural events, all through strategies/common.py; the context source in the runner and the engine."""
     allowed_reads = {"strategies/common.py": {"analyser.regime.CONTINUATION", "analyser.regime.REJECTION",
-                                              "analyser.regime.admission"},
+                                              "analyser.regime.admission", "analyser.regime.premise",
+                                              "analyser.regime.premise_text", "analyser.regime.management_event"},
                      "strategies/replay.py": {"analyser.context.ContextBefore"},
                      "trading/engine.py": {"analyser.context.ContextBefore"}}
     for pkg in TRADING:
