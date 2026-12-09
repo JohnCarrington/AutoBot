@@ -134,24 +134,9 @@ class Trading:
         # start-up; owner, 11 November 2026)
         self.tracker = StateTracker(settings, store)
         self.runner = StrategyRunner(settings, store, self.tracker, hourly_end=replay_end)
-        # REGIME_ADMISSION (owner, 8 December 2026: market intelligence Phase 4, P4-D6; off if left out): the ideas are
-        # checked against the market regime of the candles finished before them: live, the Market Context the price
-        # service published (it needs MARKET_CONTEXT); a replay, its own context engine on the stored candles
-        # REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D5; off if left out): each trade's premise from the same
-        # context, and the trade manager's structural events from the context of each finished candle
-        self.context_source = None
-        admit = getattr(settings.switches, "regime_admission", False)
-        manage = getattr(settings.switches, "regime_management", False)
-        if admit or manage:
-            from analyser.context import ContextBefore
-            self.context_source = ContextBefore(settings, store if replay_end is not None else None)
-            if admit:
-                self.runner.context = self.context_source
-            if replay_end is None and not getattr(settings.switches, "market_context", False):
-                log.warning("%s on but MARKET_CONTEXT is off: no context is published, so the regime refuses and "
-                            "manages nothing and the existing checks and exits decide.",
-                            " and ".join(n for n, on in (("REGIME_ADMISSION", admit), ("REGIME_MANAGEMENT", manage))
-                                         if on) + (" are" if admit and manage else " is"))
+        # One context source for entries and management, regardless of old regime switches.
+        from analyser.context import ContextBefore
+        self.context_source = self.runner.context = ContextBefore(settings, store, calendar)
         self.quote = quote
         kw = {"sleep": sleep} if sleep is not None else {}
         self.sender = OrderSender(settings, client, alerts, now=now, quote=quote, paper=not trading_on, **kw)
@@ -317,7 +302,6 @@ class Trading:
             self._changes_seen = len(self.tracker.changes)
             self._take_new_candles()
             self._stp_structural_breaks(now)                # STP structural's closes on STP's own breaks
-            self._structure(now)                            # Phase 5: the trades' structural events (REGIME_MANAGEMENT)
             self._levels = None                             # the forming candle's levels again, with this candle stored
             self._sync_ig()
             if self.trading_on:
@@ -342,8 +326,9 @@ class Trading:
             rej = analyser_rejections(self.tracker.watcher, c.start)
             before = [ref for ref, t in self.manager.trades.items() if t.open and t.opened_at <= c.start]
             self._trend_watch(Bar.of(c), before)
+            ctx = self.context_source(c.end) if before else None
             self.manager.on_bar(Bar.of(c), band, rej, watching if k == len(new) - 1 else frozenset(), only=before,
-                                finished=True, structure_direction=hist[i][2])
+                                finished=True, structure_direction=hist[i][2], market_context=ctx)
             self._after_bars()
             tried: set = set()          # one try per strategy, direction and candle, as the live prices give (owner,
             for idea in ideas_by_candle.get(c.start, []):          # 16 November 2026: no second EMA pullback)
@@ -562,22 +547,6 @@ class Trading:
         last = self._last_candle(now)
         return (last.buy_close if mt.direction == "sell" else last.sell_close) if last is not None else mt.fill
 
-    def _structure(self, now: datetime) -> None:
-        """REGIME_MANAGEMENT (owner, 8 December 2026: market intelligence Phase 5, P5-D1 to P5-D6): after each finished
-        candle, once the trade manager has run the trades' own exits on it, each open trade with a premise is managed
-        on the Market Context of that candle (trade_manager/manager.py on_structure: half close and break-even at
-        arrival, close on rejection or invalidation; M-6). No context (not published, or out of date): nothing."""
-        if self.context_source is None or not getattr(self.s.switches, "regime_management", False):
-            return
-        if not any(t.open and t.premise for t in self.manager.trades.values()):
-            return
-        ctx = self.context_source(now)
-        if ctx is None:
-            return
-        last = self._last_candle(now)
-        high, low = (last.sell_high, last.sell_low) if last is not None and last.end == now else (None, None)
-        self.manager.on_structure(ctx, high, low, lambda mt: self._close_price(mt, now), now)
-
     def _unbooked_recoveries(self) -> None:
         """After a restart (review R2): every adopted trade in the order journal that the records do not have yet is
         handed over again (an "adopted" record written, the process stopped before the records): recorded as opened
@@ -677,10 +646,6 @@ class Trading:
                   exits=stp_exits(self.s, idea.direction, r.level, (getattr(idea, "context", None) or {}).get("stp_plan")))
         if not self.replay:
             mt.bars = 1                                     # opened at the market: every later price is after it
-        if self.context_source is not None and getattr(self.s.switches, "regime_management", False):
-            from strategies.common import trade_premise     # Phase 5 M-1: the premise from its admission's context
-            start = opened_at.replace(minute=opened_at.minute - opened_at.minute % 5, second=0, microsecond=0)
-            mt.premise = trade_premise(self.s, idea.strategy, idea.direction, self.context_source(start))
         self.manager.add(mt)
         self.opened.append((idea, mt))
         ppp = Decimal(self.s.market.points_per_pip)

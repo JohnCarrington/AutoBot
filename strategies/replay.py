@@ -108,7 +108,8 @@ class StrategyRunner:
         # REGIME_ADMISSION (owner, 8 December 2026: market intelligence Phase 4): t -> the Market Context of the
         # candles finished before t (analyser.context.ContextBefore), set by whoever runs the strategies; None: no
         # regime, the existing checks decide
-        self.context: Any = None
+        from analyser.context import ContextBefore
+        self.context = ContextBefore(settings, store)
 
     def context_before(self, t: datetime) -> Any:
         return None if self.context is None else self.context(t)
@@ -287,9 +288,6 @@ def run(settings: Any, store: CandleStore, start: datetime, end: datetime) -> Re
     if not tracker.history:
         return Replay([])
     runner = StrategyRunner(settings, memo, tracker, hourly_end=end)
-    if switch_on(settings, "regime_admission"):         # Phase 4: the context stepped on the stored candles
-        from analyser.context import ContextBefore
-        runner.context = ContextBefore(settings, store)
     ideas = [idea for c, idea in runner.step() if start <= c.start < end]
     out = Replay(ideas, states={c.start: runner.state_after(i) for i, c in enumerate(runner.week)})
     out.notes = {"slow grind": runner.grind.notes, "EMA pullback": runner.pullback.notes, "breakout": runner.breakout.notes,

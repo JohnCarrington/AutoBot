@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -206,20 +206,11 @@ class StateTracker:
                 fh.flush()
         self._differences(as_of, rows, made, last)
         now = self.machine.now
-        upcoming = None
-        if now.direction == "none":
-            from news.calendar import big_news_windows
-            try:
-                releases = big_news_windows(self.s, self.s.market.pair, as_of, as_of + timedelta(days=1))
-                upcoming = next(({"time_utc": _utc(w.release_utc), "event": w.event}
-                                 for w in releases if w.release_utc >= as_of), None)
-            except (OSError, ValueError):
-                logging.getLogger("autobot.analyser").warning("Could not read the news calendar for the neutral market.")
         safe_write(self.folder / CURRENT, (json.dumps({
             "state": now.state, "direction": now.direction, "trend_type": now.trend_type,
             "since_utc": now.since.strftime("%Y-%m-%dT%H:%M:%SZ"), "evidence": now.evidence,
             "strategies_allowed": list(now.strategies_allowed),
-            "trend_day": now.trend_day, "session": now.session, "next_big_news": upcoming,
+            "trend_day": now.trend_day, "session": now.session,
             "live_through_utc": _utc(self.live_through) if self.live_through else self.prior_live_through},
             indent=1) + "\n").encode())
 

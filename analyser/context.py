@@ -189,6 +189,27 @@ class Higher:
 
 
 @dataclass(frozen=True)
+class SessionRead:
+    name: str
+    start: datetime
+    open: Decimal | None
+    high: Decimal
+    low: Decimal
+
+    def travelled(self, direction: str, ppp: Decimal) -> Decimal | None:
+        if self.open is None:
+            return None
+        return ((self.high - self.open) if direction == "buy" else (self.open - self.low)) / ppp
+
+
+def session_start(t: datetime) -> tuple[str, datetime]:
+    local = t.astimezone(UK)
+    hour = next((h for h in (14, 10, 6, 0) if local.hour >= h))
+    name = {14: "New York", 10: "London", 6: "early London", 0: "overnight"}[hour]
+    return name, local.replace(hour=hour, minute=0, second=0, microsecond=0).astimezone(UTC)
+
+
+@dataclass(frozen=True)
 class MarketContext:
     pair: str
     as_of: datetime
@@ -207,6 +228,9 @@ class MarketContext:
     journey: JourneyLayer | None = None              # Phase 2: the active journey
     h4_journey: H4JourneyLayer | None = None         # Phase 2: the 4-hour journey it sits inside
     regime: RegimeLayer | None = None                # Phase 3: the market regime, with the 5-minute state as timing
+
+    session: SessionRead | None = None
+    upcoming_news: tuple[dict, ...] = ()
 
     # ---- what the later phases ask -------------------------------------------------------------------------------
 
@@ -287,6 +311,42 @@ class MarketContext:
             return None
         return int((self.price - h.lower) / (h.upper - h.lower) * 100)
 
+    def confirmed_rejection(self, direction: str, since: datetime | None = None) -> str | None:
+        """Only a current confirmed rejection in the direction of travel, never arrival alone."""
+        want = UP if direction == "buy" else DOWN
+        for j in (self.journey, self.h4_journey):
+            if j is None or j.direction != want or j.status != "REJECTED":
+                continue
+            if hasattr(j, "live") and not j.live:
+                continue
+            r = j.rejected_at
+            if not r or not r.get("time_utc"):
+                continue
+            stamp = datetime.fromisoformat(r["time_utc"].replace("Z", "+00:00"))
+            if stamp > self.as_of or (since is not None and stamp < since):
+                continue
+            resumed = getattr(j, "resumed_utc", None)
+            if resumed is not None and resumed > stamp:
+                continue
+            return f"confirmed rejection at structural zone {r['low']}–{r['high']}"
+        return None
+
+    def read(self, state: Any, direction: str, price: Decimal) -> dict:
+        """Decision facts at a candidate's price. Higher timeframes describe its journey, not a compulsory alignment."""
+        forward = sorted((b for b in self.barriers if b.high >= price), key=lambda b: b.low) if direction == "buy" else sorted((b for b in self.barriers if b.low <= price), key=lambda b: -b.high)
+        destination = forward[0] if forward else None
+        session = self.session
+        session_name, session_at = session_start(self.as_of)
+        distance = session.travelled(direction, self.points_per_pip) if session and session.start == session_at else None
+        return {"daily": self.daily.structure, "h4": self.h4.direction, "hourly": self.hourly.state,
+                "hourly_direction": self.hourly.direction, "m5": state.state, "m5_direction": state.direction,
+                "h4_relation": self.h4_relation(direction), "session": session_name,
+                "session_move_pips": distance,
+                "destination": None if destination is None else destination.reference,
+                "room_pips": None if destination is None else self.pips(destination.distance(price)),
+                "rejected": self.confirmed_rejection(direction, getattr(state, "since", None)),
+                "next_news": self.upcoming_news[0] if getattr(state, "direction", None) == "none" and self.upcoming_news else None}
+
     # ---- records ---------------------------------------------------------------------------------------------------
 
     def barrier_dict(self, b: Barrier) -> dict:
@@ -318,6 +378,8 @@ class MarketContext:
             "h4_journey": None if self.h4_journey is None else _num(asdict(self.h4_journey)),
             "regime": None if self.regime is None else _num(asdict(self.regime)),
             "warnings": list(self.warnings),
+            "session": None if self.session is None else _num(asdict(self.session)),
+            "upcoming_news": list(self.upcoming_news),
         }
 
     def keys(self) -> dict[str, tuple]:
@@ -461,11 +523,14 @@ class ContextEngine:
         self.higher: Higher | None = None
         self.hourly_changes: list[tuple[datetime, dict]] = []   # (candle start, event) since the last take
         self.since: datetime | None = None
+        self.news_mark = None
+        self.news = ()
+        self.session: SessionRead | None = None
         self.today: tuple[datetime, Decimal, Decimal] | None = None   # (day start, high, low)
         self.journeys = JourneyTracker(settings)
         self.regimes = RegimeTracker(settings)
         # REGIME_EXHAUSTION (Phase 6, X-1): the 4-hour journey's confirmed events; None while the switch is off
-        self.exhaustion = bool(getattr(getattr(settings, "switches", None), "regime_exhaustion", False))
+        self.exhaustion = True  # structural evidence, independent of the retired admission switch
         self.h4_journeys = H4JourneyTracker(settings) if self.exhaustion else None
 
     def anchor_for(self, as_of: datetime) -> datetime:
@@ -483,6 +548,8 @@ class ContextEngine:
         self.anchor, self.cls, self.view, self.view_hours = anchor, HourlyClassifier(self.s), None, -1
         self.cons_machine = StateMachine(self.s, anchor)
         self.done_until, self.last_candle, self.since, self.today = None, None, None, None
+        self.session = None
+        self.news_mark, self.news = None, ()
         self.journeys = JourneyTracker(self.s)
         self.regimes = RegimeTracker(self.s)
         self.h4_journeys = H4JourneyTracker(self.s) if self.exhaustion else None
@@ -529,6 +596,12 @@ class ContextEngine:
                 steps.append((c.start, c.end, hi, lo, close, before, (st.state, st.direction), self.cls.reason,
                               hour_mark(self.s, c.end) == c.end))
                 extra.append((st.upper, st.lower, list(st.events)))
+                name, start = session_start(c.start)
+                if self.session is None or self.session.start != start:
+                    self.session = SessionRead(name, start, getattr(c, f"{side}_open") if c.start == start else None, hi, lo)
+                else:
+                    q = self.session
+                    self.session = SessionRead(name, start, q.open, max(q.high, hi), min(q.low, lo))
                 d0 = day_b.regular("1d", c.start)[0]
                 if self.today is None or self.today[0] != d0:
                     self.today = (d0, hi, lo)
@@ -540,6 +613,15 @@ class ContextEngine:
         mark = hour_mark(self.s, as_of)
         if self.higher is None or self.higher.at != mark:
             self.higher = self._higher_at(mark)
+        if self.news_mark != mark:
+            from news.calendar import big_news_windows
+            try:
+                windows = big_news_windows(self.s, self.s.market.pair, mark, mark + timedelta(days=1), self.calendar)
+                self.news = tuple({"time_utc": _iso(w.release_utc), "event": w.event} for w in windows)
+            except (OSError, ValueError, KeyError, TypeError):
+                self.news = ()
+                log.warning("Market context could not read economic calendar.")
+            self.news_mark = mark
         return self._compose(as_of, m5)
 
     def _journey(self, steps: list[tuple], extra: list[tuple]) -> None:
@@ -600,7 +682,8 @@ class ContextEngine:
                              h4_confirmed(h4_journey_layer(self.s, h, getattr(c, f"{side}_close") if c else None, c),
                                           self.h4_journeys),
                              regime_layer(self.regimes, hourly, h, getattr(c, f"{side}_close") if c else None,
-                                          cls.consolidating, m5))
+                                          cls.consolidating, m5), self.session,
+                             tuple(w for w in self.news if w["time_utc"] >= _iso(as_of)))
 
 
 def context_at(settings: Any, store: CandleStore, as_of: datetime, m5: Any = None,
@@ -642,13 +725,16 @@ class ContextBefore:
     the stored candles, identical to the live one (P1-FAC-1). A failure gives None: the existing checks decide, as
     with no context (Phase 1's isolation)."""
 
-    def __init__(self, settings: Any, store: Any = None):
+    def __init__(self, settings: Any, store: Any = None, calendar: list | None = None):
         self.s, self.store = settings, store
-        self.eng = ContextEngine(settings, store) if store is not None else None
+        self.eng = ContextEngine(settings, store, calendar) if store is not None else None
         self.last: tuple[datetime, MarketContext | None] | None = None
         self.warned = False
+        self.recent = {}
 
     def __call__(self, t: datetime) -> MarketContext | None:
+        if t in self.recent:
+            return self.recent[t]
         if self.last is not None and self.last[0] == t:
             return self.last[1]
         try:
@@ -663,7 +749,12 @@ class ContextBefore:
                 log.warning("Market Context for strategy admission failed (%s): the existing checks decide.", e)
                 self.warned = True
             ctx = None
-        self.last = (t, ctx)
+        if self.last is None or t >= self.last[0]:
+            self.last = (t, ctx)
+        if ctx is not None:
+            self.recent[t] = ctx
+            if len(self.recent) > 600:
+                del self.recent[min(self.recent)]
         return ctx
 
 

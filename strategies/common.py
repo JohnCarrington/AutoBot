@@ -385,6 +385,8 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         reasons.append(f"its switch STRATEGY_{SWITCH[strategy].upper()} is off")
     if strategy == STP_STRUCTURAL:
         return reasons, rule
+    if context is None:
+        return reasons + ["market context unavailable: watch and wait"], rule
     want = BUY if state.direction == UP else SELL if state.direction == DOWN else None
     if strategy in CONTINUATION_STRATEGIES:
         if state.state not in ALLOWED_IN[strategy] or want != direction:
@@ -394,7 +396,13 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     upper, lower = getattr(state, "upper", None), getattr(state, "lower", None)
     at_outer = (upper is not None and direction == BUY and price >= upper) or (lower is not None and direction == SELL and price <= lower)
     # A fresh directional move can walk a band; never chase an extended move or take a rejection into its outer band.
-    if at_outer and (strategy not in CONTINUATION_STRATEGIES or getattr(state, "extended", False)):
+    reading = context.read(state, direction, price) if context is not None else None
+    session_distance = reading["session_move_pips"] if reading else None
+    extended = getattr(state, "extended", False) or (
+        session_distance is not None and session_distance >= (30 if reading["session"] == "New York" else 20))
+    if reading and strategy in CONTINUATION_STRATEGIES and reading["rejected"]:
+        reasons.append(reading["rejected"])
+    if at_outer and (strategy not in CONTINUATION_STRATEGIES or extended):
         reasons.append("entry would chase the outer Bollinger band")
     reasons += bounce_reasons(settings, strategy, t)
     return reasons, rule
@@ -471,12 +479,9 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     idea = Idea(pair, c.strategy, c.direction, c.time, c.entry_price, state.state, state.direction,
                 state.trend_type, rule.side, list(c.steps), context=dict(c.context),
                 state_since=getattr(state, "since", None))
-    _, read = range_admission(settings, c.strategy, c.direction, c.entry_price if at is None else at, context)
-    if read:
-        idea.steps.append(f"market regime at entry: {read}")
-    if range_regime_decides(settings, c.strategy, context):
-        idea.steps.append(f"5-minute state {state.state} {state.direction}: timing only; in the RANGING regime the "
-                          f"regime's edge rule permits {c.strategy} (RT-1, RANGE_REGIME_TIMING)")
+    if c.strategy != STP_STRUCTURAL and context is not None:
+        read = context.read(state, c.direction, c.entry_price)
+        idea.steps.append("; ".join(f"{k}: {v}" for k, v in read.items() if v is not None))
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:

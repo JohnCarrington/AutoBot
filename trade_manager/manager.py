@@ -344,7 +344,7 @@ def reversal_watch_after(settings: Any, t: ManagedTrade) -> int:
 
 
 def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal] | None = None,
-         rejections: list[Rejection] = (), structure_direction: str | None = None) -> list[Decision]:
+         rejections: list[Rejection] = (), structure_direction: str | None = None, market_context: Any = None) -> list[Decision]:
     """One bar for one open trade: the decisions it brings (empty: hold). `band` is the (upper, lower)
     Bollinger band at the last finished candle; `rejections` the analyser's confirmed rejections at levels
     that triggered in this bar."""
@@ -448,6 +448,9 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
             against = BUY if sell else SELL
             if structure_direction == ("up" if sell else "down"):
                 return finish(CLOSE, g("close"), "confirmed opposite price structure after the session move")
+            rejected = market_context.confirmed_rejection(t.direction, t.opened_at) if market_context is not None else None
+            if rejected:
+                return finish(CLOSE, g("close"), rejected)
             got = [r for r in rejections if r.direction == against]
             if got:
                 return finish(CLOSE, g("close"), f"confirmed rejection after the session move: {got[0].levels}")
@@ -544,7 +547,7 @@ class TradeManager:
 
     def on_bar(self, bar: Bar, band: tuple[Decimal, Decimal] | None = None, rejections: list[Rejection] = (),
                watching: set[str] | frozenset = frozenset(), only: list[str] | None = None,
-               finished: bool = False, structure_direction: str | None = None) -> list[tuple[ManagedTrade, Decision]]:
+               finished: bool = False, structure_direction: str | None = None, market_context: Any = None) -> list[tuple[ManagedTrade, Decision]]:
         """One bar for every open trade (or only the references given). `watching`: the directions (buy, sell) of
         the analyser's rejection setups running at levels that count, after this bar. `finished`: the bar is a
         finished 5-minute candle (not a live price): after it, the bounce's trail is moved."""
@@ -555,7 +558,7 @@ class TradeManager:
             self._move_stop(t)
             before = self._before(t)
             kept: list[Decision] = []                   # bot closes IG confirmed in this bar (a half close)
-            decided = step(self.s, t, bar, band, rejections, structure_direction if finished else None)
+            decided = step(self.s, t, bar, band, rejections, structure_direction if finished else None, market_context if finished else None)
             for i, d in enumerate(decided):
                 sent = None
                 if d.kind == HALF_CLOSE and self.ig_confirms:
