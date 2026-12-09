@@ -10,6 +10,8 @@ own pip size). The words in the design become these measures (docs/ANALYSER.md):
   weave             the stack order changed within weave_candles
   narrowing         for how many candles in a row the band width has got smaller
   no close outside  no candle closed outside the bands for consolidation_quiet_candles
+  100 EMA side      which side of the 100 EMA the close is on, and for how many candles in a row (ANALYSER_SLOW_TREND:
+                    a close beyond the 100 EMA is exactly a candle on which the 100 EMA moved that way)
 """
 
 from __future__ import annotations
@@ -65,6 +67,8 @@ class Features:
     closes_on_lower: int
     macd_hist: Decimal | None
     rsi: Decimal | None
+    ema100_side: str | None = None       # "up" (close above the 100 EMA), "down" (below) or None
+    ema100_side_for: int = 0             # candles in a row closed on that side
 
     @property
     def green(self) -> bool:
@@ -162,6 +166,9 @@ def compute(candles: Sequence[Candle], settings: Any) -> list[Features]:
         weave_window = stacks[max(0, i - m.weave_candles):i + 1]
         weave = len(set(weave_window)) > 1
         mh = hist.get(c.start)
+        side100 = None if e100 is None else "up" if cl > e100 else "down" if cl < e100 else None
+        side100_for = (prev.ema100_side_for + 1 if prev is not None and side100 is not None
+                       and prev.ema100_side == side100 else (1 if side100 is not None else 0))
         out.append(Features(
             c, o, h, lo, cl, b.upper if b else None, b.middle if b else None, b.lower if b else None, width,
             narrowing, outside, no_outside,
@@ -172,5 +179,5 @@ def compute(candles: Sequence[Candle], settings: Any) -> list[Features]:
             reached_up, reached_dn, both, avg_body, colour_ratio,
             abs(cl - o) / ppp, rng, spike, green_share, red_share, widening,
             (abs(e7 - e21) / ppp) if (e7 is not None and e21 is not None) else None,
-            on_up, on_dn, mh.histogram if mh else None, rs.get(c.start)))
+            on_up, on_dn, mh.histogram if mh else None, rs.get(c.start), side100, side100_for))
     return out

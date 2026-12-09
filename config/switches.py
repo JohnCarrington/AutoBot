@@ -39,6 +39,10 @@
                               the ranging readings both pass, the analyser says consolidation (analyser/states.py)
   ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT on or off (OFF if left out; owner, 3 December 2026, P2): a level rejection
                               no longer ends consolidation; only a breakout (or the ranging reading) does
+  ANALYSER_SLOW_TREND on or off (OFF if left out; owner, 9 December 2026, ST-1/ST-2): the trend proof accepts
+                              persistence (each of the last ema100_flat_candles candles closed beyond the 100 EMA on
+                              the trend's side) as well as the band's speed, and the consolidation and ranging readings
+                              do not end an emerging trend or trend while its last pullback holds (analyser/states.py)
   STP_KEEPS_CONSOLIDATION     on or off (OFF if left out; owner, 3 December 2026, P3): STP authorisation no longer
                               replaces the analyser-state check in consolidation: consolidation refuses the 5m
                               bounce and the level reversal (strategies/common.py)
@@ -269,6 +273,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "TREND_ENDS_IN_CONSOLIDATION": ("trend_ends_in_consolidation", _on_off),
     "ANALYSER_CONSOLIDATION_FIRST": ("analyser_consolidation_first", _on_off),
     "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": ("analyser_consolidation_ends_on_breakout", _on_off),
+    "ANALYSER_SLOW_TREND": ("analyser_slow_trend", _on_off),
     "STP_KEEPS_CONSOLIDATION": ("stp_keeps_consolidation", _on_off),
     "OPPOSITE_POSITION_RULE": ("opposite_position_rule", _opposite_rule),
     "COUNTER_TREND_HOURLY_CONFIRMED": ("counter_trend_hourly_confirmed", _on_off),
@@ -329,6 +334,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "TREND_ENDS_IN_CONSOLIDATION": "off",
                             # P1, P2 and P3 of the regime investigation (owner, 3 December 2026): all OFF
                             "ANALYSER_CONSOLIDATION_FIRST": "off", "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": "off",
+                            # slow trend recognition, ST-1/ST-2 (owner, 9 December 2026)
+                            "ANALYSER_SLOW_TREND": "off",
                             "STP_KEEPS_CONSOLIDATION": "off",
                             # opposite-position research, options A ("all") and B ("stp") (3 December 2026): OFF
                             "OPPOSITE_POSITION_RULE": "off",
