@@ -30,7 +30,7 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from analyser.states import CONSOLIDATION, EMERGING, RANGING, UP
+from analyser.states import CONSOLIDATION, EMERGING, RANGING, TREND, UP
 from prices.model import Candle, plain, uk_short
 from strategies.common import BREAKOUT, BUY, SELL, Candidate
 from strategies.pullback import CANCELLED, CONFIRMED, EXPIRED, Wait, advance, pullback_on, started
@@ -115,8 +115,7 @@ class Breakout:
                 self.setups.remove(st)
                 self.notes.append((c.start, st.direction, f"expired: {plain(st.price)} not broken within {self.limit} candles"))
         left = getattr(change, "previous_state", None) if change is not None else None
-        if (left in BREAKOUT_REASONS and change.state == EMERGING
-                and str(change.reason).startswith(BREAKOUT_REASONS[left])):
+        if left in BREAKOUT_REASONS and change.state in (EMERGING, TREND):
             d = BUY if change.direction == UP else SELL
             rng = [x for x in self.recent if since is None or x.start >= since]
             ctx = {"broke_out_of": "range" if left == RANGING else "consolidation",

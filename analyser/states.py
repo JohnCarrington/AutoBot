@@ -1,88 +1,14 @@
-"""The analyser's five market states (design section 2), one 5-minute candle
-at a time, on the sell price. Rules in full: docs/ANALYSER.md.
-
-States and the strategies they allow (section 2.2):
-  ranging            range trade; level reversal
-  emerging trend     EMA pullback, breakout, in the trend's direction only; level reversal
-  trend              slow grind, EMA pullback, breakout, in the trend's direction only;
-                     Bollinger bounce 5m against it; level reversal; with the type of trend: slow grind or strong push
-  possible reversal  Bollinger bounce 5m; level reversal
-  consolidation      none: watch and wait for a break
-The hourly-pierce Bollinger bounce does not depend on the state: it opens in every state (owner, 15 November
-2026). The first build's bounce (Bollinger bounce 5m) keeps its 9 November 2026 states above.
-
-How it moves (sections 2.5 to 2.7). Changes caused by something price DID on
-this candle happen at once (they are proof in the price itself):
-  * a level rejection: the shared rejection part confirms a bounce rejection at
-    a STRONG level (market_states.strong_level_types: pivot, R1-R3, S1-S3,
-    round numbers, the previous day's high or low; or a turning level that lines
-    up with one of those): from consolidation or ranging -> emerging trend in
-    the rejection's direction;
-  * a breakout: from consolidation, a close beyond a Bollinger band; from
-    ranging, closes beyond the same band for persistence_candles in a row ->
-    emerging trend that way;
-  * the trend proof (section 2.5, "it becomes clear when..."): in an emerging
-    trend, a bounce failed at or below the 21 EMA and middle band, then price
-    makes a new extreme on the outer band, with the 7/13/21 EMAs stacked, price
-    beyond them and beyond the 100 EMA, and the outer band sloping -> trend;
-  * in an emerging trend, a confirmed rejection at a strong level the other way
-    replaces it with an emerging trend that way (owner's rule);
-  * a possible reversal needs BOTH a move of at least
-    possible_reversal.min_trend_move_pips since the trend started AND a
-    confirmed rejection at a level against it (the shared rejection part's
-    confirmation; a single opposite candle is not enough);
-  * in a possible reversal: the rejection's trigger -> emerging trend the new
-    way; the old trend making a new extreme, or the setup cancelled or expired
-    -> back to the old trend;
-  * TREND_ENDS_IN_CONSOLIDATION (owner, 24 November 2026; on if left out): a
-    trend (slow grind or strong push) never goes to a possible reversal, and
-    every way out of it goes to consolidation: the consolidation reading, 2
-    closes back past the 100 EMA, the 24-candle fade and the ranging reading
-    (the owner's answers). Emerging trends are unchanged.
-ANALYSER_CONSOLIDATION_FIRST (owner, 3 December 2026; off if left out): where the consolidation reading and the
-ranging reading both pass (bands 6 to 14 pips wide fit both), consolidation wins: consolidation does not move to
-ranging, and every "consolidation or ranging" answer (a fade, the 100 EMA exit with TREND_ENDS_IN_CONSOLIDATION off)
-gives consolidation. Ranging still ends in consolidation as before.
-ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT (owner, 3 December 2026; off if left out): from consolidation a level
-rejection no longer starts an emerging trend; consolidation ends only by a breakout (a close beyond a band) or the
-ranging reading. From ranging a level rejection still starts an emerging trend, and an emerging trend is still
-replaced by an opposite one.
-ANALYSER_SLOW_TREND (owner, 9 December 2026; off if left out; slow_trend_recognition_design_20261209.md):
-  * ST-1: the trend proof's "outer band sloping" (speed: at least flat_max_pips_per_candle) may instead be
-    persistence: each of the last ema100_flat_candles candles closed beyond the 100 EMA on the trend's side (so the
-    100 EMA moved the trend's way on each of them). Every other proof condition is unchanged;
-  * ST-2: in an emerging trend or a trend, the consolidation and the ranging readings do not end it while its last
-    pullback holds: the close is still at or beyond the far end of the pullback (the failed bounce) before the latest
-    new extreme (its low in an up trend, its high in a down trend). Once a close breaks it, both readings apply as
-    before. Every other way out (the 100 EMA, fading, the cancel rules, a possible reversal, a replacing rejection) is
-    unchanged.
-An emerging trend is cancelled only by persistence_candles closes in a row back
-beyond the level it was rejected at (if it started from a level rejection), or
-back inside the Bollinger bands (if it started from a breakout). While
-ANALYSER_TREND_HOLDS_TO_100EMA is on (owner, 25 November 2026; off if left out),
-one from a breakout is instead cancelled only by one close back past the
-5-minute 100 EMA (above it for a down trend, below it for an up trend); the
-level-rejection cancel is unchanged.
-Changes that depend on a CONDITION (ranging, consolidation, a trend ending
-beyond the 100 EMA) need it to hold for persistence_candles candles in a row.
-Evidence fades: an emerging trend, trend or possible reversal with nothing new
-(no new extreme, no new rejection) for evidence_fades_after_candles ends.
-
-The machine starts fresh at each weekly open, in consolidation ("watch and
-wait") with no direction, so a replay of the week reaches exactly the state a
-run that never stopped would have.
-"""
-
+"""Causal M5 price structure; indicators remain descriptive, never directional vetoes."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 from typing import Any, Callable
 
 from analyser.features import Features
 from prices.model import plain, uk_short
-from rejection.watch import BOUNCE, CANCELLED, CONFIRMATION, EXPIRED, SELL, TRIGGER, in_watch_window
 
 RANGING, EMERGING, TREND, POSSIBLE_REVERSAL, CONSOLIDATION = (
     "ranging", "emerging trend", "trend", "possible reversal", "consolidation")
@@ -90,11 +16,10 @@ STATES = (RANGING, EMERGING, TREND, POSSIBLE_REVERSAL, CONSOLIDATION)
 UP, DOWN, NONE = "up", "down", "none"
 SLOW_GRIND, STRONG_PUSH = "slow grind", "strong push"
 ALLOWED = {
-    RANGING: ("range trade", "level reversal"),
-    EMERGING: ("EMA pullback", "breakout", "level reversal"),
-    TREND: ("slow grind", "EMA pullback", "breakout", "Bollinger bounce 5m (against the trend's direction only)",
-            "level reversal"),
-    POSSIBLE_REVERSAL: ("Bollinger bounce 5m", "level reversal"),
+    RANGING: ("range trade", "level reversal", "Bollinger bounce", "Bollinger bounce 5m", "session sweep", "New York open reversal"),
+    EMERGING: ("slow grind", "EMA pullback", "breakout", "Asian range breakout"),
+    TREND: ("slow grind", "EMA pullback", "breakout", "Asian range breakout"),
+    POSSIBLE_REVERSAL: ("Bollinger bounce", "Bollinger bounce 5m", "level reversal", "session sweep", "New York open reversal"),
     CONSOLIDATION: (),
 }
 TRENDING = (EMERGING, TREND)
@@ -129,489 +54,161 @@ class MarketState:
     trend_type: str | None
     since: datetime
     evidence: list[str]
+    trend_day: str | None = None
+    session: str | None = None
 
     @property
     def strategies_allowed(self) -> tuple[str, ...]:
         return ALLOWED[self.state]
 
 
-def _move(direction: str) -> str:
-    return DOWN if direction == SELL else UP
-
-
-def _opposite(d: str) -> str:
-    return UP if d == DOWN else DOWN if d == UP else NONE
-
-
 class StateMachine:
+    """One causal price-structure reading. No indicator is a trend veto."""
     def __init__(self, settings: Any, week_open: datetime):
         self.s = settings
-        self.m = settings.market_states
         self.ppp = Decimal(settings.market.points_per_pip)
-        self.flat = self.m.flat_max_pips_per_candle
-        self.now = MarketState(CONSOLIDATION, NONE, None, week_open, ["start of the trading week: watch and wait"])
+        self.now = MarketState(CONSOLIDATION, NONE, None, week_open, ["watch and wait"])
         self.changes: list[StateChange] = []
-        self.n = 0                       # candles seen
-        self._pending: tuple[str, str, str] | None = None   # (state, direction, reason)
-        self._pending_count = 0
-        self._type_pending: str | None = None
-        self._type_count = 0
-        # the current (or watched) trend
-        self.start_price: Decimal | None = None
-        self.extreme: Decimal | None = None
-        self.last_news = 0               # candle number of the last new evidence
-        self.failed_bounce = False       # a bounce failed since the last new extreme
-        self.breakout_run = (None, 0)    # ranging: (direction, closes beyond the band in a row)
-        # a possible reversal remembers the trend it interrupts
-        self.reversal_setup: int | None = None
-        self.before: tuple[str, str, str | None] | None = None
-        # how the emerging trend started: ("level", level type, price) or ("breakout", None, None)
-        self.origin: tuple[str, str | None, Decimal | None] | None = None
-        self.back_count = 0              # closes in a row back beyond the level / inside the bands
-        # ANALYSER_SLOW_TREND, ST-2: the far end of the price move against the trend since the last new extreme, and
-        # the last confirmed pullback's (the failed bounce before a new extreme); kept only in an emerging trend or trend
-        self.pull: Decimal | None = None
-        self.pullback: Decimal | None = None
-        self._pullback_noted: Decimal | None = None
+        self.recent = []
+        self.highs = []
+        self.lows = []
+        self.start_price = self.extreme = self.protected = None
+        self.range_high = self.range_low = None
+        self.run = NONE
+        self.run_count = 0
+        self.day = None
+        self.trend_day = None
+        self.session = None
+        self._display_previous = None
 
-    # ---- the answer -----------------------------------------------------------------------
-
-    def _change(self, f: Features, state: str, direction: str, trend_type: str | None, reason: str,
-                evidence: list[str]) -> StateChange:
-        prev = self.now
-        ch = StateChange(f.candle.start, state, direction, trend_type, prev.state, prev.direction, reason,
-                         tuple(evidence))
-        self.now = MarketState(state, direction, trend_type, f.candle.start, list(evidence))
-        if state not in TRENDING:
-            self.pull = self.pullback = self._pullback_noted = None
-        self.changes.append(ch)
-        self._pending, self._pending_count = None, 0
-        self._type_pending, self._type_count = None, 0
-        self.last_news = self.n
-        return ch
-
-    def _p(self, x: Decimal | None) -> str:
-        return "-" if x is None else plain(x.quantize(Decimal("0.1")))
-
-    def _pips(self, a: Decimal, b: Decimal) -> Decimal:
+    def _pips(self, a, b):
         return (abs(a - b) / self.ppp).quantize(Decimal("0.1"))
 
-    # ---- conditions --------------------------------------------------------------------------
+    def consolidation(self, f: Features):
+        # Context/structure display uses the same candle evidence, not band speed.
+        a, self._display_previous = self._display_previous, f
+        if a is None:
+            return True, "waiting for price structure"
+        inside = f.h <= a.h and f.l >= a.l
+        return inside, "inside the previous candle" if inside else "price extended its range"
 
-    def consolidation(self, f: Features) -> tuple[bool, str]:
-        m = self.m
-        narrow = f.width is not None and (f.width <= m.narrow_band_max_pips or f.narrowing_for >= m.narrowing_candles)
-        ok = (narrow and f.mid_slope is not None
-              and abs(f.mid_slope) < self.flat and f.no_close_outside and f.avg_body is not None
-              and f.avg_body <= m.consolidation_max_body_pips and f.colour_ratio is not None
-              and f.colour_ratio <= m.consolidation_colour_max_ratio)
-        why = (f"bands {self._p(f.width)} pips wide (narrow: <= {m.narrow_band_max_pips}, or narrowing for "
-               f"{m.narrowing_candles} candles: {f.narrowing_for}), middle band {self._p(f.mid_slope)} pips/candle, "
-               f"no close outside the bands for {m.consolidation_quiet_candles} candles, average body "
-               f"{self._p(f.avg_body)} pips, green/red {self._p(f.colour_ratio)}")
-        return ok, why
-
-    def ranging(self, f: Features) -> tuple[bool, str]:
-        """Design 2.2: "the Bollinger bands are flat and close together, and price bounces between the
-        upper and lower band. The EMAs weave back and forth instead of staying stacked, and the 100 EMA
-        is flat." Close together: the width from ranging_min_band_pips to ranging_max_band_pips. Flat:
-        the upper and the lower band each move less than ranging_band_flat_max_pips_per_candle (over
-        flat_slope_candles). Bounces between: both bands reached within ranging_both_bands_candles."""
-        m = self.m
-        flat = m.ranging_band_flat_max_pips_per_candle
-        ok = (f.width is not None and m.ranging_min_band_pips <= f.width <= m.ranging_max_band_pips
-              and f.upper_slope is not None and abs(f.upper_slope) < flat
-              and f.lower_slope is not None and abs(f.lower_slope) < flat
-              and f.both_bands_recently and f.weave
-              and f.ema100_move is not None and f.ema100_move < m.ema100_flat_max_pips)
-        why = (f"bands {self._p(f.width)} pips wide (close together: {m.ranging_min_band_pips} to "
-               f"{m.ranging_max_band_pips}) and flat (upper {self._p(f.upper_slope)}, lower {self._p(f.lower_slope)} "
-               f"pips/candle), both bands reached, EMAs weaving, 100 EMA moved {self._p(f.ema100_move)} pips")
-        return ok, why
-
-    def base(self, f: Features) -> tuple[str, str]:
-        if self._on("analyser_consolidation_first"):
-            # ANALYSER_CONSOLIDATION_FIRST (owner, 3 December 2026): where both readings pass, consolidation
-            c, cwhy = self.consolidation(f)
-            if c:
-                return CONSOLIDATION, cwhy
-            r, rwhy = self.ranging(f)
-            return (RANGING, rwhy) if r else (CONSOLIDATION, "no direction any more: watch and wait")
-        r, rwhy = self.ranging(f)
-        if r:
-            return RANGING, rwhy
-        c, cwhy = self.consolidation(f)
-        return CONSOLIDATION, (cwhy if c else "no direction any more: watch and wait")
-
-    def _on(self, name: str) -> bool:
-        return bool(getattr(getattr(self.s, "switches", None), name, False))
-
-    def proof(self, f: Features, d: str, new_extreme: bool, bounce_failed_before: bool) -> tuple[bool, str]:
-        """`bounce_failed_before`: a bounce failed on an earlier candle, after the last new extreme."""
-        m = self.m
-        beyond = (lambda a, b: a < b) if d == DOWN else (lambda a, b: a > b)
-        band = f.lower if d == DOWN else f.upper
-        band_slope = f.lower_slope if d == DOWN else f.upper_slope
-        on_band = f.reached_lower if d == DOWN else f.reached_upper
-        speed = band_slope is not None and (band_slope <= -self.flat if d == DOWN else band_slope >= self.flat)
-        # ANALYSER_SLOW_TREND, ST-1 (owner, 9 December 2026): or persistence, each of the last ema100_flat_candles
-        # candles closed beyond the 100 EMA on the trend's side
-        held = (not speed and self._on("analyser_slow_trend") and f.ema100_side == d
-                and f.ema100_side_for >= m.ema100_flat_candles)
-        ok = (new_extreme and bounce_failed_before and on_band and f.stack == d
-              and f.stacked_for >= m.ema_stacked_candles
-              and None not in (f.ema7, f.ema13, f.ema21, f.ema100, band_slope)
-              and all(beyond(f.c, e) for e in (f.ema7, f.ema13, f.ema21, f.ema100))
-              and (speed or held))
-        why = (f"a bounce failed under the 21 EMA and middle band, then a new {'low' if d == DOWN else 'high'} "
-               f"{self._p(f.l if d == DOWN else f.h)} on the {'lower' if d == DOWN else 'upper'} band "
-               f"{self._p(band)}; EMAs 7/13/21 stacked {d} for {f.stacked_for} candles, close {self._p(f.c)} "
-               f"{'below' if d == DOWN else 'above'} them and the 100 EMA {self._p(f.ema100)}; band sloping "
-               f"{self._p(band_slope)} pips/candle")
-        if held:
-            why += (f"; held {'below' if d == DOWN else 'above'} the 100 EMA for {f.ema100_side_for} candles "
-                    "(ANALYSER_SLOW_TREND)")
-        return ok, why
-
-    def push(self, f: Features, d: str) -> bool:
-        m = self.m
-        share = f.red_share if d == DOWN else f.green_share
-        riding = f.closes_on_lower if d == DOWN else f.closes_on_upper
-        return (share * 100 >= m.push_colour_body_percent and f.widening is not None
-                and f.widening * 100 >= m.push_band_widening_percent and f.fan is not None
-                and f.fan >= m.push_ema_fan_pips and riding >= m.push_riding_band_closes)
-
-    def reversal_signs(self, f: Features, d_old: str, setup: Any) -> list[str]:
-        """Section 2.6: what points to a possible reversal (evidence only: none is waited for)."""
-        signs = []
-        if f.macd_hist is not None and ((d_old == DOWN and f.macd_hist < 0) or (d_old == UP and f.macd_hist > 0)):
-            signs.append(f"MACD histogram {self._p(f.macd_hist)} still shows the {d_old} move")
-        if f.rsi is not None and ((d_old == DOWN and f.rsi < self.s.indicators.rsi_lower_line + 10)
-                                  or (d_old == UP and f.rsi > self.s.indicators.rsi_upper_line - 10)):
-            signs.append(f"RSI {self._p(f.rsi)}")
-        if in_watch_window(self.s, f.candle.start):
-            signs.append("in a reversal watch window (time of day)")
-        levels = [p["what"] for p in setup.pierced if p["what"] not in ("upper Bollinger band",
-                                                                         "lower Bollinger band")]
-        if levels:
-            signs.append("at a level: " + ", ".join(levels))
-        return signs
-
-    # ---- one candle -------------------------------------------------------------------------
-
-    def step(self, f: Features, events: list, setup_of: Callable[[int], Any]) -> StateChange | None:
-        self.n += 1
-        st, d = self.now.state, self.now.direction
-        bounce = [e for e in events if e.version == BOUNCE]
-
-        # the trend's extreme (also kept while a possible reversal watches it)
-        new_extreme = False
-        # design 2.5: the bounce fails first, on an EARLIER candle, then a new extreme; a candle that is
-        # both a failed bounce and the new extreme does not prove the trend (owner, 12 November 2026; Step 3,
-        # restored 6 December 2026: the 19 November rebuild had dropped it)
-        bounce_failed_before = self.failed_bounce
-        watched = d if st in TRENDING else (self.before[1] if st == POSSIBLE_REVERSAL and self.before else NONE)
-        if watched in (UP, DOWN) and self.extreme is not None:
-            further = f.l < self.extreme if watched == DOWN else f.h > self.extreme
-            if further:
-                new_extreme = True
-            if st in TRENDING:
-                # ANALYSER_SLOW_TREND, ST-2: a new extreme after a failed bounce confirms that pullback's far end
-                if further:
-                    if bounce_failed_before and self.pull is not None:
-                        self.pullback = self.pull
-                    self.pull = None
-                else:
-                    against = f.h if watched == DOWN else f.l
-                    self.pull = against if self.pull is None else (max(self.pull, against) if watched == DOWN
-                                                                   else min(self.pull, against))
-            # a counter-coloured candle that stays at or under the 21 EMA / middle band is a failed bounce
-            cap = max(x for x in (f.ema21, f.middle) if x is not None) if (f.ema21 or f.middle) else None
-            tol = Decimal(self.m.failed_bounce_within_pips) * self.ppp
-            if cap is not None:
-                if watched == DOWN and f.green and f.h <= cap + tol:
-                    self.failed_bounce = True
-                if watched == UP and f.red:
-                    floor_ = min(x for x in (f.ema21, f.middle) if x is not None)
-                    if f.l >= floor_ - tol:
-                        self.failed_bounce = True
-
-        def important_rejection(kind: str):
-            for e in bounce:
-                if e.kind != kind:
-                    continue
-                stp = setup_of(e.setup)
-                if self.strong_levels(stp):        # only a strong level may start or replace an emerging trend
-                    yield e, stp
-
-        # ---- possible reversal -----------------------------------------------------------
-        if st == POSSIBLE_REVERSAL and self.before is not None:
-            old_state, old_dir, old_type = self.before
-            for e in bounce:
-                if e.setup == self.reversal_setup and e.kind == TRIGGER:
-                    return self._start_emerging(f, _move(e.direction), f"the reversal triggered: {e.note}",
-                                                setup_of(e.setup))
-            if new_extreme:
-                ch = self._change(f, old_state, old_dir, old_type,
-                                  f"the {old_dir} trend carried on: new {'low' if old_dir == DOWN else 'high'} "
-                                  f"{self._p(f.l if old_dir == DOWN else f.h)}", [f"new extreme {self._p(f.l)}"])
-                self._after_extreme(f, old_dir)
-                return ch
-            for e in bounce:
-                if e.setup == self.reversal_setup and e.kind in (CANCELLED, EXPIRED):
-                    return self._change(f, old_state, old_dir, old_type,
-                                        f"the reversal setup was {e.kind}: back to the {old_dir} trend", [e.note])
-            if self.n - self.last_news >= self.m.evidence_fades_after_candles:
-                state, why = self.base(f)
-                return self._change(f, state, NONE, None, f"the possible reversal faded with nothing new for "
-                                    f"{self.m.evidence_fades_after_candles} candles; {why}", [why])
-            return None
-
-        # ---- emerging trend and trend ----------------------------------------------------
-        if st in TRENDING:
-            moved = self._pips(self.extreme, self.start_price) if self.extreme is not None else Decimal(0)
-            # TREND_ENDS_IN_CONSOLIDATION (owner, 24 November 2026): once the analyser has called a trend it stays in
-            # trend until it goes into consolidation: no possible reversal from a trend, and every way out of a trend
-            # (the 100 EMA, fading, the ranging reading, the consolidation reading) goes to consolidation
-            stay = st == TREND and getattr(getattr(self.s, "switches", None), "trend_ends_in_consolidation", False)
-            if st == EMERGING:
-                for e, stp in important_rejection(CONFIRMATION):
-                    if _move(e.direction) == _opposite(d):
-                        return self._start_emerging(f, _move(e.direction),
-                                                    f"rejected at a level against the emerging {d} trend: {e.note}",
-                                                    stp)
-            for e in bounce:
-                if e.kind == CONFIRMATION and _move(e.direction) == _opposite(d) and not stay:
-                    stp = setup_of(e.setup)
-                    at = self._levels_of(stp)
-                    if moved >= self.s.possible_reversal.min_trend_move_pips and at:
-                        signs = self.reversal_signs(f, d, stp)
-                        self.before = (st, d, self.now.trend_type)
-                        self.reversal_setup = e.setup
-                        return self._change(f, POSSIBLE_REVERSAL, _opposite(d), None,
-                                            f"rejection at a level ({', '.join(at)}) confirmed after a {d} move of "
-                                            f"{moved} pips: {e.note}", [e.note, *signs])
-            for e, stp in important_rejection(CONFIRMATION):
-                if _move(e.direction) == d:
-                    self.last_news = self.n
-                    self.now.evidence.append(f"{uk_short(f.candle.start)} level rejection with the trend: {e.note}")
-            if new_extreme:
-                ok, why = self.proof(f, d, True, bounce_failed_before) if st == EMERGING else (False, "")
-                self._after_extreme(f, d)
-                if ok:
-                    return self._change(f, TREND, d, STRONG_PUSH if self.push(f, d) else SLOW_GRIND,
-                                        f"the rejection became a trend: {why}", [why])
-            if st == EMERGING and self.origin is not None:
-                ch = self._cancel_check(f, d)
-                if ch is not None:
-                    return ch
-            if self.n - self.last_news >= self.m.evidence_fades_after_candles:
-                state, why = self.base(f)
-                if stay:
-                    state = CONSOLIDATION                # owner's answer: the fade always goes to consolidation
-                return self._change(f, state, NONE, None,
-                                    f"the {st} faded: no new {'low' if d == DOWN else 'high'} for "
-                                    f"{self.m.evidence_fades_after_candles} candles; {why}", [why])
-            if st == EMERGING:
-                # besides its cancel rule, the proof, a replacing rejection or fading, an emerging trend
-                # ends only in consolidation (owner's rule, 7 November 2026), held for persistence_candles
-                c_ok, c_why = self.consolidation(f)
-                c_ok = c_ok and not self._pullback_holds(f, d, "consolidation")
-                return self._persist(f, (CONSOLIDATION, NONE, f"the emerging {d} trend settled into "
-                                                              f"consolidation: {c_why}") if c_ok else None)
-            # a trend's conditions (with persistence): price back past the 100 EMA, or ranging / consolidation
-            wrong_side = f.ema100 is not None and ((d == DOWN and f.c > f.ema100) or (d == UP and f.c < f.ema100))
-            r_ok, r_why = self.ranging(f)
-            c_ok, c_why = self.consolidation(f)
-            if wrong_side:
-                # owner's answer (24 November 2026): with TREND_ENDS_IN_CONSOLIDATION always consolidation
-                target = (RANGING if r_ok and not stay else CONSOLIDATION, NONE,
-                          f"price closed back {'above' if d == DOWN else 'below'} the 100 EMA "
-                          f"{self._p(f.ema100)} for {self.m.persistence_candles} candles: the {d} {st} is over")
-            elif c_ok and not self._pullback_holds(f, d, "consolidation"):
-                target = (CONSOLIDATION, NONE, f"the {d} {st} ran out of steam: {c_why}")
-            elif r_ok and self._pullback_holds(f, d, "ranging"):
-                target = None
-            elif r_ok and stay:
-                # owner's answer: the ranging reading counts as consolidation
-                target = (CONSOLIDATION, NONE, f"the {d} {st} went flat (the ranging reading, counted as "
-                                               f"consolidation): {r_why}")
-            elif r_ok:
-                target = (RANGING, NONE, f"the {d} {st} turned into a range: {r_why}")
-            else:
-                target = None
-            ch = self._persist(f, target)
-            if ch is not None:
-                return ch
-            if st == TREND:
-                return self._trend_type(f, d)
-            return None
-
-        # ---- consolidation and ranging ----------------------------------------------------
-        # ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT (owner, 3 December 2026): a level rejection no longer ends
-        # consolidation (only a breakout does, or the ranging reading); from ranging it still starts an emerging trend
-        if not (st == CONSOLIDATION and self._on("analyser_consolidation_ends_on_breakout")):
-            for e, stp in important_rejection(CONFIRMATION):
-                return self._start_emerging(f, _move(e.direction), f"rejected at a level: {e.note}", stp)
-        if st == CONSOLIDATION and f.upper is not None:
-            if f.c > f.upper:
-                return self._start_emerging(f, UP, f"broke out of the consolidation: close {self._p(f.c)} above the "
-                                                   f"upper band {self._p(f.upper)}", None)
-            if f.c < f.lower:
-                return self._start_emerging(f, DOWN, f"broke out of the consolidation: close {self._p(f.c)} below "
-                                                     f"the lower band {self._p(f.lower)}", None)
-        if st == RANGING and f.upper is not None:
-            way = UP if f.c > f.upper else DOWN if f.c < f.lower else None
-            run_dir, run = self.breakout_run
-            self.breakout_run = (way, run + 1 if way is not None and way == run_dir else (1 if way else 0))
-            if way is not None and self.breakout_run[1] >= self.m.persistence_candles:
-                band = f.upper if way == UP else f.lower
-                return self._start_emerging(f, way, f"broke out of the range: {self.breakout_run[1]} closes "
-                                                    f"{'above' if way == UP else 'below'} the band "
-                                                    f"(last {self._p(f.c)}, band {self._p(band)})", None)
-        r_ok, r_why = self.ranging(f)
-        c_ok, c_why = self.consolidation(f)
-        target = None
-        if st == CONSOLIDATION and r_ok and not (c_ok and self._on("analyser_consolidation_first")):
-            target = (RANGING, NONE, r_why)
-        elif st == RANGING and c_ok:
-            target = (CONSOLIDATION, NONE, c_why)
-        return self._persist(f, target)
-
-    # ---- helpers ------------------------------------------------------------------------------
-
-    def _pullback_holds(self, f: Features, d: str, reading: str) -> bool:
-        """ANALYSER_SLOW_TREND, ST-2 (owner, 9 December 2026): the trend's last pullback holds (the close at or beyond its
-        far end), so the consolidation or ranging reading does not end it. Noted in the state's evidence once per
-        pullback."""
-        if not self._on("analyser_slow_trend") or self.pullback is None:
-            return False
-        holds = f.c >= self.pullback if d == UP else f.c <= self.pullback
-        if holds and self._pullback_noted != self.pullback:
-            self._pullback_noted = self.pullback
-            self.now.evidence.append(f"{uk_short(f.candle.start)} the {reading} reading does not end the {d} "
-                                     f"{self.now.state}: the last pullback's {'low' if d == UP else 'high'} "
-                                     f"{self._p(self.pullback)} holds (ANALYSER_SLOW_TREND)")
-        return holds
-
-    def _after_extreme(self, f: Features, d: str) -> None:
-        self.extreme = f.l if d == DOWN else f.h
-        self.failed_bounce = False
-        self.last_news = self.n
-
-    def _levels_of(self, setup: Any) -> list[str]:
-        """The levels (not the bands) a rejection setup pierced."""
-        return [f"{p['what']} {plain(p['price'])}" for p in setup.pierced
-                if p["what"] not in ("upper Bollinger band", "lower Bollinger band")]
-
-    def strong_levels(self, setup: Any) -> list[dict]:
-        """The pierced levels that may START or REPLACE an emerging trend (owner's rule, 7 November
-        2026): a type in market_states.strong_level_types (pivot, R1-R3, S1-S3, round numbers 00
-        and 50, the previous day's high or low), or a turning level whose lined-up group holds one
-        of those. A turning level on its own does not; it still counts everywhere else."""
-        strong = set(self.m.strong_level_types)
-        out = [p for p in setup.pierced if p["what"] in strong]
-        for p in setup.pierced:
-            if p["what"] in ("turning_high", "turning_low"):
-                name = f"{p['what']} {plain(p['price'])}"
-                for g in getattr(setup, "lined_up", []):
-                    if name in g["levels"] and any(m.split(" ")[0] in strong for m in g["levels"]):
-                        out.append(p)
-                        break
-        return out
-
-    def _rejected_level(self, setup: Any, d: str) -> tuple[str, Decimal]:
-        """The strong level a rejection was at: the one nearest the piercing candle's edge."""
-        side = self.s.chart.price
-        edge = getattr(setup.pierce, f"{side}_high" if d == DOWN else f"{side}_low")
-        cands = self.strong_levels(setup) or \
-                [p for p in setup.pierced if p["what"] not in ("upper Bollinger band", "lower Bollinger band")]
-        best = min(cands, key=lambda p: abs(p["price"] - edge))
-        return best["what"], best["price"]
-
-    def _cancel_check(self, f: Features, d: str) -> StateChange | None:
-        kind, what, level = self.origin
-        if kind == "level":
-            back = f.c > level if d == DOWN else f.c < level
-            how = f"back {'above' if d == DOWN else 'below'} the {what} {self._p(level)} it was rejected at"
-            need = self.m.persistence_candles
-        elif switch_on(self.s, "analyser_trend_holds_to_100ema"):
-            # ANALYSER_TREND_HOLDS_TO_100EMA (owner, 25 November 2026): from a breakout, cancelled only by one close
-            # back past the 5-minute 100 EMA (above it for a down trend, below it for an up trend), not by closes
-            # back inside the Bollinger bands
-            back = f.ema100 is not None and (f.c > f.ema100 if d == DOWN else f.c < f.ema100)
-            how = (f"back {'above' if d == DOWN else 'below'} the 100 EMA "
-                   f"{'' if f.ema100 is None else self._p(f.ema100)} after the breakout")
-            need = 1
-        else:
-            back = f.lower is not None and f.lower < f.c < f.upper
-            how = "back inside the Bollinger bands after the breakout"
-            need = self.m.persistence_candles
-        self.back_count = self.back_count + 1 if back else 0
-        if self.back_count < need:
-            return None
-        state, why = self.base(f)
-        return self._change(f, state, NONE, None,
-                            f"the emerging {d} trend was cancelled: "
-                            + ("a close" if need == 1 else f"{self.back_count} closes in a row") + f" {how} "
-                            f"(last {self._p(f.c)})", [why])
-
-    def _start_emerging(self, f: Features, d: str, reason: str, setup: Any) -> StateChange:
-        self.pull = self.pullback = self._pullback_noted = None
-        self.start_price = f.c
-        self.extreme = f.l if d == DOWN else f.h
-        self.failed_bounce = False
-        self.before = None
-        self.reversal_setup = None
-        self.breakout_run = (None, 0)
-        self.back_count = 0
-        ev = [reason, f"started at {self._p(f.c)}"]
-        if setup is not None:
-            what, level = self._rejected_level(setup, d)
-            self.origin = ("level", what, level)
-            ev.append(f"rejected at the {what} {self._p(level)}: cancelled only by {self.m.persistence_candles} "
-                      f"closes in a row back {'above' if d == DOWN else 'below'} it")
-        elif switch_on(self.s, "analyser_trend_holds_to_100ema"):
-            self.origin = ("breakout", None, None)
-            ev.append(f"a breakout: cancelled only by a close back {'above' if d == DOWN else 'below'} the 100 EMA "
-                      "(ANALYSER_TREND_HOLDS_TO_100EMA)")
-        else:
-            self.origin = ("breakout", None, None)
-            ev.append(f"a breakout: cancelled only by {self.m.persistence_candles} closes in a row back inside "
-                      "the Bollinger bands")
-        return self._change(f, EMERGING, d, None, reason, ev)
-
-    def _persist(self, f: Features, target: tuple[str, str, str] | None) -> StateChange | None:
-        if target is None:
-            self._pending, self._pending_count = None, 0
-            return None
-        if self._pending is not None and self._pending[:2] == target[:2]:
-            self._pending_count += 1
-        else:
-            self._pending, self._pending_count = target, 1
-        if self._pending_count >= self.m.persistence_candles:
-            state, direction, why = target
-            return self._change(f, state, direction, None, why, [why])
-        return None
-
-    def _trend_type(self, f: Features, d: str) -> StateChange | None:
-        want = STRONG_PUSH if self.push(f, d) else SLOW_GRIND
-        if want == self.now.trend_type:
-            self._type_pending, self._type_count = None, 0
-            return None
-        self._type_count = self._type_count + 1 if self._type_pending == want else 1
-        self._type_pending = want
-        if self._type_count < self.m.persistence_candles:
-            return None
-        why = (f"{'strong push' if want == STRONG_PUSH else 'slow grind'}: "
-               f"{int((f.red_share if d == DOWN else f.green_share) * 100)}% of the body size "
-               f"{'red' if d == DOWN else 'green'}, bands {self._p(f.widening)}x as wide as {self.m.band_widening_candles} candles ago, "
-               f"7/21 EMAs {self._p(f.fan)} pips apart, {f.closes_on_lower if d == DOWN else f.closes_on_upper} "
-               f"closes on the band")
-        news = self.last_news             # a change of type is not new evidence of the trend
-        ch = self._change(f, TREND, d, want, why, [why])
-        self.last_news = news
+    def _change(self, f, state, direction, kind, reason):
+        old = self.now
+        self.now = MarketState(state, direction, kind, f.candle.start, [reason], self.trend_day, self.session)
+        ch = StateChange(f.candle.start, state, direction, kind, old.state, old.direction, reason, (reason,))
+        self.changes.append(ch)
         return ch
+
+    def _kind(self, direction):
+        if len(self.recent) == 3:
+            a, b, c = self.recent
+            if direction == UP and b.l > a.h and c.l > b.h:
+                return STRONG_PUSH
+            if direction == DOWN and b.h < a.l and c.h < b.l:
+                return STRONG_PUSH
+        return SLOW_GRIND
+
+    def step(self, f: Features, events: list, setup_of: Callable[[int], Any]):
+        previous = self.recent[-1] if self.recent else None
+        if previous is not None:
+            move = UP if f.h > previous.h and f.l > previous.l else DOWN if f.h < previous.h and f.l < previous.l else NONE
+            self.run_count = self.run_count + 1 if move == self.run and move != NONE else int(move != NONE)
+            self.run = move
+        self.recent.append(f)
+        self.recent = self.recent[-3:]
+        new_swing = False
+        if len(self.recent) == 3:
+            a, b, c = self.recent
+            if b.h > a.h and b.h >= c.h:
+                self.highs = (self.highs + [b.h])[-2:]
+                new_swing = True
+            if b.l < a.l and b.l <= c.l:
+                self.lows = (self.lows + [b.l])[-2:]
+                new_swing = True
+
+        swing = NONE
+        if len(self.highs) == len(self.lows) == 2:
+            h0, h1 = self.highs
+            l0, l1 = self.lows
+            if h1 > h0 and l1 > l0:
+                swing = UP
+            elif h1 < h0 and l1 < l0:
+                swing = DOWN
+
+        state, direction, kind = self.now.state, self.now.direction, self.now.trend_type
+        reason = "price is not establishing direction"
+        confirmed = swing if new_swing and (swing == self.run or self.run == NONE) else NONE
+        if self.run_count >= 2:
+            confirmed = self.run
+        if state in TRENDING:
+            broken = self.protected is not None and (f.c < self.protected if direction == UP else f.c > self.protected)
+            if broken:
+                state, direction, kind = POSSIBLE_REVERSAL, NONE, None
+                self.range_high, self.range_low = self.extreme if self.now.direction == UP else self.protected, self.protected if self.now.direction == UP else self.extreme
+                self.protected = None
+                # Old swing evidence cannot establish the opposite trend after invalidation.
+                self.highs, self.lows = [], []
+                reason = "close broke the last protected pullback"
+                if self.run_count < 2:
+                    confirmed = NONE
+            else:
+                extreme = f.h if direction == UP else f.l
+                new_extreme = self.extreme is None or (extreme > self.extreme if direction == UP else extreme < self.extreme)
+                if new_extreme:
+                    pull = self.lows[-1] if direction == UP and self.lows else self.highs[-1] if direction == DOWN and self.highs else (previous.l if direction == UP else previous.h) if previous else None
+                    if pull is not None:
+                        self.protected = pull if self.protected is None else max(self.protected, pull) if direction == UP else min(self.protected, pull)
+                    self.extreme = extreme
+                    if state == EMERGING and confirmed == direction:
+                        state, kind, reason = TREND, self._kind(direction), "successive higher highs and higher lows" if direction == UP else "successive lower highs and lower lows"
+                elif state == EMERGING and self.run != direction:
+                    state, direction, kind = CONSOLIDATION, NONE, None
+                    self.range_high = max(self.highs) if self.highs else self.extreme
+                    self.range_low = min(self.lows) if self.lows else self.protected
+                    reason = "initial directional move did not continue"
+                elif state == TREND and new_swing and swing == NONE and len(self.highs) == len(self.lows) == 2:
+                    # Overlapping swings are a range, even if a much older trend's stop still holds.
+                    state, direction, kind = RANGING, NONE, None
+                    self.range_high, self.range_low = max(self.highs), min(self.lows)
+                    reason = "price is rotating rather than making directional swings"
+        if state == EMERGING and swing == NONE and len(self.highs) == len(self.lows) == 2:
+            state, direction, kind = RANGING, NONE, None
+            self.range_high, self.range_low = max(self.highs), min(self.lows)
+            reason = "overlapping swing highs and lows"
+        if state not in TRENDING:
+            # A known range is not a trend simply because price travels from one edge to the other.
+            up_break = self.range_high is None or f.c > self.range_high
+            down_break = self.range_low is None or f.c < self.range_low
+            want = confirmed if confirmed != NONE else self.run
+            if want != NONE and (up_break if want == UP else down_break):
+                direction = want
+                state = TREND if confirmed == want else EMERGING
+                kind = self._kind(want) if state == TREND else None
+                self.start_price = previous.c if previous else f.o
+                self.extreme = f.h if want == UP else f.l
+                self.protected = previous.l if previous and want == UP else previous.h if previous else f.l if want == UP else f.h
+                self.range_high = self.range_low = None
+                reason = "direction established by price highs and lows" if state == TREND else "first directional price extension"
+            elif len(self.highs) == len(self.lows) == 2 and swing == NONE:
+                state, direction, kind = RANGING, NONE, None
+                self.range_high, self.range_low = max(self.highs), min(self.lows)
+                reason = "overlapping swing highs and lows"
+            elif state != POSSIBLE_REVERSAL and state != RANGING:
+                state, direction, kind = CONSOLIDATION, NONE, None
+        if state not in TRENDING:
+            self.start_price = self.extreme = self.protected = None
+        uk = f.candle.end.astimezone(ZoneInfo(str(self.s.hours.timezone)))
+        if uk.date() != self.day:
+            self.day, self.trend_day = uk.date(), None
+        self.session = "New York" if uk.hour >= 14 else "London" if uk.hour >= 10 else "early London" if uk.hour >= 6 else "overnight"
+        if uk.hour == 6 and uk.minute == 0 and state == TREND and kind == SLOW_GRIND:
+            self.trend_day = direction
+        if self.trend_day is not None and state == TREND and direction != self.trend_day:
+            self.trend_day = None
+        if (state, direction, kind) != (self.now.state, self.now.direction, self.now.trend_type):
+            return self._change(f, state, direction, kind, reason)
+        self.now.trend_day, self.now.session = self.trend_day, self.session
+        return None
 
 
 def switch_on(settings: Any, name: str) -> bool:

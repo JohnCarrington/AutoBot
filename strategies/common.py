@@ -1,29 +1,4 @@
-"""What every strategy shares: a candidate (a strategy's entry price was
-reached), the idea it becomes, and the checks that must all allow it.
-
-A strategy's setup becomes an IDEA only if, at the moment its entry price is
-reached, all of these allow it (design sections 2.2 and 2.3; checked at entry
-only, owner 7 November 2026):
-  1. its switch in .env is on (STRATEGY_SLOW_GRIND, ...);
-  2. the analyser's current state allows the strategy (section 2.2): ranging ->
-     range trade; emerging trend and trend -> EMA pullback and breakout IN THE
-     TREND'S DIRECTION ONLY; trend only -> slow grind, IN THE TREND'S DIRECTION
-     ONLY (owner, 8 November 2026); consolidation -> none. The Bollinger
-     bounce is not checked against the state: it opens in every state, either
-     way (owner, 15 November 2026: "it opens without hindrance"); nor are the three session strategies, the Asian
-     range breakout, the session sweep and the New York open reversal (owner, 16 November 2026: "like the bounce");
-  3. the direction rule allows that direction (section 2.3): a buy needs buy
-     side (price above the daily pivot and the 5-minute 100 EMA), a sell needs
-     sell side. It does not apply to the session strategies (owner, 16 November 2026), the range trade, the Bollinger bounce, the
-     breakout (owner, 7 November 2026), the slow grind or the level reversal
-     (owner, 8 November 2026), in any state; the rule's answer is still recorded.
-     The level reversal is allowed in every state except consolidation, either way.
-"The current state" is the analyser's state after the last finished 5-minute
-candle, and the direction rule uses the entry price. A candidate that fails a
-check is kept as BLOCKED with the reason, never as an idea.
-
-Ideas only: nothing here places, changes or closes a trade, or contacts IG.
-"""
+"""Strategy candidates and account controls. Price structure is the sole market admission read; STP remains independent."""
 
 from __future__ import annotations
 
@@ -79,27 +54,14 @@ NO_DIRECTION_RULE = (RANGE_TRADE, BOLLINGER_BOUNCE, BREAKOUT, SLOW_GRIND, LEVEL_
 BUY, SELL = "buy", "sell"
 # Section 2.2: which states allow which strategy: "any" direction, only in the trend's direction
 # ("trend"), or only against it ("against").
-ALLOWED_IN = {
-    SLOW_GRIND: {TREND: "trend"},                      # trend only (owner, 8 November 2026)
-    EMA_PULLBACK: {EMERGING: "trend", TREND: "trend"},
-    # the Bollinger bounce: every state, either way (owner, 15 November 2026); not checked
-    BOLLINGER_BOUNCE: {RANGING: "any", EMERGING: "any", TREND: "any", POSSIBLE_REVERSAL: "any", CONSOLIDATION: "any"},
-    RANGE_TRADE: {RANGING: "any"},
-    BREAKOUT: {EMERGING: "trend", TREND: "trend"},
-    # every state except consolidation, either way (owner, 8 November 2026)
-    LEVEL_REVERSAL: {RANGING: "any", EMERGING: "any", TREND: "any", POSSIBLE_REVERSAL: "any"},
-    # the first build's bounce, as on 9 November 2026: trend -> against the trend's direction only (owner,
-    # 7 November 2026); possible reversal -> either way
-    BOLLINGER_BOUNCE_5M: {TREND: "against", POSSIBLE_REVERSAL: "any"},
-}
-# EMA_PULLBACK_TREND_ONLY (owner, 25 November 2026; off if left out): while on, the EMA pullback opens only when the
-# analyser says "trend" in the trade's direction; "emerging trend" no longer allows it.
-EMA_PULLBACK_TREND_ONLY_IN = {TREND: "trend"}
-# the session strategies: every state, either way, not checked (owner, 16 November 2026: "like the bounce")
-for _name in SESSION_STRATEGIES:
-    ALLOWED_IN[_name] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
-# STP structural: not governed by the analyser's state (D-10: STP has its own direction model): every state, either way
-ALLOWED_IN[STP_STRUCTURAL] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
+ALLOWED_IN = {}
+for _name in (SLOW_GRIND, EMA_PULLBACK, BREAKOUT, ASIAN_RANGE_BREAKOUT):
+    ALLOWED_IN[_name] = {EMERGING: "trend", TREND: "trend"}
+for _name in (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER_BOUNCE_5M,
+              SESSION_SWEEP, NEW_YORK_OPEN_REVERSAL):
+    ALLOWED_IN[_name] = {RANGING: "any", POSSIBLE_REVERSAL: "any"}
+EMA_PULLBACK_TREND_ONLY_IN = {TREND: "trend"}  # historical setting; no longer an authority
+ALLOWED_IN[STP_STRUCTURAL] = {k: "any" for k in (RANGING, EMERGING, TREND, POSSIBLE_REVERSAL, CONSOLIDATION)}
 # Strategy admission by the market regime (owner, 8 December 2026: market intelligence Phase 4, P4-D1): what each
 # strategy trades. Continuation: a move continuing in its direction. Rejection: a turn at a level or zone. The
 # ranging-market requirements (PD-09) apply to every strategy except STP structural.
@@ -127,40 +89,11 @@ def trend_independent(settings: Any, strategy: str) -> bool:
 
 
 def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
-    """REGIME_ADMISSION (owner, 8 December 2026: Phase 4, P4-D1 to P4-D7; off if left out): the market regime's reason
-    to refuse this idea (analyser/regime.py admission: in RANGING, continuation waits for a confirmed breakout and a
-    rejection strategy enters only at its boundary, inside the band before the first inner zone; the same at a
-    journey's destination; nothing in TREND, EMERGING, CORRECTION, UNKNOWN or without a context). (reason or None,
-    what it read); (None, "") while the switch is off. Never for STP structural (P-STP-IND), nor, with
-    TREND_STRATEGIES_INDEPENDENT, for a trend-continuation strategy (P-TREND-IND)."""
-    if not switch_on(settings, "regime_admission"):
-        return None, ""
-    if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
-        return None, NOT_APPLIED
-    if trend_independent(settings, strategy):          # owner, 9 December 2026 (P-TREND-IND): Phases 4 and 6
-        return None, TREND_NOT_APPLIED
-    from analyser.regime import CONTINUATION, REJECTION, admission
-    group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-    # REGIME_EXHAUSTION (owner, 8 December 2026: Phase 6, P6-D1): also the confirmed 4-hour journey (X-1)
-    return admission(context, group, direction, price, settings.rejection.near_level_within_pips,
-                     exhaustion=switch_on(settings, "regime_exhaustion"))
+    return None, "not applied: price structure is the admission authority"
 
 
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
-    """REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D1; off if left out): the trade's structural premise,
-    destination and invalidation from the context of the candles finished before it opened (analyser/regime.py
-    premise), or None (the switch off, STP structural (M-7; independent of the programme), a trend-continuation
-    strategy with TREND_STRATEGIES_INDEPENDENT (P-TREND-IND), or no premise: its existing exits only)."""
-    if not switch_on(settings, "regime_management") or strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
-        return None
-    if trend_independent(settings, strategy):          # owner, 9 December 2026 (P-TREND-IND): Phases 5 and 6
-        return None
-    from analyser.regime import CONTINUATION, JOURNEY, REJECTION, h4_premise, premise
-    group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-    p = premise(context, group, direction)
-    if p is not None and p["kind"] == JOURNEY and switch_on(settings, "regime_exhaustion"):
-        p = p | h4_premise(context, direction)          # Phase 6 X-1: the confirmed 4-hour journey at entry
-    return p
+    return None
 
 
 def premise_text(p: dict | None) -> str:
@@ -374,18 +307,6 @@ def closed_on_level_rejection(strategy: str) -> bool:
 
 
 def profit_lock(settings: Any, strategy: str, take_profit: int | Decimal | None = None) -> tuple[int, int] | None:
-    """Section 4's profit lock as (from, at) in pips: once a trade has been `from` pips in profit it is
-    closed if price comes back to `at` pips in profit. The slow grind has one (15, 10; owner, 8 November 2026).
-    EMA_PULLBACK_TP100_LOCK (owner, 6 December 2026; off if left out): an EMA pullback whose take profit
-    `take_profit` is TAKE_PROFIT_PIPS (100: a big-news day or a trend day in its direction) instead of its own
-    ema_pullback.take_profit_pips (30) gets the slow grind's lock too; its 100 take profit stays. None otherwise."""
-    lock = settings.slow_grind.lock_from_pips, settings.slow_grind.lock_at_pips
-    if strategy == SLOW_GRIND:
-        return lock
-    if (strategy == EMA_PULLBACK and take_profit is not None and switch_on(settings, "ema_pullback_tp100_lock")
-            and int(take_profit) == int(settings.switches.take_profit_pips)
-            and int(take_profit) != int(settings.ema_pullback.take_profit_pips)):
-        return lock
     return None
 
 
@@ -404,27 +325,10 @@ def big_news_day(settings: Any, pair: str, t: datetime, calendar: list | None = 
 
 def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = None, pair: str | None = None,
                      calendar: list | None = None, direction: str | None = None, trend_day: str | None = None) -> int:
-    """Design section 4: every strategy uses TAKE_PROFIT_PIPS (100), except
-    - the EMA pullback: its own ema_pullback.take_profit_pips (30) (owner, 7 November 2026);
-    - the slow grind: its own slow_grind.take_profit_pips (20) (owner, 8 November 2026);
-      each of these two gets TAKE_PROFIT_PIPS instead for a trade opened on a UK day with big news
-      for the pair. Give `opened` and `pair`; without them the normal take profit is returned;
-    - the breakout: breakout.take_profit_pips (50) on any day;
-    - the level reversal: level_reversal.take_profit_pips (20) on any day (owner, 8 November 2026).
-    On a trend day (analyser/trend_day.py, design 2.4; owner, 8 November 2026), an EMA pullback or slow
-    grind trade in the trend day's direction gets TAKE_PROFIT_PIPS too: give `direction` (buy or sell)
-    and `trend_day` (the day's check: "down", "up" or None)."""
-    if strategy == BREAKOUT:
-        return settings.breakout.take_profit_pips
+    """Continuation trades run to a reversal; the existing broker limit is a backstop."""
     if strategy == LEVEL_REVERSAL:
         return settings.level_reversal.take_profit_pips
-    if strategy not in (EMA_PULLBACK, SLOW_GRIND):
-        return settings.switches.take_profit_pips
-    if trend_day is not None and direction == {"down": SELL, "up": BUY}.get(trend_day):
-        return settings.switches.take_profit_pips
-    if opened is not None and pair is not None and big_news_day(settings, pair, opened, calendar):
-        return settings.switches.take_profit_pips
-    return settings.ema_pullback.take_profit_pips if strategy == EMA_PULLBACK else settings.slow_grind.take_profit_pips
+    return settings.switches.take_profit_pips
 
 
 def counts_towards_most_at_once(strategy: str) -> bool:
@@ -474,44 +378,25 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
 def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state: Any, pivot: Decimal | None,
             ema100: Decimal | None, t: datetime | None = None, context: Any = None,
             regime_price: Decimal | None = None) -> tuple[list[str], Any]:
-    """Every reason the switch, the state (2.2), the direction rule (2.3) or the market regime (REGIME_ADMISSION,
-    Phase 4; `context`: the Market Context of the candles finished before the idea) does not allow this strategy in
-    this direction at this price (empty: allowed), and the direction rule. `regime_price`: the price the regime's band
-    is checked at, when not `price` (the range trade's edge entry, EDGE_ENTRY: its executable price)."""
+    """One directional admission decision. Existing strategy triggers and account controls remain."""
     rule = decide(price, "the price", pivot, ema100, "5m 100 EMA", ema100 is not None)
     reasons = []
     if not getattr(settings.switches, SWITCH[strategy]):
         reasons.append(f"its switch STRATEGY_{SWITCH[strategy].upper()} is off")
-    ok_in = ALLOWED_IN[strategy]
-    if strategy == EMA_PULLBACK and switch_on(settings, "ema_pullback_trend_only"):
-        ok_in = EMA_PULLBACK_TREND_ONLY_IN             # "trend" only, not "emerging trend" (owner, 25 November 2026)
-    if strategy in WITHOUT_HINDRANCE:
-        pass                                            # not checked against the state (owner, 15 and 16 November 2026)
-    elif _stp_bypassed(settings, strategy, "analyser_state") and not (
-            state.state == CONSOLIDATION and switch_on(settings, "stp_keeps_consolidation")):
-        pass                                            # STP authorises it instead (OD-05; stp/authorise.py at entry)
-    # STP_KEEPS_CONSOLIDATION (owner, 3 December 2026; off if left out): in consolidation the state check is made for
-    # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
-    elif range_regime_decides(settings, strategy, context):
-        pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
-    elif state.state not in ok_in:
-        reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
-                       + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
-    elif ok_in[state.state] in ("trend", "against"):
-        want = SELL if state.direction == DOWN else BUY if state.direction == UP else None
-        if ok_in[state.state] == "against":
-            want = {SELL: BUY, BUY: SELL}.get(want)
-        if direction != want:
-            how = "in" if ok_in[state.state] == "trend" else "against"
-            reasons.append(f"the {state.state} is {state.direction}: {strategy} only {how} the trend's direction")
-    need = BUY_SIDE if direction == BUY else SELL_SIDE
-    if rule.side != need and strategy not in NO_DIRECTION_RULE:
-        reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
+    if strategy == STP_STRUCTURAL:
+        return reasons, rule
+    want = BUY if state.direction == UP else SELL if state.direction == DOWN else None
+    if strategy in CONTINUATION_STRATEGIES:
+        if state.state not in ALLOWED_IN[strategy] or want != direction:
+            reasons.append(f"price structure: {state.state} {state.direction}, not {direction}")
+    elif state.state not in ALLOWED_IN[strategy]:
+        reasons.append(f"price structure: {state.state} {state.direction}, no confirmed range or reversal")
+    upper, lower = getattr(state, "upper", None), getattr(state, "lower", None)
+    at_outer = (upper is not None and direction == BUY and price >= upper) or (lower is not None and direction == SELL and price <= lower)
+    # A fresh directional move can walk a band; never chase an extended move or take a rejection into its outer band.
+    if at_outer and (strategy not in CONTINUATION_STRATEGIES or getattr(state, "extended", False)):
+        reasons.append("entry would chase the outer Bollinger band")
     reasons += bounce_reasons(settings, strategy, t)
-    why, _ = range_admission(settings, strategy, direction, price if regime_price is None else regime_price,
-                             context)                   # every strategy but STP structural, with RT-3 (EDGE_REACH)
-    if why:
-        reasons.append(why)
     return reasons, rule
 
 
@@ -527,39 +412,11 @@ def _regime_name(context: Any) -> str | None:
 
 
 def range_regime_decides(settings: Any, strategy: str, context: Any) -> bool:
-    """RANGE_REGIME_TIMING (RT-1, RT-D1; off if left out; needs REGIME_ADMISSION): while the Market Context's regime is
-    RANGING, the 5-minute state table (section 2.2) is not applied to a rejection strategy: the regime's A-2 (the
-    latest edge event at its boundary, the entry inside the band) is its permission, and the 5-minute state is timing
-    only. False in every other regime, with no context, for a continuation strategy, or with either switch off. Never
-    for STP structural (owner, 8 December 2026, P-STP-IND: independent of the programme, RT-1 to RT-3 included)."""
-    if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:  # owner, 8 December 2026 (P-STP-IND): no RT intervention
-        return False
-    return (switch_on(settings, "range_regime_timing") and switch_on(settings, "regime_admission")
-            and strategy in REJECTION_STRATEGIES and _regime_name(context) == RANGING_REGIME)
+    return False
 
 
 def range_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
-    """The market regime's reason to refuse this idea and what it read (regime_admission, Phase 4), with EDGE_REACH
-    (RT-3, RT-D3; off if left out; RANGING only): when the first inner zone lies within the edge's own reach, the band
-    ends at the rejection line instead (analyser/regime.py reach_override). Never for STP structural (owner, 8 December
-    2026, P-STP-IND)."""
-    why, read = regime_admission(settings, strategy, direction, price, context)
-    if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:  # owner, 8 December 2026 (P-STP-IND): no RT intervention
-        return why, read
-    if switch_on(settings, "edge_reach") and switch_on(settings, "regime_admission"):
-        from analyser.regime import CONTINUATION, REJECTION, exhaustion_admission, reach_override
-        group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-        got = reach_override(context, group, direction, price, settings.rejection.near_level_within_pips)
-        if got is not None:
-            # RT-3 replaces only A-2's band reason: Phase 6's 4-hour destination check (X-1, REGIME_EXHAUSTION) still
-            # applies to what it admits (owner, 8 December 2026: the consolidated release's merge approach)
-            if got[0] is None and switch_on(settings, "regime_exhaustion"):
-                x1, x1_read = exhaustion_admission(context, group, direction, price,
-                                                   settings.rejection.near_level_within_pips)
-                if x1:
-                    return x1, x1_read
-            return got
-    return why, read
+    return regime_admission(settings, strategy, direction, price, context)
 
 
 def _stp_bypassed(settings: Any, strategy: str, name: str) -> bool:
@@ -623,8 +480,6 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:
-        exempt = c.strategy in NO_DIRECTION_RULE
-        idea.steps.append(f"allowed at entry: {c.strategy} in a {state.state} {state.direction}; direction rule "
-                          f"{rule.side} ({rule.reason.replace('the price', 'the entry price')})"
-                          + (f"; the direction rule does not apply to {c.strategy}" if exempt else ""))
+        idea.steps.append(f"allowed at entry: {c.strategy}; price structure {state.state} {state.direction}"
+                          + ("; independent STP plan" if c.strategy == STP_STRUCTURAL else ""))
     return idea

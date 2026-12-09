@@ -158,9 +158,16 @@ class StrategyRunner:
         """The analyser's state after week candle i (before the week's first candle: consolidation)."""
         t = self.week[i].start if i >= 0 else None
         before = [ch for ch in self.tracker.changes if t is not None and ch.time <= t]
-        return (SimpleNamespace(state=before[-1].state, direction=before[-1].direction, trend_type=before[-1].trend_type,
-                                since=before[-1].time)
-                if before else SimpleNamespace(state=CONSOLIDATION, direction=NONE, trend_type=None, since=None))
+        st = (SimpleNamespace(state=before[-1].state, direction=before[-1].direction, trend_type=before[-1].trend_type,
+                              since=before[-1].time)
+              if before else SimpleNamespace(state=CONSOLIDATION, direction=NONE, trend_type=None, since=None))
+        if i >= 0:
+            f, _, _, _, moved, _ = self.tracker.history[i]
+            st.upper, st.lower = f.upper, f.lower
+            from zoneinfo import ZoneInfo
+            hour = f.candle.end.astimezone(ZoneInfo(str(self.s.hours.timezone))).hour
+            st.extended = moved is not None and moved >= (30 if hour >= 14 else 20)
+        return st
 
     def pivot_at(self, t: datetime, keep: bool = True):
         """The pivot at t. Kept for a finished candle (step); the live check (keep=False) only reads one already
@@ -215,12 +222,7 @@ class StrategyRunner:
                 for cand in cands]
 
     def _edge_entries(self, c: Any) -> list:
-        """EDGE_ENTRY (range trading correction RT-2; off if left out): the range trade's idea at the open of the
-        candle straight after the regime's confirmed rejection at a range edge (strategies/range_trade edge_entry),
-        from the Market Context of the candles finished before `c`. Nothing is read while the switch is off."""
-        if not (switch_on(self.s, "edge_entry") and switch_on(self.s, "regime_admission")) or self.context is None:
-            return []
-        return edge_entry(self.s, self.context_before(c.start), c)
+        return []  # no separate regime-triggered entries
 
     def waiting_for_finished_candle(self, start: datetime) -> bool:
         """True while the 5-minute candle before the forming one (starting at `start`) is not yet taken: in the

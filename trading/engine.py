@@ -248,7 +248,7 @@ class Trading:
     # ---- Johnny's slow-grind trend day ---------------------------------------------------------------
 
     def _trend_on(self) -> bool:
-        return bool(getattr(self.s.switches, "trend_day_rsi_off", False))
+        return False  # the analyser, not the profit of an existing trade, identifies a trend day
 
     def _trend_watch(self, bar: Any, refs: list | None = None) -> None:
         """A price or a 5-minute candle, with the trades open at it (`refs`: only these), to the trend-day watch."""
@@ -281,10 +281,27 @@ class Trading:
             log.info("Slow-grind trend day restored: %s since %s.", self.trend_watch.direction, self.trend_watch.started)
 
     def _trend_day(self, t: datetime) -> str | None:
-        try:
-            return trend_day_at(self.s, self.store, t).direction
-        except Exception:                                   # noqa: BLE001  (no trend day if it cannot be worked out)
-            return None
+        # At replay entry time use only a completed candle at or before that time.
+        from zoneinfo import ZoneInfo
+        uk = ZoneInfo(str(self.s.hours.timezone))
+        day = t.astimezone(uk).date()
+        trend = None
+        changes = {ch.time: ch for ch in self.tracker.changes}
+        kind = None
+        for f, state, direction, *_ in self.tracker.history:
+            end = f.candle.end
+            if end > t:
+                break
+            if f.candle.start in changes:
+                kind = changes[f.candle.start].trend_type
+            local = end.astimezone(uk)
+            if local.date() != day:
+                continue
+            if local.hour == 6 and local.minute == 0 and state == "trend" and kind == "slow grind":
+                trend = direction
+            elif trend and state == "trend" and direction != trend:
+                trend = None
+        return trend
 
     # ---- each finished 5-minute candle --------------------------------------------------------------
 
@@ -326,7 +343,7 @@ class Trading:
             before = [ref for ref, t in self.manager.trades.items() if t.open and t.opened_at <= c.start]
             self._trend_watch(Bar.of(c), before)
             self.manager.on_bar(Bar.of(c), band, rej, watching if k == len(new) - 1 else frozenset(), only=before,
-                                finished=True)
+                                finished=True, structure_direction=hist[i][2])
             self._after_bars()
             tried: set = set()          # one try per strategy, direction and candle, as the live prices give (owner,
             for idea in ideas_by_candle.get(c.start, []):          # 16 November 2026: no second EMA pullback)
@@ -471,22 +488,8 @@ class Trading:
                                    reference=r.reference, reasons=r.reasons, level=r.level)
                 return r
             idea.steps.append(al.note)
-        # the entry filters (owner, 21 November 2026): every trade, once, here, just before it opens
-        trend = self.trend_watch.direction_at(idea.time) if self._trend_on() else None
-        v = entry_filters.check(self.s, MemoStore(self.store), idea, trend=trend, **({"bypass": bypass} if bypass else {}))
-        if not v.allowed:
-            self.book.decision("entry filter refused", self.now(), strategy=idea.strategy, direction=idea.direction,
-                               idea_time=idea.time, entry_price=idea.entry_price, rule=v.rule, why=v.why,
-                               details=v.details)
-            log.info("%s %s at %s refused by the entry filter (%s): %s", idea.strategy, idea.direction,
-                     idea.entry_price, v.rule, v.why)
-            r = Result(False, "entry filter refused", reasons=[f"{v.rule}: {v.why}"])
-            self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
-                               reference=r.reference, reasons=r.reasons, level=r.level)
-            return r
-        if v.checked:
-            idea.steps.append("entry filters: " + "; ".join(v.checked))
-        day = day_directions(self.s, self.store, idea.time, self.calendar, td)     # the day's directions (safety rule 9)
+        # The candidate has already been assessed by the one price-structure authority.
+        day = None  # predicted news/Monday direction is not a second price-direction authority
         r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=day,
                               recovery=recovery_of(idea, td))
         self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
@@ -925,10 +928,6 @@ class Trading:
             warnings.append(f"Order {u['reference']} ({u.get('strategy')} {u.get('direction')}) sent but not yet "
                             "accounted for by IG: counted as an open trade until IG's records settle it")
         allowed = list(ALLOWED.get(st.state, ())) if st is not None else []
-        if st is not None and st.state != TREND and switch_on(self.s, "ema_pullback_trend_only"):
-            allowed = [a for a in allowed if a != EMA_PULLBACK]   # trend only (EMA_PULLBACK_TREND_ONLY, 25 Nov 2026)
-        allowed.append("Bollinger bounce")                  # in every state (owner, 15 November 2026)
-        allowed += list(SESSION_STRATEGIES)                 # in every state (owner, 16 November 2026)
         if getattr(self.s.switches, "stp_structural", False):
             allowed.append(STP_STRUCTURAL)                  # not governed by the analyser's state (D-10)
         by_name = {n.lower(): n for n in SWITCH}
@@ -958,7 +957,7 @@ class Trading:
                 "price": None if tick is None else {"bid": str(tick.sell), "offer": str(tick.buy),
                                                     "time_utc": tick.time.strftime("%Y-%m-%dT%H:%M:%SZ")},
                 "open_trades": trades,
-                "trend_day": self.trend_watch.status(now) if self._trend_on() else None,
+                "trend_day": getattr(st, "trend_day", None),
                 "today": {"trades": today.trades, "wins": today.wins, "losses": today.losses,
                           "pips": str(today.pips), "gbp": str(today.gbp)},
                 "warnings": warnings}

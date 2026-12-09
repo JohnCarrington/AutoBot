@@ -78,7 +78,7 @@ from pathlib import Path
 from typing import Any
 
 from analyser.states import EMERGING
-from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, RANGE_TRADE, SELL, closed_before_big_news, closed_on_level_rejection,
+from strategies.common import (CONTINUATION_STRATEGIES, BOLLINGER_BOUNCE_5M, BUY, RANGE_TRADE, SELL, closed_before_big_news, closed_on_level_rejection,
                                forced_close_at, profit_lock, take_profit_pips, trail)
 
 UTC = timezone.utc
@@ -262,6 +262,10 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
                      trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
                      break_even_after=break_even_after(settings, strategy),
                      market_state=market_state)
+    if strategy in CONTINUATION_STRATEGIES:
+        t.ladder = False
+        t.lock = None
+        t.trail_from = None
     for k in ("take_profit_pips", "half_at_pips", "break_even_after"):
         if exits and k in exits:
             setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
@@ -334,8 +338,13 @@ def _closer(direction: str, a: Decimal, b: Decimal) -> bool:
     return a < b if direction == SELL else a > b
 
 
+def reversal_watch_after(settings: Any, t: ManagedTrade) -> int:
+    from zoneinfo import ZoneInfo
+    return 30 if t.opened_at.astimezone(ZoneInfo(str(settings.hours.timezone))).hour >= 14 else 20
+
+
 def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal] | None = None,
-         rejections: list[Rejection] = ()) -> list[Decision]:
+         rejections: list[Rejection] = (), structure_direction: str | None = None) -> list[Decision]:
     """One bar for one open trade: the decisions it brings (empty: hold). `band` is the (upper, lower)
     Bollinger band at the last finished candle; `rejections` the analyser's confirmed rejections at levels
     that triggered in this bar."""
@@ -433,6 +442,15 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
     if best >= t.take_profit_pips:                                     # 4. the take profit at IG
         price = (t.fill - t.take_profit_pips * ppp) if sell else (t.fill + t.take_profit_pips * ppp)
         return finish(TAKE_PROFIT_AT_IG, price, f"the take profit at IG ({t.take_profit_pips} pips)")
+    if t.strategy in CONTINUATION_STRATEGIES and not first:
+        watch_after = reversal_watch_after(settings, t)
+        if t.best is not None and t.best >= watch_after:
+            against = BUY if sell else SELL
+            if structure_direction == ("up" if sell else "down"):
+                return finish(CLOSE, g("close"), "confirmed opposite price structure after the session move")
+            got = [r for r in rejections if r.direction == against]
+            if got:
+                return finish(CLOSE, g("close"), f"confirmed rejection after the session move: {got[0].levels}")
     if t.level_close and not first and t.news_direction != t.direction:   # 5. a rejection at a level against it
         against = BUY if sell else SELL
         got = [r for r in rejections if r.direction == against]
@@ -526,7 +544,7 @@ class TradeManager:
 
     def on_bar(self, bar: Bar, band: tuple[Decimal, Decimal] | None = None, rejections: list[Rejection] = (),
                watching: set[str] | frozenset = frozenset(), only: list[str] | None = None,
-               finished: bool = False) -> list[tuple[ManagedTrade, Decision]]:
+               finished: bool = False, structure_direction: str | None = None) -> list[tuple[ManagedTrade, Decision]]:
         """One bar for every open trade (or only the references given). `watching`: the directions (buy, sell) of
         the analyser's rejection setups running at levels that count, after this bar. `finished`: the bar is a
         finished 5-minute candle (not a live price): after it, the bounce's trail is moved."""
@@ -537,7 +555,7 @@ class TradeManager:
             self._move_stop(t)
             before = self._before(t)
             kept: list[Decision] = []                   # bot closes IG confirmed in this bar (a half close)
-            decided = step(self.s, t, bar, band, rejections)
+            decided = step(self.s, t, bar, band, rejections, structure_direction if finished else None)
             for i, d in enumerate(decided):
                 sent = None
                 if d.kind == HALF_CLOSE and self.ig_confirms:
@@ -617,6 +635,9 @@ class TradeManager:
                 done.append((t, d))
             if t.open:
                 self._ladder(t)                         # Johnny's emerging-trend ladder, from the best so far
+            if t.open and t.strategy in CONTINUATION_STRATEGIES and not t.watching and t.best is not None and t.best >= reversal_watch_after(self.s, t):
+                t.watching = True
+                self._record(t, Decision(WATCHING, why="session distance reached; watching for a price reversal"))
             if t.open and t.level_close:
                 against = BUY if t.direction == SELL else SELL
                 now_watching = against in watching and t.news_direction != t.direction
