@@ -47,6 +47,15 @@ ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT (owner, 3 December 2026; off if left out
 rejection no longer starts an emerging trend; consolidation ends only by a breakout (a close beyond a band) or the
 ranging reading. From ranging a level rejection still starts an emerging trend, and an emerging trend is still
 replaced by an opposite one.
+ANALYSER_SLOW_TREND (owner, 9 December 2026; off if left out; slow_trend_recognition_design_20261209.md):
+  * ST-1: the trend proof's "outer band sloping" (speed: at least flat_max_pips_per_candle) may instead be
+    persistence: each of the last ema100_flat_candles candles closed beyond the 100 EMA on the trend's side (so the
+    100 EMA moved the trend's way on each of them). Every other proof condition is unchanged;
+  * ST-2: in an emerging trend or a trend, the consolidation and the ranging readings do not end it while its last
+    pullback holds: the close is still at or beyond the far end of the pullback (the failed bounce) before the latest
+    new extreme (its low in an up trend, its high in a down trend). Once a close breaks it, both readings apply as
+    before. Every other way out (the 100 EMA, fading, the cancel rules, a possible reversal, a replacing rejection) is
+    unchanged.
 An emerging trend is cancelled only by persistence_candles closes in a row back
 beyond the level it was rejected at (if it started from a level rejection), or
 back inside the Bollinger bands (if it started from a breakout). While
@@ -159,6 +168,11 @@ class StateMachine:
         # how the emerging trend started: ("level", level type, price) or ("breakout", None, None)
         self.origin: tuple[str, str | None, Decimal | None] | None = None
         self.back_count = 0              # closes in a row back beyond the level / inside the bands
+        # ANALYSER_SLOW_TREND, ST-2: the far end of the price move against the trend since the last new extreme, and
+        # the last confirmed pullback's (the failed bounce before a new extreme); kept only in an emerging trend or trend
+        self.pull: Decimal | None = None
+        self.pullback: Decimal | None = None
+        self._pullback_noted: Decimal | None = None
 
     # ---- the answer -----------------------------------------------------------------------
 
@@ -168,6 +182,8 @@ class StateMachine:
         ch = StateChange(f.candle.start, state, direction, trend_type, prev.state, prev.direction, reason,
                          tuple(evidence))
         self.now = MarketState(state, direction, trend_type, f.candle.start, list(evidence))
+        if state not in TRENDING:
+            self.pull = self.pullback = self._pullback_noted = None
         self.changes.append(ch)
         self._pending, self._pending_count = None, 0
         self._type_pending, self._type_count = None, 0
@@ -237,16 +253,24 @@ class StateMachine:
         band = f.lower if d == DOWN else f.upper
         band_slope = f.lower_slope if d == DOWN else f.upper_slope
         on_band = f.reached_lower if d == DOWN else f.reached_upper
+        speed = band_slope is not None and (band_slope <= -self.flat if d == DOWN else band_slope >= self.flat)
+        # ANALYSER_SLOW_TREND, ST-1 (owner, 9 December 2026): or persistence, each of the last ema100_flat_candles
+        # candles closed beyond the 100 EMA on the trend's side
+        held = (not speed and self._on("analyser_slow_trend") and f.ema100_side == d
+                and f.ema100_side_for >= m.ema100_flat_candles)
         ok = (new_extreme and bounce_failed_before and on_band and f.stack == d
               and f.stacked_for >= m.ema_stacked_candles
               and None not in (f.ema7, f.ema13, f.ema21, f.ema100, band_slope)
               and all(beyond(f.c, e) for e in (f.ema7, f.ema13, f.ema21, f.ema100))
-              and (band_slope <= -self.flat if d == DOWN else band_slope >= self.flat))
+              and (speed or held))
         why = (f"a bounce failed under the 21 EMA and middle band, then a new {'low' if d == DOWN else 'high'} "
                f"{self._p(f.l if d == DOWN else f.h)} on the {'lower' if d == DOWN else 'upper'} band "
                f"{self._p(band)}; EMAs 7/13/21 stacked {d} for {f.stacked_for} candles, close {self._p(f.c)} "
                f"{'below' if d == DOWN else 'above'} them and the 100 EMA {self._p(f.ema100)}; band sloping "
                f"{self._p(band_slope)} pips/candle")
+        if held:
+            why += (f"; held {'below' if d == DOWN else 'above'} the 100 EMA for {f.ema100_side_for} candles "
+                    "(ANALYSER_SLOW_TREND)")
         return ok, why
 
     def push(self, f: Features, d: str) -> bool:
@@ -291,6 +315,16 @@ class StateMachine:
             further = f.l < self.extreme if watched == DOWN else f.h > self.extreme
             if further:
                 new_extreme = True
+            if st in TRENDING:
+                # ANALYSER_SLOW_TREND, ST-2: a new extreme after a failed bounce confirms that pullback's far end
+                if further:
+                    if bounce_failed_before and self.pull is not None:
+                        self.pullback = self.pull
+                    self.pull = None
+                else:
+                    against = f.h if watched == DOWN else f.l
+                    self.pull = against if self.pull is None else (max(self.pull, against) if watched == DOWN
+                                                                   else min(self.pull, against))
             # a counter-coloured candle that stays at or under the 21 EMA / middle band is a failed bounce
             cap = max(x for x in (f.ema21, f.middle) if x is not None) if (f.ema21 or f.middle) else None
             tol = Decimal(self.m.failed_bounce_within_pips) * self.ppp
@@ -382,6 +416,7 @@ class StateMachine:
                 # besides its cancel rule, the proof, a replacing rejection or fading, an emerging trend
                 # ends only in consolidation (owner's rule, 7 November 2026), held for persistence_candles
                 c_ok, c_why = self.consolidation(f)
+                c_ok = c_ok and not self._pullback_holds(f, d, "consolidation")
                 return self._persist(f, (CONSOLIDATION, NONE, f"the emerging {d} trend settled into "
                                                               f"consolidation: {c_why}") if c_ok else None)
             # a trend's conditions (with persistence): price back past the 100 EMA, or ranging / consolidation
@@ -393,8 +428,10 @@ class StateMachine:
                 target = (RANGING if r_ok and not stay else CONSOLIDATION, NONE,
                           f"price closed back {'above' if d == DOWN else 'below'} the 100 EMA "
                           f"{self._p(f.ema100)} for {self.m.persistence_candles} candles: the {d} {st} is over")
-            elif c_ok:
+            elif c_ok and not self._pullback_holds(f, d, "consolidation"):
                 target = (CONSOLIDATION, NONE, f"the {d} {st} ran out of steam: {c_why}")
+            elif r_ok and self._pullback_holds(f, d, "ranging"):
+                target = None
             elif r_ok and stay:
                 # owner's answer: the ranging reading counts as consolidation
                 target = (CONSOLIDATION, NONE, f"the {d} {st} went flat (the ranging reading, counted as "
@@ -442,6 +479,20 @@ class StateMachine:
         return self._persist(f, target)
 
     # ---- helpers ------------------------------------------------------------------------------
+
+    def _pullback_holds(self, f: Features, d: str, reading: str) -> bool:
+        """ANALYSER_SLOW_TREND, ST-2 (owner, 9 December 2026): the trend's last pullback holds (the close at or beyond its
+        far end), so the consolidation or ranging reading does not end it. Noted in the state's evidence once per
+        pullback."""
+        if not self._on("analyser_slow_trend") or self.pullback is None:
+            return False
+        holds = f.c >= self.pullback if d == UP else f.c <= self.pullback
+        if holds and self._pullback_noted != self.pullback:
+            self._pullback_noted = self.pullback
+            self.now.evidence.append(f"{uk_short(f.candle.start)} the {reading} reading does not end the {d} "
+                                     f"{self.now.state}: the last pullback's {'low' if d == UP else 'high'} "
+                                     f"{self._p(self.pullback)} holds (ANALYSER_SLOW_TREND)")
+        return holds
 
     def _after_extreme(self, f: Features, d: str) -> None:
         self.extreme = f.l if d == DOWN else f.h
@@ -506,6 +557,7 @@ class StateMachine:
                             f"(last {self._p(f.c)})", [why])
 
     def _start_emerging(self, f: Features, d: str, reason: str, setup: Any) -> StateChange:
+        self.pull = self.pullback = self._pullback_noted = None
         self.start_price = f.c
         self.extreme = f.l if d == DOWN else f.h
         self.failed_bounce = False
