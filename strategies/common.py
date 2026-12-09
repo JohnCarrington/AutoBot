@@ -113,6 +113,17 @@ REJECTION_STRATEGIES = (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER
 INDEPENDENT_OF_MARKET_INTELLIGENCE = (STP_STRUCTURAL,)
 NOT_APPLIED = ("not applied: STP structural is independent of the Market Intelligence programme (owner, 8 December "
                "2026; P4-Q1 superseded)")
+# TREND_STRATEGIES_INDEPENDENT (owner, 9 December 2026: P-TREND-IND, C-1; off if left out): the trend-continuation
+# strategies are exempt from the regime's admission (Phase 4, and Phase 6's 4-hour destination) and get no premise, so
+# no structural trade management (Phases 5 and 6). They keep their own entry rules, the 5-minute state table, the
+# direction rule, their own exits and the account-wide risk, news and trading-hours controls. Off: as before.
+TREND_NOT_APPLIED = ("not applied: trend continuation strategies are exempt from the market regime's admission and "
+                     "management (owner, 9 December 2026; TREND_STRATEGIES_INDEPENDENT)")
+
+
+def trend_independent(settings: Any, strategy: str) -> bool:
+    """TREND_STRATEGIES_INDEPENDENT on and `strategy` a trend-continuation strategy (CONTINUATION_STRATEGIES)."""
+    return strategy in CONTINUATION_STRATEGIES and switch_on(settings, "trend_strategies_independent")
 
 
 def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
@@ -120,11 +131,14 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
     to refuse this idea (analyser/regime.py admission: in RANGING, continuation waits for a confirmed breakout and a
     rejection strategy enters only at its boundary, inside the band before the first inner zone; the same at a
     journey's destination; nothing in TREND, EMERGING, CORRECTION, UNKNOWN or without a context). (reason or None,
-    what it read); (None, "") while the switch is off."""
+    what it read); (None, "") while the switch is off. Never for STP structural (P-STP-IND), nor, with
+    TREND_STRATEGIES_INDEPENDENT, for a trend-continuation strategy (P-TREND-IND)."""
     if not switch_on(settings, "regime_admission"):
         return None, ""
     if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
         return None, NOT_APPLIED
+    if trend_independent(settings, strategy):          # owner, 9 December 2026 (P-TREND-IND): Phases 4 and 6
+        return None, TREND_NOT_APPLIED
     from analyser.regime import CONTINUATION, REJECTION, admission
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
     # REGIME_EXHAUSTION (owner, 8 December 2026: Phase 6, P6-D1): also the confirmed 4-hour journey (X-1)
@@ -135,9 +149,11 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
     """REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D1; off if left out): the trade's structural premise,
     destination and invalidation from the context of the candles finished before it opened (analyser/regime.py
-    premise), or None (the switch off, STP structural (M-7; independent of the programme), or no premise: its existing
-    exits only)."""
+    premise), or None (the switch off, STP structural (M-7; independent of the programme), a trend-continuation
+    strategy with TREND_STRATEGIES_INDEPENDENT (P-TREND-IND), or no premise: its existing exits only)."""
     if not switch_on(settings, "regime_management") or strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
+        return None
+    if trend_independent(settings, strategy):          # owner, 9 December 2026 (P-TREND-IND): Phases 5 and 6
         return None
     from analyser.regime import CONTINUATION, JOURNEY, REJECTION, h4_premise, premise
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION

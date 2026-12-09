@@ -102,6 +102,14 @@
                               waits until it continues through; with REGIME_MANAGEMENT, a journey trade with no hourly
                               destination takes the 4-hour one, and a developing reversal against a journey trade in
                               profit moves its stop to break-even. No predictive exhaustion. Needs MARKET_CONTEXT
+  TREND_STRATEGIES_INDEPENDENT on or off (off if left out; owner, 9 December 2026: P-TREND-IND, C-1): slow grind, EMA
+                              pullback, breakout and Asian range breakout are exempt from the market regime's admission
+                              (REGIME_ADMISSION, Phase 4, and REGIME_EXHAUSTION's 4-hour destination, Phase 6) and get
+                              no structural premise, so no trade management by REGIME_MANAGEMENT or REGIME_EXHAUSTION
+                              (Phases 5 and 6). They keep their own entry rules, the 5-minute state table, the direction
+                              rule, their own exits and the account-wide risk, news and trading-hours controls. The
+                              range and rejection strategies, the range trading corrections and STP structural are
+                              unchanged. Off: exactly as before
   PLANNER_OBSERVE             on or off (off if left out): the Structural Trade Planner (planner/), OBSERVE ONLY
   STP_OPPORTUNITIES           on or off (OFF if left out; owner, 24 November 2026, OD-01/OD-02/OD-29): STP's tracker
                               keeps several opportunities, each ended only by its own conditions (planner/opportunities.py);
@@ -244,6 +252,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "REGIME_ADMISSION": ("regime_admission", _on_off),
     "REGIME_MANAGEMENT": ("regime_management", _on_off),
     "REGIME_EXHAUSTION": ("regime_exhaustion", _on_off),
+    "TREND_STRATEGIES_INDEPENDENT": ("trend_strategies_independent", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
@@ -301,6 +310,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "REGIME_MANAGEMENT": "off",
                             # exhaustion and reversal by confirmed structure, Phase 6 (owner, 8 December 2026)
                             "REGIME_EXHAUSTION": "off",
+                            # the trend strategies exempt from the regime's admission and management (owner, 9
+                            # December 2026: P-TREND-IND, C-1)
+                            "TREND_STRATEGIES_INDEPENDENT": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",

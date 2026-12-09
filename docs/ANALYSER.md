@@ -318,3 +318,21 @@ December research found none that did better than its controls. Phase 6 acts onl
   - `tests/technical/test_regime_exhaustion.py`;
   - `tests/functional/test_regime_exhaustion_real_candles.py`, Friday 4 December and the 23 entries of 4–8 December,
     the same with Phase 6 on and off.
+
+## The trend strategies independent of the market regime (P-TREND-IND)
+
+Behind `TREND_STRATEGIES_INDEPENDENT` (off if left out). Owner's approval, 9 December 2026: C-1, with S-0 (the
+5-minute state table unchanged).
+
+- **Who:** slow grind, EMA pullback, breakout and Asian range breakout (`CONTINUATION_STRATEGIES` in
+  `strategies/common.py`).
+- **Admission:** `regime_admission()` returns "not applied" for them before any rule, so Phase 4's A-1 (RANGING) and
+  A-3 (at a journey's destination) and Phase 6's X-1 (the 4-hour destination) never refuse them. The range trading
+  corrections already apply only to the rejection strategies.
+- **Management:** `trade_premise()` gives them no premise, so Phases 5 and 6 never half close, move to break-even or
+  close them; their own exits are unchanged, and their saved state is as for any trade without a premise.
+- **Unchanged:** `analyser/regime.py`, the Market Context, the range and rejection strategies' admission and
+  management, RT-1 to RT-3, STP structural, the 5-minute state table, the direction rule, the order sender, and the
+  account-wide risk, news and trading-hours controls. Off: exactly as before.
+- **Tests:** `tests/technical/test_trend_strategies_independent.py`;
+  `tests/functional/test_trend_strategies_independent_real_candles.py` (the 8 December ideas the regime refused).
