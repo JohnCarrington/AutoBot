@@ -13,6 +13,19 @@
   STRATEGY_STP_STRUCTURAL     on or off (OFF if left out; owner, 7 December 2026): the Structural Trade Planner's own
                               trades at its live zones (strategies/stp_structural); needs STP_OPPORTUNITIES on; no
                               authority over any other strategy
+  STP_SPREAD_AWARE_EXITS      on or off (OFF if left out; owner, 9 December 2026, exit corrections D-1/D-2): an STP
+                              structural SELL's destinations (the half at the primary, the whole at the primary or at
+                              the extended) count as reached when the BID reaches them, as STP draws them; the bot
+                              then closes at market, at the ask quoted then; IG's take profit stays as a backstop.
+                              Buys unchanged (strategies/stp_structural trade_exits)
+  STP_SINGLE_TARGET_PROTECTION on or off (OFF if left out; owner, 9 December 2026, D-3/D-4): an STP structural trade
+                              whose plan has no break-even (no extended destination, the intermediate not before the
+                              primary) has its stop moved to the open price once half way to the primary on the bid
+  STP_BREAK_EVEN_STEPPING     on or off (OFF if left out; owner, 9 December 2026, D-5/D-6/D-7): an STP structural
+                              trade's stop moves: IG's minimum stop distance is a wait, not a failure (no attempt, no
+                              alert); the best level IG allows is sent from the live price, at most every
+                              orders.close_retry_seconds, the final move to the wanted level as soon as IG allows it;
+                              one info message when break-even is complete; genuine failures alert as before
   PULLBACK_ENTRY              on or off (ON if left out; owner, approved 19 November 2026): the breakout and the Asian
                               range breakout wait for a pullback to the 5-minute 8 EMA and a close back beyond it,
                               within [pullback_entry] wait_candles (6), and open at the next candle's open; a close
@@ -293,6 +306,9 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STRATEGY_SESSION_SWEEP": ("session_sweep", _on_off),
     "STRATEGY_NEW_YORK_OPEN_REVERSAL": ("new_york_open_reversal", _on_off),
     "STRATEGY_STP_STRUCTURAL": ("stp_structural", _on_off),
+    "STP_SPREAD_AWARE_EXITS": ("stp_spread_aware_exits", _on_off),
+    "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
+    "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
     "STOP_LOSS_PIPS": ("stop_loss_pips", _pips(1, 100)),
     "STOP_LOSS_PIPS_EMA_PULLBACK": ("stop_loss_pips_ema_pullback", _pips(1, 100)),
@@ -356,7 +372,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_OPPORTUNITIES": "off", "STP_BIDIRECTIONAL": "off", "STP_AUTHORISES_ENTRIES": "off",
                             # STP as an independent strategy (owner, 7 December 2026; design revision 3): OFF until
                             # the owner switches it on
-                            "STRATEGY_STP_STRUCTURAL": "off"}
+                            "STRATEGY_STP_STRUCTURAL": "off",
+                            # STP structural's exit corrections (owner, 9 December 2026: D-1 to D-8): all OFF
+                            "STP_SPREAD_AWARE_EXITS": "off", "STP_SINGLE_TARGET_PROTECTION": "off",
+                            "STP_BREAK_EVEN_STEPPING": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

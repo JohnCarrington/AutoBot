@@ -1,0 +1,389 @@
+{
+ "source": "the order record of 9 December 2026 (data/orders/GBPUSD/orders.jsonl), trade AB261209070745-68dc2060: IG's bid and offer read from its position with every stop move, 07:16:29-07:32:41 UTC",
+ "quotes": [
+  {
+   "time_utc": "2026-12-09T07:16:29Z",
+   "event": "stop move sending",
+   "bid": "13010.8",
+   "offer": "13011.7",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.8"
+  },
+  {
+   "time_utc": "2026-12-09T07:16:31Z",
+   "event": "stop move sending",
+   "bid": "13011.0",
+   "offer": "13011.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:16:32Z",
+   "event": "stop move sending",
+   "bid": "13011.1",
+   "offer": "13012.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:16:37Z",
+   "event": "stop not moved",
+   "bid": "13011.0",
+   "offer": "13011.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:17:13Z",
+   "event": "stop move sending",
+   "bid": "13011.2",
+   "offer": "13012.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.2"
+  },
+  {
+   "time_utc": "2026-12-09T07:17:16Z",
+   "event": "stop not moved",
+   "bid": "13011.1",
+   "offer": "13012.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:17:46Z",
+   "event": "stop not moved",
+   "bid": "13010.0",
+   "offer": "13011.5",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:18:18Z",
+   "event": "stop not moved",
+   "bid": "13009.4",
+   "offer": "13010.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.4"
+  },
+  {
+   "time_utc": "2026-12-09T07:18:19Z",
+   "event": "stop not moved",
+   "bid": "13009.4",
+   "offer": "13010.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.4"
+  },
+  {
+   "time_utc": "2026-12-09T07:18:50Z",
+   "event": "stop not moved",
+   "bid": "13009.4",
+   "offer": "13010.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.4"
+  },
+  {
+   "time_utc": "2026-12-09T07:19:20Z",
+   "event": "stop not moved",
+   "bid": "13009.5",
+   "offer": "13011.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.5"
+  },
+  {
+   "time_utc": "2026-12-09T07:19:21Z",
+   "event": "stop not moved",
+   "bid": "13009.6",
+   "offer": "13011.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.6"
+  },
+  {
+   "time_utc": "2026-12-09T07:19:53Z",
+   "event": "stop not moved",
+   "bid": "13011.1",
+   "offer": "13012.6",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:20:26Z",
+   "event": "stop move sending",
+   "bid": "13011.7",
+   "offer": "13013.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.7"
+  },
+  {
+   "time_utc": "2026-12-09T07:20:36Z",
+   "event": "stop not moved",
+   "bid": "13011.5",
+   "offer": "13013.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.5"
+  },
+  {
+   "time_utc": "2026-12-09T07:21:06Z",
+   "event": "stop not moved",
+   "bid": "13011.1",
+   "offer": "13012.6",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:21:37Z",
+   "event": "stop move sending",
+   "bid": "13012.0",
+   "offer": "13012.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13008.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:21:39Z",
+   "event": "stop move sending",
+   "bid": "13012.1",
+   "offer": "13013.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13008.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:21:41Z",
+   "event": "stop not moved",
+   "bid": "13012.0",
+   "offer": "13012.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13008.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:22:12Z",
+   "event": "stop not moved",
+   "bid": "13011.6",
+   "offer": "13013.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.6"
+  },
+  {
+   "time_utc": "2026-12-09T07:22:42Z",
+   "event": "stop not moved",
+   "bid": "13011.1",
+   "offer": "13012.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:22:43Z",
+   "event": "stop not moved",
+   "bid": "13010.8",
+   "offer": "13012.3",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.8"
+  },
+  {
+   "time_utc": "2026-12-09T07:23:15Z",
+   "event": "stop not moved",
+   "bid": "13011.4",
+   "offer": "13012.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.4"
+  },
+  {
+   "time_utc": "2026-12-09T07:23:47Z",
+   "event": "stop not moved",
+   "bid": "13010.4",
+   "offer": "13011.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.4"
+  },
+  {
+   "time_utc": "2026-12-09T07:23:47Z",
+   "event": "stop not moved",
+   "bid": "13010.6",
+   "offer": "13012.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.6"
+  },
+  {
+   "time_utc": "2026-12-09T07:24:20Z",
+   "event": "stop not moved",
+   "bid": "13011.7",
+   "offer": "13013.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.7"
+  },
+  {
+   "time_utc": "2026-12-09T07:24:56Z",
+   "event": "stop not moved",
+   "bid": "13011.6",
+   "offer": "13012.5",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.6"
+  },
+  {
+   "time_utc": "2026-12-09T07:24:57Z",
+   "event": "stop not moved",
+   "bid": "13011.7",
+   "offer": "13012.6",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.7"
+  },
+  {
+   "time_utc": "2026-12-09T07:25:30Z",
+   "event": "stop not moved",
+   "bid": "13011.9",
+   "offer": "13012.8",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.9"
+  },
+  {
+   "time_utc": "2026-12-09T07:26:01Z",
+   "event": "stop not moved",
+   "bid": "13011.3",
+   "offer": "13012.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.3"
+  },
+  {
+   "time_utc": "2026-12-09T07:26:01Z",
+   "event": "stop not moved",
+   "bid": "13011.4",
+   "offer": "13012.3",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.4"
+  },
+  {
+   "time_utc": "2026-12-09T07:26:32Z",
+   "event": "stop not moved",
+   "bid": "13011.2",
+   "offer": "13012.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.2"
+  },
+  {
+   "time_utc": "2026-12-09T07:27:03Z",
+   "event": "stop not moved",
+   "bid": "13010.7",
+   "offer": "13012.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.7"
+  },
+  {
+   "time_utc": "2026-12-09T07:27:05Z",
+   "event": "stop not moved",
+   "bid": "13010.9",
+   "offer": "13011.8",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13006.9"
+  },
+  {
+   "time_utc": "2026-12-09T07:27:35Z",
+   "event": "stop not moved",
+   "bid": "13009.5",
+   "offer": "13011.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.5"
+  },
+  {
+   "time_utc": "2026-12-09T07:28:07Z",
+   "event": "stop not moved",
+   "bid": "13009.3",
+   "offer": "13010.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.3"
+  },
+  {
+   "time_utc": "2026-12-09T07:28:07Z",
+   "event": "stop not moved",
+   "bid": "13009.2",
+   "offer": "13010.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.2"
+  },
+  {
+   "time_utc": "2026-12-09T07:28:38Z",
+   "event": "stop not moved",
+   "bid": "13009.2",
+   "offer": "13010.1",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.2"
+  },
+  {
+   "time_utc": "2026-12-09T07:29:11Z",
+   "event": "stop not moved",
+   "bid": "13009.0",
+   "offer": "13009.9",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:29:13Z",
+   "event": "stop not moved",
+   "bid": "13009.1",
+   "offer": "13010.0",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:29:45Z",
+   "event": "stop not moved",
+   "bid": "13009.0",
+   "offer": "13010.5",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13005.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:30:16Z",
+   "event": "stop not moved",
+   "bid": "13008.7",
+   "offer": "13010.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13004.7"
+  },
+  {
+   "time_utc": "2026-12-09T07:30:24Z",
+   "event": "stop not moved",
+   "bid": "13008.8",
+   "offer": "13010.3",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13004.8"
+  },
+  {
+   "time_utc": "2026-12-09T07:30:55Z",
+   "event": "stop not moved",
+   "bid": "13011.3",
+   "offer": "13012.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.3"
+  },
+  {
+   "time_utc": "2026-12-09T07:31:28Z",
+   "event": "stop not moved",
+   "bid": "13011.1",
+   "offer": "13012.6",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.1"
+  },
+  {
+   "time_utc": "2026-12-09T07:31:28Z",
+   "event": "stop not moved",
+   "bid": "13011.0",
+   "offer": "13012.5",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.0"
+  },
+  {
+   "time_utc": "2026-12-09T07:32:03Z",
+   "event": "stop not moved",
+   "bid": "13011.7",
+   "offer": "13013.2",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13007.7"
+  },
+  {
+   "time_utc": "2026-12-09T07:32:41Z",
+   "event": "stop move sending",
+   "bid": "13013.5",
+   "offer": "13014.4",
+   "ig_min_stop_pips": "4.0",
+   "stop_level": "13008.2"
+  }
+ ]
+}

@@ -39,7 +39,11 @@ a bar whose open, high, low and close are the same), in this order (as the resea
      3b. a strategy's own targets, worked out by the strategy when the trade opens and given to plan() as `exits`
      (owner, 7 December 2026): IG's take profit, a half close by the bot once
      half_at_pips up, and break-even (break_even_after, the same path as the bounce's) once that many pips up. The
-     trade manager does not know where they come from;
+     trade manager does not know where they come from. Options a strategy may also give (owner, 9 December 2026:
+     exit corrections D-1 to D-7), each False unless given: "targets_on_chart" (a sell's half and take profit count
+     as reached on the chart's sell price, and the bot closes at market at the buy price then; IG's limit stays),
+     "break_even_on_chart" (its break-even counts on the chart's sell price), "room_wait" (live: inside IG's minimum
+     stop distance a stop move waits for room instead of failing; _step_stop);
   4. the take profit at IG (strategies.common.take_profit_pips: 100 on a big-news day or in a trend day's
      direction where the design gives it);
   5. the close on a confirmed rejection at a level against the trade (the analyser's rejection part: a bounce
@@ -86,6 +90,9 @@ HOLD, HALF_CLOSE, CLOSE, FORCED_CLOSE, STOPPED_BY_IG, TAKE_PROFIT_AT_IG, WATCHIN
 CLOSED_AT_IG, CLOSE_NOT_DONE = "closed at IG", "close not done"
 # The Bollinger bounce's stop moved at IG by its trail, and a move IG did not confirm (owner, 15 November 2026).
 STOP_MOVED, STOP_NOT_MOVED = "stop moved", "stop not moved"
+# A stop move waiting for room inside IG's minimum stop distance, not a failure (owner, 9 December 2026: D-5), and the
+# order sender's answer for it.
+STOP_WAITING, ROOM_WAIT = "stop waiting for room", "waiting for room"
 # Who asked for a stop move: a strategy's trail, or Johnny's emerging-trend ladder (owner, 21 November 2026).
 BY_TRAIL, BY_LADDER = "trail", "emerging ladder"
 # Live only: the owner closed it by hand at IG (IG's channel SYSTEM or WEB, not at the stop or take profit; owner,
@@ -184,6 +191,16 @@ class ManagedTrade:
                                             # invalidation, recorded at entry (analyser/regime.py premise), and how far
                                             # it has got (arrived, done); saved and restored with the trade
     structure_pending: str | None = None    # live: a structural half close IG did not confirm, tried again (M-6)
+    # A strategy's own exit options (given by plan()'s `exits`; owner, 9 December 2026, exit corrections D-1 to D-7):
+    targets_on_chart: bool = False          # a sell's half and take profit count as reached on the chart's sell price
+                                            # (the bid), and the bot closes at market at the buy price quoted then
+    break_even_on_chart: bool = False       # its break-even counts on the chart's sell price
+    best_chart: Decimal | None = None       # the best pips reached on the chart's sell price (only with either above)
+    room_wait: bool = False                 # live: IG's minimum stop distance is a wait for room, not a failure
+    room_gap: Decimal | None = None         # ... IG's minimum stop distance (points) as last seen
+    room_level: Decimal | None = None       # ... the level IG's room allowed at the last wait: asked again only beyond it
+    room_waiting: bool = False              # ... a wait recorded (once) and not yet over
+    step_sent_at: datetime | None = None    # ... when the last step short of the wanted level was sent
 
     @property
     def open(self) -> bool:
@@ -250,6 +267,9 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
             setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
     if exits and exits.get("ladder") is False:
         t.ladder = False
+    for k in ("targets_on_chart", "break_even_on_chart", "room_wait"):
+        if exits and exits.get(k):
+            setattr(t, k, True)
     return t
 
 
@@ -347,6 +367,20 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
         level = max(level, Decimal(t.lock[1]))
     worst = pips(g("high") if sell else g("low"))
     best = pips(g("low") if sell else g("high"))
+    chart = t.targets_on_chart or t.break_even_on_chart
+    best_chart = pips(Decimal(bar.sell_low if sell else bar.sell_high)) if chart else None
+    by_chart = t.targets_on_chart and sell
+
+    def on_chart(target: Decimal) -> Decimal:
+        """A sell's close once the chart's sell price reaches `target` pips up: at the buy price then (the bar's own
+        spread at its open in a candle; a single price live), or at the open if the bar opened past it."""
+        at = t.fill - target * ppp
+        if Decimal(bar.sell_open) <= at:
+            return g("open")
+        tenth = ppp / 10
+        raw = at + (Decimal(bar.buy_open) - Decimal(bar.sell_open))
+        return (raw / tenth).to_integral_value(ROUND_CEILING) * tenth
+
     hit = worst <= level
     if first:
         opened_past = (bar.sell_open <= t.entry_price) if sell else (bar.sell_open >= t.entry_price)
@@ -377,16 +411,25 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
             t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
             t.decisions.append(d)
             out.append(d)
-    if t.half_at_pips is not None and not t.half_done and best >= t.half_at_pips:   # 3b. a strategy's own half
-        price = (t.fill - t.half_at_pips * ppp) if sell else (t.fill + t.half_at_pips * ppp)   # close target
-        if (g("open") <= price) if sell else (g("open") >= price):
-            price = g("open")                                           # opened past it: closed at the open
+    if t.half_at_pips is not None and not t.half_done and \
+            (best_chart if by_chart else best) >= t.half_at_pips:      # 3b. a strategy's own half close target
+        why = "its half-close target (the rest to its take profit)"
+        if by_chart:
+            price = on_chart(t.half_at_pips)
+            why += " reached on the chart's sell price; closed at the buy price"
+        else:
+            price = (t.fill - t.half_at_pips * ppp) if sell else (t.fill + t.half_at_pips * ppp)
+            if (g("open") <= price) if sell else (g("open") >= price):
+                price = g("open")                                       # opened past it: closed at the open
         share = Decimal("0.5")
-        d = Decision(HALF_CLOSE, price, pips(price), "its half-close target (the rest to its take profit)", share,
-                     bar.start)
+        d = Decision(HALF_CLOSE, price, pips(price), why, share, bar.start)
         t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
         t.decisions.append(d)
         out.append(d)
+    if by_chart and best_chart >= t.take_profit_pips:                  # 4. its take profit destination reached on
+        return finish(CLOSE, on_chart(t.take_profit_pips),             # the chart: the bot closes (IG's limit stays)
+                      f"its take profit destination ({t.take_profit_pips} pips) reached on the chart's sell price; "
+                      f"closed at the buy price")
     if best >= t.take_profit_pips:                                     # 4. the take profit at IG
         price = (t.fill - t.take_profit_pips * ppp) if sell else (t.fill + t.take_profit_pips * ppp)
         return finish(TAKE_PROFIT_AT_IG, price, f"the take profit at IG ({t.take_profit_pips} pips)")
@@ -398,6 +441,8 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
             price = r.price + (bar.buy_open - bar.sell_open) if sell else r.price
             return finish(CLOSE, price, f"a confirmed rejection at a level: {r.levels}")
     t.best = best if t.best is None else max(t.best, best)
+    if best_chart is not None:
+        t.best_chart = best_chart if t.best_chart is None else max(t.best_chart, best_chart)
     return out
 
 
@@ -416,6 +461,7 @@ class TradeManager:
         self._saved: dict = {}
         self.recent: list[Bar] = []                     # the last finished 5-minute candles (the bounce's trail)
         self.on_decision = None                         # the records (trading/engine.py): (trade, decision, answer)
+        self._quote: tuple[Decimal, Decimal] | None = None   # the latest (sell, buy) prices given to on_bar
 
     def _record(self, t: ManagedTrade, d: Decision, sent: Any = None) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -438,7 +484,8 @@ class TradeManager:
         return {"best": None if t.best is None else str(t.best), "bars": t.bars, "half_done": t.half_done,
                 "half_pips": None if t.half_pips is None else str(t.half_pips), "half_share": str(t.half_share),
                 "watching": t.watching, "opened_at": t.opened_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "stop_moves": list(t.stop_moves)} | ({"premise": t.premise} if t.premise else {})
+                "stop_moves": list(t.stop_moves)} | ({"premise": t.premise} if t.premise else {}) \
+            | ({"best_chart": str(t.best_chart)} if t.best_chart is not None else {})
 
     def save_state(self) -> None:
         """Save each open trade's best pips so far, half close and watching (only when something changed)."""
@@ -471,6 +518,8 @@ class TradeManager:
         t.watching = bool(saved["watching"])
         t.stop_moves = list(saved.get("stop_moves") or [])
         t.premise = saved.get("premise")
+        if saved.get("best_chart") is not None:
+            t.best_chart = Decimal(saved["best_chart"])
         if t.half_done and t.state == HOLD:
             t.state = HALF_CLOSE
         return True
@@ -482,6 +531,7 @@ class TradeManager:
         the analyser's rejection setups running at levels that count, after this bar. `finished`: the bar is a
         finished 5-minute candle (not a live price): after it, the bounce's trail is moved."""
         done = []
+        self._quote = (Decimal(bar.sell_close), Decimal(bar.buy_close))     # the latest prices (room for a stop)
         for t in [t for t in self.trades.values() if t.open and (only is None or t.reference in only)]:
             self._break_even(t)
             self._move_stop(t)
@@ -633,14 +683,16 @@ class TradeManager:
         been break_even_after pips up (its best, from earlier bars or prices), its stop is moved at IG to the price it
         opened at, through the same stop-move path as the trail (_move_stop: counted only once IG confirms it, tried
         again, never backwards)."""
-        if t.break_even_after is None or t.best is None or t.best < t.break_even_after:
+        reach = t.best_chart if t.break_even_on_chart else t.best
+        if t.break_even_after is None or reach is None or reach < t.break_even_after:
             return
         if t.stop_level is not None and not _closer(t.direction, t.fill, t.stop_level):
             return                                      # the stop at IG is already at break-even or tighter
         if t.trail_want is not None and not _closer(t.direction, t.fill, t.trail_want):
             return                                      # a move as tight or tighter is already waiting
         t.trail_want, t.want_by = t.fill, "break-even"
-        t.want_why = f"{t.best} pips up (break-even from {t.break_even_after}): the stop moves to the open price {t.fill}"
+        t.want_why = (f"{reach} pips up{' on the chart' if t.break_even_on_chart else ''} (break-even from "
+                      f"{t.break_even_after}): the stop moves to the open price {t.fill}")
         t.retry_move_at, t.move_attempts = None, 0
 
     def _trail(self, t: ManagedTrade) -> None:
@@ -676,6 +728,8 @@ class TradeManager:
         want = t.trail_want
         if want is None:
             return
+        if t.room_wait and self.ig_confirms:
+            return self._step_stop(t)
         if self.ig_confirms and t.retry_move_at is not None and self.now() < t.retry_move_at:
             return
         by = t.want_by or BY_TRAIL
@@ -698,6 +752,11 @@ class TradeManager:
                                  "pips": str(pips), "by": by, "why": why})
             self._record(t, Decision(STOP_MOVED, level, pips, why), sent)
             return
+        self._move_failed(t, sent, why, by, want)
+
+    def _move_failed(self, t: ManagedTrade, sent: Any, why: str, by: str, want: Decimal) -> None:
+        """A stop move IG did not confirm: tried again after orders.close_retry_seconds, up to
+        orders.stop_move_attempts in all, then given up with one alert (owner, 17 November 2026)."""
         t.move_attempts += 1
         attempts = int(self.s.orders.stop_move_attempts)
         reason = "; ".join(getattr(sent, "reasons", None) or [getattr(sent, "what", "no answer")])
@@ -724,6 +783,92 @@ class TradeManager:
                                  f"{why}: not done, IG did not confirm it ({reason}); attempt {t.move_attempts} of "
                                  f"{attempts}: the old stop stays and the move is tried again in "
                                  f"{self.s.orders.close_retry_seconds} seconds"), sent)
+
+    # ---- waiting for room inside IG's minimum stop distance (owner, 9 December 2026: D-5, D-6, D-7) ----------
+
+    def _room_now(self, t: ManagedTrade) -> Decimal | None:
+        """The closest stop IG allows now, from the latest prices and IG's minimum stop distance as last seen (a sell's
+        at least the minimum above the buy price, a buy's below the sell price, to IG's tenth of a point away from the
+        price, as the order sender works it out); None while either is not known."""
+        if self._quote is None or t.room_gap is None:
+            return None
+        tenth = Decimal(self.s.market.points_per_pip) / 10
+        if t.direction == SELL:
+            return ((self._quote[1] + t.room_gap) / tenth).to_integral_value(ROUND_CEILING) * tenth
+        return ((self._quote[0] - t.room_gap) / tenth).to_integral_value(ROUND_FLOOR) * tenth
+
+    def _room_seen(self, t: ManagedTrade, sent: Any) -> None:
+        """IG's minimum stop distance, as the order sender read it with the move (kept for _room_now)."""
+        m = getattr(sent, "market", None) or {}
+        if m.get("ig_min_stop_pips") is not None:
+            t.room_gap = Decimal(str(m["ig_min_stop_pips"])) * Decimal(self.s.market.points_per_pip)
+
+    def _step_stop(self, t: ManagedTrade) -> None:
+        """A stop move with room_wait (live): the best level IG allows is sent, and the wanted level as soon as IG
+        allows it. Inside IG's minimum stop distance the move waits: recorded once, no attempt counted, no alert, no
+        request to IG until the live price leaves room closer than the stop IG holds (and closer than at the last
+        wait). A step short of the wanted level is sent at most every orders.close_retry_seconds; the final move at
+        once. A move IG refuses or leaves unclear is a genuine failure: the existing attempts and alert
+        (_move_failed). One info message when break-even is complete."""
+        want = t.trail_want
+        now = self.now()
+        if t.retry_move_at is not None and now < t.retry_move_at:
+            return                                      # a genuine failure: tried again after its own wait
+        ppp = Decimal(self.s.market.points_per_pip)
+        sell = t.direction == SELL
+        held = t.stop_level if t.stop_level is not None else ((t.fill + t.stop_pips * ppp) if sell else
+                                                              (t.fill - t.stop_pips * ppp))
+        if not _closer(t.direction, want, held):
+            t.trail_want, t.want_by, t.want_why, t.room_waiting = None, None, None, False
+            return                                      # the stop IG holds is already there or tighter
+        room = self._room_now(t)
+        final = room is None or not _closer(t.direction, want, room)    # IG allows the wanted level itself
+        if room is not None:
+            target = want if final else room
+            if not _closer(t.direction, target, held):
+                return                                  # no room yet: still waiting (nothing sent)
+            if t.room_level is not None and not _closer(t.direction, target, t.room_level):
+                return                                  # no more room than at the last wait
+            if not final and t.step_sent_at is not None and \
+                    now < t.step_sent_at + timedelta(seconds=self.s.orders.close_retry_seconds):
+                return                                  # a step short of it: at most one per close_retry_seconds
+        by = t.want_by or BY_TRAIL
+        why = t.want_why or f"the stop moves to {want}"
+        sent = self.sender.move_stop(t.reference, want, why=why, room_wait=True)
+        self._room_seen(t, sent)
+        if getattr(sent, "what", "") == ROOM_WAIT:
+            t.room_level = room if room is not None else self._room_now(t)
+            if t.room_level is None:                    # IG's minimum not known: asked again only after a wait
+                t.retry_move_at = now + timedelta(seconds=self.s.orders.close_retry_seconds)
+            if not t.room_waiting:
+                t.room_waiting = True
+                reason = "; ".join(getattr(sent, "reasons", None) or [])
+                self._record(t, Decision(STOP_WAITING, getattr(sent, "level", None), None,
+                                         f"{why}: waiting for room inside IG's minimum stop distance ({reason}); "
+                                         f"sent as soon as IG allows a closer stop (not a failure: no alert)"), sent)
+            return
+        if not getattr(sent, "ok", False):
+            self._move_failed(t, sent, why, by, want)
+            return
+        level = getattr(sent, "level", None) or want
+        done = not _closer(t.direction, want, level)
+        if not done:
+            why += f"; sent as {level}, the nearest level IG allowed at that moment"
+        if t.move_attempts and hasattr(self.sender, "alerts"):
+            self.sender.alerts.info(f"AutoBot: the stop of {t.strategy} {t.direction} trade {t.reference} is now at "
+                                    f"{level} at IG, after {t.move_attempts} move(s) IG did not confirm.")
+        t.stop_level, t.retry_move_at, t.move_attempts, t.room_level, t.room_waiting = level, None, 0, None, False
+        pips = ((t.fill - level) if sell else (level - t.fill)) / ppp
+        t.stop_moves.append({"time_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "level": str(level), "pips": str(pips),
+                             "by": by, "why": why})
+        self._record(t, Decision(STOP_MOVED, level, pips, why), sent)
+        if not done:
+            t.step_sent_at = now                        # the wanted level stays wanted
+            return
+        t.trail_want, t.want_by, t.want_why, t.step_sent_at = None, None, None, None
+        if by == "break-even" and hasattr(self.sender, "alerts"):
+            self.sender.alerts.info(f"AutoBot: break-even complete: the stop of {t.strategy} {t.direction} trade "
+                                    f"{t.reference} is at its open price {level} at IG.")
 
     def close_now(self, reference: str, price: Decimal, why: str, at: datetime) -> Decision | None:
         """Close one open trade in full at once, outside a bar (Step 3's pace and target rule, restored 6 December 2026: a Bollinger bounce at a

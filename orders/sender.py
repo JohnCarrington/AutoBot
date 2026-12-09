@@ -148,6 +148,7 @@ class Result:
     reasons: list[str] = field(default_factory=list)
     closed_utc: datetime | None = None      # "gone at IG": when IG closed it (from IG's activity), if known
     price_source: str = ""                  # a close: where its level came from (IG_ACTIVITY, IG_CONFIRMATION, BOT_PRICE)
+    market: dict | None = None              # a stop move asked with room_wait: IG's prices and minimum stop distance
 
 
 def _iso(t: datetime) -> str:
@@ -1305,12 +1306,24 @@ class OrderSender:
 
     # ---- moving a stop (the Bollinger bounce's trail) ----------------------------------------------
 
-    def move_stop(self, reference: str, level: Decimal, why: str = "") -> Result:
+    def move_stop(self, reference: str, level: Decimal, why: str = "", room_wait: bool = False) -> Result:
         """Move one open trade's stop at IG to `level` (the Bollinger bounce's trail), or to the nearest level IG
         allows when `level` is on the wrong side of IG's price or inside IG's minimum stop distance (owner,
         17 November 2026). IG's buy and sell prices and its minimum stop distance are read and recorded with every
         move. Counts only once IG confirms it; Result.level is the level sent. Result.ok False: the old stop stays at
-        IG and in the records; the trade manager decides whether to try again and alerts the owner when it gives up."""
+        IG and in the records; the trade manager decides whether to try again and alerts the owner when it gives up.
+        `room_wait` (a trade whose strategy asks for it; owner, 9 December 2026, D-5): when only IG's minimum stop
+        distance keeps the nearest allowed level from being closer than the stop IG has, the answer is "waiting for
+        room" (recorded as "stop waiting for room"), not a refusal; and Result.market carries IG's prices and minimum
+        stop distance as read with the move. Without it, every answer is exactly as before."""
+        with self._lock:
+            self._seen_last = None
+            got = self._move_stop(reference, level, why, room_wait)
+            if room_wait and self._seen_last is not None:
+                got.market = dict(self._seen_last)
+            return got
+
+    def _move_stop(self, reference: str, level: Decimal, why: str, room_wait: bool) -> Result:
         with self._lock:
             t = self.trades.get(reference)
             if t is None or t.status != OPEN:
@@ -1332,6 +1345,7 @@ class OrderSender:
                                   reasons=["IG has no open position with this deal ID"])
                 return self._stop_refused(t, level, f"IG's position could not be read ({e.error_code or e.status})")
             seen = self._market_now(mkt)
+            self._seen_last = seen
             send = self._nearest_allowed(t.direction, level, seen)
             ig_stop = _dec(pos.get("stopLevel"))
             seen["rule_level"] = level
@@ -1339,6 +1353,10 @@ class OrderSender:
             if ig_stop is not None and send != ig_stop and not self._closer(t.direction, send, ig_stop):
                 reason = (f"the nearest level IG allows now, {send}, is not closer than the stop IG has, {ig_stop}: "
                           f"not sent")
+                if room_wait and send != level and self._closer(t.direction, level, ig_stop):
+                    self._record("stop waiting for room", reference=reference, deal_id=t.deal_id, stop_level=send,
+                                 reason=reason, **seen)
+                    return Result(False, "waiting for room", reference, t.deal_id, send, reasons=[reason])
                 self._record("stop not moved", reference=reference, deal_id=t.deal_id, stop_level=send,
                              reason=reason, **seen)
                 return Result(False, "stop not moved", reference, t.deal_id, send, reasons=[reason])

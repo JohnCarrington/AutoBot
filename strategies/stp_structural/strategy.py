@@ -260,7 +260,18 @@ def trade_exits(settings: Any, direction: str, fill: Decimal, plan: dict) -> dic
     its fill on the price it closes on: the take profit at the extended destination with the half close at the
     primary, or the take profit at the primary without an extended destination (D-5); break-even from the
     intermediate destination when it lies ahead of the fill and before the primary, otherwise with the half close
-    (D-6). Nothing else moves its stop: the emerging-trend ladder is left out (D-5, D-6; review of cb29b47)."""
+    (D-6). Nothing else moves its stop: the emerging-trend ladder is left out (D-5, D-6; review of cb29b47).
+
+    The exit corrections (owner, 9 December 2026: D-1 to D-8; stp_structural_exit_corrections_design_20261209), each
+    behind its own switch, off if left out (all three off: exactly the above):
+      * STP_SPREAD_AWARE_EXITS (D-1, D-2): a SELL's destinations count as reached when the BID reaches them, the price
+        STP draws them on ("targets_on_chart"); the trade manager then closes at market, at the ask quoted then. A buy
+        already closes on the bid: unchanged, its final target left to IG's take profit;
+      * STP_SINGLE_TARGET_PROTECTION (D-3, D-4): only when the plan gives no break-even (no extended destination, the
+        intermediate not before the primary), break-even once half way from the fill to the primary, on the bid
+        ("break_even_on_chart");
+      * STP_BREAK_EVEN_STEPPING (D-5, D-6, D-7): its stop moves wait for room inside IG's minimum stop distance
+        instead of failing ("room_wait")."""
     ppp = Decimal(settings.market.points_per_pip)
     fill = Decimal(str(fill))
     away = lambda price: ((fill - _d(price)) if direction == SELL else (_d(price) - fill)) / ppp   # noqa: E731
@@ -273,4 +284,14 @@ def trade_exits(settings: Any, direction: str, fill: Decimal, plan: dict) -> dic
         be = half
     else:
         be = None
-    return {"take_profit_pips": tp, "half_at_pips": half, "break_even_after": be, "ladder": False}
+    out = {"take_profit_pips": tp, "half_at_pips": half, "break_even_after": be, "ladder": False}
+    sw = getattr(settings, "switches", None)
+    on = lambda name: bool(getattr(sw, name, False))                                                # noqa: E731
+    if direction == SELL and on("stp_spread_aware_exits"):
+        out["targets_on_chart"] = True
+    if be is None and not plan.get("extended") and primary > 0 and on("stp_single_target_protection"):
+        out["break_even_after"] = primary / 2
+        out["break_even_on_chart"] = True
+    if on("stp_break_even_stepping"):
+        out["room_wait"] = True
+    return out
