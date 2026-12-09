@@ -198,6 +198,8 @@ class Trading:
                     log.info("Trade %s: its saved best (%s pips) restored.", t.reference, mt.best)
                 if t.half_closed and t.strategy == STP_STRUCTURAL:  # the order journal's half close stands over a
                     mt.half_done, mt.state = True, "half close"     # trade manager state saved before it
+                if t.half_closed:
+                    self._restore_half(mt, t)
                 self.manager.add(mt)
             self._unbooked_recoveries()                     # from the journal, not a memory queue (review R2)
             self._take_recovered()                          # orders IG accounted for only after they were sent
@@ -215,6 +217,33 @@ class Trading:
             log.info("Trading %s: %d open trade(s) taken over; the strategies are up to %s.",
                      "ON" if self.trading_on else "OFF (paper trades, nothing sent to IG)",
                      len([t for t in self.manager.trades.values() if t.open]), now.strftime("%Y-%m-%d %H:%M UTC"))
+
+    def _restore_half(self, mt: Any, t: Any) -> None:
+        """After a restart, a trade already half closed (9 December 2026: the 07:07 STP structural buy, half closed at
+        07:16, taken over at the 09:35 restart and closed at its take profit at 11:56, stopped trading on a half close
+        that was in the saved state but not in the trade's decisions): its half close is given back as a decision, from
+        the order journal's "half closed" record (IG's level and time), so that the whole trade is booked once, the half
+        at its own level and the rest at its close. The saved half pips stand when the journal has no level."""
+        from trade_manager.manager import HALF_CLOSE, Decision
+        if any(d.kind == HALF_CLOSE for d in mt.decisions):
+            return
+        h = getattr(t, "half_close", None) or {}
+        ppp = Decimal(self.s.market.points_per_pip)
+        level, pips = h.get("level"), mt.half_pips
+        if level is not None and mt.fill is not None:
+            pips = ((mt.fill - level) if mt.direction == "sell" else (level - mt.fill)) / ppp
+        if pips is None:
+            log.warning("Trade %s: half closed before the restart, its half's level is not known: its result will be "
+                        "recorded as unknown.", t.reference)
+            return
+        if level is None and mt.fill is not None:
+            level = (mt.fill - pips * ppp) if mt.direction == "sell" else (mt.fill + pips * ppp)
+        if mt.half_pips is None and h.get("size") and h.get("remaining") is not None:
+            mt.half_share = h["size"] / (h["size"] + h["remaining"])
+        mt.half_pips = pips
+        mt.decisions.insert(0, Decision(HALF_CLOSE, level, pips, "half closed before the restart (the order journal)",
+                                        mt.half_share, h.get("at")))
+        log.info("Trade %s: its half close before the restart restored (%s pips at %s).", t.reference, pips, level)
 
     # ---- Johnny's slow-grind trend day ---------------------------------------------------------------
 
@@ -690,6 +719,9 @@ class Trading:
             size = Decimal(str(rec.get("size_gbp_per_pip") or self.s.trade.size_gbp_per_pip))
             last = mt.decisions[-1]
             pips = mt.total_pips()
+            half_close = next((d for d in mt.decisions if d.kind == "half close"), None)
+            if mt.half_done and half_close is None:         # half closed, its half not known (9 December 2026):
+                pips = None                                 # recorded as unknown, never as the whole trade's
             # the owner's closes by hand are kept apart from the bot's own exits (owner, 11 November 2026)
             by = "owner" if last.kind == "closed by owner" else "bot"
             if pips is None:                                # closed at IG at a level IG's activity did not give
@@ -701,7 +733,7 @@ class Trading:
             gbp = (pips * size).quantize(Decimal("0.01"))
             half = rest = None
             if mt.half_pips is not None:
-                h = next(d for d in mt.decisions if d.kind == "half close")
+                h = half_close
                 half = PartClose(h.at or last.at, h.price, h.pips, (h.pips * size * mt.half_share).quantize(Decimal("0.01")), h.why)
                 rest = PartClose(last.at, last.price, last.pips,
                                  (last.pips * size * (1 - mt.half_share)).quantize(Decimal("0.01")), last.why)

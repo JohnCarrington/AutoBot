@@ -128,6 +128,8 @@ class Trade:
     signal: str = ""                    # the idea's signal key (safety rule 11; owner, 18 November 2026)
     recovery: dict = field(default_factory=dict)   # what the engine needs to manage and record it (27 November 2026)
     adopted: bool = False               # accounted for by IG only after it was sent (an "adopted" record)
+    half_close: dict = field(default_factory=dict)  # its "half closed" record, read back after a restart: at, level,
+                                                    # size, remaining (9 December 2026: the engine books the half from it)
 
     def as_open_trade(self, size_gbp_per_pip: Decimal) -> OpenTrade:
         part = Decimal("0.5") if self.half_closed else Decimal(1)
@@ -293,6 +295,8 @@ class OrderSender:
             elif ev == "half closed" and ref in self.trades:
                 self.trades[ref].half_closed = True
                 self.trades[ref].size = Decimal(r["remaining_size"])
+                self.trades[ref].half_close = {"at": _when(r.get("time_utc")), "level": _dec(r.get("level")),
+                                               "size": _dec(r.get("size")), "remaining": _dec(r.get("remaining_size"))}
             elif ev in ("closed", "gone at IG", "closed at IG", CLOSED_BY_OWNER) and ref in self.trades:
                 self.trades[ref].status = CLOSED
                 if ev in ("gone at IG", CLOSED_BY_OWNER):
