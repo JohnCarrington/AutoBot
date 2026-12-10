@@ -38,14 +38,14 @@ def replay(ts, bid, ask, signal_idx, side, deadline, target, stop):
     pnl = side * (px[e:last+1] - entry) / PIP - SLIP
     hit_tp = pnl >= target if target is not None else np.zeros(len(pnl), bool)
     hit_sl = pnl <= -stop if stop is not None else np.zeros(len(pnl), bool)
-    hits = np.flatnonzero(hit_tp | hit_sl)
+    hits = np.flatnonzero((hit_tp | hit_sl) & (ts[e:last+1] < deadline))
     k = int(hits[0]) if len(hits) else last-e
     reason = ("TP" if hit_tp[k] else "SL") if len(hits) else "TIME"
     x = min(e+k+DELAY, len(ts)-1)
-    return dict(entry_ns=int(ts[e]), exit_ns=int(ts[x]), side=side,
+    return dict(signal_ns=int(ts[signal_idx]), entry_ns=int(ts[e]), exit_ns=int(ts[x]), side=side,
                 pnl=float(side*(px[x]-entry)/PIP-SLIP),
                 mfe=float(np.max(pnl[:k+1])), mae=float(np.min(pnl[:k+1])),
-                reason=reason, end_quote_limited=bool(e+k+DELAY >= len(ts)))
+                reason=reason, end_quote_limited=bool(e+k+DELAY >= len(ts) or (reason == "TIME" and ts[last] < deadline)))
 
 
 def session_signals(date, ts, bid, ask):
