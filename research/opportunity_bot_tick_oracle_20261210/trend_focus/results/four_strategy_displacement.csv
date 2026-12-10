@@ -1,0 +1,7 @@
+date,sample,sig_time,source,side,baseline_pips
+2025-07-07,orig5,17:23:20,M,SHORT,10.2
+2026-01-23,orig5,08:38:50,SEF,LONG,101.7
+2025-10-09,next5,14:34:40,M,SHORT,29.3
+2025-08-14,next5,09:19:33,SEF,LONG,10.1
+2025-08-14,next5,11:31:46,SEF,SHORT,55.3
+2026-01-12,next5,13:54:51,SEF,SHORT,12.6
