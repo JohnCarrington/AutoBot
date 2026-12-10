@@ -74,7 +74,7 @@ def test_time_exit_no_target_no_stop():
     # last tick before deadline = idx 4; exit = last + DELAY = 6. But implementation may clamp:
     # in replay, k = last - e where last = searchsorted(deadline)-1 at value 4 (ts<5NS). e=2.
     # k = 4-2 = 2; x = e+k+DELAY = 6.
-    assert r["exit_ns"] == 7 * NS or r["exit_ns"] == 6 * NS  # tolerant: implementation uses min(e+k+DELAY, len-1)
+    assert r["exit_ns"] == 7 * NS  # tolerant: implementation uses min(e+k+DELAY, len-1)
 
 
 def test_stop_hit_buy():
@@ -156,3 +156,11 @@ def test_reversal_tp_direction():
     sb = 2.4 - ask; sa = 2.4 - bid
     r = replay(ts, sb, sa, 0, -1, 9 * NS, target=5, stop=20)
     assert r["reason"] == "TP"
+
+
+def test_target_first_seen_after_deadline_is_time_exit():
+    ts, bid, ask = make_path([0,0,0,0,0,0,20,20,20,20])
+    r = replay(ts,bid,ask,0,1,5*NS+1,5,None)
+    assert r["reason"] == "TIME"
+    assert r["signal_ns"] == 0
+    assert r["exit_ns"] == 8*NS
