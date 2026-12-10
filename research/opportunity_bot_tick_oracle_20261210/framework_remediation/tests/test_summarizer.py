@@ -29,7 +29,7 @@ def _trade(date, family, label, target, stop, entry_ns, exit_ns, pnl, side=1,
         "date": date, "family": family, "label": label,
         "target": str(target) if target is not None else "TIME",
         "stop":   str(stop)   if stop   is not None else "NONE",
-        "entry_ns": entry_ns, "exit_ns": exit_ns, "side": side,
+        "signal_ns": entry_ns, "entry_ns": entry_ns, "exit_ns": exit_ns, "side": side,
         "pnl": pnl, "mfe": max(pnl, 0), "mae": min(pnl, 0),
         "reason": "TP" if pnl > 0 else "SL" if pnl < -1 else "TIME",
         "end_quote_limited": end_quote_limited,
@@ -142,3 +142,11 @@ def test_days_ge_100_counts_eligible_daily_sums_only():
     s = remediated_summary(trades, elig, cfg, buckets=("all",))
     row = s[(s["mode"] == "independent") & (s.bucket == "all")].iloc[0]
     assert row["days_ge_100"] == 1
+
+
+def test_signal_before_previous_exit_blocks_even_if_fill_after():
+    a = _trade("2025-07-01", "ML", "frozen", 20, None, 10, 20, 5)
+    b = _trade("2025-07-01", "ML", "frozen", 20, None, 21, 30, 99)
+    b["signal_ns"] = 19
+    s = remediated_summary(pd.DataFrame([a,b]), _make_elig(["2025-07-01"]), [("ML","frozen","20","NONE")], buckets=("all",))
+    assert s.loc[s["mode"]=="one_position","net"].iloc[0] == 5
