@@ -1,0 +1,63 @@
+======================================================================
+PROBE A — MISSED LEGS (862 legs)
+======================================================================
+
+--- distribution of leg sizes ---
+count    862.0
+mean      46.6
+std       34.0
+min       10.1
+25%       20.5
+50%       37.3
+75%       63.0
+max      224.6
+
+--- in-session vs out-of-session ---
+in_session
+True     619
+False    243
+  out-of-session fraction: 28.2%
+
+--- rolling anchor position at leg start ---
+       anchor_lo_pip  anchor_hi_pip  dist_long_trigger_pip  dist_short_trigger_pip
+count   8.620000e+02   8.620000e+02           8.620000e+02            8.620000e+02
+mean   -5.800464e+19  -5.800464e+19           5.800464e+19            5.800464e+19
+std     7.598366e+20   7.598366e+20           7.598366e+20            7.598366e+20
+min    -1.000000e+22  -1.000000e+22          -6.810000e+01           -4.210000e+01
+25%     1.000000e-01  -1.000000e-01          -2.000000e+00           -5.000000e-01
+50%     4.100000e+00   2.400000e+00           3.900000e+00            5.600000e+00
+75%     1.000000e+01   8.500000e+00           7.900000e+00            8.100000e+00
+max     7.610000e+01   5.010000e+01           1.000000e+22            1.000000e+22
+
+  Interpretation: anchor_lo_pip = pips current price is ABOVE the anchor low.
+  For a long signal to fire, bid must rise so anchor_lo_pip > D (=8).
+  If anchor_lo_pip is ALREADY >= 8 at leg start, trigger has already fired or missed.
+  Legs where rolling anchor already >= D pips wide (both sides) at leg start: 0.2%
+
+======================================================================
+PROBE B — MATCHED PAIRS (438 pairs)
+======================================================================
+
+--- lag + move during lag ---
+         lag_s  move_during_lag_pip  leg_pnl
+count    438.0                438.0    438.0
+mean   14854.8                 23.4     73.1
+std     8815.8                 16.1     39.6
+min        0.0                  7.8     14.3
+25%     6533.7                 13.1     45.0
+50%    17385.2                 19.3     66.2
+75%    22319.7                 28.8     92.9
+max    30458.1                180.7    259.6
+
+Median lag: 17385 s
+Mean move during lag (pips in leg direction): 23.4
+Fraction of matches where lag > 60 s: 99.3%
+Fraction of matches where lag > 300 s: 96.3%
+
+======================================================================
+PROBE C — ALT ANCHORS ON MISSED LEGS (862 legs)
+======================================================================
+   rolling: fired on 36.5% of missed legs. median lag: -1023.1 s (negative = before leg start).  median entry pip vs leg: 11.9
+   session: fired on 53.6% of missed legs. median lag: -1282.5 s (negative = before leg start).  median entry pip vs leg: 12.0
+      w900: fired on 37.4% of missed legs. median lag: -991.9 s (negative = before leg start).  median entry pip vs leg: 12.1
+      w300: fired on 22.7% of missed legs. median lag: -666.2 s (negative = before leg start).  median entry pip vs leg: 11.8
