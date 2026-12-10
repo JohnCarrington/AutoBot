@@ -1,0 +1,179 @@
+======================================================================
+ORACLE VALIDATION — brute-force reference vs numba DP
+======================================================================
+  PASS monotone_up min_move=0p
+  PASS monotone_up min_move=1p
+  PASS monotone_up min_move=3p
+  PASS oscillate min_move=0p
+  PASS oscillate min_move=1p
+  PASS oscillate min_move=3p
+  PASS flat
+  PASS wide_spread
+  PASS min_hold=0s
+  FAIL [min_hold=3s] PnL mismatch: dp=0.000000000  refA=0.001900000  refB=0.001900000
+  PASS min_hold=10s
+
+--- random fuzz ---
+  fuzz N=5 mm=0.0p hold=0s: 50/50 passed
+  fuzz N=5 mm=0.0p hold=5s: 50/50 passed
+  fuzz N=5 mm=1.0p hold=0s: 50/50 passed
+  fuzz N=5 mm=1.0p hold=5s: 50/50 passed
+  fuzz N=8 mm=0.0p hold=0s: 50/50 passed
+    [fuzz N=8 mm=0.0p hold=5s seed=1] PnL mismatch: dp=0.000000000  refA=0.000048771  refB=0.000048771
+    [fuzz N=8 mm=0.0p hold=5s seed=5] PnL mismatch: dp=0.000000000  refA=0.000123646  refB=0.000123646
+    [fuzz N=8 mm=0.0p hold=5s seed=6] PnL mismatch: dp=0.000000000  refA=0.000229814  refB=0.000229814
+    [fuzz N=8 mm=0.0p hold=5s seed=10] PnL mismatch: dp=0.000116631  refA=0.000390969  refB=0.000390969
+    [fuzz N=8 mm=0.0p hold=5s seed=12] PnL mismatch: dp=0.000000000  refA=0.000430268  refB=0.000430268
+    [fuzz N=8 mm=0.0p hold=5s seed=17] PnL mismatch: dp=0.000199735  refA=0.000336064  refB=0.000336064
+    [fuzz N=8 mm=0.0p hold=5s seed=18] PnL mismatch: dp=0.000000000  refA=0.000318723  refB=0.000318723
+    [fuzz N=8 mm=0.0p hold=5s seed=19] PnL mismatch: dp=0.000000000  refA=0.000523155  refB=0.000523155
+    [fuzz N=8 mm=0.0p hold=5s seed=25] PnL mismatch: dp=0.000000000  refA=0.000527914  refB=0.000527914
+    [fuzz N=8 mm=0.0p hold=5s seed=26] PnL mismatch: dp=0.000000000  refA=0.000015564  refB=0.000015564
+    [fuzz N=8 mm=0.0p hold=5s seed=28] PnL mismatch: dp=0.000000000  refA=0.000143397  refB=0.000143397
+    [fuzz N=8 mm=0.0p hold=5s seed=31] PnL mismatch: dp=0.000272202  refA=0.000347253  refB=0.000347253
+    [fuzz N=8 mm=0.0p hold=5s seed=32] PnL mismatch: dp=0.000000000  refA=0.000190804  refB=0.000190804
+    [fuzz N=8 mm=0.0p hold=5s seed=36] PnL mismatch: dp=0.000000000  refA=0.000354516  refB=0.000354516
+    [fuzz N=8 mm=0.0p hold=5s seed=37] PnL mismatch: dp=0.000035054  refA=0.000057290  refB=0.000057290
+    [fuzz N=8 mm=0.0p hold=5s seed=38] PnL mismatch: dp=0.000000000  refA=0.000112898  refB=0.000112898
+    [fuzz N=8 mm=0.0p hold=5s seed=39] PnL mismatch: dp=0.000000000  refA=0.000239268  refB=0.000239268
+    [fuzz N=8 mm=0.0p hold=5s seed=41] PnL mismatch: dp=0.000308445  refA=0.000429773  refB=0.000429773
+    [fuzz N=8 mm=0.0p hold=5s seed=46] PnL mismatch: dp=0.000504925  refA=0.000917665  refB=0.000917665
+    [fuzz N=8 mm=0.0p hold=5s seed=47] PnL mismatch: dp=0.000000000  refA=0.000578318  refB=0.000578318
+  fuzz N=8 mm=0.0p hold=5s: 30/50 passed
+    [fuzz N=8 mm=1.0p hold=0s seed=8] PnL mismatch: dp=0.000185214  refA=0.000205497  refB=0.000205497
+    [fuzz N=8 mm=1.0p hold=0s seed=37] PnL mismatch: dp=0.000758632  refA=0.000810323  refB=0.000810323
+  fuzz N=8 mm=1.0p hold=0s: 48/50 passed
+    [fuzz N=8 mm=1.0p hold=5s seed=5] PnL mismatch: dp=0.000000000  refA=0.000123646  refB=0.000123646
+    [fuzz N=8 mm=1.0p hold=5s seed=6] PnL mismatch: dp=0.000000000  refA=0.000229814  refB=0.000229814
+    [fuzz N=8 mm=1.0p hold=5s seed=10] PnL mismatch: dp=0.000116631  refA=0.000390969  refB=0.000390969
+    [fuzz N=8 mm=1.0p hold=5s seed=12] PnL mismatch: dp=0.000000000  refA=0.000430268  refB=0.000430268
+    [fuzz N=8 mm=1.0p hold=5s seed=17] PnL mismatch: dp=0.000199735  refA=0.000336064  refB=0.000336064
+    [fuzz N=8 mm=1.0p hold=5s seed=18] PnL mismatch: dp=0.000000000  refA=0.000318723  refB=0.000318723
+    [fuzz N=8 mm=1.0p hold=5s seed=19] PnL mismatch: dp=0.000000000  refA=0.000523155  refB=0.000523155
+    [fuzz N=8 mm=1.0p hold=5s seed=25] PnL mismatch: dp=0.000000000  refA=0.000527914  refB=0.000527914
+    [fuzz N=8 mm=1.0p hold=5s seed=28] PnL mismatch: dp=0.000000000  refA=0.000143397  refB=0.000143397
+    [fuzz N=8 mm=1.0p hold=5s seed=31] PnL mismatch: dp=0.000272202  refA=0.000347253  refB=0.000347253
+    [fuzz N=8 mm=1.0p hold=5s seed=32] PnL mismatch: dp=0.000000000  refA=0.000190804  refB=0.000190804
+    [fuzz N=8 mm=1.0p hold=5s seed=36] PnL mismatch: dp=0.000000000  refA=0.000354516  refB=0.000354516
+    [fuzz N=8 mm=1.0p hold=5s seed=38] PnL mismatch: dp=0.000000000  refA=0.000112898  refB=0.000112898
+    [fuzz N=8 mm=1.0p hold=5s seed=39] PnL mismatch: dp=0.000000000  refA=0.000239268  refB=0.000239268
+    [fuzz N=8 mm=1.0p hold=5s seed=41] PnL mismatch: dp=0.000308445  refA=0.000429773  refB=0.000429773
+    [fuzz N=8 mm=1.0p hold=5s seed=46] PnL mismatch: dp=0.000504925  refA=0.000917665  refB=0.000917665
+    [fuzz N=8 mm=1.0p hold=5s seed=47] PnL mismatch: dp=0.000000000  refA=0.000578318  refB=0.000578318
+  fuzz N=8 mm=1.0p hold=5s: 33/50 passed
+  fuzz N=11 mm=0.0p hold=0s: 50/50 passed
+    [fuzz N=11 mm=0.0p hold=5s seed=2] PnL mismatch: dp=0.000394111  refA=0.000339643  refB=0.000339643
+    [fuzz N=11 mm=0.0p hold=5s seed=3] PnL mismatch: dp=0.000189070  refA=0.000202314  refB=0.000202314
+    [fuzz N=11 mm=0.0p hold=5s seed=7] PnL mismatch: dp=0.001045390  refA=0.000838602  refB=0.000838602
+    [fuzz N=11 mm=0.0p hold=5s seed=9] PnL mismatch: dp=0.000939269  refA=0.000469738  refB=0.000469738
+    [fuzz N=11 mm=0.0p hold=5s seed=11] PnL mismatch: dp=0.001776494  refA=0.001148151  refB=0.001148151
+    [fuzz N=11 mm=0.0p hold=5s seed=17] PnL mismatch: dp=0.000697762  refA=0.000820530  refB=0.000820530
+    [fuzz N=11 mm=0.0p hold=5s seed=18] PnL mismatch: dp=0.000068995  refA=0.000166295  refB=0.000166295
+    [fuzz N=11 mm=0.0p hold=5s seed=19] PnL mismatch: dp=0.000000000  refA=0.000265793  refB=0.000265793
+    [fuzz N=11 mm=0.0p hold=5s seed=24] PnL mismatch: dp=0.000459616  refA=0.000416447  refB=0.000416447
+    [fuzz N=11 mm=0.0p hold=5s seed=25] PnL mismatch: dp=0.000000000  refA=0.000070165  refB=0.000070165
+    [fuzz N=11 mm=0.0p hold=5s seed=26] PnL mismatch: dp=0.000000000  refA=0.000385806  refB=0.000385806
+    [fuzz N=11 mm=0.0p hold=5s seed=28] PnL mismatch: dp=0.001047866  refA=0.001336486  refB=0.001336486
+    [fuzz N=11 mm=0.0p hold=5s seed=29] PnL mismatch: dp=0.001613588  refA=0.000839806  refB=0.000839806
+    [fuzz N=11 mm=0.0p hold=5s seed=31] PnL mismatch: dp=0.000824445  refA=0.000906174  refB=0.000906174
+    [fuzz N=11 mm=0.0p hold=5s seed=32] PnL mismatch: dp=0.000625106  refA=0.000587038  refB=0.000587038
+    [fuzz N=11 mm=0.0p hold=5s seed=35] PnL mismatch: dp=0.000500923  refA=0.000524968  refB=0.000524968
+    [fuzz N=11 mm=0.0p hold=5s seed=37] PnL mismatch: dp=0.000000000  refA=0.000297325  refB=0.000297325
+    [fuzz N=11 mm=0.0p hold=5s seed=40] PnL mismatch: dp=0.000122118  refA=0.000284742  refB=0.000284742
+    [fuzz N=11 mm=0.0p hold=5s seed=44] PnL mismatch: dp=0.000562626  refA=0.000626506  refB=0.000626506
+    [fuzz N=11 mm=0.0p hold=5s seed=45] PnL mismatch: dp=0.000092006  refA=0.000216848  refB=0.000216848
+    [fuzz N=11 mm=0.0p hold=5s seed=46] PnL mismatch: dp=0.000511348  refA=0.000549862  refB=0.000549862
+  fuzz N=11 mm=0.0p hold=5s: 29/50 passed
+    [fuzz N=11 mm=1.0p hold=0s seed=34] PnL mismatch: dp=0.000510999  refA=0.000513372  refB=0.000513372
+    [fuzz N=11 mm=1.0p hold=0s seed=36] PnL mismatch: dp=0.000184275  refA=0.000204404  refB=0.000204404
+  fuzz N=11 mm=1.0p hold=0s: 48/50 passed
+    [fuzz N=11 mm=1.0p hold=5s seed=3] PnL mismatch: dp=0.000189070  refA=0.000202314  refB=0.000202314
+    [fuzz N=11 mm=1.0p hold=5s seed=7] PnL mismatch: dp=0.001045390  refA=0.000838602  refB=0.000838602
+    [fuzz N=11 mm=1.0p hold=5s seed=9] PnL mismatch: dp=0.000939269  refA=0.000469738  refB=0.000469738
+    [fuzz N=11 mm=1.0p hold=5s seed=11] PnL mismatch: dp=0.001776494  refA=0.001148151  refB=0.001148151
+    [fuzz N=11 mm=1.0p hold=5s seed=17] PnL mismatch: dp=0.000697762  refA=0.000820530  refB=0.000820530
+    [fuzz N=11 mm=1.0p hold=5s seed=18] PnL mismatch: dp=0.000000000  refA=0.000166295  refB=0.000166295
+    [fuzz N=11 mm=1.0p hold=5s seed=19] PnL mismatch: dp=0.000000000  refA=0.000265793  refB=0.000265793
+    [fuzz N=11 mm=1.0p hold=5s seed=24] PnL mismatch: dp=0.000459616  refA=0.000416447  refB=0.000416447
+    [fuzz N=11 mm=1.0p hold=5s seed=26] PnL mismatch: dp=0.000000000  refA=0.000385806  refB=0.000385806
+    [fuzz N=11 mm=1.0p hold=5s seed=28] PnL mismatch: dp=0.001047866  refA=0.001336486  refB=0.001336486
+    [fuzz N=11 mm=1.0p hold=5s seed=29] PnL mismatch: dp=0.001613588  refA=0.000839806  refB=0.000839806
+    [fuzz N=11 mm=1.0p hold=5s seed=31] PnL mismatch: dp=0.000824445  refA=0.000906174  refB=0.000906174
+    [fuzz N=11 mm=1.0p hold=5s seed=35] PnL mismatch: dp=0.000500923  refA=0.000524968  refB=0.000524968
+    [fuzz N=11 mm=1.0p hold=5s seed=37] PnL mismatch: dp=0.000000000  refA=0.000297325  refB=0.000297325
+    [fuzz N=11 mm=1.0p hold=5s seed=40] PnL mismatch: dp=0.000122118  refA=0.000284742  refB=0.000284742
+    [fuzz N=11 mm=1.0p hold=5s seed=44] PnL mismatch: dp=0.000562626  refA=0.000626506  refB=0.000626506
+    [fuzz N=11 mm=1.0p hold=5s seed=45] PnL mismatch: dp=0.000000000  refA=0.000216848  refB=0.000216848
+    [fuzz N=11 mm=1.0p hold=5s seed=46] PnL mismatch: dp=0.000511348  refA=0.000549862  refB=0.000549862
+  fuzz N=11 mm=1.0p hold=5s: 32/50 passed
+  fuzz N=14 mm=0.0p hold=0s: 50/50 passed
+    [fuzz N=14 mm=0.0p hold=5s seed=0] PnL mismatch: dp=0.001284371  refA=0.001725002  refB=0.001725002
+    [fuzz N=14 mm=0.0p hold=5s seed=3] PnL mismatch: dp=0.001328668  refA=0.001071944  refB=0.001071944
+    [fuzz N=14 mm=0.0p hold=5s seed=6] PnL mismatch: dp=0.001296832  refA=0.001206389  refB=0.001206389
+    [fuzz N=14 mm=0.0p hold=5s seed=7] PnL mismatch: dp=0.000591863  refA=0.000647246  refB=0.000647246
+    [fuzz N=14 mm=0.0p hold=5s seed=9] PnL mismatch: dp=0.000930020  refA=0.000627566  refB=0.000627566
+    [fuzz N=14 mm=0.0p hold=5s seed=10] PnL mismatch: dp=0.001028153  refA=0.001042952  refB=0.001042952
+    [fuzz N=14 mm=0.0p hold=5s seed=11] PnL mismatch: dp=0.000426110  refA=0.000495861  refB=0.000495861
+    [fuzz N=14 mm=0.0p hold=5s seed=12] PnL mismatch: dp=0.000509618  refA=0.000538271  refB=0.000538271
+    [fuzz N=14 mm=0.0p hold=5s seed=17] PnL mismatch: dp=0.000718807  refA=0.000763822  refB=0.000763822
+    [fuzz N=14 mm=0.0p hold=5s seed=18] PnL mismatch: dp=0.000359619  refA=0.000306889  refB=0.000306889
+    [fuzz N=14 mm=0.0p hold=5s seed=20] PnL mismatch: dp=0.000454846  refA=0.001104590  refB=0.001104590
+    [fuzz N=14 mm=0.0p hold=5s seed=21] PnL mismatch: dp=0.000985598  refA=0.000868091  refB=0.000868091
+    [fuzz N=14 mm=0.0p hold=5s seed=22] PnL mismatch: dp=0.000464849  refA=0.000431079  refB=0.000431079
+    [fuzz N=14 mm=0.0p hold=5s seed=25] PnL mismatch: dp=0.000430263  refA=0.000610374  refB=0.000610374
+    [fuzz N=14 mm=0.0p hold=5s seed=27] PnL mismatch: dp=0.001343853  refA=0.001296955  refB=0.001296955
+    [fuzz N=14 mm=0.0p hold=5s seed=28] PnL mismatch: dp=0.000779265  refA=0.000515059  refB=0.000515059
+    [fuzz N=14 mm=0.0p hold=5s seed=30] PnL mismatch: dp=0.000828212  refA=0.000851046  refB=0.000851046
+    [fuzz N=14 mm=0.0p hold=5s seed=31] PnL mismatch: dp=0.000439982  refA=0.000714342  refB=0.000714342
+    [fuzz N=14 mm=0.0p hold=5s seed=32] PnL mismatch: dp=0.000925255  refA=0.000678666  refB=0.000678666
+    [fuzz N=14 mm=0.0p hold=5s seed=33] PnL mismatch: dp=0.000330682  refA=0.000482289  refB=0.000482289
+    [fuzz N=14 mm=0.0p hold=5s seed=34] PnL mismatch: dp=0.001038558  refA=0.000976517  refB=0.000976517
+    [fuzz N=14 mm=0.0p hold=5s seed=35] PnL mismatch: dp=0.000313421  refA=0.000481713  refB=0.000481713
+    [fuzz N=14 mm=0.0p hold=5s seed=36] PnL mismatch: dp=0.001090286  refA=0.000841844  refB=0.000841844
+    [fuzz N=14 mm=0.0p hold=5s seed=38] PnL mismatch: dp=0.000462610  refA=0.000895534  refB=0.000895534
+    [fuzz N=14 mm=0.0p hold=5s seed=39] PnL mismatch: dp=0.001131834  refA=0.000991108  refB=0.000991108
+    [fuzz N=14 mm=0.0p hold=5s seed=40] PnL mismatch: dp=0.000847019  refA=0.000740457  refB=0.000740457
+    [fuzz N=14 mm=0.0p hold=5s seed=42] PnL mismatch: dp=0.001302347  refA=0.001350768  refB=0.001350768
+    [fuzz N=14 mm=0.0p hold=5s seed=45] PnL mismatch: dp=0.000855930  refA=0.000821266  refB=0.000821266
+    [fuzz N=14 mm=0.0p hold=5s seed=49] PnL mismatch: dp=0.000583489  refA=0.000406141  refB=0.000406141
+  fuzz N=14 mm=0.0p hold=5s: 21/50 passed
+    [fuzz N=14 mm=1.0p hold=0s seed=4] PnL mismatch: dp=0.000612225  refA=0.000623626  refB=0.000623626
+    [fuzz N=14 mm=1.0p hold=0s seed=7] PnL mismatch: dp=0.000725904  refA=0.000751007  refB=0.000751007
+    [fuzz N=14 mm=1.0p hold=0s seed=41] PnL mismatch: dp=0.000462885  refA=0.000550099  refB=0.000550099
+  fuzz N=14 mm=1.0p hold=0s: 47/50 passed
+    [fuzz N=14 mm=1.0p hold=5s seed=0] PnL mismatch: dp=0.001284371  refA=0.001725002  refB=0.001725002
+    [fuzz N=14 mm=1.0p hold=5s seed=3] PnL mismatch: dp=0.001328668  refA=0.001071944  refB=0.001071944
+    [fuzz N=14 mm=1.0p hold=5s seed=6] PnL mismatch: dp=0.001296832  refA=0.001206389  refB=0.001206389
+    [fuzz N=14 mm=1.0p hold=5s seed=9] PnL mismatch: dp=0.000930020  refA=0.000557466  refB=0.000557466
+    [fuzz N=14 mm=1.0p hold=5s seed=10] PnL mismatch: dp=0.001028153  refA=0.001042952  refB=0.001042952
+    [fuzz N=14 mm=1.0p hold=5s seed=11] PnL mismatch: dp=0.000426110  refA=0.000495861  refB=0.000495861
+    [fuzz N=14 mm=1.0p hold=5s seed=12] PnL mismatch: dp=0.000509618  refA=0.000538271  refB=0.000538271
+    [fuzz N=14 mm=1.0p hold=5s seed=17] PnL mismatch: dp=0.000718807  refA=0.000763822  refB=0.000763822
+    [fuzz N=14 mm=1.0p hold=5s seed=18] PnL mismatch: dp=0.000359619  refA=0.000306889  refB=0.000306889
+    [fuzz N=14 mm=1.0p hold=5s seed=20] PnL mismatch: dp=0.000454846  refA=0.001104590  refB=0.001104590
+    [fuzz N=14 mm=1.0p hold=5s seed=21] PnL mismatch: dp=0.000985598  refA=0.000868091  refB=0.000868091
+    [fuzz N=14 mm=1.0p hold=5s seed=22] PnL mismatch: dp=0.000464849  refA=0.000431079  refB=0.000431079
+    [fuzz N=14 mm=1.0p hold=5s seed=25] PnL mismatch: dp=0.000430263  refA=0.000610374  refB=0.000610374
+    [fuzz N=14 mm=1.0p hold=5s seed=27] PnL mismatch: dp=0.001343853  refA=0.001296955  refB=0.001296955
+    [fuzz N=14 mm=1.0p hold=5s seed=28] PnL mismatch: dp=0.000779265  refA=0.000515059  refB=0.000515059
+    [fuzz N=14 mm=1.0p hold=5s seed=30] PnL mismatch: dp=0.000828212  refA=0.000851046  refB=0.000851046
+    [fuzz N=14 mm=1.0p hold=5s seed=31] PnL mismatch: dp=0.000438936  refA=0.000714342  refB=0.000714342
+    [fuzz N=14 mm=1.0p hold=5s seed=32] PnL mismatch: dp=0.000925255  refA=0.000678666  refB=0.000678666
+    [fuzz N=14 mm=1.0p hold=5s seed=33] PnL mismatch: dp=0.000330682  refA=0.000482289  refB=0.000482289
+    [fuzz N=14 mm=1.0p hold=5s seed=34] PnL mismatch: dp=0.001038558  refA=0.000976517  refB=0.000976517
+    [fuzz N=14 mm=1.0p hold=5s seed=35] PnL mismatch: dp=0.000313421  refA=0.000481713  refB=0.000481713
+    [fuzz N=14 mm=1.0p hold=5s seed=36] PnL mismatch: dp=0.001090286  refA=0.000841844  refB=0.000841844
+    [fuzz N=14 mm=1.0p hold=5s seed=38] PnL mismatch: dp=0.000462610  refA=0.000895534  refB=0.000895534
+    [fuzz N=14 mm=1.0p hold=5s seed=39] PnL mismatch: dp=0.001131834  refA=0.000991108  refB=0.000991108
+    [fuzz N=14 mm=1.0p hold=5s seed=40] PnL mismatch: dp=0.000847019  refA=0.000740457  refB=0.000740457
+    [fuzz N=14 mm=1.0p hold=5s seed=42] PnL mismatch: dp=0.001302347  refA=0.001350768  refB=0.001350768
+    [fuzz N=14 mm=1.0p hold=5s seed=45] PnL mismatch: dp=0.000855930  refA=0.000821266  refB=0.000821266
+    [fuzz N=14 mm=1.0p hold=5s seed=49] PnL mismatch: dp=0.000583489  refA=0.000406141  refB=0.000406141
+  fuzz N=14 mm=1.0p hold=5s: 22/50 passed
+
+--- oracle_single / oracle_signal_only direct O(N^2) check ---
+  single+signal_only: 870/1011 total so far; subtest fails=0
+
+======================================================================
+TOTAL: 870/1011 tests passed, 141 failed
+======================================================================
