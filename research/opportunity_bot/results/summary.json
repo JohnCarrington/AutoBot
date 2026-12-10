@@ -1,0 +1,995 @@
+{
+  "selected_threshold": 5.0,
+  "calibration_grid": [
+    [
+      0.0,
+      {
+        "sessions": 129,
+        "trades": 626,
+        "net_pips": -793.8,
+        "average_daily_pips": -6.153,
+        "positive_days": 51,
+        "days_100": 1,
+        "win_trades": 210,
+        "profit_factor": 0.797,
+        "max_daily_equity_drawdown": 1122.9,
+        "by_strategy": {
+          "transition": {
+            "trades": 255,
+            "net_pips": -230.0
+          },
+          "expansion": {
+            "trades": 371,
+            "net_pips": -563.8
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    ],
+    [
+      1.0,
+      {
+        "sessions": 129,
+        "trades": 440,
+        "net_pips": -1127.5,
+        "average_daily_pips": -8.74,
+        "positive_days": 40,
+        "days_100": 1,
+        "win_trades": 126,
+        "profit_factor": 0.641,
+        "max_daily_equity_drawdown": 1170.2,
+        "by_strategy": {
+          "transition": {
+            "trades": 209,
+            "net_pips": -499.6
+          },
+          "expansion": {
+            "trades": 231,
+            "net_pips": -627.9
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    ],
+    [
+      2.0,
+      {
+        "sessions": 129,
+        "trades": 287,
+        "net_pips": -500.3,
+        "average_daily_pips": -3.878,
+        "positive_days": 43,
+        "days_100": 1,
+        "win_trades": 89,
+        "profit_factor": 0.769,
+        "max_daily_equity_drawdown": 630.6,
+        "by_strategy": {
+          "transition": {
+            "trades": 157,
+            "net_pips": -275.6
+          },
+          "expansion": {
+            "trades": 130,
+            "net_pips": -224.7
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    ],
+    [
+      3.0,
+      {
+        "sessions": 129,
+        "trades": 193,
+        "net_pips": -298.0,
+        "average_daily_pips": -2.31,
+        "positive_days": 39,
+        "days_100": 0,
+        "win_trades": 66,
+        "profit_factor": 0.817,
+        "max_daily_equity_drawdown": 451.5,
+        "by_strategy": {
+          "transition": {
+            "trades": 134,
+            "net_pips": -271.0
+          },
+          "expansion": {
+            "trades": 59,
+            "net_pips": -27.0
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    ],
+    [
+      5.0,
+      {
+        "sessions": 129,
+        "trades": 86,
+        "net_pips": -183.6,
+        "average_daily_pips": -1.423,
+        "positive_days": 23,
+        "days_100": 0,
+        "win_trades": 30,
+        "profit_factor": 0.763,
+        "max_daily_equity_drawdown": 259.9,
+        "by_strategy": {
+          "transition": {
+            "trades": 73,
+            "net_pips": -56.5
+          },
+          "expansion": {
+            "trades": 13,
+            "net_pips": -127.1
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    ],
+    [
+      8.0,
+      {
+        "sessions": 129,
+        "trades": 28,
+        "net_pips": -188.6,
+        "average_daily_pips": -1.462,
+        "positive_days": 9,
+        "days_100": 0,
+        "win_trades": 9,
+        "profit_factor": 0.388,
+        "max_daily_equity_drawdown": 220.5,
+        "by_strategy": {
+          "transition": {
+            "trades": 28,
+            "net_pips": -188.6
+          },
+          "expansion": {
+            "trades": 0,
+            "net_pips": 0
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    ]
+  ],
+  "groups": {
+    "train": {
+      "value": {
+        "sessions": 125,
+        "trades": 74,
+        "net_pips": 2360.5,
+        "average_daily_pips": 18.884,
+        "positive_days": 61,
+        "days_100": 1,
+        "win_trades": 69,
+        "profit_factor": 61.064,
+        "max_daily_equity_drawdown": 6.6,
+        "by_strategy": {
+          "transition": {
+            "trades": 49,
+            "net_pips": 1356.4
+          },
+          "expansion": {
+            "trades": 25,
+            "net_pips": 1004.1
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "unfiltered": {
+        "sessions": 125,
+        "trades": 954,
+        "net_pips": -460.3,
+        "average_daily_pips": -3.682,
+        "positive_days": 57,
+        "days_100": 2,
+        "win_trades": 326,
+        "profit_factor": 0.904,
+        "max_daily_equity_drawdown": 710.2,
+        "by_strategy": {
+          "transition": {
+            "trades": 237,
+            "net_pips": 61.9
+          },
+          "expansion": {
+            "trades": 717,
+            "net_pips": -522.2
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "extra_1pip": {
+        "sessions": 125,
+        "trades": 74,
+        "net_pips": 2286.5,
+        "average_daily_pips": 18.292,
+        "positive_days": 59,
+        "days_100": 1,
+        "win_trades": 67,
+        "profit_factor": 51.698,
+        "max_daily_equity_drawdown": 7.6,
+        "by_strategy": {
+          "transition": {
+            "trades": 49,
+            "net_pips": 1307.4
+          },
+          "expansion": {
+            "trades": 25,
+            "net_pips": 979.1
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "delay_2_samples": {
+        "sessions": 125,
+        "trades": 73,
+        "net_pips": 2143.9,
+        "average_daily_pips": 17.151,
+        "positive_days": 58,
+        "days_100": 1,
+        "win_trades": 65,
+        "profit_factor": 26.675,
+        "max_daily_equity_drawdown": 23.0,
+        "by_strategy": {
+          "transition": {
+            "trades": 49,
+            "net_pips": 1302.4
+          },
+          "expansion": {
+            "trades": 24,
+            "net_pips": 841.5
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "isolated_unfiltered": {
+        "transition": {
+          "sessions": 125,
+          "trades": 450,
+          "net_pips": 283.8,
+          "average_daily_pips": 2.27,
+          "positive_days": 59,
+          "days_100": 1,
+          "win_trades": 180,
+          "profit_factor": 1.094,
+          "max_daily_equity_drawdown": 448.9,
+          "by_strategy": {
+            "transition": {
+              "trades": 450,
+              "net_pips": 283.8
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "expansion": {
+          "sessions": 125,
+          "trades": 963,
+          "net_pips": -1164.4,
+          "average_daily_pips": -9.315,
+          "positive_days": 45,
+          "days_100": 1,
+          "win_trades": 308,
+          "profit_factor": 0.738,
+          "max_daily_equity_drawdown": 1164.4,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 963,
+              "net_pips": -1164.4
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "rotation": {
+          "sessions": 125,
+          "trades": 1162,
+          "net_pips": -1547.7,
+          "average_daily_pips": -12.382,
+          "positive_days": 42,
+          "days_100": 1,
+          "win_trades": 460,
+          "profit_factor": 0.68,
+          "max_daily_equity_drawdown": 1566.9,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 1162,
+              "net_pips": -1547.7
+            }
+          }
+        }
+      }
+    },
+    "calibration": {
+      "value": {
+        "sessions": 129,
+        "trades": 86,
+        "net_pips": -183.6,
+        "average_daily_pips": -1.423,
+        "positive_days": 23,
+        "days_100": 0,
+        "win_trades": 30,
+        "profit_factor": 0.763,
+        "max_daily_equity_drawdown": 259.9,
+        "by_strategy": {
+          "transition": {
+            "trades": 73,
+            "net_pips": -56.5
+          },
+          "expansion": {
+            "trades": 13,
+            "net_pips": -127.1
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "unfiltered": {
+        "sessions": 129,
+        "trades": 1043,
+        "net_pips": -1341.2,
+        "average_daily_pips": -10.397,
+        "positive_days": 48,
+        "days_100": 1,
+        "win_trades": 323,
+        "profit_factor": 0.776,
+        "max_daily_equity_drawdown": 1466.4,
+        "by_strategy": {
+          "transition": {
+            "trades": 340,
+            "net_pips": -147.0
+          },
+          "expansion": {
+            "trades": 703,
+            "net_pips": -1194.2
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "extra_1pip": {
+        "sessions": 129,
+        "trades": 86,
+        "net_pips": -249.2,
+        "average_daily_pips": -1.932,
+        "positive_days": 23,
+        "days_100": 0,
+        "win_trades": 29,
+        "profit_factor": 0.7,
+        "max_daily_equity_drawdown": 320.4,
+        "by_strategy": {
+          "transition": {
+            "trades": 73,
+            "net_pips": -109.1
+          },
+          "expansion": {
+            "trades": 13,
+            "net_pips": -140.1
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "delay_2_samples": {
+        "sessions": 129,
+        "trades": 79,
+        "net_pips": -136.4,
+        "average_daily_pips": -1.057,
+        "positive_days": 25,
+        "days_100": 0,
+        "win_trades": 30,
+        "profit_factor": 0.818,
+        "max_daily_equity_drawdown": 243.8,
+        "by_strategy": {
+          "transition": {
+            "trades": 67,
+            "net_pips": 11.9
+          },
+          "expansion": {
+            "trades": 12,
+            "net_pips": -148.3
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "isolated_unfiltered": {
+        "transition": {
+          "sessions": 129,
+          "trades": 578,
+          "net_pips": -545.8,
+          "average_daily_pips": -4.231,
+          "positive_days": 56,
+          "days_100": 0,
+          "win_trades": 213,
+          "profit_factor": 0.862,
+          "max_daily_equity_drawdown": 664.9,
+          "by_strategy": {
+            "transition": {
+              "trades": 578,
+              "net_pips": -545.8
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "expansion": {
+          "sessions": 129,
+          "trades": 952,
+          "net_pips": -1211.3,
+          "average_daily_pips": -9.39,
+          "positive_days": 44,
+          "days_100": 0,
+          "win_trades": 287,
+          "profit_factor": 0.734,
+          "max_daily_equity_drawdown": 1245.7,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 952,
+              "net_pips": -1211.3
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "rotation": {
+          "sessions": 129,
+          "trades": 1135,
+          "net_pips": -1158.6,
+          "average_daily_pips": -8.981,
+          "positive_days": 51,
+          "days_100": 0,
+          "win_trades": 482,
+          "profit_factor": 0.749,
+          "max_daily_equity_drawdown": 1172.3,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 1135,
+              "net_pips": -1158.6
+            }
+          }
+        }
+      }
+    },
+    "comparison2025": {
+      "value": {
+        "sessions": 255,
+        "trades": 205,
+        "net_pips": -858.6,
+        "average_daily_pips": -3.367,
+        "positive_days": 41,
+        "days_100": 0,
+        "win_trades": 71,
+        "profit_factor": 0.618,
+        "max_daily_equity_drawdown": 858.6,
+        "by_strategy": {
+          "transition": {
+            "trades": 178,
+            "net_pips": -863.1
+          },
+          "expansion": {
+            "trades": 27,
+            "net_pips": 4.5
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "unfiltered": {
+        "sessions": 255,
+        "trades": 2061,
+        "net_pips": -856.6,
+        "average_daily_pips": -3.359,
+        "positive_days": 116,
+        "days_100": 7,
+        "win_trades": 702,
+        "profit_factor": 0.927,
+        "max_daily_equity_drawdown": 1793.5,
+        "by_strategy": {
+          "transition": {
+            "trades": 760,
+            "net_pips": -889.9
+          },
+          "expansion": {
+            "trades": 1301,
+            "net_pips": 33.3
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "extra_1pip": {
+        "sessions": 255,
+        "trades": 205,
+        "net_pips": -1053.7,
+        "average_daily_pips": -4.132,
+        "positive_days": 41,
+        "days_100": 0,
+        "win_trades": 70,
+        "profit_factor": 0.557,
+        "max_daily_equity_drawdown": 1053.7,
+        "by_strategy": {
+          "transition": {
+            "trades": 178,
+            "net_pips": -1031.2
+          },
+          "expansion": {
+            "trades": 27,
+            "net_pips": -22.5
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "delay_2_samples": {
+        "sessions": 255,
+        "trades": 191,
+        "net_pips": -797.4,
+        "average_daily_pips": -3.127,
+        "positive_days": 43,
+        "days_100": 0,
+        "win_trades": 66,
+        "profit_factor": 0.606,
+        "max_daily_equity_drawdown": 822.5,
+        "by_strategy": {
+          "transition": {
+            "trades": 166,
+            "net_pips": -706.4
+          },
+          "expansion": {
+            "trades": 25,
+            "net_pips": -91.0
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "isolated_unfiltered": {
+        "transition": {
+          "sessions": 255,
+          "trades": 1235,
+          "net_pips": -1312.5,
+          "average_daily_pips": -5.147,
+          "positive_days": 107,
+          "days_100": 4,
+          "win_trades": 449,
+          "profit_factor": 0.86,
+          "max_daily_equity_drawdown": 1359.8,
+          "by_strategy": {
+            "transition": {
+              "trades": 1235,
+              "net_pips": -1312.5
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "expansion": {
+          "sessions": 255,
+          "trades": 1791,
+          "net_pips": -895.5,
+          "average_daily_pips": -3.512,
+          "positive_days": 100,
+          "days_100": 6,
+          "win_trades": 578,
+          "profit_factor": 0.896,
+          "max_daily_equity_drawdown": 1164.1,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 1791,
+              "net_pips": -895.5
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "rotation": {
+          "sessions": 255,
+          "trades": 2195,
+          "net_pips": -945.5,
+          "average_daily_pips": -3.708,
+          "positive_days": 112,
+          "days_100": 1,
+          "win_trades": 1013,
+          "profit_factor": 0.887,
+          "max_daily_equity_drawdown": 1183.2,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 2195,
+              "net_pips": -945.5
+            }
+          }
+        }
+      }
+    },
+    "comparison2026": {
+      "value": {
+        "sessions": 128,
+        "trades": 62,
+        "net_pips": -277.15,
+        "average_daily_pips": -2.165,
+        "positive_days": 16,
+        "days_100": 0,
+        "win_trades": 21,
+        "profit_factor": 0.618,
+        "max_daily_equity_drawdown": 400.35,
+        "by_strategy": {
+          "transition": {
+            "trades": 52,
+            "net_pips": -269.0
+          },
+          "expansion": {
+            "trades": 10,
+            "net_pips": -8.15
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "unfiltered": {
+        "sessions": 128,
+        "trades": 964,
+        "net_pips": -1037.4,
+        "average_daily_pips": -8.105,
+        "positive_days": 53,
+        "days_100": 1,
+        "win_trades": 306,
+        "profit_factor": 0.789,
+        "max_daily_equity_drawdown": 1067.3,
+        "by_strategy": {
+          "transition": {
+            "trades": 238,
+            "net_pips": 253.9
+          },
+          "expansion": {
+            "trades": 726,
+            "net_pips": -1291.3
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "extra_1pip": {
+        "sessions": 128,
+        "trades": 62,
+        "net_pips": -340.95,
+        "average_daily_pips": -2.664,
+        "positive_days": 16,
+        "days_100": 0,
+        "win_trades": 20,
+        "profit_factor": 0.557,
+        "max_daily_equity_drawdown": 442.15,
+        "by_strategy": {
+          "transition": {
+            "trades": 52,
+            "net_pips": -322.8
+          },
+          "expansion": {
+            "trades": 10,
+            "net_pips": -18.15
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "delay_2_samples": {
+        "sessions": 128,
+        "trades": 59,
+        "net_pips": -238.25,
+        "average_daily_pips": -1.861,
+        "positive_days": 17,
+        "days_100": 0,
+        "win_trades": 21,
+        "profit_factor": 0.64,
+        "max_daily_equity_drawdown": 429.3,
+        "by_strategy": {
+          "transition": {
+            "trades": 50,
+            "net_pips": -218.55
+          },
+          "expansion": {
+            "trades": 9,
+            "net_pips": -19.7
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "isolated_unfiltered": {
+        "transition": {
+          "sessions": 128,
+          "trades": 437,
+          "net_pips": -612.35,
+          "average_daily_pips": -4.784,
+          "positive_days": 51,
+          "days_100": 1,
+          "win_trades": 155,
+          "profit_factor": 0.806,
+          "max_daily_equity_drawdown": 801.8,
+          "by_strategy": {
+            "transition": {
+              "trades": 437,
+              "net_pips": -612.35
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "expansion": {
+          "sessions": 128,
+          "trades": 962,
+          "net_pips": -1609.2,
+          "average_daily_pips": -12.572,
+          "positive_days": 44,
+          "days_100": 1,
+          "win_trades": 283,
+          "profit_factor": 0.637,
+          "max_daily_equity_drawdown": 1609.2,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 962,
+              "net_pips": -1609.2
+            },
+            "rotation": {
+              "trades": 0,
+              "net_pips": 0
+            }
+          }
+        },
+        "rotation": {
+          "sessions": 128,
+          "trades": 1139,
+          "net_pips": -1021.75,
+          "average_daily_pips": -7.982,
+          "positive_days": 49,
+          "days_100": 0,
+          "win_trades": 484,
+          "profit_factor": 0.768,
+          "max_daily_equity_drawdown": 1091.45,
+          "by_strategy": {
+            "transition": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "expansion": {
+              "trades": 0,
+              "net_pips": 0
+            },
+            "rotation": {
+              "trades": 1139,
+              "net_pips": -1021.75
+            }
+          }
+        }
+      }
+    },
+    "recorded5m": {
+      "value": {
+        "sessions": 8,
+        "trades": 1,
+        "net_pips": -2.4,
+        "average_daily_pips": -0.3,
+        "positive_days": 0,
+        "days_100": 0,
+        "win_trades": 0,
+        "profit_factor": 0.0,
+        "max_daily_equity_drawdown": 2.4,
+        "by_strategy": {
+          "transition": {
+            "trades": 1,
+            "net_pips": -2.4
+          },
+          "expansion": {
+            "trades": 0,
+            "net_pips": 0
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "unfiltered": {
+        "sessions": 8,
+        "trades": 65,
+        "net_pips": -188.0,
+        "average_daily_pips": -23.5,
+        "positive_days": 1,
+        "days_100": 0,
+        "win_trades": 15,
+        "profit_factor": 0.471,
+        "max_daily_equity_drawdown": 188.0,
+        "by_strategy": {
+          "transition": {
+            "trades": 14,
+            "net_pips": -33.0
+          },
+          "expansion": {
+            "trades": 51,
+            "net_pips": -155.0
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    },
+    "recorded1m": {
+      "value": {
+        "sessions": 1,
+        "trades": 0,
+        "net_pips": 0.0,
+        "average_daily_pips": 0.0,
+        "positive_days": 0,
+        "days_100": 0,
+        "win_trades": 0,
+        "profit_factor": null,
+        "max_daily_equity_drawdown": 0.0,
+        "by_strategy": {
+          "transition": {
+            "trades": 0,
+            "net_pips": 0
+          },
+          "expansion": {
+            "trades": 0,
+            "net_pips": 0
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      },
+      "unfiltered": {
+        "sessions": 1,
+        "trades": 17,
+        "net_pips": -28.6,
+        "average_daily_pips": -28.6,
+        "positive_days": 0,
+        "days_100": 0,
+        "win_trades": 6,
+        "profit_factor": 0.565,
+        "max_daily_equity_drawdown": 28.6,
+        "by_strategy": {
+          "transition": {
+            "trades": 5,
+            "net_pips": -25.1
+          },
+          "expansion": {
+            "trades": 12,
+            "net_pips": -3.5
+          },
+          "rotation": {
+            "trades": 0,
+            "net_pips": 0
+          }
+        }
+      }
+    }
+  }
+}
