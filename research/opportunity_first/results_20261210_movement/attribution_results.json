@@ -1,0 +1,424 @@
+{
+  "selected": 24,
+  "dev_grid": {
+    "4": {
+      "days": 254,
+      "trades": 7125,
+      "net": -6554.9,
+      "average": -25.81,
+      "win_days": 68,
+      "win_trades": 2334,
+      "days100": 3,
+      "days199": 0,
+      "median": -28.1,
+      "mean_mfe": 5.23
+    },
+    "6": {
+      "days": 254,
+      "trades": 4720,
+      "net": -4926.2,
+      "average": -19.39,
+      "win_days": 87,
+      "win_trades": 1549,
+      "days100": 4,
+      "days199": 0,
+      "median": -18.8,
+      "mean_mfe": 7.02
+    },
+    "8": {
+      "days": 254,
+      "trades": 3220,
+      "net": -2317.2,
+      "average": -9.12,
+      "win_days": 111,
+      "win_trades": 1128,
+      "days100": 4,
+      "days199": 0,
+      "median": -9.35,
+      "mean_mfe": 9.24
+    },
+    "10": {
+      "days": 254,
+      "trades": 2433,
+      "net": -2059.4,
+      "average": -8.11,
+      "win_days": 112,
+      "win_trades": 844,
+      "days100": 5,
+      "days199": 0,
+      "median": -5.6,
+      "mean_mfe": 10.91
+    },
+    "12": {
+      "days": 254,
+      "trades": 1927,
+      "net": -1887.1,
+      "average": -7.43,
+      "win_days": 112,
+      "win_trades": 675,
+      "days100": 4,
+      "days199": 0,
+      "median": -6.65,
+      "mean_mfe": 12.43
+    },
+    "16": {
+      "days": 254,
+      "trades": 1295,
+      "net": -1235.2,
+      "average": -4.86,
+      "win_days": 127,
+      "win_trades": 491,
+      "days100": 2,
+      "days199": 0,
+      "median": -0.0,
+      "mean_mfe": 15.28
+    },
+    "20": {
+      "days": 254,
+      "trades": 900,
+      "net": -158.5,
+      "average": -0.62,
+      "win_days": 118,
+      "win_trades": 370,
+      "days100": 2,
+      "days199": 0,
+      "median": -3.55,
+      "mean_mfe": 18.55
+    },
+    "24": {
+      "days": 254,
+      "trades": 699,
+      "net": 139.2,
+      "average": 0.55,
+      "win_days": 130,
+      "win_trades": 293,
+      "days100": 5,
+      "days199": 0,
+      "median": 0.65,
+      "mean_mfe": 20.44
+    },
+    "30": {
+      "days": 254,
+      "trades": 511,
+      "net": 111.5,
+      "average": 0.44,
+      "win_days": 125,
+      "win_trades": 227,
+      "days100": 3,
+      "days199": 0,
+      "median": 0.0,
+      "mean_mfe": 22.11
+    }
+  },
+  "groups": {
+    "2024": {
+      "legs": 809,
+      "oracle_pips": 34898.299999999894,
+      "entry_delay": {
+        "1": 31505.799999999927,
+        "3": 28066.59999999992,
+        "6": 24558.599999999977
+      },
+      "confirm_pips": {
+        "2": 30620.899999999918,
+        "5": 28230.099999999937,
+        "10": 24015.799999999967,
+        "15": 20055.00000000008
+      },
+      "families": {
+        "grind": {
+          "match15": 6,
+          "match30": 27,
+          "any_match": 647,
+          "remaining": 13963.700000000163
+        },
+        "fast": {
+          "match15": 41,
+          "match30": 57,
+          "any_match": 148,
+          "remaining": 4027.900000000006
+        },
+        "reversal": {
+          "match15": 135,
+          "match30": 142,
+          "any_match": 142,
+          "remaining": 5722.200000000011
+        },
+        "union": {
+          "match15": 168,
+          "match30": 204,
+          "any_match": 720,
+          "remaining": 18241.600000000155
+        }
+      },
+      "classes": {
+        "fast reversal": {
+          "legs": 181,
+          "pips": 8563.20000000004,
+          "matched30": 101,
+          "remaining": 5085.300000000031
+        },
+        "fast other": {
+          "legs": 66,
+          "pips": 3190.199999999984,
+          "matched30": 24,
+          "remaining": 1496.5
+        },
+        "slow reversal": {
+          "legs": 289,
+          "pips": 12219.40000000007,
+          "matched30": 60,
+          "remaining": 6383.500000000015
+        },
+        "slow other": {
+          "legs": 273,
+          "pips": 10925.500000000056,
+          "matched30": 19,
+          "remaining": 5276.300000000015
+        }
+      },
+      "benchmark": {
+        "days": 254,
+        "trades": 699,
+        "net": 139.2,
+        "average": 0.55,
+        "win_days": 130,
+        "win_trades": 293,
+        "days100": 5,
+        "days199": 0,
+        "median": 0.65,
+        "mean_mfe": 20.44
+      },
+      "benchmark_delay5": {
+        "days": 254,
+        "trades": 697,
+        "net": -21.8,
+        "average": -0.09,
+        "win_days": 121,
+        "win_trades": 302,
+        "days100": 4,
+        "days199": 0,
+        "median": -1.65,
+        "mean_mfe": 20.0
+      },
+      "benchmark_cost2": {
+        "days": 254,
+        "trades": 699,
+        "net": -629.7,
+        "average": -2.48,
+        "win_days": 122,
+        "win_trades": 279,
+        "days100": 4,
+        "days199": 0,
+        "median": -2.15,
+        "mean_mfe": 19.34
+      }
+    },
+    "2025": {
+      "legs": 902,
+      "oracle_pips": 41621.699999999735,
+      "entry_delay": {
+        "1": 37452.99999999978,
+        "3": 32973.59999999981,
+        "6": 28625.099999999875
+      },
+      "confirm_pips": {
+        "2": 36400.7999999998,
+        "5": 33943.49999999983,
+        "10": 29503.099999999813,
+        "15": 24913.2999999999
+      },
+      "families": {
+        "grind": {
+          "match15": 13,
+          "match30": 39,
+          "any_match": 709,
+          "remaining": 16428.400000000176
+        },
+        "fast": {
+          "match15": 49,
+          "match30": 64,
+          "any_match": 173,
+          "remaining": 5282.299999999993
+        },
+        "reversal": {
+          "match15": 186,
+          "match30": 197,
+          "any_match": 198,
+          "remaining": 8235.30000000003
+        },
+        "union": {
+          "match15": 227,
+          "match30": 269,
+          "any_match": 789,
+          "remaining": 22636.599999999988
+        }
+      },
+      "classes": {
+        "fast reversal": {
+          "legs": 252,
+          "pips": 12769.700000000046,
+          "matched30": 136,
+          "remaining": 7496.500000000037
+        },
+        "fast other": {
+          "legs": 80,
+          "pips": 4125.899999999995,
+          "matched30": 26,
+          "remaining": 2072.9
+        },
+        "slow reversal": {
+          "legs": 324,
+          "pips": 13958.700000000072,
+          "matched30": 88,
+          "remaining": 7566.900000000021
+        },
+        "slow other": {
+          "legs": 246,
+          "pips": 10767.400000000056,
+          "matched30": 19,
+          "remaining": 5500.3000000000275
+        }
+      },
+      "benchmark": {
+        "days": 255,
+        "trades": 879,
+        "net": -968.9,
+        "average": -3.8,
+        "win_days": 116,
+        "win_trades": 341,
+        "days100": 6,
+        "days199": 0,
+        "median": -4.5,
+        "mean_mfe": 20.88
+      },
+      "benchmark_delay5": {
+        "days": 255,
+        "trades": 877,
+        "net": -420.7,
+        "average": -1.65,
+        "win_days": 124,
+        "win_trades": 345,
+        "days100": 5,
+        "days199": 0,
+        "median": -1.4,
+        "mean_mfe": 20.56
+      },
+      "benchmark_cost2": {
+        "days": 255,
+        "trades": 879,
+        "net": -1935.8,
+        "average": -7.59,
+        "win_days": 115,
+        "win_trades": 325,
+        "days100": 6,
+        "days199": 0,
+        "median": -8.2,
+        "mean_mfe": 19.78
+      }
+    },
+    "new2026": {
+      "legs": 268,
+      "oracle_pips": 10819.100000000024,
+      "entry_delay": {
+        "1": 9616.800000000041,
+        "3": 8383.850000000026,
+        "6": 7331.850000000017
+      },
+      "confirm_pips": {
+        "2": 9330.400000000038,
+        "5": 8621.200000000046,
+        "10": 7316.550000000026,
+        "15": 6029.00000000002
+      },
+      "families": {
+        "grind": {
+          "match15": 2,
+          "match30": 9,
+          "any_match": 202,
+          "remaining": 4099.6999999999925
+        },
+        "fast": {
+          "match15": 17,
+          "match30": 20,
+          "any_match": 43,
+          "remaining": 1069.3999999999994
+        },
+        "reversal": {
+          "match15": 37,
+          "match30": 44,
+          "any_match": 44,
+          "remaining": 1264.199999999997
+        },
+        "union": {
+          "match15": 51,
+          "match30": 66,
+          "any_match": 232,
+          "remaining": 5291.750000000012
+        }
+      },
+      "classes": {
+        "fast reversal": {
+          "legs": 64,
+          "pips": 2651.3499999999863,
+          "matched30": 34,
+          "remaining": 1321.8499999999833
+        },
+        "fast other": {
+          "legs": 28,
+          "pips": 1186.649999999993,
+          "matched30": 7,
+          "remaining": 530.8500000000023
+        },
+        "slow reversal": {
+          "legs": 88,
+          "pips": 3570.0499999999765,
+          "matched30": 18,
+          "remaining": 1771.2000000000066
+        },
+        "slow other": {
+          "legs": 88,
+          "pips": 3411.049999999996,
+          "matched30": 7,
+          "remaining": 1667.850000000003
+        }
+      },
+      "benchmark": {
+        "days": 91,
+        "trades": 227,
+        "net": -351.0,
+        "average": -3.86,
+        "win_days": 44,
+        "win_trades": 91,
+        "days100": 0,
+        "days199": 0,
+        "median": -0.2,
+        "mean_mfe": 17.91
+      },
+      "benchmark_delay5": {
+        "days": 91,
+        "trades": 224,
+        "net": -401.3,
+        "average": -4.41,
+        "win_days": 43,
+        "win_trades": 91,
+        "days100": 0,
+        "days199": 0,
+        "median": -0.8,
+        "mean_mfe": 17.8
+      },
+      "benchmark_cost2": {
+        "days": 91,
+        "trades": 227,
+        "net": -600.7,
+        "average": -6.6,
+        "win_days": 40,
+        "win_trades": 84,
+        "days100": 0,
+        "days199": 0,
+        "median": -1.8,
+        "mean_mfe": 16.81
+      }
+    }
+  }
+}

@@ -1,0 +1,323 @@
+{
+  "2024": {
+    "trail_4": {
+      "mean": 112.36,
+      "days100": 142,
+      "days199": 4
+    },
+    "entry_signal_trail_4": {
+      "mean": 42.5,
+      "days100": 11,
+      "days199": 0
+    },
+    "trail_8": {
+      "mean": 133.32,
+      "days100": 199,
+      "days199": 19
+    },
+    "entry_signal_trail_8": {
+      "mean": 56.38,
+      "days100": 33,
+      "days199": 0
+    },
+    "trail_12": {
+      "mean": 143.63,
+      "days100": 214,
+      "days199": 34
+    },
+    "entry_signal_trail_12": {
+      "mean": 66.5,
+      "days100": 51,
+      "days199": 3
+    },
+    "trail_16": {
+      "mean": 147.82,
+      "days100": 216,
+      "days199": 38
+    },
+    "entry_signal_trail_16": {
+      "mean": 72.63,
+      "days100": 67,
+      "days199": 4
+    },
+    "trail_24": {
+      "mean": 150.11,
+      "days100": 216,
+      "days199": 41
+    },
+    "entry_signal_trail_24": {
+      "mean": 78.37,
+      "days100": 77,
+      "days199": 8
+    },
+    "initial_4": {
+      "mean": 150.21,
+      "days100": 216,
+      "days199": 41
+    },
+    "entry_signal_initial_4": {
+      "mean": 66.2,
+      "days100": 60,
+      "days199": 8
+    },
+    "initial_8": {
+      "mean": 150.21,
+      "days100": 216,
+      "days199": 41
+    },
+    "entry_signal_initial_8": {
+      "mean": 74.43,
+      "days100": 70,
+      "days199": 8
+    },
+    "initial_12": {
+      "mean": 150.21,
+      "days100": 216,
+      "days199": 41
+    },
+    "entry_signal_initial_12": {
+      "mean": 77.2,
+      "days100": 76,
+      "days199": 8
+    },
+    "initial_16": {
+      "mean": 150.21,
+      "days100": 216,
+      "days199": 41
+    },
+    "entry_signal_initial_16": {
+      "mean": 78.73,
+      "days100": 76,
+      "days199": 9
+    },
+    "initial_24": {
+      "mean": 150.21,
+      "days100": 216,
+      "days199": 41
+    },
+    "entry_signal_initial_24": {
+      "mean": 79.65,
+      "days100": 77,
+      "days199": 9
+    },
+    "unrestricted": {
+      "mean": 150.21,
+      "days100": 216,
+      "days199": 41
+    }
+  },
+  "2025": {
+    "trail_4": {
+      "mean": 123.12,
+      "days100": 185,
+      "days199": 14
+    },
+    "entry_signal_trail_4": {
+      "mean": 49.68,
+      "days100": 22,
+      "days199": 0
+    },
+    "trail_8": {
+      "mean": 145.61,
+      "days100": 231,
+      "days199": 28
+    },
+    "entry_signal_trail_8": {
+      "mean": 66.0,
+      "days100": 51,
+      "days199": 1
+    },
+    "trail_12": {
+      "mean": 159.19,
+      "days100": 242,
+      "days199": 50
+    },
+    "entry_signal_trail_12": {
+      "mean": 77.75,
+      "days100": 72,
+      "days199": 4
+    },
+    "trail_16": {
+      "mean": 165.98,
+      "days100": 245,
+      "days199": 58
+    },
+    "entry_signal_trail_16": {
+      "mean": 87.12,
+      "days100": 85,
+      "days199": 7
+    },
+    "trail_24": {
+      "mean": 170.17,
+      "days100": 246,
+      "days199": 61
+    },
+    "entry_signal_trail_24": {
+      "mean": 95.95,
+      "days100": 95,
+      "days199": 13
+    },
+    "initial_4": {
+      "mean": 171.04,
+      "days100": 246,
+      "days199": 61
+    },
+    "entry_signal_initial_4": {
+      "mean": 82.59,
+      "days100": 75,
+      "days199": 10
+    },
+    "initial_8": {
+      "mean": 171.04,
+      "days100": 246,
+      "days199": 61
+    },
+    "entry_signal_initial_8": {
+      "mean": 91.65,
+      "days100": 92,
+      "days199": 12
+    },
+    "initial_12": {
+      "mean": 171.04,
+      "days100": 246,
+      "days199": 61
+    },
+    "entry_signal_initial_12": {
+      "mean": 95.77,
+      "days100": 94,
+      "days199": 15
+    },
+    "initial_16": {
+      "mean": 171.04,
+      "days100": 246,
+      "days199": 61
+    },
+    "entry_signal_initial_16": {
+      "mean": 97.83,
+      "days100": 95,
+      "days199": 18
+    },
+    "initial_24": {
+      "mean": 171.04,
+      "days100": 246,
+      "days199": 61
+    },
+    "entry_signal_initial_24": {
+      "mean": 99.13,
+      "days100": 96,
+      "days199": 18
+    },
+    "unrestricted": {
+      "mean": 171.04,
+      "days100": 246,
+      "days199": 61
+    }
+  },
+  "new2026": {
+    "trail_4": {
+      "mean": 104.15,
+      "days100": 44,
+      "days199": 1
+    },
+    "entry_signal_trail_4": {
+      "mean": 35.79,
+      "days100": 1,
+      "days199": 0
+    },
+    "trail_8": {
+      "mean": 122.18,
+      "days100": 65,
+      "days199": 3
+    },
+    "entry_signal_trail_8": {
+      "mean": 47.89,
+      "days100": 10,
+      "days199": 0
+    },
+    "trail_12": {
+      "mean": 129.82,
+      "days100": 71,
+      "days199": 4
+    },
+    "entry_signal_trail_12": {
+      "mean": 56.06,
+      "days100": 13,
+      "days199": 0
+    },
+    "trail_16": {
+      "mean": 133.69,
+      "days100": 71,
+      "days199": 6
+    },
+    "entry_signal_trail_16": {
+      "mean": 62.4,
+      "days100": 16,
+      "days199": 0
+    },
+    "trail_24": {
+      "mean": 135.39,
+      "days100": 71,
+      "days199": 9
+    },
+    "entry_signal_trail_24": {
+      "mean": 65.71,
+      "days100": 17,
+      "days199": 1
+    },
+    "initial_4": {
+      "mean": 135.53,
+      "days100": 71,
+      "days199": 9
+    },
+    "entry_signal_initial_4": {
+      "mean": 54.67,
+      "days100": 15,
+      "days199": 1
+    },
+    "initial_8": {
+      "mean": 135.53,
+      "days100": 71,
+      "days199": 9
+    },
+    "entry_signal_initial_8": {
+      "mean": 59.6,
+      "days100": 16,
+      "days199": 1
+    },
+    "initial_12": {
+      "mean": 135.53,
+      "days100": 71,
+      "days199": 9
+    },
+    "entry_signal_initial_12": {
+      "mean": 63.97,
+      "days100": 17,
+      "days199": 1
+    },
+    "initial_16": {
+      "mean": 135.53,
+      "days100": 71,
+      "days199": 9
+    },
+    "entry_signal_initial_16": {
+      "mean": 65.08,
+      "days100": 17,
+      "days199": 1
+    },
+    "initial_24": {
+      "mean": 135.53,
+      "days100": 71,
+      "days199": 9
+    },
+    "entry_signal_initial_24": {
+      "mean": 66.02,
+      "days100": 17,
+      "days199": 1
+    },
+    "unrestricted": {
+      "mean": 135.53,
+      "days100": 71,
+      "days199": 9
+    }
+  }
+}
