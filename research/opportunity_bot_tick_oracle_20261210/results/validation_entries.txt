@@ -1,0 +1,25 @@
+======================================================================
+ENTRY-RECOGNITION INDEPENDENT VALIDATION
+======================================================================
+
+[1] Date-stratified temporal split (train 2024-2025 Jun, test 2025 Jul onward)
+  Train: 703 pos / 8100 ctrl  | Test: 331 pos / 4219 ctrl
+  Date-stratified OOS AUC: 0.9854
+
+[2] Bootstrap over 5 seeds (same date-aware split)
+  seed 42: AUC 0.9854
+  seed 101: AUC 0.9864
+  seed 777: AUC 0.9864
+  seed 1234: AUC 0.9865
+  seed 20250710: AUC 0.9862
+  mean 0.9862  std 0.0004
+
+[3] 5-fold CV AUC across 3 seeds (all data)
+  seed 42: CV AUC 0.9874 ± 0.0039
+  seed 777: CV AUC 0.9877 ± 0.0011
+  seed 1234: CV AUC 0.9881 ± 0.0039
+  across-seed CV mean: 0.9878
+
+[4] Unmatched fires — are they real tradable moves outside top-K?
+  Fires: 305. From positives: 266; from controls: 39
+  Control fires whose side aligns with ANY same-day leg: 31/39 (79.5%)

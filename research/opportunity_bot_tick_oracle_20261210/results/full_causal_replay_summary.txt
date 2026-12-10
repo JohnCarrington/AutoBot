@@ -1,0 +1,71 @@
+======================================================================
+FULL CAUSAL REPLAY — all metrics, multiple exit configurations
+======================================================================
+
+--- A_base ---
+  Days: 162  Total: -243
+  Mean pnl/day: -1.50  Median: -2.75
+  >=100 pips: 0 (0.0%)  >=50 pips: 3
+  Fires/day: 1.93  Matched/day: 0.07
+  Mean peak: 9.48  Mean realized: -1.04
+  Frac captured: -186.1%  Surrendered: 3398
+  Premature exits: 103  Unsuccessful: 170
+  Mean intraday DD: 5.5  Worst day: -44.7  Best day: +54.1
+
+--- C_hindsight_like ---
+  Days: 162  Total: -198
+  Mean pnl/day: -1.22  Median: -1.50
+  >=100 pips: 2 (1.2%)  >=50 pips: 7
+  Fires/day: 1.21  Matched/day: 0.04
+  Mean peak: 19.60  Mean realized: -0.47
+  Frac captured: -243.0%  Surrendered: 4248
+  Premature exits: 105  Unsuccessful: 108
+  Mean intraday DD: 4.1  Worst day: -132.9  Best day: +133.2
+
+--- E_dd50p_minpk10 ---
+  Days: 162  Total: +192
+  Mean pnl/day: +1.19  Median: +5.10
+  >=100 pips: 1 (0.6%)  >=50 pips: 4
+  Fires/day: 1.54  Matched/day: 0.06
+  Mean peak: 13.99  Mean realized: -0.24
+  Frac captured: -271.0%  Surrendered: 3548
+  Premature exits: 178  Unsuccessful: 71
+  Mean intraday DD: 4.1  Worst day: -71.5  Best day: +133.2
+
+--- F_dd70p_minpk10 ---
+  Days: 162  Total: +210
+  Mean pnl/day: +1.30  Median: +6.85
+  >=100 pips: 1 (0.6%)  >=50 pips: 1
+  Fires/day: 1.62  Matched/day: 0.07
+  Mean peak: 11.28  Mean realized: -0.93
+  Frac captured: -264.7%  Surrendered: 3051
+  Premature exits: 36  Unsuccessful: 73
+  Mean intraday DD: 4.6  Worst day: -71.5  Best day: +103.8
+
+--- G_dd60p_minpk15 ---
+  Days: 162  Total: +80
+  Mean pnl/day: +0.49  Median: +1.75
+  >=100 pips: 1 (0.6%)  >=50 pips: 3
+  Fires/day: 1.36  Matched/day: 0.06
+  Mean peak: 15.35  Mean realized: -0.49
+  Frac captured: -273.3%  Surrendered: 3577
+  Premature exits: 59  Unsuccessful: 83
+  Mean intraday DD: 3.7  Worst day: -71.5  Best day: +133.2
+
+--- H_combined ---
+  Days: 162  Total: +280
+  Mean pnl/day: +1.73  Median: +6.30
+  >=100 pips: 1 (0.6%)  >=50 pips: 2
+  Fires/day: 1.59  Matched/day: 0.07
+  Mean peak: 12.66  Mean realized: -0.44
+  Frac captured: -266.1%  Surrendered: 3278
+  Premature exits: 40  Unsuccessful: 71
+  Mean intraday DD: 4.1  Worst day: -71.5  Best day: +133.2
+
+Hindsight benchmark (same entries, 4h exit): +80.64 pips/day
+  Gap vs benchmark for A_base: -82.14 pips/day
+  Gap vs benchmark for C_hindsight_like: -81.86 pips/day
+  Gap vs benchmark for E_dd50p_minpk10: -79.45 pips/day
+  Gap vs benchmark for F_dd70p_minpk10: -79.34 pips/day
+  Gap vs benchmark for G_dd60p_minpk15: -80.15 pips/day
+  Gap vs benchmark for H_combined: -78.91 pips/day
