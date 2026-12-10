@@ -1,0 +1,73 @@
+======================================================================
+LEG PATTERN ANALYSIS — 1300 legs across 667 days
+======================================================================
+
+--- Q1 Hour-of-day distribution (leg start, UTC) ---
+  00:00   150  ############################################################
+  01:00   123  #################################################
+  02:00    72  ############################
+  03:00    55  ######################
+  04:00    34  #############
+  05:00    34  #############
+  06:00    41  ################
+  07:00    82  ################################
+  08:00    82  ################################
+  09:00    53  #####################
+  10:00    40  ################
+  11:00    45  ##################
+  12:00    34  #############
+  13:00    70  ############################
+  14:00    69  ###########################
+  15:00    73  #############################
+  16:00    38  ###############
+  17:00    37  ##############
+  18:00    25  ##########
+  19:00    23  #########
+  20:00    12  ####
+  21:00    21  ########
+  22:00    55  ######################
+  23:00    32  ############
+
+--- Q2 Pre-leg 60-s window ---
+  pre_bid_range_pip:      mean=3.26  median=2.30  p75=3.70
+  pre_net_move_pip:       mean=+0.34  median=+0.10  std=4.60
+  pre_spread_pip:         mean=1.10
+  pre_ticks:              mean=83.1
+  continuation (pre same direction): 62 (5%)
+  reversal     (pre opposite dir):   1238 (95%)
+
+--- Q3 First 30-s of leg ---
+  entry_bid_range_pip:  mean=2.45  p75=2.50
+  entry_net_move_pip:   mean=-0.29  p75=2.10
+  entry_spread_pip:     mean=1.04
+  entry_ticks:          mean=48.1
+
+--- Q4 Leg start features vs leg magnitude (Spearman) ---
+                       pre_ticks  +0.271
+                     abs_pre_net  +0.263
+                     entry_ticks  +0.259
+               pre_bid_range_pip  +0.241
+             entry_bid_range_pip  +0.144
+              entry_net_move_pip  +0.044
+                entry_spread_pip  -0.043
+                  pre_spread_pip  -0.051
+                pre_net_move_pip  -0.059
+               signed_pre_vs_dir  -0.289
+              leg_start_hour_utc  -0.375
+
+--- Pre-leg density (ticks in last 60s) by leg size bucket ---
+             pre_ticks       entry_ticks       pre_bid_range_pip       entry_bid_range_pip      
+                  mean count        mean count              mean count                mean count
+leg_bucket                                                                                      
+<20          48.731818   220   26.759091   220          2.282760   220            1.647732   220
+20-40        76.734568   324   43.592593   324          2.753400   324            2.062328   324
+40-80        88.939076   476   51.044118   476          3.303602   476            2.315588   476
+80-150      107.362140   243   66.172840   243          4.615161   243            3.864603   243
+150+        109.270270    37   59.594595    37          4.072898    37            3.113424    37
+
+--- Recognition yield by leg-size bucket (D=5p) ---
+       <20: n= 220  detected@D5:100%  remain_mean=9.4  MAE_p95=11.4
+     20-40: n= 324  detected@D5:100%  remain_mean=24.3  MAE_p95=10.2
+     40-80: n= 476  detected@D5:100%  remain_mean=52.5  MAE_p95=5.8
+    80-150: n= 243  detected@D5:100%  remain_mean=98.1  MAE_p95=5.8
+      150+: n=  37  detected@D5:100%  remain_mean=174.1  MAE_p95=6.1

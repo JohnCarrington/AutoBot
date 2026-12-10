@@ -127,8 +127,8 @@ def process_day(path: Path) -> dict | None:
         MIN_HOLD_NS, MIN_LEG_PIPS * PIP,
     )
     if ent.shape[0] == 0:
-        return {"date": path.stem, "k": -1, "total_pnl": 0.0, "n_candidates": 0,
-                "selected": []}
+        return {"date": path.stem, "k": -1, "k_attempted": 0, "total_pnl": 0.0,
+                "reached_100": False, "n_candidates": 0, "selected": []}
     k, chosen_idx = min_k_greedy_then_dp(ent, ext, pnl, TARGET_PIPS * PIP)
     total = float(pnl[chosen_idx].sum() / PIP)
     reached = total >= TARGET_PIPS
