@@ -1,0 +1,310 @@
+{
+  "all": {
+    "days": 637,
+    "possible": 637,
+    "impossible": 0,
+    "selected_avg": 118.09,
+    "unlimited_avg": 393.1,
+    "min_positions": {
+      "1": 94,
+      "2": 241,
+      "3": 144,
+      "4": 88,
+      "5": 29,
+      "6": 17,
+      "7": 9,
+      "8": 6,
+      "9": 6,
+      "10": 1,
+      "11": 0,
+      "12": 1,
+      "13": 1
+    },
+    "legs": 1807,
+    "pips": 75226.0,
+    "categories": {
+      "continuation after earlier progress": {
+        "legs": 27,
+        "pips": 1476.9,
+        "share": 2.0,
+        "median_duration": 210.0,
+        "fast": 6,
+        "retracement8": 19,
+        "slow_start": 16
+      },
+      "escape from compression": {
+        "legs": 716,
+        "pips": 26266.9,
+        "share": 34.9,
+        "median_duration": 150.0,
+        "fast": 83,
+        "retracement8": 318,
+        "slow_start": 471
+      },
+      "rotation / mixed context": {
+        "legs": 83,
+        "pips": 3238.5,
+        "share": 4.3,
+        "median_duration": 165.0,
+        "fast": 26,
+        "retracement8": 49,
+        "slow_start": 37
+      },
+      "turn after opposing drive": {
+        "legs": 981,
+        "pips": 44243.5,
+        "share": 58.8,
+        "median_duration": 200.0,
+        "fast": 321,
+        "retracement8": 612,
+        "slow_start": 412
+      }
+    },
+    "days_retain_at_least100": {
+      "retain_delay5": 379,
+      "retain_delay15": 230,
+      "retain_delay30": 151,
+      "retain_confirm2": 313,
+      "retain_confirm5": 207,
+      "retain_confirm10": 133
+    },
+    "retention": {
+      "retain_delay5": 90.8,
+      "retain_delay15": 81.8,
+      "retain_delay30": 73.1,
+      "retain_confirm2": 88.2,
+      "retain_confirm5": 81.2,
+      "retain_confirm10": 69.5
+    },
+    "impossible_dates": []
+  },
+  "2024": {
+    "days": 254,
+    "possible": 254,
+    "impossible": 0,
+    "selected_avg": 116.61,
+    "unlimited_avg": 368.19,
+    "min_positions": {
+      "1": 33,
+      "2": 90,
+      "3": 60,
+      "4": 34,
+      "5": 20,
+      "6": 8,
+      "7": 4,
+      "8": 2,
+      "9": 3
+    },
+    "legs": 748,
+    "pips": 29619.8,
+    "categories": {
+      "continuation after earlier progress": {
+        "legs": 8,
+        "pips": 310.4,
+        "share": 1.0,
+        "median_duration": 282.5,
+        "fast": 2,
+        "retracement8": 5,
+        "slow_start": 3
+      },
+      "escape from compression": {
+        "legs": 317,
+        "pips": 11160.1,
+        "share": 37.7,
+        "median_duration": 150.0,
+        "fast": 35,
+        "retracement8": 136,
+        "slow_start": 222
+      },
+      "rotation / mixed context": {
+        "legs": 29,
+        "pips": 954.0,
+        "share": 3.2,
+        "median_duration": 140.0,
+        "fast": 6,
+        "retracement8": 16,
+        "slow_start": 14
+      },
+      "turn after opposing drive": {
+        "legs": 394,
+        "pips": 17195.3,
+        "share": 58.1,
+        "median_duration": 195.0,
+        "fast": 118,
+        "retracement8": 230,
+        "slow_start": 180
+      }
+    },
+    "days_retain_at_least100": {
+      "retain_delay5": 143,
+      "retain_delay15": 86,
+      "retain_delay30": 60,
+      "retain_confirm2": 110,
+      "retain_confirm5": 75,
+      "retain_confirm10": 50
+    },
+    "retention": {
+      "retain_delay5": 90.8,
+      "retain_delay15": 81.9,
+      "retain_delay30": 73.0,
+      "retain_confirm2": 87.9,
+      "retain_confirm5": 80.3,
+      "retain_confirm10": 68.0
+    },
+    "impossible_dates": []
+  },
+  "2025": {
+    "days": 255,
+    "possible": 255,
+    "impossible": 0,
+    "selected_avg": 120.45,
+    "unlimited_avg": 441.09,
+    "min_positions": {
+      "1": 51,
+      "2": 114,
+      "3": 51,
+      "4": 30,
+      "5": 3,
+      "6": 1,
+      "7": 2,
+      "8": 2,
+      "9": 1
+    },
+    "legs": 612,
+    "pips": 30714.9,
+    "categories": {
+      "continuation after earlier progress": {
+        "legs": 11,
+        "pips": 767.0,
+        "share": 2.5,
+        "median_duration": 415.0,
+        "fast": 4,
+        "retracement8": 9,
+        "slow_start": 8
+      },
+      "escape from compression": {
+        "legs": 189,
+        "pips": 9322.8,
+        "share": 30.4,
+        "median_duration": 205.0,
+        "fast": 25,
+        "retracement8": 122,
+        "slow_start": 115
+      },
+      "rotation / mixed context": {
+        "legs": 38,
+        "pips": 1698.9,
+        "share": 5.5,
+        "median_duration": 162.5,
+        "fast": 13,
+        "retracement8": 25,
+        "slow_start": 16
+      },
+      "turn after opposing drive": {
+        "legs": 374,
+        "pips": 18926.2,
+        "share": 61.6,
+        "median_duration": 230.0,
+        "fast": 134,
+        "retracement8": 272,
+        "slow_start": 152
+      }
+    },
+    "days_retain_at_least100": {
+      "retain_delay5": 175,
+      "retain_delay15": 109,
+      "retain_delay30": 76,
+      "retain_confirm2": 152,
+      "retain_confirm5": 103,
+      "retain_confirm10": 64
+    },
+    "retention": {
+      "retain_delay5": 91.9,
+      "retain_delay15": 83.6,
+      "retain_delay30": 75.2,
+      "retain_confirm2": 89.6,
+      "retain_confirm5": 83.8,
+      "retain_confirm10": 74.1
+    },
+    "impossible_dates": []
+  },
+  "2026": {
+    "days": 128,
+    "possible": 128,
+    "impossible": 0,
+    "selected_avg": 116.34,
+    "unlimited_avg": 346.95,
+    "min_positions": {
+      "1": 10,
+      "2": 37,
+      "3": 33,
+      "4": 24,
+      "5": 6,
+      "6": 8,
+      "7": 3,
+      "8": 2,
+      "9": 2,
+      "10": 1,
+      "11": 0,
+      "12": 1,
+      "13": 1
+    },
+    "legs": 447,
+    "pips": 14891.3,
+    "categories": {
+      "continuation after earlier progress": {
+        "legs": 8,
+        "pips": 399.6,
+        "share": 2.7,
+        "median_duration": 202.5,
+        "fast": 0,
+        "retracement8": 5,
+        "slow_start": 5
+      },
+      "escape from compression": {
+        "legs": 210,
+        "pips": 5784.0,
+        "share": 38.8,
+        "median_duration": 120.0,
+        "fast": 23,
+        "retracement8": 60,
+        "slow_start": 134
+      },
+      "rotation / mixed context": {
+        "legs": 16,
+        "pips": 585.6,
+        "share": 3.9,
+        "median_duration": 180.0,
+        "fast": 7,
+        "retracement8": 8,
+        "slow_start": 7
+      },
+      "turn after opposing drive": {
+        "legs": 213,
+        "pips": 8122.0,
+        "share": 54.5,
+        "median_duration": 165.0,
+        "fast": 69,
+        "retracement8": 110,
+        "slow_start": 80
+      }
+    },
+    "days_retain_at_least100": {
+      "retain_delay5": 61,
+      "retain_delay15": 35,
+      "retain_delay30": 15,
+      "retain_confirm2": 51,
+      "retain_confirm5": 29,
+      "retain_confirm10": 19
+    },
+    "retention": {
+      "retain_delay5": 88.8,
+      "retain_delay15": 77.7,
+      "retain_delay30": 68.9,
+      "retain_confirm2": 85.8,
+      "retain_confirm5": 77.7,
+      "retain_confirm10": 62.7
+    },
+    "impossible_dates": []
+  }
+}

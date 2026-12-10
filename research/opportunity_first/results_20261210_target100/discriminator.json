@@ -1,0 +1,295 @@
+{
+  "threshold": 0.15,
+  "calibration_grid": [
+    {
+      "signals": 1858,
+      "matched_signals": 275,
+      "matched_legs": 250,
+      "target_legs": 357,
+      "precision": 0.1480086114101184,
+      "recall": 0.7002801120448179,
+      "f1": 0.24436841871417778,
+      "retained": 11354.500000000053,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.05
+    },
+    {
+      "signals": 1497,
+      "matched_signals": 247,
+      "matched_legs": 227,
+      "target_legs": 357,
+      "precision": 0.16499665998663995,
+      "recall": 0.6358543417366946,
+      "f1": 0.26200589722381884,
+      "retained": 10335.500000000036,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.075
+    },
+    {
+      "signals": 1236,
+      "matched_signals": 226,
+      "matched_legs": 208,
+      "target_legs": 357,
+      "precision": 0.18284789644012944,
+      "recall": 0.5826330532212886,
+      "f1": 0.27834325132486604,
+      "retained": 9370.10000000003,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.1
+    },
+    {
+      "signals": 1029,
+      "matched_signals": 200,
+      "matched_legs": 183,
+      "target_legs": 357,
+      "precision": 0.19436345966958213,
+      "recall": 0.5126050420168067,
+      "f1": 0.28185609167253867,
+      "retained": 8019.3000000000275,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.125
+    },
+    {
+      "signals": 839,
+      "matched_signals": 175,
+      "matched_legs": 163,
+      "target_legs": 357,
+      "precision": 0.20858164481525626,
+      "recall": 0.4565826330532213,
+      "f1": 0.2863495823964022,
+      "retained": 7198.2000000000235,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.15
+    },
+    {
+      "signals": 584,
+      "matched_signals": 137,
+      "matched_legs": 129,
+      "target_legs": 357,
+      "precision": 0.2345890410958904,
+      "recall": 0.36134453781512604,
+      "f1": 0.2844862972353012,
+      "retained": 5713.900000000013,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.2
+    },
+    {
+      "signals": 388,
+      "matched_signals": 89,
+      "matched_legs": 83,
+      "target_legs": 357,
+      "precision": 0.22938144329896906,
+      "recall": 0.23249299719887956,
+      "f1": 0.2309267392969348,
+      "retained": 3981.699999999998,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.25
+    },
+    {
+      "signals": 242,
+      "matched_signals": 64,
+      "matched_legs": 61,
+      "target_legs": 357,
+      "precision": 0.2644628099173554,
+      "recall": 0.17086834733893558,
+      "f1": 0.20760436054240894,
+      "retained": 2592.0999999999985,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.3
+    },
+    {
+      "signals": 98,
+      "matched_signals": 27,
+      "matched_legs": 27,
+      "target_legs": 357,
+      "precision": 0.2755102040816326,
+      "recall": 0.07563025210084033,
+      "f1": 0.11868131868131866,
+      "retained": 990.8000000000014,
+      "opportunity": 15245.400000000003,
+      "threshold": 0.4
+    }
+  ],
+  "groups": {
+    "train": {
+      "signals": 874,
+      "matched_signals": 339,
+      "matched_legs": 302,
+      "target_legs": 391,
+      "precision": 0.3878718535469107,
+      "recall": 0.7723785166240409,
+      "f1": 0.5164124823138636,
+      "retained": 10153.600000000084,
+      "opportunity": 14374.399999999998,
+      "first_passage": {
+        "count": 874,
+        "hit20_before_minus8": 200,
+        "rate": 0.2288329519450801,
+        "mean_best3h": 14.62
+      },
+      "oracle_no_cap": {
+        "avg": 98.7,
+        "days100": 52
+      },
+      "replay_trail8": {
+        "days": 125,
+        "trades": 523,
+        "net": 767.6,
+        "average": 6.14,
+        "win_days": 77,
+        "win_trades": 231,
+        "days100": 0,
+        "days199": 0,
+        "median": 4.6,
+        "mean_mfe": 10.82
+      },
+      "replay_trail16": {
+        "days": 125,
+        "trades": 354,
+        "net": 1100.2,
+        "average": 8.8,
+        "win_days": 73,
+        "win_trades": 162,
+        "days100": 1,
+        "days199": 0,
+        "median": 5.0,
+        "mean_mfe": 18.44
+      }
+    },
+    "calibration": {
+      "signals": 839,
+      "matched_signals": 175,
+      "matched_legs": 163,
+      "target_legs": 357,
+      "precision": 0.20858164481525626,
+      "recall": 0.4565826330532213,
+      "f1": 0.2863495823964022,
+      "retained": 7198.2000000000235,
+      "opportunity": 15245.400000000003,
+      "first_passage": {
+        "count": 839,
+        "hit20_before_minus8": 167,
+        "rate": 0.19904648390941598,
+        "mean_best3h": 14.54
+      },
+      "oracle_no_cap": {
+        "avg": 88.81,
+        "days100": 49
+      },
+      "replay_trail8": {
+        "days": 129,
+        "trades": 562,
+        "net": -669.4,
+        "average": -5.19,
+        "win_days": 52,
+        "win_trades": 194,
+        "days100": 0,
+        "days199": 0,
+        "median": -5.3,
+        "mean_mfe": 9.29
+      },
+      "replay_trail16": {
+        "days": 129,
+        "trades": 412,
+        "net": -1219.7,
+        "average": -9.46,
+        "win_days": 53,
+        "win_trades": 137,
+        "days100": 0,
+        "days199": 0,
+        "median": -11.3,
+        "mean_mfe": 14.2
+      }
+    },
+    "2025": {
+      "signals": 1779,
+      "matched_signals": 354,
+      "matched_legs": 325,
+      "target_legs": 612,
+      "precision": 0.19898819561551434,
+      "recall": 0.5310457516339869,
+      "f1": 0.2894984166286079,
+      "retained": 17054.000000000073,
+      "opportunity": 30714.899999999976,
+      "first_passage": {
+        "count": 1779,
+        "hit20_before_minus8": 426,
+        "rate": 0.23946037099494097,
+        "mean_best3h": 16.55
+      },
+      "oracle_no_cap": {
+        "avg": 102.97,
+        "days100": 126
+      },
+      "replay_trail8": {
+        "days": 255,
+        "trades": 1184,
+        "net": -487.4,
+        "average": -1.91,
+        "win_days": 115,
+        "win_trades": 410,
+        "days100": 2,
+        "days199": 0,
+        "median": -1.7,
+        "mean_mfe": 9.9
+      },
+      "replay_trail16": {
+        "days": 255,
+        "trades": 817,
+        "net": 235.2,
+        "average": 0.92,
+        "win_days": 122,
+        "win_trades": 320,
+        "days100": 5,
+        "days199": 0,
+        "median": -4.2,
+        "mean_mfe": 17.54
+      }
+    },
+    "2026": {
+      "signals": 888,
+      "matched_signals": 234,
+      "matched_legs": 212,
+      "target_legs": 447,
+      "precision": 0.2635135135135135,
+      "recall": 0.4742729306487696,
+      "f1": 0.3387899772582925,
+      "retained": 6919.800000000015,
+      "opportunity": 14891.250000000005,
+      "first_passage": {
+        "count": 888,
+        "hit20_before_minus8": 167,
+        "rate": 0.18806306306306306,
+        "mean_best3h": 13.2
+      },
+      "oracle_no_cap": {
+        "avg": 82.46,
+        "days100": 30
+      },
+      "replay_trail8": {
+        "days": 128,
+        "trades": 557,
+        "net": -1004.7,
+        "average": -7.85,
+        "win_days": 45,
+        "win_trades": 179,
+        "days100": 0,
+        "days199": 0,
+        "median": -7.45,
+        "mean_mfe": 8.08
+      },
+      "replay_trail16": {
+        "days": 128,
+        "trades": 366,
+        "net": -368.8,
+        "average": -2.88,
+        "win_days": 61,
+        "win_trades": 144,
+        "days100": 1,
+        "days199": 0,
+        "median": -2.55,
+        "mean_mfe": 15.29
+      }
+    }
+  }
+}
