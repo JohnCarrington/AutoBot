@@ -128,3 +128,53 @@ No claim that availability of higher-resolution data will solve the edge
 problem. The next research focus is separating genuine turns from failed
 lookalikes, and testing execution/management on observed tick paths
 rather than sampled closes.
+
+## Tick execution diagnostic (10 December 2026)
+
+Two real IG bid/ask recordings were recovered from
+`JohnCarrington/AutoBot_161`, branch `feat/144-market-journey` (commit
+`b56932850a49c52e6e2dd32d2d0355ef6be836d7`):
+
+- `tests/fixtures/ig_day_bars/GBPUSD_ticks_2026-10-22_uk_day.csv.gz` (57,588 quotes)
+- `tests/fixtures/ig_day_bars/GBPUSD_ticks_2026-10-23_to_1258.csv.gz` (26,994 quotes)
+
+These are UTC epoch seconds and IG point prices, unlike daily vendor NPY
+files. Save local copies as 2026-10-22.csv.gz and 2026-10-23.csv.gz.
+A 1,246-second outage on 22 October required truncation at 19:45 UK.
+23 October ends at 13:55 UK for replay. Both are partial-session tests,
+not whole-day statistics. No forward-filling across missing intervals.
+
+```
+python test_tick_replay.py
+python tick_replay.py --archive /path/to/archive_candles \
+  --ticks /path/to/tick_csv_gz --out /path/to/results.json
+```
+
+The new harness retains the original 5m hypothesis/score cadence (model
+retrained identically on the same first-half 2024 archive), but fills on
+the next observed tick after decision and evaluates stops/rotation
+targets on every tick with actual bid/ask. Structural management remains
+on completed 5m observations. Session closure uses the first quote at or
+after the boundary. No guaranteed fills, latency, actual broker slippage,
+or genuinely tick-speed entry hypotheses have been validated. The fixed
+partial-day end is a retrospective data-quality cutoff and not a proposed
+live rule. Two additional regression tests passed, including a stop between
+sampled closes which would otherwise have been missed.
+
+| UK session | Quotes analysed | Hindsight minimum positions for 100 pips | Hindsight pips at that count | Frozen score-filtered tick net | Unfiltered tick net |
+|---|---:|---:|---:|---:|---:|
+| 22 Oct 06:00–19:45 | 43,799 | 2 | 113.7 | 0 | +37.9 |
+| 23 Oct 06:00–13:55 | 16,944 | 6 | 102.3 | -4.5 | -4.8 |
+
+These are retrospective ceilings and limited replay diagnostics; no strategy
+has been validated. For example unfiltered expansion on 22 October changes
+from +8.7 sampled pips to -35.9 with tick execution. The complete trade
+ledgers and baseline comparison are in `results/tick_fixture_replay.json`.
+
+The much larger historical archive has NOT been recovered. Prior audit
+`docs/research/tick_archive_check_20261111.md` documents 704 daily vendor
+files and 53,008,350 quotes through March 2026. It says those data were not
+committed at that time. All current branch trees in AutoBot, AutoBot_161
+and autobot_reports were checked for likely tick files; only these two raw
+tick fixtures were identified. The vendor archive requires its documented
+timezone correction and a realistic IG spread model before replay.
