@@ -45,3 +45,30 @@ def run_common_engine(signals: list, ts, bid, ask, deadline_ns: int) -> list[Exe
         out.append(ExecutedTrade(source=source, trade=tr))
         busy_until = int(tr.exit_ns)
     return out
+
+
+def run_common_engine_tracked(signals: list, ts, bid, ask, deadline_ns: int):
+    """Same as run_common_engine but ALSO returns the list of signals that
+    were seen but not admitted, with the reason. Each skipped entry is a
+    dict {sig_ns, sig_idx, source, side, reason, busy_until_at_sig}."""
+    admitted: list[ExecutedTrade] = []
+    skipped: list[dict] = []
+    busy_until = -1
+    for (sig_ns, sig_idx, source, side, executor) in sorted(signals,
+                                                              key=lambda s: s[0]):
+        if sig_ns < busy_until:
+            skipped.append(dict(sig_ns=int(sig_ns), sig_idx=int(sig_idx),
+                                  source=source, side=int(side),
+                                  reason="busy",
+                                  busy_until_at_sig=int(busy_until)))
+            continue
+        tr = executor(ts, bid, ask, sig_idx, side, deadline_ns)
+        if tr is None:
+            skipped.append(dict(sig_ns=int(sig_ns), sig_idx=int(sig_idx),
+                                  source=source, side=int(side),
+                                  reason="executor_none",
+                                  busy_until_at_sig=int(busy_until)))
+            continue
+        admitted.append(ExecutedTrade(source=source, trade=tr))
+        busy_until = int(tr.exit_ns)
+    return admitted, skipped
