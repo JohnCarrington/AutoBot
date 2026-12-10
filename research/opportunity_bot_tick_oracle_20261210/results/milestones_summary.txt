@@ -1,0 +1,65 @@
+======================================================================
+PROFIT MILESTONES — 1080 oracle leg entries
+======================================================================
+
+  Mean peak_pnl: 39.66 p
+  Mean terminal_pnl: 29.98 p
+
+--- P(reach X) ---
+  reach   5 p: 99.9%
+  reach  10 p: 99.5%
+  reach  15 p: 94.7%
+  reach  20 p: 85.8%
+  reach  30 p: 61.3%
+  reach  40 p: 38.3%
+  reach  50 p: 23.2%
+  reach 100 p: 2.6%
+
+--- P(reach X_i+1 | reached X_i) — conditional advancement ---
+    5 →  10: 99.6%  (n=1079)
+   10 →  15: 95.2%  (n=1075)
+   15 →  20: 90.6%  (n=1023)
+   20 →  30: 71.4%  (n=927)
+   30 →  40: 62.5%  (n=662)
+   40 →  50: 60.6%  (n=414)
+   50 → 100: 11.2%  (n=251)
+
+--- Mean time to X (seconds, among those that reached X) ---
+  reach   5 p: median 340s  mean 626s
+  reach  10 p: median 1128s  mean 1932s
+  reach  15 p: median 2272s  mean 3349s
+  reach  20 p: median 3361s  mean 4365s
+  reach  30 p: median 5318s  mean 5992s
+  reach  40 p: median 7184s  mean 7284s
+  reach  50 p: median 7657s  mean 7675s
+  reach 100 p: median 9236s  mean 8011s
+
+--- Mean MAE BEFORE first touch of X ---
+  reach   5 p: median MAE 0.7 p  p75 0.9
+  reach  10 p: median MAE 0.7 p  p75 0.9
+  reach  15 p: median MAE 0.7 p  p75 0.9
+  reach  20 p: median MAE 0.7 p  p75 0.9
+  reach  30 p: median MAE 0.7 p  p75 0.9
+  reach  40 p: median MAE 0.7 p  p75 0.9
+  reach  50 p: median MAE 0.7 p  p75 0.9
+  reach 100 p: median MAE 0.8 p  p75 1.1
+
+--- Renewed movement: P(reach X twice) | reached X once ---
+  reach   5 twice: 42.3%
+  reach  10 twice: 60.1%
+  reach  15 twice: 66.2%
+  reach  20 twice: 65.6%
+  reach  30 twice: 71.5%
+  reach  40 twice: 63.5%
+  reach  50 twice: 70.5%
+  reach 100 twice: 78.6%
+
+--- Surrender: once reached X, fraction of trades whose terminal_pnl < X/2 ---
+  reach   5 p then terminal < 2.5: 1.3%
+  reach  10 p then terminal < 5.0: 2.7%
+  reach  15 p then terminal < 7.5: 4.5%
+  reach  20 p then terminal < 10.0: 6.0%
+  reach  30 p then terminal < 15.0: 7.7%
+  reach  40 p then terminal < 20.0: 6.3%
+  reach  50 p then terminal < 25.0: 5.6%
+  reach 100 p then terminal < 50.0: 3.6%

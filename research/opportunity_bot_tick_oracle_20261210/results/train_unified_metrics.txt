@@ -1,0 +1,5 @@
+UNIFIED CANDIDATE TRAINING
+  Rows: 427359  pos_rate=0.246%
+  Train / Val / Test sizes: 292279 / 93106 / 41974
+  Entry Val AUC: 0.8708
+  Entry Test AUC: 0.8691
