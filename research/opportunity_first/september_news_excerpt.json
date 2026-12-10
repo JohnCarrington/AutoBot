@@ -1,0 +1,562 @@
+[
+  {
+    "time_utc": "2026-09-15T06:00:00+00:00",
+    "event": "Average Earnings incl. Bonus (3Mo/Yr)",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-15T06:00:00+00:00",
+    "event": "Employment Change",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-15T06:00:00+00:00",
+    "event": "Unemployment Rate",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-15T12:15:00+00:00",
+    "event": "ADP Employment Change Weekly",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-15T12:30:00+00:00",
+    "event": "NY Empire State Manufacturing Index",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-15T20:30:00+00:00",
+    "event": "API Crude Oil Stock Change",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T06:00:00+00:00",
+    "event": "Core Inflation Rate YoY",
+    "currency": "GBP",
+    "tier": "BIG",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T06:00:00+00:00",
+    "event": "Inflation Rate MoM",
+    "currency": "GBP",
+    "tier": "BIG",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T06:00:00+00:00",
+    "event": "Inflation Rate YoY",
+    "currency": "GBP",
+    "tier": "BIG",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T11:00:00+00:00",
+    "event": "MBA 30-Year Mortgage Rate",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T12:30:00+00:00",
+    "event": "Export Prices MoM",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T12:30:00+00:00",
+    "event": "Import Prices MoM",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T12:30:00+00:00",
+    "event": "Retail Sales Control Group MoM",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T12:30:00+00:00",
+    "event": "Retail Sales Ex Autos MoM",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T12:30:00+00:00",
+    "event": "Retail Sales MoM",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "HIGH",
+    "first_print_direction": "DOWN"
+  },
+  {
+    "time_utc": "2026-09-16T14:00:00+00:00",
+    "event": "Business Inventories MoM",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T14:00:00+00:00",
+    "event": "NAHB Housing Market Index",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T14:30:00+00:00",
+    "event": "EIA Crude Oil Stocks Change",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T14:30:00+00:00",
+    "event": "EIA Gasoline Stocks Change",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T18:00:00+00:00",
+    "event": "Fed Interest Rate Decision",
+    "currency": "USD",
+    "tier": "BIG",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T18:00:00+00:00",
+    "event": "FOMC Economic Projections",
+    "currency": "USD",
+    "tier": "BIG",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T18:30:00+00:00",
+    "event": "Fed Press Conference",
+    "currency": "USD",
+    "tier": "BIG",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-16T20:00:00+00:00",
+    "event": "Net Long-term TIC Flows",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T11:00:00+00:00",
+    "event": "BoE Interest Rate Decision",
+    "currency": "GBP",
+    "tier": "BIG",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T11:00:00+00:00",
+    "event": "BoE MPC Vote Cut",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T11:00:00+00:00",
+    "event": "BoE MPC Vote Hike",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T11:00:00+00:00",
+    "event": "BoE MPC Vote Unchanged",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T11:00:00+00:00",
+    "event": "MPC Meeting Minutes",
+    "currency": "GBP",
+    "tier": "BIG",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T12:30:00+00:00",
+    "event": "Building Permits MoM Prel",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T12:30:00+00:00",
+    "event": "Building Permits Prel",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T12:30:00+00:00",
+    "event": "Housing Starts",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T12:30:00+00:00",
+    "event": "Housing Starts MoM",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T12:30:00+00:00",
+    "event": "Initial Jobless Claims",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T12:30:00+00:00",
+    "event": "Philadelphia Fed Manufacturing Index",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T14:00:00+00:00",
+    "event": "Pending Home Sales MoM",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-17T14:00:00+00:00",
+    "event": "Pending Home Sales YoY",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-18T06:00:00+00:00",
+    "event": "Retail Sales MoM",
+    "currency": "GBP",
+    "tier": "MIDDLE",
+    "impact": "HIGH",
+    "first_print_direction": "UP"
+  },
+  {
+    "time_utc": "2026-09-18T06:00:00+00:00",
+    "event": "Retail Sales YoY",
+    "currency": "GBP",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-18T13:15:00+00:00",
+    "event": "Industrial Production MoM",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-18T13:30:00+00:00",
+    "event": "Fed Bowman Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-18T15:45:00+00:00",
+    "event": "Fed Schmid Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-21T00:00:00+00:00",
+    "event": "UN General Assembly",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-21T10:30:00+00:00",
+    "event": "Fed Goolsbee Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-21T12:30:00+00:00",
+    "event": "Chicago Fed National Activity Index",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T00:00:00+00:00",
+    "event": "UN General Assembly",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T10:00:00+00:00",
+    "event": "CBI Industrial Trends Orders",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T12:15:00+00:00",
+    "event": "ADP Employment Change Weekly",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T14:05:00+00:00",
+    "event": "Fed Williams Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T14:20:00+00:00",
+    "event": "Fed Jefferson Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T17:00:00+00:00",
+    "event": "Fed Barkin Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-22T20:30:00+00:00",
+    "event": "API Crude Oil Stock Change",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T00:00:00+00:00",
+    "event": "UN General Assembly",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T08:30:00+00:00",
+    "event": "S&P Global Manufacturing PMI Flash",
+    "currency": "GBP",
+    "tier": "MIDDLE",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T08:30:00+00:00",
+    "event": "S&P Global Services PMI Flash",
+    "currency": "GBP",
+    "tier": "MIDDLE",
+    "impact": "HIGH",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T10:00:00+00:00",
+    "event": "CBI Industrial Trends Orders",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T11:00:00+00:00",
+    "event": "MBA 30-Year Mortgage Rate",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T13:45:00+00:00",
+    "event": "S&P Global Composite PMI Flash",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T13:45:00+00:00",
+    "event": "S&P Global Manufacturing PMI Flash",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T13:45:00+00:00",
+    "event": "S&P Global Services PMI Flash",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T14:05:00+00:00",
+    "event": "Fed Barr Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T14:30:00+00:00",
+    "event": "EIA Crude Oil Stocks Change",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-23T14:30:00+00:00",
+    "event": "EIA Gasoline Stocks Change",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T00:00:00+00:00",
+    "event": "UN General Assembly",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T09:15:00+00:00",
+    "event": "Fed Williams Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T10:00:00+00:00",
+    "event": "CBI Distributive Trades",
+    "currency": "GBP",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T12:30:00+00:00",
+    "event": "Durable Goods Orders Ex Transp MoM",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T12:30:00+00:00",
+    "event": "Durable Goods Orders MoM",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "HIGH",
+    "first_print_direction": "DOWN"
+  },
+  {
+    "time_utc": "2026-09-25T13:20:00+00:00",
+    "event": "Fed Schmid Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T14:00:00+00:00",
+    "event": "Michigan Consumer Sentiment Final",
+    "currency": "USD",
+    "tier": "MIDDLE",
+    "impact": "MED",
+    "first_print_direction": null
+  },
+  {
+    "time_utc": "2026-09-25T18:00:00+00:00",
+    "event": "Fed Hammack Speech",
+    "currency": "USD",
+    "tier": "SMALL",
+    "impact": "MED",
+    "first_print_direction": null
+  }
+]
