@@ -1,0 +1,6 @@
+date,weekday,range_pip,net_pip,multi_swing_pip,oracle_one_pos_pip,swings_count,ml_trades,ml_net,ml_wins,ml_losses,ckpt_trades,ckpt_net,ckpt_wins,ckpt_losses,trend_follow_trades,trend_follow_net,trend_follow_wins,trend_follow_losses,rev_eng_swings,rev_eng_causally_identifiable
+2025-09-02,Tuesday,193.3,-141.2,149.2,192.6,2,2,40.7,2,0,3,28.0,2,1,47,44.1,17,30,1,0
+2025-07-07,Monday,72.5,-22.6,64.6,71.3,4,2,1.5,1,1,2,-2.2,1,1,31,18.2,6,25,3,0
+2025-08-15,Friday,32.4,8.1,27.6,31.4,2,7,8.3,4,3,2,8.3,2,0,14,-66.3,2,12,1,0
+2025-07-01,Tuesday,85.5,-1.7,45.1,84.1,3,1,-33.4,0,1,3,3.6,1,2,28,-77.3,10,18,2,0
+2026-01-23,Friday,146.8,125.5,181.4,146.0,4,1,-32.1,0,1,2,-45.1,0,2,347,-246.2,9,337,3,0

@@ -82,7 +82,7 @@ def test_eligible_but_silent_days_count_as_zero_not_absent():
     dates = ["2025-07-01", "2025-07-02", "2025-07-03"]
     trades = pd.DataFrame([{
         "date": "2025-07-01", "family": "ML", "label": "frozen", "target": "20", "stop": "NONE",
-        "entry_ns": 1, "exit_ns": 2, "side": 1, "pnl": 10.0,
+        "signal_ns": 0, "entry_ns": 1, "exit_ns": 2, "side": 1, "pnl": 10.0,
         "mfe": 10.0, "mae": 0.0, "reason": "TP", "end_quote_limited": False,
     }])
     elig = pd.DataFrame([{"date": d, "ML_tradeable": True, "any_session": False,
