@@ -1,0 +1,16 @@
+date,system,trades,net,wins,losses,description
+2025-09-02,ML_existing_trail_R30,1,119.8,1,0,existing ML at-extreme + trail_R30
+2025-09-02,ML_existing_ratchet_30_10_20,1,52.2,1,0,existing ML at-extreme + ratchet_30_10_20
+2025-09-02,ML_existing_tp30_trail30,1,29.6,1,0,existing ML at-extreme + tp30_trail30
+2025-07-07,ML_existing_trail_R30,2,8.4,1,1,existing ML at-extreme + trail_R30
+2025-07-07,ML_existing_ratchet_30_10_20,2,-6.2,1,1,existing ML at-extreme + ratchet_30_10_20
+2025-07-07,ML_existing_tp30_trail30,2,2.3,1,1,existing ML at-extreme + tp30_trail30
+2025-08-15,ML_existing_trail_R30,1,5.2,1,0,existing ML at-extreme + trail_R30
+2025-08-15,ML_existing_ratchet_30_10_20,1,5.2,1,0,existing ML at-extreme + ratchet_30_10_20
+2025-08-15,ML_existing_tp30_trail30,1,5.2,1,0,existing ML at-extreme + tp30_trail30
+2025-07-01,ML_existing_trail_R30,1,-14.1,0,1,existing ML at-extreme + trail_R30
+2025-07-01,ML_existing_ratchet_30_10_20,1,-14.1,0,1,existing ML at-extreme + ratchet_30_10_20
+2025-07-01,ML_existing_tp30_trail30,1,-14.1,0,1,existing ML at-extreme + tp30_trail30
+2026-01-23,ML_existing_trail_R30,1,-28.6,0,1,existing ML at-extreme + trail_R30
+2026-01-23,ML_existing_ratchet_30_10_20,1,-28.6,0,1,existing ML at-extreme + ratchet_30_10_20
+2026-01-23,ML_existing_tp30_trail30,1,-28.6,0,1,existing ML at-extreme + tp30_trail30

@@ -1,0 +1,16 @@
+date,swing_idx,swing_dir,swing_pips,swing_start,swing_end,caught,prior_hour_hi_break,prior_hour_lo_break,session_hi_test,session_lo_test,net_30min_in_dir_15,round_number_touch_5p
+2025-09-02,1,-1,20.2,07:35,08:07,False,True,False,True,False,False,False
+2025-09-02,2,-1,129.0,08:07,18:59,True,False,True,False,True,True,False
+2025-07-07,1,-1,20.1,05:04,07:30,False,False,False,True,False,False,False
+2025-07-07,2,1,20.1,07:30,14:48,True,False,True,False,True,False,False
+2025-07-07,3,-1,20.2,14:48,17:32,False,True,False,True,False,False,False
+2025-07-07,4,-1,4.2,17:32,18:59,True,False,True,False,False,True,False
+2025-08-15,1,1,20.2,07:28,11:56,False,False,True,False,True,False,False
+2025-08-15,2,-1,7.4,11:56,18:59,False,True,False,True,False,False,False
+2025-07-01,1,1,20.1,08:03,08:11,False,False,True,False,True,False,False
+2025-07-01,2,-1,20.5,08:11,14:24,False,True,False,True,False,False,True
+2025-07-01,3,1,4.5,14:24,18:59,False,False,True,False,True,False,False
+2026-01-23,1,1,20.5,06:59,07:43,False,False,True,False,True,False,False
+2026-01-23,2,-1,20.3,07:43,08:33,False,True,False,True,False,False,True
+2026-01-23,3,1,20.1,08:33,09:02,False,False,True,False,True,False,False
+2026-01-23,4,1,120.5,09:02,19:59,True,True,False,False,False,True,True
