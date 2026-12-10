@@ -1,0 +1,7 @@
+book,sample,frozen_net,tp10_net,trades,wins,losses,tp10_win_pips,tp10_loss_pips,prev_losses_converted
+R,next5,-23.4,11.5,5,4,1,40.0,-28.5,2
+R,orig5,76.5,5.5,4,3,1,30.0,-24.5,1
+S,next5,-19.9,-19.9,1,0,1,0.0,-19.9,0
+S,orig5,80.7,39.9,4,4,0,39.9,0.0,1
+V,next5,-93.0,-8.9,7,5,2,48.4,-57.3,3
+V,orig5,90.7,20.3,6,5,1,47.5,-27.2,2
