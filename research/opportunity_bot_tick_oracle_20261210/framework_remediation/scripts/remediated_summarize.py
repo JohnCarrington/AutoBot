@@ -52,8 +52,8 @@ def _one_position_filter(slice_: pd.DataFrame) -> pd.DataFrame:
     """Global (no per-date reset). Admit each trade only if its entry_ns >= prior exit_ns."""
     chosen = []
     until = -1
-    for row in slice_.sort_values("entry_ns").itertuples(index=False):
-        if row.entry_ns < until:
+    for row in slice_.sort_values("signal_ns").itertuples(index=False):
+        if row.signal_ns < until:
             continue
         chosen.append(row); until = row.exit_ns
     return pd.DataFrame(chosen, columns=slice_.columns)
@@ -132,6 +132,7 @@ def remediated_summary(trades: pd.DataFrame, elig: pd.DataFrame,
     """One row per (config, mode, bucket). `bucket='all'` is the universe total."""
     # Ensure types
     trades = trades.copy()
+    trades["signal_ns"] = trades["signal_ns"].astype(np.int64)
     trades["entry_ns"] = trades["entry_ns"].astype(np.int64)
     trades["exit_ns"] = trades["exit_ns"].astype(np.int64)
     trades["end_quote_limited"] = trades["end_quote_limited"].astype(bool)
@@ -139,6 +140,7 @@ def remediated_summary(trades: pd.DataFrame, elig: pd.DataFrame,
     for family, label, target, stop in configs:
         denom_dates = _eligible_dates(elig, family, label)
         base = _per_family_slice(trades, family, label, target, stop)
+        base = base[base.date.isin(denom_dates)]
         for mode in modes:
             m = _one_position_filter(base) if mode == "one_position" else base
             for bucket in buckets:
