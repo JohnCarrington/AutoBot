@@ -1,0 +1,9 @@
+family,label,target,stop,trades,gross_win,gross_loss,gross_win_plus_loss,reported_net,match,daily_avg_reported,daily_avg_recomputed
+ML,frozen,20,NONE,616,5939.31,-5407.3,532.01,532.01,True,3.284,3.284
+ML,frozen,15,NONE,617,5351.5,-4984.59,366.91,366.9,True,2.265,2.265
+ML,frozen,30,20,618,5495.21,-5954.39,-459.18,-459.17,True,-2.834,-2.834
+session,10_london,30,NONE,162,1692.8,-1540.0,152.8,152.8,True,0.943,0.943
+session,14_new_york,30,NONE,161,1499.7,-1357.3,142.4,142.4,True,0.879,0.879
+session,06_grind,30,NONE,6,39.2,-125.4,-86.2,-86.2,True,-0.532,-0.532
+session,16_reversal,30,NONE,80,698.8,-624.09,74.71,74.7,True,0.461,0.461
+session,all_four,30,NONE,409,3930.5,-3646.8,283.7,283.71,True,1.751,1.751
