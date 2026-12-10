@@ -46,7 +46,7 @@ def test_deadline_caps_last_tick():
     r = replay(ts, bid, ask, 0, +1, 10 * NS, target=None, stop=None)
     # exit tick must be at ts <= deadline + 2-tick slippage window; implementation returns ts[x]
     # where x = min(e+k+DELAY, len-1). k is based on `last` which is the last index <= deadline.
-    assert int(r["exit_ns"]) <= int(ts[-1])
+    assert int(r["exit_ns"]) == 12 * NS
     # For no tick at all past deadline, the engine clamps to last available.
 
 
@@ -64,13 +64,13 @@ def test_one_position_blocks_across_day_boundary():
     ns_c_ext = int(pd.Timestamp("2025-07-02 04:00").value)
     trades = pd.DataFrame([
         {"date": "2025-07-01", "family": "ML", "label": "frozen", "target": "20", "stop": "NONE",
-         "entry_ns": ns_a_ent, "exit_ns": ns_a_ext, "side": 1, "pnl": +5.0,
+         "signal_ns": ns_a_ent, "entry_ns": ns_a_ent, "exit_ns": ns_a_ext, "side": 1, "pnl": +5.0,
          "mfe": 5.0, "mae": 0.0, "reason": "TP", "end_quote_limited": False},
         {"date": "2025-07-02", "family": "ML", "label": "frozen", "target": "20", "stop": "NONE",
-         "entry_ns": ns_b_ent, "exit_ns": ns_b_ext, "side": 1, "pnl": +99.0,
+         "signal_ns": ns_b_ent, "entry_ns": ns_b_ent, "exit_ns": ns_b_ext, "side": 1, "pnl": +99.0,
          "mfe": 99.0, "mae": 0.0, "reason": "TP", "end_quote_limited": False},
         {"date": "2025-07-02", "family": "ML", "label": "frozen", "target": "20", "stop": "NONE",
-         "entry_ns": ns_c_ent, "exit_ns": ns_c_ext, "side": 1, "pnl": +7.0,
+         "signal_ns": ns_c_ent, "entry_ns": ns_c_ent, "exit_ns": ns_c_ext, "side": 1, "pnl": +7.0,
          "mfe": 7.0, "mae": 0.0, "reason": "TP", "end_quote_limited": False},
     ])
     elig = pd.DataFrame([{"date": d, "ML_tradeable": True, "any_session": False,
