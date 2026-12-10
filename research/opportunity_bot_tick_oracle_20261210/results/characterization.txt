@@ -1,0 +1,67 @@
+======================================================================
+CHARACTERIZATION OF 100-PIP DAYS ON TICK-LEVEL ORACLE
+======================================================================
+
+Days: 704  (2024: 314, 2025: 313, 2026: 77)
+
+--- Fraction of days with net PnL >= 100p by oracle variant ---
+  2024: strict=83.4% min1p=83.4% hold300s=82.8% single=15.6% signal=4.5%
+  2025: strict=86.9% min1p=85.9% hold300s=83.4% single=27.2% signal=7.0%
+  2026: strict=98.7% min1p=98.7% hold300s=97.4% single=31.2% signal=7.8%
+
+--- Spearman correlation of features vs oracle_min_hold_300s_1p ---
+                       london_vol_pip  +0.906
+                                ticks  +0.893
+                              ticks_f  +0.893
+                           ny_vol_pip  +0.839
+                        asian_vol_pip  +0.830
+                        bid_range_pip  +0.806
+                            range_pip  +0.806
+                      largest_leg_pip  +0.774
+               biggest_5m_impulse_pip  +0.722
+                        leg_count_20p  +0.543
+  ...bottom 5:
+                    spread_pip_median  -0.253
+                       spread_pip_p95  -0.263
+                       spread_pip_p25  -0.268
+                              weekday  -0.385
+            london_open_impulse_15min  +nan
+
+--- Stratified oracle means by largest-leg amplitude bucket ---
+           oracle_single       oracle_min_hold_300s_1p       oracle_min_move_1p      
+                    mean count                    mean count               mean count
+big_bucket                                                                           
+<30            16.662997    92               92.248295    92         158.703068    92
+30-60          53.931121   219              672.484310   219        1583.435002   219
+60-100         84.715079   245              844.490392   245        2261.477694   245
+100-150       122.532933    94              978.922083    94        2836.074132    94
+150-200       177.372447    29             1280.818643    29        4459.454397    29
+200+          228.432814     3             1533.330679     3        6563.471953     3
+
+--- Stratified oracle means by leg_count_10p bucket ---
+            oracle_single       oracle_min_hold_300s_1p      
+                     mean count                    mean count
+legs_bucket                                                  
+0-2             59.544033   193              478.095273   193
+3-5             78.138594   171              699.664312   171
+6-10            80.969012   200              798.980570   200
+11-20           75.873211   112              879.890961   112
+21-50           75.217869    28              959.498371    28
+
+--- Fraction of days with >= 100 pips, by largest-leg size ---
+         <30: n= 92  single>=100:0.0%  hold300s>=100:12.0%
+       30-60: n=219  single>=100:0.0%  hold300s>=100:97.3%
+      60-100: n=245  single>=100:13.9%  hold300s>=100:100.0%
+     100-150: n= 94  single>=100:97.9%  hold300s>=100:100.0%
+     150-200: n= 29  single>=100:100.0%  hold300s>=100:100.0%
+        200+: n=  3  single>=100:100.0%  hold300s>=100:100.0%
+
+--- Opening-impulse (London 08:00-08:15 UTC) ---
+  mean |pips| : 5.6
+  p95 |pips|  : 16.5
+  pct >=5p    : 42.8%
+
+--- NY-open impulse (13:00-13:15 UTC) ---
+  mean |pips| : 4.2
+  p95 |pips|  : 12.1
+  pct >=5p    : 35.2%
