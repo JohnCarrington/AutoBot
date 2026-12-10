@@ -1,0 +1,13 @@
+CLASSIFIER BASELINE (LightGBM, 5-fold stratified CV)
+  Rows: 7897, features: 4, positives: 1227 (15.5%)
+  CV AUC: 0.6282 ± 0.0289
+  Target: >= 0.70  →  FAIL
+  Hand-engineered v2 baseline: 0.5737
+  Lift over v2: +0.0545
+
+Feature importance:
+feature        gain
+  v2_g1 1867.152733
+  v2_g4 1033.739134
+  v2_g2  825.102233
+  v2_g3  238.806740
