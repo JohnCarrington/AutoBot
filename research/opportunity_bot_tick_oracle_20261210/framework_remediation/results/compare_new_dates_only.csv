@@ -1,0 +1,9 @@
+family,label,target,stop,mode,bucket_scheme,bucket,days_in_denom,trades,trades_complete,trades_incomplete,wins,losses,gross_win,gross_loss,net,incomplete_net,net_per_day,median_day_pnl,win_rate,profit_factor,days_ge_100,worst_day,best_day,source
+ML,frozen,20,NONE,independent,all,all,32,176,173,3,83,93,1158.0,-1552.19,-394.19,-4.6,-12.319,4.35,0.4716,0.746,0,-254.0,84.3,remediated-new-only
+ML,frozen,15,NONE,independent,all,all,32,176,173,3,89,87,1108.0,-1467.19,-359.19,-4.6,-11.225,4.55,0.5057,0.755,0,-254.0,96.7,remediated-new-only
+ML,frozen,30,20,independent,all,all,32,176,173,3,75,101,1158.2,-1635.3,-477.1,-4.6,-14.909,-9.751,0.4261,0.708,1,-156.9,115.3,remediated-new-only
+session,10_london,30,NONE,independent,all,all,32,32,32,0,12,20,206.8,-248.3,-41.5,0.0,-1.297,-3.1,0.375,0.833,0,-30.4,30.8,remediated-new-only
+session,14_new_york,30,NONE,independent,all,all,32,32,32,0,17,15,227.9,-236.2,-8.3,0.0,-0.259,2.25,0.5312,0.965,0,-39.8,30.2,remediated-new-only
+session,06_grind,30,NONE,independent,all,all,28,5,5,0,2,3,22.1,-22.1,-0.0,0.0,-0.0,0.0,0.4,1.0,0,-12.8,15.5,remediated-new-only
+session,16_reversal,30,NONE,independent,all,all,32,19,19,0,6,13,123.1,-220.4,-97.3,0.0,-3.041,0.0,0.3158,0.559,0,-46.0,30.8,remediated-new-only
+session,all_four,30,NONE,independent,all,all,32,88,88,0,37,51,579.9,-727.0,-147.1,0.0,-4.597,-3.05,0.4205,0.798,0,-70.7,67.6,remediated-new-only

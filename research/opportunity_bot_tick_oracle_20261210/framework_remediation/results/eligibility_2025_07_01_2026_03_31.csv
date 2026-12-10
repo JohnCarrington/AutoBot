@@ -1,0 +1,236 @@
+date,ticks,06_grind,10_london,14_new_york,16_reversal,ML_tradeable,any_session,any_checkpoint,excluded_reasons
+2025-07-01,83517,True,True,True,True,True,True,True,
+2025-07-02,84399,True,True,True,True,True,True,True,
+2025-07-03,84442,True,True,True,True,True,True,True,
+2025-07-04,93546,True,True,True,True,True,True,True,
+2025-07-06,1762,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-07-07,85841,True,True,True,True,True,True,True,
+2025-07-08,91207,True,True,True,True,True,True,True,
+2025-07-09,71126,True,True,True,True,True,True,True,
+2025-07-10,66075,True,True,True,True,True,True,True,
+2025-07-11,85487,True,True,True,True,True,True,True,
+2025-07-13,2895,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-07-14,71245,True,True,True,True,True,True,True,
+2025-07-15,75473,True,True,True,True,True,True,True,
+2025-07-16,104817,True,True,True,True,True,True,True,
+2025-07-17,67073,True,True,True,True,True,True,True,
+2025-07-18,57167,True,True,True,True,True,True,True,
+2025-07-20,3279,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-07-21,61224,True,True,True,True,True,True,True,
+2025-07-22,57967,True,True,True,True,True,True,True,
+2025-07-23,72885,True,True,True,True,True,True,True,
+2025-07-24,76912,True,True,True,True,True,True,True,
+2025-07-25,71624,True,True,True,True,True,True,True,
+2025-07-27,2390,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-07-28,81846,True,True,True,True,True,True,True,
+2025-07-29,76612,True,True,True,True,True,True,True,
+2025-07-30,101218,True,True,True,True,True,True,True,
+2025-07-31,86656,True,True,True,True,True,True,True,
+2025-08-01,113530,True,True,True,True,True,True,True,
+2025-08-03,2712,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-08-04,80499,True,True,True,True,True,True,True,
+2025-08-05,79040,True,True,True,True,True,True,True,
+2025-08-06,65004,True,True,True,True,True,True,True,
+2025-08-07,80148,True,True,True,True,True,True,True,
+2025-08-08,56510,True,True,True,True,True,True,True,
+2025-08-10,1008,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-08-11,53106,True,True,True,True,True,True,True,
+2025-08-12,88261,True,True,True,True,True,True,True,
+2025-08-13,55000,True,True,True,True,True,True,True,
+2025-08-14,75452,True,True,True,True,True,True,True,
+2025-08-15,53613,True,True,True,True,True,True,True,
+2025-08-17,1050,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-08-18,49838,True,True,True,True,True,True,True,
+2025-08-19,57837,True,True,True,True,True,True,True,
+2025-08-20,65083,True,True,True,True,True,True,True,
+2025-08-21,62712,True,True,True,True,True,True,True,
+2025-08-22,71935,True,True,True,True,True,True,True,
+2025-08-24,3256,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-08-25,57671,True,True,True,True,True,True,True,
+2025-08-26,82314,True,True,True,True,True,True,True,
+2025-08-27,65390,True,True,True,True,True,True,True,
+2025-08-28,66654,True,True,True,True,True,True,True,
+2025-08-29,68996,True,True,True,True,True,True,True,
+2025-08-31,1415,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-09-01,48315,True,True,True,True,True,True,True,
+2025-09-02,94268,True,True,True,True,True,True,True,
+2025-09-03,76319,True,True,True,True,True,True,True,
+2025-09-04,67224,True,True,True,True,True,True,True,
+2025-09-05,87155,True,True,True,True,True,True,True,
+2025-09-07,2237,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-09-08,74036,True,True,True,True,True,True,True,
+2025-09-09,74261,True,True,True,True,True,True,True,
+2025-09-10,74411,True,True,True,True,True,True,True,
+2025-09-11,86387,True,True,True,True,True,True,True,
+2025-09-12,69364,True,True,True,True,True,True,True,
+2025-09-14,2008,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-09-15,58037,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-09-16,77560,True,True,True,True,True,True,True,
+2025-09-17,94378,True,True,True,True,True,True,True,
+2025-09-18,104191,True,True,True,True,True,True,True,
+2025-09-19,84238,True,True,True,True,True,True,True,
+2025-09-21,4522,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-09-22,62301,True,True,True,True,True,True,True,
+2025-09-23,76924,True,True,True,True,True,True,True,
+2025-09-24,75545,True,True,True,True,True,True,True,
+2025-09-25,87069,True,True,True,True,True,True,True,
+2025-09-26,67493,True,True,True,True,True,True,True,
+2025-09-28,1309,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-09-29,61697,True,True,True,True,True,True,True,
+2025-09-30,78833,True,True,True,True,True,True,True,
+2025-10-01,92645,True,True,True,True,True,True,True,
+2025-10-02,69741,True,True,True,True,True,True,True,
+2025-10-03,62112,True,True,True,True,True,True,True,
+2025-10-05,3265,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-10-06,82894,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-10-07,65850,True,True,True,True,True,True,True,
+2025-10-08,71763,True,True,True,True,True,True,True,
+2025-10-09,76717,True,True,True,True,True,True,True,
+2025-10-10,95371,True,True,True,True,True,True,True,
+2025-10-12,4459,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-10-13,72181,True,True,True,True,True,True,True,
+2025-10-14,98872,True,True,True,True,True,True,True,
+2025-10-15,79255,True,True,True,True,True,True,True,
+2025-10-16,88127,True,True,True,True,True,True,True,
+2025-10-17,88364,True,True,True,True,True,True,True,
+2025-10-19,1315,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-10-20,61469,True,True,True,True,True,True,True,
+2025-10-21,78541,True,True,True,True,True,True,True,
+2025-10-22,80114,True,True,True,True,True,True,True,
+2025-10-23,59618,True,True,True,True,True,True,True,
+2025-10-24,77508,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-10-26,4061,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-10-27,66861,False,True,True,False,True,True,True,06_grind: analysis window not covered; 16_reversal: analysis window not covered
+2025-10-28,72924,True,True,True,True,True,True,True,
+2025-10-29,101871,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-10-30,82171,True,True,True,True,True,True,True,
+2025-10-31,61494,True,True,True,True,True,True,True,
+2025-11-02,5022,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-11-03,55646,True,True,True,True,True,True,True,
+2025-11-04,70632,True,True,True,True,True,True,True,
+2025-11-05,59171,True,True,True,True,True,True,True,
+2025-11-06,67560,True,True,True,True,True,True,True,
+2025-11-07,68510,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-11-09,3825,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-11-10,71473,True,True,True,True,True,True,True,
+2025-11-11,61790,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-11-12,61491,True,True,True,True,True,True,True,
+2025-11-13,85206,True,True,True,True,True,True,True,
+2025-11-14,86772,True,True,True,True,True,True,True,
+2025-11-16,2128,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-11-17,64883,True,True,True,True,True,True,True,
+2025-11-18,74846,True,True,True,True,True,True,True,
+2025-11-19,74870,True,True,True,True,True,True,True,
+2025-11-20,80477,True,True,True,True,True,True,True,
+2025-11-21,98826,True,True,True,True,True,True,True,
+2025-11-23,1841,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-11-24,71458,True,True,True,True,True,True,True,
+2025-11-25,84787,True,True,True,True,True,True,True,
+2025-11-26,103057,True,True,True,True,True,True,True,
+2025-11-27,50698,True,True,True,True,True,True,True,
+2025-11-28,246069,True,True,True,True,True,True,True,
+2025-11-30,3421,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-12-01,95990,True,True,True,True,True,True,True,
+2025-12-02,66190,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-12-03,71695,True,True,True,True,True,True,True,
+2025-12-04,70333,True,True,True,True,True,True,True,
+2025-12-05,56448,True,True,True,True,True,True,True,
+2025-12-07,4373,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-12-08,57044,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-12-09,70636,True,True,True,True,True,True,True,
+2025-12-10,82148,True,True,True,True,True,True,True,
+2025-12-11,74402,True,True,True,True,True,True,True,
+2025-12-12,66674,True,True,True,True,True,True,True,
+2025-12-14,2777,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-12-15,60912,True,True,True,True,True,True,True,
+2025-12-16,102703,True,True,True,True,True,True,True,
+2025-12-17,79744,True,True,True,True,True,True,True,
+2025-12-18,85761,True,True,True,True,True,True,True,
+2025-12-19,68355,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2025-12-21,9559,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-12-22,77153,True,True,True,True,True,True,True,
+2025-12-23,67721,True,True,True,True,True,True,True,
+2025-12-24,76296,True,True,True,True,True,True,True,
+2025-12-25,9302,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no late-fire tick at 18:00 UTC
+2025-12-26,73985,True,True,True,True,True,True,True,
+2025-12-28,5679,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2025-12-29,84557,True,True,True,True,True,True,True,
+2025-12-30,54971,True,True,True,True,True,True,True,
+2025-12-31,68594,True,True,True,True,True,True,True,
+2026-01-01,2335,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-01-02,61125,True,True,True,True,True,True,True,
+2026-01-04,2744,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-01-05,77825,True,True,True,True,True,True,True,
+2026-01-06,66581,True,True,True,True,True,True,True,
+2026-01-07,70430,True,True,True,True,True,True,True,
+2026-01-08,56600,True,True,True,True,True,True,True,
+2026-01-09,73273,True,True,True,True,True,True,True,
+2026-01-11,1397,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-01-12,67706,True,True,True,True,True,True,True,
+2026-01-13,67125,True,True,True,True,True,True,True,
+2026-01-14,69403,True,True,True,True,True,True,True,
+2026-01-15,64511,True,True,True,True,True,True,True,
+2026-01-16,59063,True,True,True,True,True,True,True,
+2026-01-18,5191,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-01-19,58152,True,True,True,True,True,True,True,
+2026-01-20,104830,True,True,True,True,True,True,True,
+2026-01-21,90554,True,True,True,True,True,True,True,
+2026-01-22,75469,True,True,True,True,True,True,True,
+2026-01-23,87726,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2026-01-25,4766,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-01-26,93476,True,True,True,True,True,True,True,
+2026-01-27,112095,True,True,True,True,True,True,True,
+2026-01-28,137250,True,True,True,True,True,True,True,
+2026-01-29,129697,True,True,True,True,True,True,True,
+2026-01-30,168839,True,True,True,True,True,True,True,
+2026-02-01,8288,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-02-02,137665,True,True,True,True,True,True,True,
+2026-02-03,94729,True,True,True,True,True,True,True,
+2026-02-04,92328,True,True,True,True,True,True,True,
+2026-02-05,117405,True,True,True,True,True,True,True,
+2026-02-06,70958,True,True,True,True,True,True,True,
+2026-02-08,4140,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-02-09,92729,True,True,True,True,True,True,True,
+2026-02-10,71933,True,True,True,True,True,True,True,
+2026-02-11,98829,True,True,True,True,True,True,True,
+2026-02-12,89326,True,True,True,True,True,True,True,
+2026-02-13,74407,True,True,True,True,True,True,True,
+2026-02-15,4113,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-02-16,35876,True,True,True,True,True,True,True,
+2026-02-17,67174,True,True,True,True,True,True,True,
+2026-02-18,55449,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2026-02-19,68361,True,True,True,True,True,True,True,
+2026-02-20,91898,True,True,True,True,True,True,True,
+2026-02-22,5195,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-02-23,72972,True,True,True,True,True,True,True,
+2026-02-24,59915,True,True,True,True,True,True,True,
+2026-02-25,63851,True,True,True,True,True,True,True,
+2026-02-26,70699,True,True,True,True,True,True,True,
+2026-02-27,83034,True,True,True,True,True,True,True,
+2026-03-01,9042,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-03-02,140332,True,True,True,True,True,True,True,
+2026-03-03,186765,True,True,True,True,True,True,True,
+2026-03-04,146698,True,True,True,True,True,True,True,
+2026-03-05,158670,True,True,True,True,True,True,True,
+2026-03-06,160951,True,True,True,True,True,True,True,
+2026-03-08,12031,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-03-09,194117,True,True,True,True,True,True,True,
+2026-03-10,147625,True,True,True,True,True,True,True,
+2026-03-11,121786,True,True,True,True,True,True,True,
+2026-03-12,120483,True,True,True,True,True,True,True,
+2026-03-13,114676,True,True,True,True,True,True,True,
+2026-03-15,7888,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-03-16,94517,True,True,True,True,True,True,True,
+2026-03-17,99138,True,True,True,True,True,True,True,
+2026-03-18,118152,True,True,True,True,True,True,True,
+2026-03-19,182291,True,True,True,True,True,True,True,
+2026-03-20,127136,True,True,True,True,True,True,True,
+2026-03-22,6158,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-03-23,253934,True,True,True,True,True,True,True,
+2026-03-24,180829,True,True,True,True,True,True,True,
+2026-03-25,123334,True,True,True,True,True,True,True,
+2026-03-26,103522,False,True,True,True,True,True,True,06_grind: analysis window not covered
+2026-03-27,109119,True,True,True,True,True,True,True,
+2026-03-29,5019,False,False,False,False,False,False,False,06_grind: analysis window not covered; 10_london: analysis window not covered; 14_new_york: analysis window not covered; 16_reversal: analysis window not covered; ML: no session-start tick at 07:00 UTC; ML: no late-fire tick at 18:00 UTC
+2026-03-30,109006,True,True,True,True,True,True,True,
+2026-03-31,157171,True,True,True,True,True,True,True,
