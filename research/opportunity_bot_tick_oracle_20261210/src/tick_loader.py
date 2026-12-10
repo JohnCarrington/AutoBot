@@ -10,11 +10,13 @@ Writes:
   /mnt/volume_lon1_1778405456698/opportunity_bot/cache/by_utc/YYYY/YYYY-MM-DD.parquet
   /mnt/volume_lon1_1778405456698/opportunity_bot/cache/validation.csv
 
-TZ rule (verified in reports-public/2026-09-28_bb_pierce_rsi/tz.py):
-  2024 all year:            +5h (EST, no DST)
-  2025 all year:            +5h (EST, no DST)
-  2026-01-01 .. 2026-03-07: 0h (labels already UTC)
-  2026-03-08 .. end:        +5h
+TZ rule (established 2026-12-10 — uniform HistData EST year-round):
+  2024 all year:            +5h
+  2025 all year:            +5h
+  2026 all year:            +5h   (prior 0h for 2026-01-01..2026-03-07 was
+                                    circularly "verified" against candles that
+                                    were themselves tick-derived at 0h; see
+                                    AUDIT_CORRECTIONS_REPORT.md)
   Rows whose TRUE-UTC >= 2026-04-01 are corrupted (2-dp) and dropped.
 """
 from __future__ import annotations
@@ -39,16 +41,9 @@ CHUNK = 2_000_000
 
 def shift_hours(df: pd.DataFrame, year: int) -> pd.DataFrame:
     """Add a 'ts_utc' column (pandas Timestamp, tz-naive but semantically UTC)."""
-    naive = df["timestamp"]
-    if year in (2024, 2025):
-        df["ts_utc"] = naive + pd.Timedelta(hours=5)
-    elif year == 2026:
-        mask_pre = naive < pd.Timestamp("2026-03-08")
-        shifted = naive.copy()
-        shifted.loc[~mask_pre] = naive.loc[~mask_pre] + pd.Timedelta(hours=5)
-        df["ts_utc"] = shifted
-    else:
+    if year not in (2024, 2025, 2026):
         raise ValueError(year)
+    df["ts_utc"] = df["timestamp"] + pd.Timedelta(hours=5)
     return df
 
 
