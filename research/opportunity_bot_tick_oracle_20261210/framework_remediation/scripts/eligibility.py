@@ -110,12 +110,12 @@ def eligibility_for_date(date: str, ts: np.ndarray) -> dict:
         start_ns = _stamp_uk(date, aH, aM)
         end_ns = _stamp_uk(date, bH, bM)
         exit_ns = _stamp_uk(date, eH, eM)
-        covered = _grid_covered(ts, start_ns, end_ns)
+        covered = _grid_covered(ts, start_ns, exit_ns)
         entry_tick = _single_tick_covered(ts, end_ns)
         has_exit_ticks = _single_tick_covered(ts, exit_ns)
         out[name] = bool(covered and entry_tick and has_exit_ticks)
         if not covered:
-            reasons.append(f"{name}: analysis window not covered")
+            reasons.append(f"{name}: analysis or holding window not covered")
         elif not entry_tick:
             reasons.append(f"{name}: no entry tick within 60s of {bH:02d}:{bM:02d} UK")
         elif not has_exit_ticks:
@@ -126,9 +126,10 @@ def eligibility_for_date(date: str, ts: np.ndarray) -> dict:
     ml_last_ns = _stamp_utc(date, ML_LAST_FIRE_UTC_H)
     has_session_start = _single_tick_covered(ts, ml_start_ns)
     has_late_fire = _single_tick_covered(ts, ml_last_ns)
-    ml_eligible = has_session_start and has_late_fire
+    ml_eligible = has_session_start and has_late_fire and _grid_covered(ts, ml_start_ns, ml_last_ns)
     out["ML_tradeable"] = bool(ml_eligible)
     if not ml_eligible:
+        if not _grid_covered(ts, ml_start_ns, ml_last_ns): reasons.append("ML: internal coverage gap")
         if not has_session_start: reasons.append("ML: no session-start tick at 07:00 UTC")
         if not has_late_fire: reasons.append("ML: no late-fire tick at 18:00 UTC")
 
