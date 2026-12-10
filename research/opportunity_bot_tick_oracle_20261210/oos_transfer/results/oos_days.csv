@@ -1,0 +1,6 @@
+category,date,weekday,ticks,range_pip,net_pip,max_dd_pip,max_surge_pip
+p95_high,2025-10-09,Thursday,76717,128.0,-116.3,128.0,52.5
+p75,2026-03-04,Wednesday,146698,97.9,57.0,56.9,97.9
+p50,2025-08-14,Thursday,75452,74.0,-41.7,74.0,31.8
+p25,2026-01-12,Monday,67706,56.6,32.5,30.7,56.6
+p05_chop,2025-09-29,Monday,61697,40.8,-7.1,40.8,32.1
