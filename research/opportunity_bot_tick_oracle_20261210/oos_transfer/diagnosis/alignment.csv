@@ -1,0 +1,9 @@
+sample,book,trades,aligned,aligned_pct,net_aligned,net_anti_aligned,total
+OOS,M,15,11,73.3,95.7,-52.8,42.9
+OOS,R,5,3,60.0,24.9,-48.3,-23.4
+OOS,S,1,1,100.0,-19.9,0.0,-19.9
+OOS,V,5,2,40.0,-21.3,-71.7,-93.0
+in-sample,M,20,15,75.0,192.9,33.2,226.1
+in-sample,R,4,3,75.0,101.0,-24.5,76.5
+in-sample,S,3,3,100.0,80.7,0.0,80.7
+in-sample,V,6,3,50.0,110.9,-20.2,90.7
