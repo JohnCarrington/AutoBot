@@ -67,10 +67,10 @@ def _generate_ml_signals(ml_dates: list[str]) -> pd.DataFrame:
         try:
             ts, bid, ask = load_day(d)
         except Exception as e:
-            print(f"  [ML] {d}: load failed ({e}); skipping", flush=True); continue
+            raise RuntimeError(f"ML evaluation failed for eligible date {d}") from e
         sess_start_ns = (int(ts[0]) // day_ns) * day_ns + 7 * hour_ns
         sess_start = int(np.searchsorted(ts, sess_start_ns, side="left"))
-        if sess_start >= len(ts): continue
+        if sess_start >= len(ts): raise RuntimeError(f"Missing ML session on {d}")
         cum_lo = np.minimum.accumulate(bid[sess_start:])
         cum_hi = np.maximum.accumulate(bid[sess_start:])
         last_fire_ns = -10**18
@@ -113,7 +113,7 @@ def _generate_session_signals(session_dates: dict[str, list[str]]) -> pd.DataFra
         try:
             ts, bid, ask = load_day(d)
         except Exception as e:
-            print(f"  [session] {d}: load failed ({e}); skipping", flush=True); continue
+            raise RuntimeError(f"Session evaluation failed for eligible date {d}") from e
         for label, i, side, deadline in session_signals(d, ts, bid, ask):
             if d in session_dates.get(label, []):
                 rows.append({"date": d, "label": label, "entry_idx": int(i),
@@ -139,7 +139,7 @@ def _book_trades(ml_signals: pd.DataFrame, session_signals_df: pd.DataFrame) -> 
         for row in day_ml.itertuples(index=False):
             i = int(row.entry_idx)
             if not (0 <= i < len(ts)) or int(ts[i]) != int(row.entry_ns):
-                continue
+                raise ValueError(f"Signal/cache timestamp mismatch: {d} {i}")
             side = int(row.side)
             deadline = int(ts[i]) + 4 * 3600 * NS
             for target, stop in ML_GRID:
@@ -153,7 +153,7 @@ def _book_trades(ml_signals: pd.DataFrame, session_signals_df: pd.DataFrame) -> 
         for row in day_sess.itertuples(index=False):
             i = int(row.entry_idx)
             if not (0 <= i < len(ts)) or int(ts[i]) != int(row.entry_ns):
-                continue
+                raise ValueError(f"Signal/cache timestamp mismatch: {d} {i}")
             side = int(row.side); deadline = int(row.deadline_ns)
             for target, stop in SESSION_GRID:
                 tr = replay(ts, bid, ask, i, side, deadline, target, stop)
