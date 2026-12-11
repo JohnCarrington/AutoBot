@@ -520,6 +520,11 @@ function renderPlanner(p) {
   const flag = el("div", "stpc-flag", c.label || p.label || "OBSERVE ONLY — DOES NOT CONTROL TRADING");
   if (c.stp_mode && c.stp_mode.authorises_entries) flag.classList.add("stpc-authorising");   // Stage B
   box.appendChild(flag);
+  if (c.stp_mode && c.stp_mode.structural) {      // STP structural's own trading, apart from the stage (11 Dec 2026)
+    const sf = el("div", "stpc-flag", c.stp_mode.structural.label);
+    if (c.stp_mode.structural.state === "TRADING") sf.classList.add("stpc-authorising");
+    box.appendChild(sf);
+  }
   const row = (k, v, cls) => { const r = el("div", "stpc-row"); r.appendChild(el("span", "", k));
     r.appendChild(el("span", cls || "", (v === null || v === undefined || v === "") ? "–" : String(v))); box.appendChild(r); };
   if (!p.available || c.available === false) {

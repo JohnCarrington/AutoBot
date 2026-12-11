@@ -153,7 +153,7 @@ def test_R4_the_dashboard_lists_several_opportunities_with_every_field_its_scrip
     body = js[js.index("function renderOpportunities()"):js.index("function renderPlan()")]
     used = set(re.findall(r"\bo\.([a-z_0-9]+)", body))
     assert used == {"id", "trade", "label", "authorises", "zone", "zone_class", "primary", "zone_break",
-                    "relation_to_h4", "created_utc", "status"}
+                    "relation_to_h4", "created_utc", "status", "executions"}   # + STP structural's fills (11 Dec 2026)
     assert all(used <= set(x) for x in shown)
 
 
@@ -294,9 +294,12 @@ def test_R7_the_dashboard_says_which_stage_stp_is_in_and_only_stage_b_authorises
     def S(o, b, a):
         return SimpleNamespace(switches=SimpleNamespace(stp_opportunities=o, stp_bidirectional=b, stp_authorises_entries=a),
                                stp_authorisation=SimpleNamespace(strategies=gated))
-    assert d.mode(S(False, False, False)) == {"stage": None, "authorises_entries": False, "label": d.LABEL}
+    # owner, 11 December 2026: the stage says only whether STP authorises OTHER strategies' entries; the STP structural
+    # strategy's own trading is shown apart ("structural"), so Stage A no longer reads "observe only"
+    stage = lambda m: {k: m[k] for k in ("stage", "authorises_entries", "label")}          # noqa: E731
+    assert stage(d.mode(S(False, False, False))) == {"stage": None, "authorises_entries": False, "label": d.LABEL}
     a = d.mode(S(True, True, False))
-    assert a["stage"] == "A" and not a["authorises_entries"] and a["label"].startswith("STAGE A — OBSERVE ONLY")
+    assert a["stage"] == "A" and not a["authorises_entries"] and a["label"].startswith("STAGE A — STP DOES NOT AUTHORISE OTHER")
     b = d.mode(S(True, True, True))
     assert b["stage"] == "B" and b["authorises_entries"]
     assert b["label"] == "STAGE B — STP AUTHORISES ENTRIES: BOLLINGER BOUNCE, BOLLINGER BOUNCE 5M, LEVEL REVERSAL"
@@ -309,5 +312,5 @@ def test_R7_the_dashboard_says_which_stage_stp_is_in_and_only_stage_b_authorises
     # the STP tab and the main card show the server's label (never a fixed "observe only")
     js = (Path(__file__).resolve().parents[2] / "dashboard" / "static" / "stp" / "stp.js").read_text()
     html = (Path(__file__).resolve().parents[2] / "dashboard" / "static" / "index.html").read_text()
-    assert "flag.textContent = o.label" in js and "stp-authorising" in js and "Stage A: observation only" in js
+    assert "flag.textContent = o.label" in js and "stp-authorising" in js and "Stage A: no opportunity authorises other strategies' entries" in js
     assert "c.label || p.label" in html and "stpc-authorising" in html

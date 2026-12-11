@@ -61,7 +61,9 @@
     const w = el("div", "stp-wrap");
     const fb = el("div", "stp-flagbar");
     const title = el("div", "stp-title"); title.append("GBP/USD — STRUCTURAL TRADE PLAN ");
-    add(fb, title, el("div", "stp-observe", "OBSERVE ONLY — DOES NOT CONTROL TRADING"));
+    const flags = el("div", "stp-flags");
+    add(flags, el("div", "stp-structural", ""), el("div", "stp-observe", "OBSERVE ONLY — DOES NOT CONTROL TRADING"));
+    add(fb, title, flags);
     add(w, fb, el("div", "stp-meta"), el("div", "stp-tiles"), el("div", "stp-explainbox"));
     const main = el("div", "stp-main");
     const cc = el("div", "stp-card stp-chartcard");
@@ -109,6 +111,10 @@
     const o = S.ov, f = o.freshness || {}, fc = o.forecast || {};
     const flag = $q(".stp-observe");                    // Stage A observes; Stage B authorises entries (owner, 25 Nov)
     if (flag && o.label) { flag.textContent = o.label; flag.classList.toggle("stp-authorising", !!(o.stp_mode && o.stp_mode.authorises_entries)); }
+    // the STP structural strategy's own trading status, apart from the stage (owner, 11 December 2026)
+    const sf = $q(".stp-structural"), ss = (o.stp_mode || {}).structural;
+    if (sf) { sf.textContent = ss ? ss.label : ""; sf.hidden = !ss; sf.className = "stp-structural" + (ss ? " st-" + ss.state : "");
+              sf.title = "The STP structural strategy trades on its own whenever STRATEGY_STP_STRUCTURAL and TRADING are on. Separate from STP_AUTHORISES_ENTRIES, which only decides whether STP authorises other strategies' entries."; }
     const meta = $q(".stp-meta"); meta.textContent = "";
     const badge = el("span", "stp-badge " + (f.state || "UNAVAILABLE"), f.label || "UNAVAILABLE"); badge.title = f.detail || "";
     add(meta, badge);
@@ -153,16 +159,17 @@
     box.textContent = "";
     box.appendChild(el("h3", "", "STP opportunities (" + list.length + ")"));
     const auth = !!(S.ov.stp_mode && S.ov.stp_mode.authorises_entries);
-    box.appendChild(el("div", "stp-note", auth ? "Stage B: Waiting and Watch & Wait opportunities authorise entries of the gated strategies in their direction."
-                                               : "Stage A: observation only. No opportunity authorises a trade."));
+    box.appendChild(el("div", "stp-note", (auth ? "Stage B: Waiting and Watch & Wait opportunities authorise entries of the gated strategies in their direction."
+                                                : "Stage A: no opportunity authorises other strategies' entries.")
+                                          + " STP structural trades its own entries at these zones (fills and refused triggers per opportunity; select it in the history for the list)."));
     if (!list.length) { box.appendChild(el("div", "stp-note", "STP is tracking no opportunity.")); return; }
     const t = el("table", "stp-table"), hr = el("tr");
-    ["Id", "Trade", "Status", "Zone", "Class", "Primary", "Zone break", "4-hour", "Created"].forEach((x) => hr.appendChild(el("th", "", x)));
+    ["Id", "Trade", "Status", "Zone", "Class", "Primary", "Zone break", "4-hour", "Created", "STP structural"].forEach((x) => hr.appendChild(el("th", "", x)));
     t.appendChild(hr);
     list.forEach((o) => {
       const r = el("tr");
-      [o.id, o.trade, o.label + (o.authorises ? "" : " (does not authorise)"), o.zone || "", o.zone_class || "",
-       o.primary || "–", o.zone_break || "–", o.relation_to_h4 || "–", o.created_utc ? when(o.created_utc) : "–"]
+      [o.id, o.trade, o.label + (o.authorises ? "" : " (does not authorise other strategies)"), o.zone || "", o.zone_class || "",
+       o.primary || "–", o.zone_break || "–", o.relation_to_h4 || "–", o.created_utc ? when(o.created_utc) : "–", execText(o.executions)]
         .forEach((x, i) => r.appendChild(el("td", i === 2 ? "st-" + o.status : "", String(x))));
       t.appendChild(r);
     });
@@ -517,12 +524,51 @@
   }
 
   // ---- lifecycle ------------------------------------------------------------------------------------------------
+  // a recommendation's STP structural fills and refused triggers, in a few words (owner, 11 December 2026)
+  function execText(x) {
+    if (!x || (!x.fills && !x.refused)) return "–";
+    const parts = [];
+    if (x.fills) parts.push(x.fills + (x.fills === 1 ? " fill" : " fills") + (x.net_pips !== null && x.net_pips !== undefined ? " " + (x.net_pips > 0 ? "+" : "") + x.net_pips.toFixed(1) + " pips" : "") + (x.open ? " (" + x.open + " open)" : ""));
+    if (x.refused) parts.push(x.refused + " refused");
+    return parts.join(" · ");
+  }
+  function renderExecutions(box, x) {
+    box.appendChild(el("div", "stp-h", "STP structural orders for this recommendation"));
+    if (!x || (!x.fills.length && !x.refused.length)) { box.appendChild(el("div", "stp-note", "No STP structural trigger was recorded for this recommendation.")); return; }
+    box.appendChild(el("div", "stp-note", x.label + ". " + execText(x.summary) + "."));
+    if (x.fills.length) {
+      const t = el("table", "stp-table stp-exec"), hr = el("tr");
+      ["Opened", "Direction", "IG fill", "Trigger", "Closed", "Close", "Pips", "£", "How closed", "Key"].forEach(n => hr.appendChild(el("th", "", n)));
+      t.appendChild(hr);
+      x.fills.forEach(f => {
+        const r = el("tr"), p = f.pips === null || f.pips === undefined ? null : Number(f.pips);
+        add(r, el("td", "", when(f.opened_utc)), el("td", dirClass(f.direction), arrow(f.direction) + f.direction), el("td", "", f.fill || "–"),
+            el("td", "", f.trigger || "–"), el("td", "", f.open ? "still open" : when(f.closed_utc)), el("td", "", f.close_price || "–"),
+            el("td", p === null ? "" : p > 0 ? "bull" : p < 0 ? "bear" : "", p === null ? "–" : (p > 0 ? "+" : "") + p.toFixed(1)),
+            el("td", "", f.gbp || "–"), el("td", "reason", (f.how_closed || "") + (f.close_reason ? " — " + f.close_reason : "")), el("td", "", f.key || ""));
+        t.appendChild(r);
+      });
+      box.appendChild(t);
+    }
+    if (x.refused.length) {
+      const t = el("table", "stp-table stp-exec"), hr = el("tr");
+      ["Refused at", "Direction", "Trigger", "Check", "Recorded reason"].forEach(n => hr.appendChild(el("th", "", n)));
+      t.appendChild(hr);
+      x.refused.forEach(f => {
+        const r = el("tr");
+        add(r, el("td", "", when(f.time_utc)), el("td", dirClass(f.direction), arrow(f.direction) + f.direction), el("td", "", f.trigger || "–"),
+            el("td", "", f.check || "–"), el("td", "reason", f.reason || "not recorded"));
+        t.appendChild(r);
+      });
+      box.appendChild(t);
+    }
+  }
   function renderLifecycle() {
     const box = $q(".stp-lifebox"); box.textContent = "";
     const d = S.detail;
     if (!d) { box.appendChild(el("div", "stp-empty", S.hist.total ? "Select a recommendation in the history below to see its lifecycle." : "No recommendation has been recorded yet.")); return; }
     const h = el("h3"); add(h, el("span", "", d.id + (d.live ? " · live" : "")), el("span", "stp-pill st-" + d.status, d.status_label)); box.appendChild(h);
-    box.appendChild(el("div", "stp-note", "A recommendation is a recorded forecast, not a trade: nothing was opened or executed."));
+    box.appendChild(el("div", "stp-note", "A recommendation is the planner's recorded forecast. The STP structural strategy trades its own entries at its zone: its fills and refused triggers are listed below the timeline."));
     const life = el("div", "stp-life"); const st = d.stages || {};
     const endKind = st.completed ? "COMPLETED" : st.invalidated ? "INVALIDATED" : st.superseded ? "SUPERSEDED" : null;
     const stages = [["CREATED", st.created], ["WAITING FOR ZONE", st.waiting], ["ACTIVE (ZONE REACHED)", st.active]];
@@ -539,6 +585,7 @@
     const ev = el("div", "stp-events");
     d.timeline.forEach(e => { const r = el("div"); add(r, el("span", "", when(e.time_utc)), el("span", "", e.label), el("span", "w", e.why || "")); ev.appendChild(r); });
     box.appendChild(ev);
+    renderExecutions(box, d.executions);
     const two = el("div", "stp-two"); two.style.marginTop = "12px";
     const a = el("div", "stp-card"); a.appendChild(el("h3", "", "Forecast information available at creation"));
     const c = d.at_creation.card || {};
@@ -642,20 +689,20 @@
     const t = box.querySelector("table"); t.textContent = "";
     const head = el("tr");
     [["Created", "created", ""], ["Id", null, "hide-sm"], ["Direction", "trade", ""], ["Opportunity", null, "hide-sm"], ["Entry zone", null, ""],
-     ["Primary", null, "hide-sm"], ["Status", "status", ""], ["Outcome", null, "hide-sm"], ["Reason", null, "hide-sm"]].forEach(([n, key, cls]) => {
+     ["Primary", null, "hide-sm"], ["Status", "status", ""], ["Outcome", null, "hide-sm"], ["STP structural", null, ""], ["Reason", null, "hide-sm"]].forEach(([n, key, cls]) => {
       const th = el("th", (key ? "sort " : "") + cls, n + (key && S.hist.sort === key ? (S.hist.order === "desc" ? " ▾" : " ▴") : ""));
       if (key) th.addEventListener("click", () => { if (S.hist.sort === key) S.hist.order = S.hist.order === "desc" ? "asc" : "desc"; else { S.hist.sort = key; S.hist.order = "desc"; } S.hist.page = 1; loadHistory(); });
       head.appendChild(th);
     });
     const th = el("thead"); th.appendChild(head); t.appendChild(th);
     const tb = el("tbody");
-    if (!S.hist.rows.length) { const tr = el("tr"); const td = el("td", "", S.hist.q ? "No recommendation matches." : "No recommendation recorded yet."); td.colSpan = 9; tr.appendChild(td); tb.appendChild(tr); }
+    if (!S.hist.rows.length) { const tr = el("tr"); const td = el("td", "", S.hist.q ? "No recommendation matches." : "No recommendation recorded yet."); td.colSpan = 10; tr.appendChild(td); tb.appendChild(tr); }
     S.hist.rows.forEach(r => {
       const tr = el("tr", "row" + (S.selected === r.id ? " sel" : ""));
       add(tr, el("td", "", when(r.created_utc)), el("td", "hide-sm", r.id), el("td", dirClass(r.trade), arrow(r.trade) + (r.trade || "–")),
           el("td", "hide-sm", r.opportunity || "–"), el("td", "", r.zone || "–"), el("td", "hide-sm", r.primary || "–"));
       const s = el("td"); s.appendChild(el("span", "stp-pill st-" + r.status, r.status_label + (r.live ? " · live" : ""))); tr.appendChild(s);
-      add(tr, el("td", "hide-sm", r.outcome || "–"), el("td", "reason hide-sm", r.reason || ""));
+      add(tr, el("td", "hide-sm", r.outcome || "–"), el("td", "", execText(r.executions)), el("td", "reason hide-sm", r.reason || ""));
       tr.addEventListener("click", () => select(r.id, true, true));
       tb.appendChild(tr);
     });

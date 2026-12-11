@@ -16,6 +16,12 @@ recommendation, from finished 5-minute candles).
     GET /api/stp/recommendation?id=STP-...   one recommendation: the snapshot as issued, every lifecycle event, and
                                              the retrospective outcome
     GET /api/stp/evaluation                  forecast evaluation for the observation period (no fills, no P&L)
+
+The STP structural strategy's own fills and refused triggers against each recommendation (owner, 11 December 2026)
+come from the bot's own records through dashboard/stp_trades.py (read only): the overview's opportunities and the
+history rows carry their counts, and /api/stp/recommendation carries the list ("executions"). The structural
+strategy's trading status (stp_mode()["structural"]) is shown apart from the switch that lets STP authorise other
+strategies' entries (STP_AUTHORISES_ENTRIES, the "stage").
     GET /api/stp/lib/<name>                  the tab's own script and style (static/stp/) and the chart library
                                              (static/vendor/, lightweight-charts 4.2.3, Apache-2.0); a fixed list
 """
@@ -30,18 +36,44 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from dashboard import stp_trades
+
 UTC = timezone.utc
 LABEL = "OBSERVE ONLY — DOES NOT CONTROL TRADING"
-STAGE_A_LABEL = "STAGE A — OBSERVE ONLY: STP TRACKS OPPORTUNITIES, DOES NOT CONTROL TRADING"
+STAGE_A_LABEL = "STAGE A — STP DOES NOT AUTHORISE OTHER STRATEGIES' ENTRIES (STP_AUTHORISES_ENTRIES OFF)"
 STAGE_B_LABEL = "STAGE B — STP AUTHORISES ENTRIES: "
 NOT_READY_LABEL = ("STP_AUTHORISES_ENTRIES IS ON WITHOUT STP_OPPORTUNITIES AND STP_BIDIRECTIONAL: EVERY GATED ENTRY IS "
                    "REFUSED")
 
 
+def structural(settings: Any) -> dict:
+    """The STP structural strategy's own trading status (owner, 11 December 2026), shown apart from the stage: it trades
+    on its own whenever STRATEGY_STP_STRUCTURAL and TRADING are on, whatever STP_AUTHORISES_ENTRIES says."""
+    sw = getattr(settings, "switches", None)
+    on, trading = bool(getattr(sw, "stp_structural", False)), bool(getattr(sw, "trading", False))
+    account = str(getattr(getattr(settings, "account", None), "account_type", "") or "").upper() or None
+    pause = getattr(getattr(settings, "trading", None), "pause_file", None)
+    paused = bool(pause) and Path(pause).exists()
+    if not on:
+        state, label = "OFF", "STP STRUCTURAL STRATEGY: OFF (STRATEGY_STP_STRUCTURAL)"
+    elif not trading:
+        state, label = "PAPER", "STP STRUCTURAL STRATEGY: ON, PAPER ONLY (TRADING OFF)"
+    elif paused:
+        state, label = "PAUSED", "STP STRUCTURAL STRATEGY: ON, NEW TRADES PAUSED"
+    else:
+        state, label = "TRADING", f"STP STRUCTURAL STRATEGY: TRADING ON IG {account or ''}".rstrip()
+    return {"on": on, "trading": trading, "paused": paused, "account": account, "state": state, "label": label}
+
+
 def mode(settings: Any) -> dict:
     """What STP does to trading now, from the switches (owner, 25 November 2026): Stage A observes (STP_OPPORTUNITIES
     on, STP_AUTHORISES_ENTRIES off); Stage B authorises the gated strategies' entries (all three on); otherwise the
-    single-tracker observation as before. Shown on the STP tab, its card and the panel."""
+    single-tracker observation as before. Shown on the STP tab, its card and the panel. "structural": the STP
+    structural strategy's own trading status, apart from the stage (owner, 11 December 2026)."""
+    return _stage(settings) | {"structural": structural(settings)}
+
+
+def _stage(settings: Any) -> dict:
     sw = getattr(settings, "switches", None)
     opp, bi = bool(getattr(sw, "stp_opportunities", False)), bool(getattr(sw, "stp_bidirectional", False))
     auth = bool(getattr(sw, "stp_authorises_entries", False))
@@ -167,7 +199,7 @@ class Prices:
         """A planner sentence with its prices (13213.5, 13200) written as 1.32135, 1.32000. Only numbers of the
         pair's points size (4-5 digits before an optional decimal) are converted; times and counts are left alone. Both
         ends of a range are converted ("13193.2-13202.5"), as well as "13193.2–13202.5"; a minus sign not preceded by a
-        digit still keeps its number as it is."""
+        digit still keeps its number as it is. A number followed by a colon and a digit is a time and is left alone."""
         if not s:
             return s
         lo, hi = 5000, 50000                              # GBPUSD points; years (2026) and counts are left alone
@@ -179,7 +211,9 @@ class Prices:
             if lo <= v < hi and self.scale == 10000:
                 return self.real(v) or m.group(0)
             return m.group(0)
-        return re.sub(r"(?<![\d:.])(?<!(?<!\d)-)\d{4,5}(?:\.\d+)?(?![\d:])", rep, s)
+        # not a time ("06:00"): a colon counts only when a digit follows it, so a price ending a clause ("13037.3: not
+        # opened", the order checks' reasons) is converted whole (11 December 2026)
+        return re.sub(r"(?<![\d:.])(?<!(?<!\d)-)\d{4,5}(?:\.\d+)?(?![\d]|:\d)", rep, s)
 
 
 def read_state(settings: Any) -> dict | None:
@@ -516,18 +550,19 @@ def overview(settings: Any, now: datetime) -> dict:
     out["overlays"] = overlays(p, rec, prices)
     out["technical"] = technical(st, p, prices)
     if isinstance(st.get("opportunities"), list):          # STP_OPPORTUNITIES (owner, 24 November 2026; WP-5)
-        out["opportunities"] = opportunities(st, prices, mode(settings)["authorises_entries"])
+        out["opportunities"] = opportunities(st, prices, mode(settings)["authorises_entries"], stp_trades.executions(settings))
     out["recent"] = [{"id": x["id"], "trade": x["trade"], "zone": prices.zone(*x["zone"]), "status": x["status"],
                       "why": prices.text(x.get("why")), "created_utc": x.get("created_utc"), "ended_utc": x.get("ended_utc")}
                      for x in st.get("recent") or [] if isinstance(x, dict) and x.get("zone")]
     return out
 
 
-def opportunities(st: dict, prices: Prices, authorising: bool = True) -> list[dict]:
+def opportunities(st: dict, prices: Prices, authorising: bool = True, executions: dict | None = None) -> list[dict]:
     """Every opportunity STP is tracking (STP_OPPORTUNITIES; planner/opportunities.py), newest first, read only:
     WAITING and Watch & Wait authorise (while STP_AUTHORISES_ENTRIES is on); BROKEN waits for the failed-breakout
     window (OD-31) and authorises nothing. `authorising`: whether STP authorises entries now (Stage B, mode()); in
-    Stage A nothing authorises a trade, so "authorises" is false for every row."""
+    Stage A nothing authorises another strategy's entry, so "authorises" is false for every row. `executions`: the STP
+    structural strategy's own fills and refused triggers (stp_trades.executions()); each row carries its counts."""
     out = []
     for o in sorted((x for x in st.get("opportunities") or [] if isinstance(x, dict)),
                     key=lambda x: x.get("created_utc") or "", reverse=True):
@@ -541,7 +576,8 @@ def opportunities(st: dict, prices: Prices, authorising: bool = True) -> list[di
                     "primary": prices.real(prim) if prim is not None else None,
                     "zone_break": prices.real(inv.get("zone_break_close")) if inv.get("zone_break_close") else None,
                     "relation_to_h4": o.get("relation_to_h4"), "created_utc": o.get("created_utc"),
-                    "lineage": o.get("lineage"), "broken_utc": (o.get("broken") or {}).get("broken_utc")})
+                    "lineage": o.get("lineage"), "broken_utc": (o.get("broken") or {}).get("broken_utc"),
+                    "executions": stp_trades.summary((executions or {}).get(o.get("id")))})
     return out
 
 
@@ -712,7 +748,8 @@ def history(settings: Any, query: str) -> tuple[int, dict]:
         return 400, {"ok": False, "error": "sort must be created, status, direction or trade; order asc or desc"}
     text = (q.get("q") or [""])[0].strip().lower()[:60]
     prices = Prices(settings)
-    rows = [_row(r, prices) for r in recommendations(settings)]
+    ex = stp_trades.executions(settings)
+    rows = [_row(r, prices) | {"executions": stp_trades.summary(ex.get(r["id"]))} for r in recommendations(settings)]
     if text:
         rows = [r for r in rows if any(text in str(r.get(k) or "").lower()
                                        for k in ("id", "trade", "direction", "opportunity", "zone", "status", "outcome", "reason"))]
@@ -780,11 +817,29 @@ def recommendation(settings: Any, query: str, now: datetime, store: Any = None) 
     stages = {k: next((e["time_utc"] for e in timeline if e["event"] == k), None)
               for k in ("created", "waiting", "active", "completed", "invalidated", "superseded")}
     retro = retrospective(settings, r, at_creation["card"], now, store)
-    return 200, {"ok": True, "id": rid, "status": r["status"], "status_label": STATUS_LABEL.get(r["status"], r["status"]),
+    executions = execution_rows(stp_trades.executions(settings).get(rid), prices)
+    return 200, {"executions": executions,
+                 "ok": True, "id": rid, "status": r["status"], "status_label": STATUS_LABEL.get(r["status"], r["status"]),
                  "outcome": r["outcome"], "outcome_reason": prices.text(r["outcome_reason"]), "ended_utc": r["ended_utc"],
                  "at_creation": at_creation, "latest": latest, "timeline": timeline, "stages": stages,
                  "observed_after": retro, "live": r["live"],
                  "overlays_at_creation": structure_levels((snap or {}).get("structural_snapshot"), prices)}
+
+
+def execution_rows(ex: dict | None, prices: Prices) -> dict:
+    """One recommendation's STP structural fills (IG's levels) and refused triggers, for the tab (prices in normal
+    notation; every reason exactly as recorded, its prices written the same way)."""
+    ex = ex or {"fills": [], "refused": []}
+    fills = [{"opened_utc": f["opened_utc"], "direction": (f.get("direction") or "").upper(), "fill": prices.real(f.get("fill")),
+              "trigger": prices.real(f.get("trigger")), "stop": prices.real(f.get("stop")), "open": f.get("open"),
+              "closed_utc": f.get("closed_utc"), "close_price": prices.real(f.get("close_price")), "pips": f.get("pips"),
+              "gbp": f.get("gbp"), "result": f.get("result"), "how_closed": f.get("how_closed"),
+              "close_reason": prices.text(f.get("close_reason")), "key": f.get("key"), "deal_id": f.get("deal_id"),
+              "price_source": f.get("price_source")} for f in ex["fills"]]
+    refused = [{"time_utc": r["time_utc"], "direction": (r.get("direction") or "").upper(), "trigger": prices.real(r.get("trigger")),
+                "check": r.get("check"), "reason": prices.text(r.get("reason"))} for r in ex["refused"]]
+    return {"label": "STP structural's own orders for this recommendation (live records; IG's fill and close levels)",
+            "summary": stp_trades.summary(ex), "fills": fills, "refused": refused}
 
 
 # ---- retrospective evaluation (observed afterwards; no fills, no P&L) -----------------------------------------

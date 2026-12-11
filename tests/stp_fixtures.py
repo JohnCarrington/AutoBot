@@ -1,7 +1,7 @@
 """Deterministic fixtures for the Structural Trade Planner tab's tests (dashboard/stp.py, the STP tab). Every lifecycle
 here is made by the real planner keeper (planner/keeper.py) driven by a scripted planner and an in-memory candle store,
 exactly as the planner's own tests do, so the files the dashboard reads are genuine keeper output. Never touches the
-real planner folder, the real candle store or IG."""
+real planner folder, the real candle store, the real trade records or IG."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ def settings(tmp: Path, observe: bool = True) -> Over:
     return Over(PS, planner=section(PS.planner, folder=tmp / "planner"),
                 dashboard=section(PS.dashboard, status_folder=tmp / "status"),
                 trading=section(PS.trading, pause_file=tmp / "control" / "pause_new_trades"),
+                records=section(PS.records, folder=tmp / "records"),     # never the real trade records (11 Dec 2026)
                 switches=SimpleNamespace(planner_observe=observe))
 
 
