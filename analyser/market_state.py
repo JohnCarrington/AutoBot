@@ -46,6 +46,7 @@ from analyser.states import MarketState, StateChange, StateMachine
 from config.pairs import check_same_pair
 from housekeeping.files import safe_write
 from levels.current import build
+from levels.rules import PIVOT
 from prices.calendar import MarketHours
 from prices.store import CandleStore
 from rejection.watch import RejectionWatcher
@@ -167,7 +168,8 @@ class StateTracker:
         band = Band(c.start, f.middle, f.upper, f.lower) if f.upper is not None else None
         levels = build(self.s, store, c.start)
         events = self.watcher.on_candle(c, band, levels)
-        ch = self.machine.step(f, events, lambda i: self.watcher.setups[i - 1])
+        pivot = next((lv.price for lv in levels.levels if lv.type == PIVOT), None)
+        ch = self.machine.step(f, events, lambda i: self.watcher.setups[i - 1], pivot)
         mc = self.machine
         moved = (mc._pips(mc.extreme, mc.start_price) if mc.extreme is not None and mc.start_price is not None
                  else None)

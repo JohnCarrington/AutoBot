@@ -56,6 +56,13 @@
                               persistence (each of the last ema100_flat_candles candles closed beyond the 100 EMA on
                               the trend's side) as well as the band's speed, and the consolidation and ranging readings
                               do not end an emerging trend or trend while its last pullback holds (analyser/states.py)
+  ANALYSER_PIVOT_TREND        on or off (OFF if left out; Johnny, 11 December 2026, fix 5): an active emerging trend
+                              becomes a trend on a later completed close strictly beyond the daily pivot (below it for
+                              down, above it for up); a confirmed trend that a reversal interrupted is restored if the
+                              emerging trend the other way is cancelled before such a close (analyser/states.py)
+  ANALYSER_TREND_PROOF_ONE_WAY on or off (OFF if left out; Johnny, 11 December 2026, fix 6): the trend proof's failed
+                              bounce may instead be every candle since the emerging trend started being the trend's
+                              colour (green up, red down); the rest of the proof is unchanged (analyser/states.py)
   STP_KEEPS_CONSOLIDATION     on or off (OFF if left out; owner, 3 December 2026, P3): STP authorisation no longer
                               replaces the analyser-state check in consolidation: consolidation refuses the 5m
                               bounce and the level reversal (strategies/common.py)
@@ -296,6 +303,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "ANALYSER_CONSOLIDATION_FIRST": ("analyser_consolidation_first", _on_off),
     "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": ("analyser_consolidation_ends_on_breakout", _on_off),
     "ANALYSER_SLOW_TREND": ("analyser_slow_trend", _on_off),
+    "ANALYSER_PIVOT_TREND": ("analyser_pivot_trend", _on_off),
+    "ANALYSER_TREND_PROOF_ONE_WAY": ("analyser_trend_proof_one_way", _on_off),
     "STP_KEEPS_CONSOLIDATION": ("stp_keeps_consolidation", _on_off),
     "OPPOSITE_POSITION_RULE": ("opposite_position_rule", _opposite_rule),
     "COUNTER_TREND_HOURLY_CONFIRMED": ("counter_trend_hourly_confirmed", _on_off),
@@ -364,6 +373,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "ANALYSER_CONSOLIDATION_FIRST": "off", "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": "off",
                             # slow trend recognition, ST-1/ST-2 (owner, 9 December 2026)
                             "ANALYSER_SLOW_TREND": "off",
+                            # Johnny's pivot rule and the one-way trend proof (11 December 2026): fixes 5 and 6, OFF
+                            "ANALYSER_PIVOT_TREND": "off", "ANALYSER_TREND_PROOF_ONE_WAY": "off",
                             "STP_KEEPS_CONSOLIDATION": "off",
                             # opposite-position research, options A ("all") and B ("stp") (3 December 2026): OFF
                             "OPPOSITE_POSITION_RULE": "off",
