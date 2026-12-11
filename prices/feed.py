@@ -97,6 +97,9 @@ class PriceFeed:
         self.unfinished_seen = 0
         self.check_results: list[CheckResult] = []
         self._compressed_on: object = None
+        # Every checked tick, in arrival order, for the tick strategies (owner, 11 December 2026; set by the price service
+        # only while LSR or Momentum is on; None: nothing more is done with a tick than before).
+        self.on_each_tick: Callable[[Tick], None] | None = None
 
     def warn(self, message: str) -> None:
         self.warnings.append(message)
@@ -197,6 +200,8 @@ class PriceFeed:
         if self.first_tick is None:
             self.first_tick = tick
         self.last_tick = tick
+        if self.on_each_tick is not None:
+            self.on_each_tick(tick)
 
     def on_candle(self, fields: dict) -> None:
         if str(fields.get("CONS_END") or "").strip() != "1":

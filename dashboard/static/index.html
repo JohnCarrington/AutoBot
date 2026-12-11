@@ -389,6 +389,11 @@
     <div class="section-title">Strategies allowed now</div>
     <div class="chips" id="allowed"></div>
 
+    <div id="ticksection" hidden>
+      <div class="section-title" style="padding-top:16px">Tick strategies</div>
+      <div class="trades" id="ticks"></div>
+    </div>
+
     <div class="section-title" style="padding-top:16px">Open trades</div>
     <div class="trades" id="trades"></div>
     <div class="empty" id="notrades">No open trades.</div>
@@ -482,6 +487,7 @@ async function load() {
   (s.strategies_allowed || []).forEach(x => al.appendChild(el("span", "chip" + (x.switched_on ? "" : " off"),
                                                               x.name + (x.switched_on ? "" : " · off"))));
   if (!(s.strategies_allowed || []).length) al.appendChild(el("span", "empty", "None"));
+  renderTicks(s.tick_strategies);
   const t = s.today || {};
   $("todaypips").textContent = pips(t.pips);
   $("todaypips").className = "stat-value " + tone(t.pips);
@@ -493,7 +499,7 @@ async function load() {
     const mid = el("div");
     mid.appendChild(el("div", "trade-name", x.strategy));
     mid.appendChild(el("div", "trade-meta", uk(x.opened_utc) + " · " + x.open_price + " · stop " + x.stop_pips + " · tp " +
-                                            x.take_profit_pips + " · " + x.decision + (x.half_closed ? " · half closed" : "")));
+                                            (x.take_profit_pips == null ? "none" : x.take_profit_pips) + " · " + x.decision + (x.half_closed ? " · half closed" : "")));
     row.appendChild(mid);
     const right = el("div");
     right.appendChild(el("div", "trade-pips " + tone(x.live_pips), pips(x.live_pips)));
@@ -506,6 +512,32 @@ async function load() {
   w.forEach(x => wl.appendChild(el("li", "", x)));
   $("updated").textContent = s.generated_utc ? "status " + uk(s.generated_utc) : "";
   renderPlanner(s.planner);
+}
+
+function renderTicks(ts) {
+  // LSR and Momentum (owner, 11 December 2026): shown only while either is switched on (the server sends the block).
+  $("ticksection").hidden = !ts;
+  const box = $("ticks"); box.textContent = "";
+  (ts || []).forEach(x => {
+    const row = el("div", "trade-row");
+    const mid = el("div");
+    mid.appendChild(el("div", "trade-name", x.name + (x.switched_on ? (x.running ? "" : " · STOPPED") : " · off")));
+    if (x.switched_on) {
+      const ls = x.last_signal;
+      mid.appendChild(el("div", "trade-meta", (x.hours || "") + " · " + (x.in_entry_window ? "in its entry window" : "outside its entry window") +
+        (x.warm ? "" : " · warming up") + (x.cooldown_until_utc ? " · cooldown to " + uk(x.cooldown_until_utc) : "") +
+        " · today " + x.today.signals + " signal(s), " + x.today.taken + " taken"));
+      if (ls) mid.appendChild(el("div", "trade-meta", "last signal " + ls.direction.toUpperCase() + " " + uk(ls.time_utc) +
+        (ls.taken ? " (taken)" : ls.not_taken ? " (not taken: " + ls.not_taken + ")" : "")));
+      if (x.open_trade) mid.appendChild(el("div", "trade-meta", "open " + x.open_trade.reference + " · exit level " +
+        x.open_trade.stop_level + (x.open_trade.protected ? " · protected" : "") +
+        (x.open_trade.trail_pips ? " · trail " + x.open_trade.trail_pips : "")));
+      if (x.stopped_why) mid.appendChild(el("div", "trade-meta", "stopped: " + x.stopped_why));
+      if (x.tick_log_problem) mid.appendChild(el("div", "trade-meta", "tick log not written: " + x.tick_log_problem));
+    }
+    row.appendChild(mid);
+    box.appendChild(row);
+  });
 }
 
 function renderPlanner(p) {

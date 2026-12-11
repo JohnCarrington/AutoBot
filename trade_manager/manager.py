@@ -78,8 +78,11 @@ from pathlib import Path
 from typing import Any
 
 from analyser.states import EMERGING
-from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, RANGE_TRADE, SELL, closed_before_big_news, closed_on_level_rejection,
-                               forced_close_at, profit_lock, take_profit_pips, trail)
+from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, LEVEL_REVERSAL, RANGE_TRADE, SELL, TICK_STRATEGIES,
+                               closed_before_big_news, closed_on_level_rejection, forced_close_at, profit_lock,
+                               take_profit_pips, trail)
+from zoneinfo import ZoneInfo
+UK_TZ = ZoneInfo("Europe/London")
 
 UTC = timezone.utc
 # The decisions (design 4: hold, half close, close, forced close, stopped by IG, take profit hit at IG).
@@ -150,7 +153,7 @@ class ManagedTrade:
     entry_price: Decimal                # the strategy's entry price (chart, sell price)
     fill: Decimal                       # the price it opened at (IG's level)
     stop_pips: Decimal                  # its stop's distance from the fill
-    take_profit_pips: Decimal
+    take_profit_pips: Decimal | None    # None: no take profit (the tick strategies; owner, 11 December 2026)
     close_at: datetime                  # its scheduled close
     close_why: str
     lock: tuple[int, int] | None
@@ -251,13 +254,15 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     tp = take_profit_pips(settings, strategy, opened_at, pair, calendar, direction=direction, trend_day=trend_day)
     close_at = forced_close_at(settings, strategy, opened_at)
     why = f"{settings.hours.close_all_trades_at:%H:%M} UK close"
+    if strategy in TICK_STRATEGIES and close_at < forced_close_at(settings, LEVEL_REVERSAL, opened_at):
+        why = f"the {strategy} close ({close_at.astimezone(UK_TZ):%H:%M} UK)"
     if closed_before_big_news(strategy):
         windows = big_news_windows(settings, pair, opened_at, close_at + timedelta(minutes=1), calendar)
         news = [w.close_open_trades_at for w in windows if w.close_open_trades_at > opened_at]
         if news and min(news) < close_at:
             close_at, why = min(news), "closed 15 minutes before big news"
     t = ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
-                     Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy),
+                     None if tp is None else Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy),
                      band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),
                      trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
                      break_even_after=break_even_after(settings, strategy),
@@ -265,8 +270,8 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     for k in ("take_profit_pips", "half_at_pips", "break_even_after"):
         if exits and k in exits:
             setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
-    if exits and exits.get("ladder") is False:
-        t.ladder = False
+    if (exits and exits.get("ladder") is False) or strategy in TICK_STRATEGIES:
+        t.ladder = False                                # the tick strategies: their own exits only
     for k in ("targets_on_chart", "break_even_on_chart", "room_wait"):
         if exits and exits.get(k):
             setattr(t, k, True)
@@ -426,11 +431,11 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
         t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
         t.decisions.append(d)
         out.append(d)
-    if by_chart and best_chart >= t.take_profit_pips:                  # 4. its take profit destination reached on
+    if by_chart and t.take_profit_pips is not None and best_chart >= t.take_profit_pips:                  # 4. its take profit destination reached on
         return finish(CLOSE, on_chart(t.take_profit_pips),             # the chart: the bot closes (IG's limit stays)
                       f"its take profit destination ({t.take_profit_pips} pips) reached on the chart's sell price; "
                       f"closed at the buy price")
-    if best >= t.take_profit_pips:                                     # 4. the take profit at IG
+    if t.take_profit_pips is not None and best >= t.take_profit_pips:  # 4. the take profit at IG (none: no TP)
         price = (t.fill - t.take_profit_pips * ppp) if sell else (t.fill + t.take_profit_pips * ppp)
         return finish(TAKE_PROFIT_AT_IG, price, f"the take profit at IG ({t.take_profit_pips} pips)")
     if t.level_close and not first and t.news_direction != t.direction:   # 5. a rejection at a level against it

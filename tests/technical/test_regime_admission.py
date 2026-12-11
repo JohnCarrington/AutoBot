@@ -13,6 +13,7 @@ import pytest
 from analyser.journey import ZoneRef
 from analyser.regime import CONTINUATION, REJECTION, EdgeEvent, admission
 from config.settings_loader import load_settings
+from strategies.tick import TICK_STRATEGIES
 from strategies import common
 from strategies.common import (CONTINUATION_STRATEGIES, INDEPENDENT_OF_MARKET_INTELLIGENCE, LEVEL_REVERSAL, NOT_APPLIED,
                                REJECTION_STRATEGIES, STP_STRUCTURAL, SWITCH, Candidate, allowed,
@@ -155,14 +156,16 @@ STATE = SimpleNamespace(state="emerging trend", direction="down", trend_type=Non
 
 
 def test_every_strategy_but_stp_structural_is_in_exactly_one_group():
-    """P4-Q1 superseded (owner, 8 December 2026): STP structural is independent of the programme, in neither group."""
+    """P4-Q1 superseded (owner, 8 December 2026): STP structural is independent of the programme, in neither group.
+    LSR and Momentum (owner, 11 December 2026: "Do not impose existing candle-based recognition, directional or exit
+    logic on these strategies") are independent too: their own tick recognition only."""
     names = set(SWITCH) - set(INDEPENDENT_OF_MARKET_INTELLIGENCE)
-    assert INDEPENDENT_OF_MARKET_INTELLIGENCE == (STP_STRUCTURAL,)
+    assert INDEPENDENT_OF_MARKET_INTELLIGENCE == (STP_STRUCTURAL, *TICK_STRATEGIES)
     assert set(CONTINUATION_STRATEGIES) | set(REJECTION_STRATEGIES) == names
     assert not set(CONTINUATION_STRATEGIES) & set(REJECTION_STRATEGIES)
 
 
-@pytest.mark.parametrize("strategy", sorted(set(SWITCH) - {STP_STRUCTURAL}))
+@pytest.mark.parametrize("strategy", sorted(set(SWITCH) - set(INDEPENDENT_OF_MARKET_INTELLIGENCE)))
 def test_the_regime_reason_reaches_every_strategy_but_stp_structural(S, strategy):
     reasons, _ = allowed(on(S), strategy, "sell", D("12990.8"), STATE, None, None, TUE, ranging(rejected_top()))
     assert any("regime RANGING 12975.3-13007" in r for r in reasons), strategy

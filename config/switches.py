@@ -306,6 +306,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STRATEGY_SESSION_SWEEP": ("session_sweep", _on_off),
     "STRATEGY_NEW_YORK_OPEN_REVERSAL": ("new_york_open_reversal", _on_off),
     "STRATEGY_STP_STRUCTURAL": ("stp_structural", _on_off),
+    "STRATEGY_LSR": ("lsr", _on_off),
+    "STRATEGY_MOMENTUM": ("momentum", _on_off),
     "STP_SPREAD_AWARE_EXITS": ("stp_spread_aware_exits", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
@@ -373,6 +375,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # STP as an independent strategy (owner, 7 December 2026; design revision 3): OFF until
                             # the owner switches it on
                             "STRATEGY_STP_STRUCTURAL": "off",
+                            # the tick strategies LSR and Momentum (owner, 11 December 2026): OFF until switched on
+                            "STRATEGY_LSR": "off", "STRATEGY_MOMENTUM": "off",
                             # STP structural's exit corrections (owner, 9 December 2026: D-1 to D-8): all OFF
                             "STP_SPREAD_AWARE_EXITS": "off", "STP_SINGLE_TARGET_PROTECTION": "off",
                             "STP_BREAK_EVEN_STEPPING": "off"}

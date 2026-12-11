@@ -272,6 +272,49 @@ The settings live in `config/settings.toml`, except a few **switches**, which li
 | `history.max_points_per_request` | The biggest history request allowed. | 500 points |
 | `history.min_block_hours` | After IG refuses a history request because the allowance is used up, nothing more is asked for at least this long (longer if IG's reset time is later). | 24 hours |
 
+### The tick strategies LSR and Momentum (`[lsr]`, `[momentum]`, `[tick_strategies]`)
+
+Owner, 11 December 2026 (`strategies/tick`, `trading/tick_strategies.py`). Each strategy's trading hours are its own, on the UK clock with automatic BST/GMT change; the universal `NEW_TRADES_FROM`/`NEW_TRADES_UNTIL` window does not apply to them.
+
+| Setting | What it does | Value |
+|---|---|---|
+| `lsr.compress_minutes` | LSR's window: the ticks of the last this many minutes (from the last tick at or before then up to the tick before the current one). | 30 minutes |
+| `lsr.compress_range_pips` | LSR's compression: the window's highest and lowest bid at most this far apart. | 15 pips |
+| `lsr.retreat_pips` | LSR's signal: the bid this far back from the window's high (a sell) or up from its low (a buy). | 4 pips |
+| `lsr.watch_minutes` | LSR's signal: that high (or low) touched within this many minutes (its earliest tick on a tie). | 15 minutes |
+| `lsr.window_coverage_percent` | LSR's window must span at least this share of `compress_minutes` (research: 80 %). | 80 % |
+| `lsr.cooldown_seconds` | LSR: no signal within this long of its last signal; every signal counts, including one not traded because a trade was open (as researched). | 1800 seconds |
+| `lsr.entries_from_summer` | LSR's entries from this UK time on BST days (Europe/London, changed automatically). | 07:00 |
+| `lsr.entries_from_winter` | The same on GMT days. | 07:00 |
+| `lsr.entries_until_summer` | LSR's entries up to (not including) this UK time on BST days. | 18:00 |
+| `lsr.entries_until_winter` | The same on GMT days. | 18:00 |
+| `lsr.close_at_summer` | Every LSR trade closed by the bot at this UK time on BST days (owner, 11 December 2026: the research's effective close). | 18:55 |
+| `lsr.close_at_winter` | The same on GMT days. | 19:55 |
+| `lsr.initial_stop_pips` | LSR's initial stop: closed at this many pips down; also its stop at the broker, sent as a distance with the order. | 18 pips |
+| `lsr.protect_at_pips` | LSR's protection: once this many pips up ... | 20 pips |
+| `lsr.protect_lock_pips` | ... closed if back to this many pips up; the broker's stop is moved there at once. | 10 pips |
+| `lsr.trail_pips` | LSR's trail, in every state: closed once the price is this far back from the best bid since entry (a sell: the ask from the lowest bid). | 35 pips |
+| `lsr.broker_min_stop_pips` | The research's check before protecting (the protected stop at least this far from the price); always met at 20/10. | 4 pips |
+| `momentum.trigger_pips` | Momentum's signal: a buy once the bid is this far above the lowest bid of the look-back, else a sell once this far below the highest (a buy wins when both hold). | 30 pips |
+| `momentum.lookback_minutes` | Momentum's look-back: the ticks of the last this many minutes, up to the tick before the current one (it reaches back before the session start). | 60 minutes |
+| `momentum.signal_cooldown_seconds` | Momentum: no signal within this long of its last signal (the research code's 60 seconds; every signal counts, traded or not). | 60 seconds |
+| `momentum.session_start_summer` | Momentum's session start, UK time, BST days. | 05:00 |
+| `momentum.session_start_winter` | The same on GMT days. | 05:00 |
+| `momentum.opening_lock_minutes` | No Momentum entry in the first this many minutes of the session (the research's opening lock: first entry 05:30 UK). | 30 minutes |
+| `momentum.entries_until_summer` | Momentum's entries up to and including this UK time on BST days. | 18:00 |
+| `momentum.entries_until_winter` | The same on GMT days. | 18:00 |
+| `momentum.close_at_summer` | Every Momentum trade closed by the bot at this UK time on BST days (owner, 11 December 2026). | 18:00 |
+| `momentum.close_at_winter` | The same on GMT days. | 18:00 |
+| `momentum.initial_trail_pips` | Momentum's ratchet: closed once the price is this far back from the best price since entry (its only protection at entry; the broker's stop starts at this level from the signal's bid). | 30 pips |
+| `momentum.tight_trail_pips` | ... this far instead while the profit is at least `tighten_at_pips` (non-latching: worked out again on every tick). | 10 pips |
+| `momentum.tighten_at_pips` | The profit from which the tight trail applies. | 20 pips |
+| `tick_strategies.log_folder` | Every received tick (while LSR or Momentum is on): `<folder>/<PAIR>/<UTC date>.csv`, one line per tick: the broker's time in ms, bid, offer. For restart warm-up and offline checks. | `/opt/autobot/data/ticks` |
+| `tick_strategies.log_keep_days` | Tick log files older than this are deleted (once a day). | 90 days |
+| `tick_strategies.warm_up_hours` | After a restart the tick strategies read this much of the tick log back (their windows, cooldowns and open trades' exits). | 2 hours |
+| `tick_strategies.max_gap_seconds` | If the log stops more than this long before the first live tick, each tick strategy waits until its own window has filled with live ticks before it signals again. | 120 seconds |
+| `tick_strategies.backstop_min_improvement_pips` | The broker's stop follows the bot's tick trail (a backstop) only once the rules' level is this much better than the stop the broker holds ... | 5 pips |
+| `tick_strategies.backstop_min_seconds` | ... and at least this long after the last move (LSR's protection move is made at once). | 60 seconds |
+
 ### The structural classification recorder (`[structure_watch]`, observe only)
 
 | Setting | What it does | Value |
@@ -563,6 +606,8 @@ These live in `.env` (not in `config/settings.toml`), next to the IG secrets, so
 | `STRATEGY_SESSION_SWEEP` | The session sweep (design 3.8), `on` or `off`. **Owner's switch, on, 16 November 2026.** | on |
 | `STRATEGY_NEW_YORK_OPEN_REVERSAL` | The New York open reversal (design 3.9), `on` or `off`. **Owner's switch, on, 16 November 2026.** | on |
 | `STRATEGY_STP_STRUCTURAL` | STP structural (`strategies/stp_structural`, recorded as "STP structural"), `on` or `off`. On: STP opens and manages its own trades from its live opportunities (design `stp_strategy_design_20261207` revision 3 in the reports repository). It needs a confirmed rejection at a live STP entry zone in the opportunity's direction, and the executable price (the bid for a SELL, the ask for a BUY) inside the entry zone, checked at the trigger and again by the order sender on a fresh quote just before sending; outside it nothing is sent, the zone is never extended and price is not chased. One trade per opportunity test (key lineage#test); a fill outside the zone after a valid check is kept and recorded (D-13 a). Broker stop at the zone break plus STP's stop buffer; the bot also closes on an hourly close at or beyond the zone break or a 4-hour close at or beyond the structure break; half at the primary destination and the rest to the extended destination (all at the primary when there is none); break-even at the intermediate destination; closed before big news and at 20:30 UK every day. Its own limit (one each way), not counted in the total of 5, left out of rule 12 both ways and of the bounce's close-against; no authority over any other strategy. Needs `STP_OPPORTUNITIES` on. **Off if left out of `.env`. Owner's approval, 7 December 2026 (built, not deployed).** | off |
+| `STRATEGY_LSR` | LSR (`strategies/tick/lsr.py`, recorded as "LSR"), `on` or `off`. On: recognised on every received tick ([lsr]), its own hours (07:00 to 18:00 UK, closed 18:55 BST / 19:55 GMT), its own exits on every tick (initial stop 18, protection +20 to +10, trail 35), no take profit. Not governed by the analyser's state, the direction rule, the market regime, the level-rejection close or the bounce's close-against; may open in a big-news window and is not closed before big news (as researched; owner, 11 December 2026); keeps the account-wide safety rules (pause, market hours, one at a time, most at once, size, risk, funds). **Off if left out of `.env`. Owner, 11 December 2026.** | off |
+| `STRATEGY_MOMENTUM` | Momentum (`strategies/tick/momentum.py`, recorded as "Momentum"), `on` or `off`. On: recognised on every received tick ([momentum]), session 05:00 UK, first entry 05:30, closed 18:00 UK; the non-latching ratchet 30/10 at +20 on every tick, no take profit. The same independence and safety rules as LSR. **Off if left out of `.env`. Owner, 11 December 2026.** | off |
 | `STP_SPREAD_AWARE_EXITS` | STP structural's exits (`strategies/stp_structural` `trade_exits`, `trade_manager/manager.py`), `on` or `off`, **off if left out** (owner, 9 December 2026, exit corrections C1, D-1/D-2; stp_structural_exit_corrections_design_20261209.md). On: an STP structural SELL's destinations (the half at the primary, the whole at the primary when there is no extended destination, the whole at the extended) count as reached when the BID reaches them, the price STP draws them on; the bot then closes at market, so the fill is the ask quoted then (no spread allowance). IG's take profit is unchanged and stays as a backstop. Buys unchanged (a buy's half already triggers on the bid; its final target is IG's limit). Off: exactly as before. | off |
 | `STP_SINGLE_TARGET_PROTECTION` | STP structural's exits, `on` or `off`, **off if left out** (owner, 9 December 2026, C2, D-3/D-4). On: only when an STP structural plan has no break-even (no extended destination, the intermediate not before the primary), its stop moves to the open price once the trade is half way from its fill to the primary, measured on the bid. Nothing is closed early; every other plan keeps D-5 and D-6. Off: exactly as before. | off |
 | `STP_BREAK_EVEN_STEPPING` | STP structural's stop moves (`trade_manager/manager.py` `_step_stop`, `orders/sender.py` `move_stop(room_wait=True)`), `on` or `off`, **off if left out** (owner, 9 December 2026, C3, D-5/D-6/D-7). On: when only IG's minimum stop distance stops a move, it waits for room (recorded once as "stop waiting for room"; no attempt, no alert, no request to IG until the live price leaves more room); the best level IG allows is sent, a step short of the wanted level at most every `orders.close_retry_seconds`, the wanted level as soon as IG allows it; one info message when break-even is complete. Genuine failures (IG rejects or does not confirm an allowed level, the position cannot be read) keep `orders.stop_move_attempts` and the PROBLEM alert. STP structural only; every other strategy's stop moves unchanged. Off: exactly as before. | off |

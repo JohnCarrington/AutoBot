@@ -34,7 +34,7 @@ class TradeOpened:
     market_state: str
     open_price: Decimal              # IG's points
     stop_loss: Decimal               # as a price
-    take_profit: Decimal             # as a price
+    take_profit: Decimal | None      # as a price (None: no take profit)
     opened_utc: datetime
     price_scale: int                 # IG's price = real price x this (the pair's setting)
     reference: str = ""              # IG's deal reference (the bot's own)
@@ -138,8 +138,11 @@ def _stops(t: TradeOpened) -> list[str]:
     else:
         sl = items(("SL", f"{_unsigned_pips(t.stop_pips)} @ {_price(t.stop_loss, t.price_scale)}"),
                    ("Risk", f"£{abs(t.risk_gbp):,.2f}"))
-    tp = (_price(t.take_profit, t.price_scale) if t.take_profit_pips is None
-          else f"{_unsigned_pips(t.take_profit_pips)} @ {_price(t.take_profit, t.price_scale)}")
+    if t.take_profit is None:
+        tp = "none"                                     # the tick strategies: no take profit
+    else:
+        tp = (_price(t.take_profit, t.price_scale) if t.take_profit_pips is None
+              else f"{_unsigned_pips(t.take_profit_pips)} @ {_price(t.take_profit, t.price_scale)}")
     return [sl, items(("TP", tp), ("TP kind", t.take_profit_kind))]
 
 

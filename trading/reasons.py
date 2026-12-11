@@ -50,6 +50,8 @@ def level_note(idea: Any) -> str:
 def take_profit_kind(settings: Any, idea: Any, tp: Any, trend_day: str | None) -> str:
     """normal, or the 100 for a big-news day or a trend day (the EMA pullback and the slow grind)."""
     normal = take_profit_pips(settings, idea.strategy)
+    if tp is None or normal is None:
+        return "none" if tp is None else "normal"       # the tick strategies have no take profit
     if Decimal(tp) == Decimal(normal) or idea.strategy not in (EMA_PULLBACK, SLOW_GRIND):
         return "normal"
     if trend_day is not None and idea.direction == {"down": SELL, "up": BUY}.get(trend_day):

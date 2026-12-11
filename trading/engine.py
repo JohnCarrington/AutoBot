@@ -58,7 +58,8 @@ from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
 from prices.model import Candle
-from strategies.common import SESSION_STRATEGIES, STP_STRUCTURAL, most_trail_candles, opens_at_next_candle
+from strategies.common import (SESSION_STRATEGIES, STP_STRUCTURAL, TICK_STRATEGIES, most_trail_candles,
+                               opens_at_next_candle)
 from strategies import entry_filters
 from stp.gate import gated as stp_gated
 from strategies.replay import StrategyRunner
@@ -89,6 +90,9 @@ def recovery_of(idea: Any, td: str | None) -> dict:
     plan_ = (getattr(idea, "context", None) or {}).get("stp_plan")
     if plan_:                                               # STP structural's frozen plan travels with its order
         out["stp_plan"] = plan_
+    tick = (getattr(idea, "context", None) or {}).get("tick")
+    if tick:                                                # a tick strategy's signal tick (its exits after a restart)
+        out["tick"] = tick
     return out
 
 
@@ -173,6 +177,13 @@ class Trading:
         self.fired: set = set()                             # (strategy, direction, candle start) sent live
         self.partial: Candle | None = None                  # the 5-minute candle forming now, from the live prices
         self._levels: tuple | None = None                   # (candle start, its levels), for the live check
+        # The tick strategies LSR and Momentum (owner, 11 December 2026; trading/tick_strategies.py): only while either
+        # switch is on, and never in a replay of candles (they are not candle strategies). Off: nothing is built.
+        self.ticks = None
+        if replay_end is None:
+            from trading.tick_strategies import TickStrategies, switched_on
+            if switched_on(settings):
+                self.ticks = TickStrategies(self)
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -213,6 +224,8 @@ class Trading:
                 n = most_trail_candles(self.s)              # the last finished candles, for the trails
                 self.manager.recent = [Bar.of(h[0].candle) for h in self.tracker.history[-n:]]
             self._changes_seen = len(self.tracker.changes)
+            if self.ticks is not None:
+                self.ticks.start(now)                       # warmed up from the tick log; their open trades' exits
             self.ready = True
             log.info("Trading %s: %d open trade(s) taken over; the strategies are up to %s.",
                      "ON" if self.trading_on else "OFF (paper trades, nothing sent to IG)",
@@ -415,6 +428,8 @@ class Trading:
         for mt in list(self.manager.trades.values()):
             if mt.strategy == STP_STRUCTURAL:
                 continue                                    # D-9 (owner, 7 December 2026): not another strategy's to close
+            if mt.strategy in TICK_STRATEGIES:
+                continue                                    # their own exits only (owner, 11 December 2026)
             if mt.open and mt.direction != idea.direction and mt.reference != r.reference:
                 self.manager.close_now(mt.reference, price, why, opened_at)
         self._after_bars()
@@ -617,7 +632,8 @@ class Trading:
             if ref in self.meta or ref in getattr(self, "_opened_before", set()):
                 continue                                    # already in the records: never twice
             sign = Decimal(1) if t.direction == "buy" else Decimal(-1)
-            tp = Decimal(str(ctx.get("take_profit_pips") or mt.take_profit_pips))
+            tp_ = ctx.get("take_profit_pips") or mt.take_profit_pips
+            tp = None if tp_ is None else Decimal(str(tp_))         # None: no take profit (the tick strategies)
             why = (f"recovered: IG had not confirmed this order when it was sent; found at IG as deal {t.deal_id}, "
                    f"opened {t.opened_at:%H:%M:%S} UTC at {t.level}")
             rec = {"reference": ref, "deal_id": t.deal_id, "pair": self.s.market.pair, "strategy": t.strategy,
@@ -626,7 +642,8 @@ class Trading:
                    "open_price": t.level, "stop_pips": t.stop_pips,
                    "stop_price": Decimal(ctx["ig_stop_level"]) if ctx.get("ig_stop_level") else t.level - sign * t.stop_pips * ppp,
                    "take_profit_pips": tp,
-                   "take_profit_price": Decimal(ctx["ig_limit_level"]) if ctx.get("ig_limit_level") else t.level + sign * tp * ppp,
+                   "take_profit_price": Decimal(ctx["ig_limit_level"]) if ctx.get("ig_limit_level") else
+                   None if tp is None else t.level + sign * tp * ppp,
                    "take_profit_kind": take_profit_kind(self.s, SimpleNamespace(strategy=t.strategy), tp, td),
                    "reason": f"{why} | {ctx.get('reason') or t.strategy}", "level": ctx.get("level") or "",
                    "steps": list(ctx.get("steps") or []) + [why], "recovered": True}
@@ -686,11 +703,14 @@ class Trading:
                "direction": idea.direction, "size_gbp_per_pip": self.s.trade.size_gbp_per_pip, "market_state": state,
                "opened_utc": opened_at, "entry_price": idea.entry_price, "open_price": r.level,
                "stop_pips": mt.stop_pips, "stop_price": mt.fill - sign * mt.stop_pips * ppp,
-               "take_profit_pips": mt.take_profit_pips, "take_profit_price": mt.fill + sign * mt.take_profit_pips * ppp,
+               "take_profit_pips": mt.take_profit_pips, "take_profit_price": None if mt.take_profit_pips is None
+               else mt.fill + sign * mt.take_profit_pips * ppp,
                "take_profit_kind": take_profit_kind(self.s, idea, mt.take_profit_pips, td),
                "reason": one_line(idea), "level": level_note(idea), "steps": list(idea.steps)}
         if (getattr(idea, "context", None) or {}).get("stp_plan"):
             rec["stp"] = idea.context["stp_plan"]           # STP structural: its opportunity, key and frozen plan
+        if (getattr(idea, "context", None) or {}).get("tick"):
+            rec["tick"] = idea.context["tick"]              # a tick strategy: its signal tick and the send
         if getattr(self.s.switches, "regime_management", False):
             from strategies.common import premise_text
             rec["premise"] = premise_text(mt.premise)
@@ -703,8 +723,9 @@ class Trading:
         from alerts.trades import TradeOpened
         return TradeOpened(rec["pair"], rec["direction"], Decimal(rec["size_gbp_per_pip"]), rec["strategy"],
                            rec["market_state"], Decimal(rec["open_price"]), Decimal(rec["stop_price"]),
-                           Decimal(rec["take_profit_price"]), rec["opened_utc"], self.s.market.price_scale,
-                           rec["reference"], Decimal(rec["stop_pips"]), Decimal(rec["take_profit_pips"]),
+                           None if rec["take_profit_price"] is None else Decimal(rec["take_profit_price"]),
+                           rec["opened_utc"], self.s.market.price_scale, rec["reference"], Decimal(rec["stop_pips"]),
+                           None if rec["take_profit_pips"] is None else Decimal(rec["take_profit_pips"]),
                            rec["take_profit_kind"], rec["reason"], rec["level"], self.s.market.epic)
 
     def _after_bars(self) -> None:
@@ -843,6 +864,8 @@ class Trading:
             if not self.ready or tick is None or tick is self._last_tick:
                 return
             self._last_tick = tick
+            if self.ticks is not None:
+                self.ticks.flush()                          # the tick log on disk at least once a second
             self.daily_summary(tick.time)
             self.write_status(tick.time)
             self._live_entries(tick)
@@ -854,6 +877,60 @@ class Trading:
             self._trend_watch(b)
             self.manager.on_bar(b, band, [], analyser_watching(self.tracker.watcher))
             self._after_bars()
+
+    # ---- every tick: the tick strategies (owner, 11 December 2026) -----------------------------------------------
+
+    def on_tick(self, tick: Any) -> None:
+        """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py).
+        Nothing while neither LSR nor Momentum is on."""
+        if self.ticks is None:
+            return
+        with self._lock:
+            if not self.ready or tick is None:
+                return
+            self.ticks.on_tick(tick)
+
+    def _tick_trade(self, strategy: str, direction: str, sig: Any, tick: Any) -> Any:
+        """A tick strategy's signal: one market order through the order sender (the safety rules, never sent twice), at
+        once on the signal tick. No candle-based recognition, direction or exit logic is applied to it (owner,
+        11 December 2026): not the analyser's state, the direction rule, the market regime, STP's authorisation or
+        alignment, the entry filters or the bounce's pace and target rule. Its stop at the broker: LSR's initial stop as
+        a distance; Momentum's 30-pip trail's first level from the signal's bid (a price, turned into a distance from the
+        same quote by the order sender). No take profit."""
+        from strategies.common import MOMENTUM, Idea
+        ppp = Decimal(self.s.market.points_per_pip)
+        m = getattr(self.tracker, "machine", None)
+        st = getattr(m, "now", None)
+        entry = tick.buy if direction == "buy" else tick.sell
+        ctx: dict = {"tick": {"signal_utc": tick.time.strftime("%Y-%m-%dT%H:%M:%S.") + f"{tick.time.microsecond // 1000:03d}Z",
+                              "bid": str(tick.sell), "offer": str(tick.buy), "why": sig.why,
+                              "ambiguous": bool(getattr(sig, "ambiguous", False))}}
+        if strategy == MOMENTUM:
+            r0 = Decimal(str(self.s.momentum.initial_trail_pips)) * ppp
+            ctx["stop_price"] = tick.sell - r0 if direction == "buy" else tick.sell + r0
+        steps = [f"{strategy} {direction} on the tick at {tick.time:%H:%M:%S} UTC (bid {tick.sell}, offer {tick.buy}): "
+                 f"{sig.why}"]
+        idea = Idea(self.s.market.pair, strategy, direction, tick.time, entry,
+                    st.state if st is not None else "unknown", st.direction if st is not None else "none",
+                    st.trend_type if st is not None else None, "not applied (tick strategy)", steps, context=ctx)
+        self.book.decision("idea", tick.time, strategy=strategy, direction=direction, entry_price=entry, allowed=True,
+                           blocked_by="", state=idea.state, tick=True)
+        td = None
+        r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
+                              recovery=recovery_of(idea, td))
+        sent_after = (self.now() - tick.time).total_seconds()
+        self.book.decision("order", self.now(), strategy=strategy, direction=direction, result=r.what,
+                           reference=r.reference, reasons=r.reasons, level=r.level,
+                           signal_utc=ctx["tick"]["signal_utc"], seconds_after_signal=round(sent_after, 3),
+                           slippage_pips=None if r.level is None else
+                           str(((r.level - entry) if direction == "buy" else (entry - r.level)) / ppp))
+        if not r.ok:
+            log.info("%s %s not opened: %s", strategy, direction, "; ".join(r.reasons or [r.what]))
+            return r
+        self._opened(idea, r, self.now(), td)
+        log.info("Tick entry: %s %s at %s (signal tick bid %s offer %s).", strategy, direction, r.level, tick.sell,
+                 tick.buy)
+        return r
 
     # ---- live entries ---------------------------------------------------------------------------------
 
@@ -931,6 +1008,8 @@ class Trading:
         allowed += list(SESSION_STRATEGIES)                 # in every state (owner, 16 November 2026)
         if getattr(self.s.switches, "stp_structural", False):
             allowed.append(STP_STRUCTURAL)                  # not governed by the analyser's state (D-10)
+        if self.ticks is not None:                          # the tick strategies: every state, their own hours
+            allowed += [f"{n} (every tick, own hours)" for n in self.ticks.names]
         by_name = {n.lower(): n for n in SWITCH}
         switches = {name: bool(getattr(self.s.switches, key, False)) for name, key in SWITCH.items()}
         trades = []
@@ -943,7 +1022,8 @@ class Trading:
             rec = self.meta.get(ref, {})
             trades.append({"reference": ref, "strategy": t.strategy, "direction": t.direction,
                            "opened_utc": t.opened_at.strftime("%Y-%m-%dT%H:%M:%SZ"), "open_price": str(t.fill),
-                           "stop_pips": str(t.stop_pips), "take_profit_pips": str(t.take_profit_pips),
+                           "stop_pips": str(t.stop_pips),
+                           "take_profit_pips": None if t.take_profit_pips is None else str(t.take_profit_pips),
                            "live_pips": None if live is None else str(live.quantize(Decimal("0.1"))),
                            "best_pips": None if t.best is None else str(t.best), "decision": t.decision,
                            "half_closed": t.half_done, "reason": rec.get("reason", "")})
@@ -959,6 +1039,7 @@ class Trading:
                                                     "time_utc": tick.time.strftime("%Y-%m-%dT%H:%M:%SZ")},
                 "open_trades": trades,
                 "trend_day": self.trend_watch.status(now) if self._trend_on() else None,
+                "tick_strategies": None if self.ticks is None else self.ticks.status(now),
                 "today": {"trades": today.trades, "wins": today.wins, "losses": today.losses,
                           "pips": str(today.pips), "gbp": str(today.gbp)},
                 "warnings": warnings}

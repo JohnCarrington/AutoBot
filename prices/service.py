@@ -191,6 +191,7 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
         client.connect()
         if hasattr(settings, "trade_manager") and hasattr(settings, "switches"):
             trading["engine"] = _start_trading(first, feed, client, alerts, now, settings.switches.trading)
+            _tick_hook(trading, feed, alerts)
         stream = PriceStream(client, tuple(feeds), settings.stream, transport_factory,
                              on_tick=lambda epic, fields: feeds[epic].on_tick(fields),
                              on_candle=lambda epic, fields: feeds[epic].on_candle(fields),
@@ -220,6 +221,12 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
     finally:
         if stream:
             stream.stop()
+        e = trading.get("engine")
+        if e is not None and getattr(e, "ticks", None) is not None:
+            try:
+                e.ticks.flush()                             # the tick log complete up to the stop (restart warm-up)
+            except Exception:                               # noqa: BLE001  (never in the way of stopping)
+                log.exception("The tick log could not be written at the stop.")
     client.logout()
     log.info("AutoBot price service stopped at %s.", uk(now()))
     for f in feeds.values():
@@ -236,6 +243,32 @@ def _after_candle(*parts: Callable[[datetime], None]) -> Callable[[datetime], No
         for part in parts:
             part(now)
     return run
+
+
+def _tick_hook(trading: dict, feed: Any, alerts: Any) -> None:
+    """The tick strategies LSR and Momentum (owner, 11 December 2026): every checked tick of the first pair, in arrival
+    order, to the engine (Trading.on_tick), only while either is switched on. A problem the engine did not catch stops
+    the tick strategies for this run (the hook is removed, with an alert): never the prices, and never the other
+    strategies; an open tick-strategy trade keeps its stop at the broker and its scheduled close."""
+    engine = trading["engine"]
+    if engine is None or getattr(engine, "ticks", None) is None:
+        return
+
+    def on_each_tick(tick: Any) -> None:
+        e = trading["engine"]
+        if e is None:
+            return
+        try:
+            e.on_tick(tick)
+        except Exception as ex:                             # never stop the price service or the other strategies
+            feed.on_each_tick = None
+            log.exception("The tick strategies stopped after a problem on a tick.")
+            alerts.problem("tick-strategies-stopped", f"The tick strategies (LSR, Momentum) stopped after a problem on a "
+                                                      f"tick ({type(ex).__name__}: {ex}). Every other strategy and the "
+                                                      "prices go on; an open tick trade keeps its stop at the broker "
+                                                      "and its scheduled close.")
+    feed.on_each_tick = on_each_tick
+    log.info("Tick strategies on: %s.", ", ".join(engine.ticks.names))
 
 
 def _start_trading(ps: Any, feed: Any, client: Any, alerts: Any, now: Callable[[], datetime], trading_on: bool) -> Any:

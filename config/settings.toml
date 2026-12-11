@@ -389,6 +389,76 @@ stop_loss_pips = 12
 trail_from_pips = 12
 trail_candles = 3
 
+[lsr]
+# LSR, the local swing reversal (owner, 11 December 2026; strategies/tick/lsr.py): research v1_fix with the I profile,
+# verified at 148 trades / +742.80 pips. Runs only while STRATEGY_LSR in .env is on (off if left out). Recognised on the
+# bid of every received tick. The window: the last compress_minutes of ticks, spanning at least window_coverage_percent
+# of them, highest and lowest bid at most compress_range_pips apart; a sell when the high was touched within
+# watch_minutes and the bid is retreat_pips below it (a buy the mirror; both: the more recent extreme). At most one
+# signal per cooldown_seconds, every signal counting, traded or not.
+compress_minutes = 30
+compress_range_pips = 15
+retreat_pips = 4
+watch_minutes = 15
+window_coverage_percent = 80
+cooldown_seconds = 1800
+# UK clock (Europe/London; summer = BST, winter = GMT, changed automatically). Entries from entries_from up to (not
+# including) entries_until; every LSR trade closed by the bot at close_at. The universal NEW_TRADES window does not apply.
+entries_from_summer = "07:00"
+entries_from_winter = "07:00"
+entries_until_summer = "18:00"
+entries_until_winter = "18:00"
+close_at_summer = "18:55"
+close_at_winter = "19:55"
+# Its trade management on every tick (no take profit): closed at initial_stop_pips down (also its stop at the broker);
+# once protect_at_pips up, closed if back to protect_lock_pips up (the broker's stop moved there); closed once
+# trail_pips back from the best price. broker_min_stop_pips: the research's check before protecting (always met).
+initial_stop_pips = 18
+protect_at_pips = 20
+protect_lock_pips = 10
+trail_pips = 35
+broker_min_stop_pips = 4
+
+[momentum]
+# Momentum (owner, 11 December 2026; strategies/tick/momentum.py): research tf_momentum with ratchet_30_10_20. Runs only
+# while STRATEGY_MOMENTUM in .env is on (off if left out). Recognised on the bid of every received tick: a buy once the
+# bid is trigger_pips above the lowest bid of the last lookback_minutes, else a sell once it is trigger_pips below the
+# highest; at most one signal per signal_cooldown_seconds, every signal counting, traded or not.
+trigger_pips = 30
+lookback_minutes = 60
+signal_cooldown_seconds = 60
+# UK clock (summer = BST, winter = GMT). The session starts at session_start; the first entry opening_lock_minutes later
+# (05:30 UK); entries up to and including entries_until; every Momentum trade closed by the bot at close_at. The
+# universal NEW_TRADES window does not apply.
+session_start_summer = "05:00"
+session_start_winter = "05:00"
+opening_lock_minutes = 30
+entries_until_summer = "18:00"
+entries_until_winter = "18:00"
+close_at_summer = "18:00"
+close_at_winter = "18:00"
+# The non-latching ratchet on every tick (no initial stop, no take profit): closed once the price is initial_trail_pips
+# back from the best price since entry, tight_trail_pips while the profit is at least tighten_at_pips (worked out again
+# on every tick). Its stop at the broker starts at the initial trail's level.
+initial_trail_pips = 30
+tight_trail_pips = 10
+tighten_at_pips = 20
+
+[tick_strategies]
+# What LSR and Momentum need around them (owner, 11 December 2026). Only while either switch is on.
+# Every received tick is logged to log_folder/<PAIR>/<UTC date>.csv (time ms, bid, offer), kept log_keep_days. After a
+# restart the strategies are warmed up from the last warm_up_hours of the log (their windows, cooldowns and open trades'
+# exits); if the log stops more than max_gap_seconds before the first live tick, a strategy waits until its own window
+# is filled with live ticks before it signals again.
+log_folder = "/opt/autobot/data/ticks"
+log_keep_days = 90
+warm_up_hours = 2
+max_gap_seconds = 120
+# The broker's stop is a backstop for the bot's own tick exits: moved to the protection level at once, and after the
+# trail only once the rules' level is backstop_min_improvement_pips better and backstop_min_seconds after the last move.
+backstop_min_improvement_pips = 5
+backstop_min_seconds = 60
+
 [level_reversal]
 # Design 3.6 (owner, 8 November 2026). Rejections at these levels only (the bot's level
 # types): S2, R2 and round numbers, the round numbers only on a multiple of

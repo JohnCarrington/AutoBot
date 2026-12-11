@@ -1107,7 +1107,8 @@ class OrderSender:
                 "forceOpen": True,                                  # always
                 "guaranteedStop": False,
                 "level": None,
-                "limitDistance": float(Decimal(tp) * self.ppp),
+                # no take profit for a strategy without one (the tick strategies: owner, 11 December 2026)
+                "limitDistance": None if tp is None else float(Decimal(tp) * self.ppp),
                 "limitLevel": None,
                 "orderType": "MARKET",
                 "quoteId": None,

@@ -47,11 +47,19 @@ SESSION_STRATEGIES = (ASIAN_RANGE_BREAKOUT, SESSION_SWEEP, NEW_YORK_OPEN_REVERSA
 # The Structural Trade Planner as an independent strategy (owner, 7 December 2026; design stp_strategy_design_20261207,
 # revision 3; strategies/stp_structural): its own trades at STP's own zones, with no authority over any other strategy.
 STP_STRUCTURAL = "STP structural"
+# The tick strategies (owner, 11 December 2026; strategies/tick): recognised on every received tick, never on candles,
+# each with its own trading hours, and managed on every tick by their own researched exits, with no take profit. Not
+# governed by the analyser's state, the direction rule, the market regime, the level-rejection close or another
+# strategy's close-against, nor by the big-news window and close (NEWS_ALLOWED, as researched); they keep the account-
+# wide safety rules (the pause switch, the switch, the market's hours, the per-strategy and most-at-once limits, size,
+# risk and funds).
+from strategies.tick import LSR, MOMENTUM, TICK_STRATEGIES   # noqa: E402
 SWITCH = {SLOW_GRIND: "slow_grind", EMA_PULLBACK: "ema_pullback", BOLLINGER_BOUNCE: "bollinger_bounce",
           RANGE_TRADE: "range_trade", BREAKOUT: "breakout", LEVEL_REVERSAL: "level_reversal",
           BOLLINGER_BOUNCE_5M: "bollinger_bounce_5m",
           ASIAN_RANGE_BREAKOUT: "asian_range_breakout", SESSION_SWEEP: "session_sweep",
-          NEW_YORK_OPEN_REVERSAL: "new_york_open_reversal", STP_STRUCTURAL: "stp_structural"}
+          NEW_YORK_OPEN_REVERSAL: "new_york_open_reversal", STP_STRUCTURAL: "stp_structural",
+          LSR: "lsr", MOMENTUM: "momentum"}
 # Open without hindrance (owner, 15 and 16 November 2026): not checked against the analyser's state or the direction
 # rule; in the safety rules one at a time in each direction, not held back by the most at once.
 WITHOUT_HINDRANCE = (BOLLINGER_BOUNCE,) + SESSION_STRATEGIES
@@ -70,12 +78,14 @@ def opens_at_next_candle(settings: Any, strategy: str) -> bool:
 # strategy is closed at 20:30 UK every day.
 OWN_HOURS = (EMA_PULLBACK, BREAKOUT)
 # May open in a big-news window and not closed before big news (owner, 7 and 8 November 2026).
-NEWS_ALLOWED = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND)
+# LSR and Momentum too (owner, 11 December 2026: D-18 (a), "to match the research", which had no news rule).
+NEWS_ALLOWED = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND) + TICK_STRATEGIES
 # Not closed on a rejection at a level (owner, 7 and 8 November 2026).
-NO_LEVEL_CLOSE = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE, STP_STRUCTURAL) + SESSION_STRATEGIES
+NO_LEVEL_CLOSE = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE, STP_STRUCTURAL) + SESSION_STRATEGIES \
+    + TICK_STRATEGIES
 # The direction rule (section 2.3) does not apply to these (owner, 7 and 8 November 2026).
 NO_DIRECTION_RULE = (RANGE_TRADE, BOLLINGER_BOUNCE, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE_5M,
-                     STP_STRUCTURAL) + SESSION_STRATEGIES
+                     STP_STRUCTURAL) + SESSION_STRATEGIES + TICK_STRATEGIES
 BUY, SELL = "buy", "sell"
 # Section 2.2: which states allow which strategy: "any" direction, only in the trend's direction
 # ("trend"), or only against it ("against").
@@ -100,6 +110,9 @@ for _name in SESSION_STRATEGIES:
     ALLOWED_IN[_name] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
 # STP structural: not governed by the analyser's state (D-10: STP has its own direction model): every state, either way
 ALLOWED_IN[STP_STRUCTURAL] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
+# the tick strategies: every state, either way (owner, 11 December 2026: no candle-based recognition or direction logic)
+for _name in TICK_STRATEGIES:
+    ALLOWED_IN[_name] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
 # Strategy admission by the market regime (owner, 8 December 2026: market intelligence Phase 4, P4-D1): what each
 # strategy trades. Continuation: a move continuing in its direction. Rejection: a turn at a level or zone. The
 # ranging-market requirements (PD-09) apply to every strategy except STP structural.
@@ -110,7 +123,7 @@ REJECTION_STRATEGIES = (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER
 # regime admission (Phase 4), no structural trade management (Phase 5), no exhaustion rule (Phase 6) and no range
 # trading correction. It keeps its own recommendation, rejection confirmation, entry zone, invalidation, stop, target
 # and trade management, and the account-wide risk, news and trading-hours controls; it has no authority over others.
-INDEPENDENT_OF_MARKET_INTELLIGENCE = (STP_STRUCTURAL,)
+INDEPENDENT_OF_MARKET_INTELLIGENCE = (STP_STRUCTURAL,) + TICK_STRATEGIES    # the tick strategies: owner, 11 Dec 2026
 NOT_APPLIED = ("not applied: STP structural is independent of the Market Intelligence programme (owner, 8 December "
                "2026; P4-Q1 superseded)")
 # TREND_STRATEGIES_INDEPENDENT (owner, 9 December 2026: P-TREND-IND, C-1; off if left out): the trend-continuation
@@ -283,7 +296,13 @@ def may_open(settings: Any, pair: str, strategy: str, t: datetime, calendar: lis
         if switch_on(settings, "ema_pullback_trading_hours"):     # the other strategies' trading hours (21 Nov 2026)
             reasons += trading_hours_reasons(settings, t)
         return reasons
-    reasons += trading_hours_reasons(settings, t)
+    if strategy in TICK_STRATEGIES:
+        # their own trading hours (strategies/tick): the universal NEW_TRADES window does not apply (owner, 11 December
+        # 2026); the entry window itself is the strategy's recognition, so here only: no new trade at or after its close.
+        # No big-news window (NEWS_ALLOWED; owner, 11 December 2026: D-18 (a), as researched)
+        return reasons + tick_hours_reasons(settings, strategy, t)
+    else:
+        reasons += trading_hours_reasons(settings, t)
     if strategy == BREAKOUT:
         return reasons
     windows = no_new_trades(settings, pair, t, calendar)
@@ -308,6 +327,30 @@ def trading_hours_reasons(settings: Any, t: datetime) -> list[str]:
     return []
 
 
+def tick_close_at(settings: Any, strategy: str, t: datetime) -> datetime:
+    """A tick strategy's own close on t's UK day (LSR: lsr.close_at_summer 18:55 BST / close_at_winter 19:55 GMT;
+    Momentum: momentum.close_at_summer / _winter, 18:00 UK), UTC."""
+    from datetime import datetime as dt
+    from zoneinfo import ZoneInfo
+    from strategies.tick.session import is_summer
+    uk = ZoneInfo("Europe/London")
+    day = t.astimezone(uk).date()
+    sec = settings.lsr if strategy == LSR else settings.momentum
+    at = sec.close_at_summer if is_summer(day) else sec.close_at_winter
+    return dt.combine(day, at, tzinfo=uk).astimezone(t.tzinfo or uk)
+
+
+def tick_hours_reasons(settings: Any, strategy: str, t: datetime) -> list[str]:
+    """A tick strategy: no new trade at or after its own close on the UK day (as researched: an entry at or after the
+    deadline is refused)."""
+    from zoneinfo import ZoneInfo
+    close = tick_close_at(settings, strategy, t)
+    if t >= close:
+        return [f"at or after the {strategy} close ({close.astimezone(ZoneInfo('Europe/London')):%H:%M} UK): "
+                f"no new {strategy} trade"]
+    return []
+
+
 def forced_close_at(settings: Any, strategy: str, opened: datetime) -> datetime:
     """When a trade opened at `opened` is closed by the clock: hours.close_all_trades_at (20:30) UK,
     the first one after it opened; for the breakout, the first FRIDAY 20:30 UK after it opened, as in Step 3 and in
@@ -316,6 +359,11 @@ def forced_close_at(settings: Any, strategy: str, opened: datetime) -> datetime:
     closure (production's since 21 November 2026, kept by the owner's restoration of Step 3, 6 December 2026)."""
     from datetime import datetime as dt, timedelta, timezone
     from zoneinfo import ZoneInfo
+    if strategy in TICK_STRATEGIES:
+        # their own close (owner, 11 December 2026), or the 20:30 UK close if that came first (the safety net)
+        own_close = tick_close_at(settings, strategy, opened).astimezone(timezone.utc)
+        if own_close > opened:
+            return min(own_close, forced_close_at(settings, LEVEL_REVERSAL, opened))
     tz = settings.hours.timezone
     uk = ZoneInfo(tz) if isinstance(tz, str) else tz
     lt = opened.astimezone(uk)
@@ -403,7 +451,7 @@ def big_news_day(settings: Any, pair: str, t: datetime, calendar: list | None = 
 
 
 def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = None, pair: str | None = None,
-                     calendar: list | None = None, direction: str | None = None, trend_day: str | None = None) -> int:
+                     calendar: list | None = None, direction: str | None = None, trend_day: str | None = None) -> int | None:
     """Design section 4: every strategy uses TAKE_PROFIT_PIPS (100), except
     - the EMA pullback: its own ema_pullback.take_profit_pips (30) (owner, 7 November 2026);
     - the slow grind: its own slow_grind.take_profit_pips (20) (owner, 8 November 2026);
@@ -414,6 +462,8 @@ def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = Non
     On a trend day (analyser/trend_day.py, design 2.4; owner, 8 November 2026), an EMA pullback or slow
     grind trade in the trend day's direction gets TAKE_PROFIT_PIPS too: give `direction` (buy or sell)
     and `trend_day` (the day's check: "down", "up" or None)."""
+    if strategy in TICK_STRATEGIES:                     # no take profit (as researched; owner, 11 December 2026)
+        return None
     if strategy == BREAKOUT:
         return settings.breakout.take_profit_pips
     if strategy == LEVEL_REVERSAL:
@@ -455,6 +505,10 @@ def stop_loss_pips(settings: Any, strategy: str) -> int:
         return settings.breakout.stop_loss_pips
     if strategy == SLOW_GRIND:
         return settings.slow_grind.stop_loss_pips
+    if strategy == LSR:                                 # LSR's initial stop (lsr.initial_stop_pips, 18)
+        return settings.lsr.initial_stop_pips
+    if strategy == MOMENTUM:                            # Momentum's starting trail (its stop is a price: stop_price())
+        return settings.momentum.initial_trail_pips
     return sw.stop_loss_pips_ema_pullback if strategy == EMA_PULLBACK else sw.stop_loss_pips
 
 
@@ -465,8 +519,10 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
     session_sweep.stop_beyond_furthest_pips (1) beyond the sweep's furthest point and at least
     session_sweep.min_stop_pips (12) from the entry (worked out by the strategy, in the idea's context).
     STP structural's: the opportunity's zone-break price plus STP's stop buffer (D-4 B; in the idea's context).
+    Momentum's: the starting level of its 30-pip trail from the signal tick's bid (a buy: bid - 30, held on the bid; a
+    sell: bid + 30, held on the offer), so the broker's stop is the researched trail's first level (in the context).
     None for every other strategy, whose stop is stop_loss_pips() from the entry."""
-    if idea.strategy not in (LEVEL_REVERSAL, SESSION_SWEEP, STP_STRUCTURAL):
+    if idea.strategy not in (LEVEL_REVERSAL, SESSION_SWEEP, STP_STRUCTURAL, MOMENTUM):
         return None
     return idea.context["stop_price"]
 
