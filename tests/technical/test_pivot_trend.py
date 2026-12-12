@@ -7,6 +7,8 @@ ANALYSER_TREND_PROOF_ONE_WAY, both off if left out). Made-up features; never con
   3. E: a close beyond the pivot changes nothing in a trend or in consolidation;
   4. D: a trend interrupted by a reversal is restored when the emerging trend the other way is cancelled before a
      pivot close; a pivot close instead confirms the trend the other way; off: the fall back to consolidation;
+  4b. D (12 December 2026): after a restore, a possible reversal needs a fresh 30-pip move from the restoring close
+     (both directions, repeated failed reversals); the trend's start and extreme are kept;
   5. fix 6: every candle since the emerging trend started in the trend's colour stands in for the failed bounce;
      one counter-coloured candle spoils it; the rest of the proof still needed; off: as before."""
 
@@ -114,7 +116,8 @@ def test_a_cancelled_reversal_restores_the_confirmed_trend(st):
     assert step(m, 6, F(6, c=11609, l=11609, ema100=11640), pivot=D(11700)) is None
     ch = step(m, 7, F(7, c=11608, l=11608, ema100=11640), pivot=D(11700))
     assert (ch.state, ch.direction, ch.trend_type) == (TREND, DOWN, SLOW_GRIND)
-    assert ch.reason.endswith("the confirmed down trend is restored (ANALYSER_PIVOT_TREND)")
+    assert ch.reason.endswith("the confirmed down trend is restored (ANALYSER_PIVOT_TREND); a possible reversal now "
+                              "needs a fresh 30-pip down move from this close")
     assert m.extreme == D(11608)                        # the old trend's extreme, carried on by the new low
 
 
@@ -172,3 +175,99 @@ def test_the_rest_of_the_proof_is_still_needed(st):
 def test_off_no_trend_without_a_failed_bounce(st):
     _, chs = one_way_down(sw(st))
     assert chs == []
+
+
+# ---- 4b. D: a fresh 30-pip move after a restore (Johnny, 12 December 2026) -------------------------------------
+
+S3 = at_level("S3", 11570, 11570)
+
+
+def confirm_buy(m, i, setup_id, c, level=S3, **kw):
+    return run(m, [(i, F(i, c=c, ema100=11640, **kw))], {i: [ev(setup_id, CONFIRMATION, BUY, OPEN)]},
+               setups(**{str(setup_id): level}))
+
+
+def test_after_a_restore_the_old_move_does_not_qualify_a_possible_reversal(st):
+    m = reversal_up(sw(st, **{P: True}))
+    step(m, 6, F(6, c=11609, l=11609, ema100=11640))
+    step(m, 7, F(7, c=11608, l=11608, ema100=11640))                    # restored; reference 11608
+    assert (m.start_price, m.rev_ref) == (D(11650), D(11608))         # the trend's start kept for everything else
+    assert confirm_buy(m, 8, 9, 11600, l=11590) == []                  # 40+ pips since the start, 0 since the restore
+    assert (m.now.state, m.now.direction) == (TREND, DOWN)
+
+
+def test_a_fresh_30_pip_move_qualifies_a_possible_reversal_again(st):
+    m = reversal_up(sw(st, **{P: True}))
+    step(m, 6, F(6, c=11609, l=11609, ema100=11640))
+    step(m, 7, F(7, c=11608, l=11608, ema100=11640))                    # reference 11608
+    step(m, 8, F(8, c=11580, l=11579, ema100=11640))                    # 29 pips
+    assert confirm_buy(m, 9, 9, 11585) == []                           # 29.0 < 30: no
+    step(m, 10, F(10, c=11580, l=11578, ema100=11640))                  # 30 pips
+    (ch,) = confirm_buy(m, 11, 10, 11585)
+    assert (ch.state, ch.direction) == (POSSIBLE_REVERSAL, UP)
+    assert "after a down move of 30.0 pips since the trend was restored at 11608.0 (ANALYSER_PIVOT_TREND)" in ch.reason
+
+
+def test_repeated_failed_reversals_each_reset_the_reference(st):
+    m = reversal_up(sw(st, **{P: True}))
+    step(m, 6, F(6, c=11609, l=11609, ema100=11640))
+    step(m, 7, F(7, c=11608, l=11608, ema100=11640))                    # first restore, reference 11608
+    step(m, 8, F(8, c=11580, l=11570, ema100=11640))                    # 38 pips fresh
+    confirm_buy(m, 9, 9, 11575)
+    assert m.now.state == POSSIBLE_REVERSAL
+    run(m, [(10, F(10, c=11576, l=11572, ema100=11640))], {10: [ev(9, TRIGGER, BUY, OPEN, "price went above")]},
+        setups(**{"9": S3}))
+    assert (m.now.state, m.now.direction, m.rev_ref) == (EMERGING, UP, None)
+    step(m, 11, F(11, c=11569, l=11569, ema100=11640))
+    (ch,) = run(m, [(12, F(12, c=11568, l=11568, ema100=11640))])     # second restore, reference 11568
+    assert (ch.state, ch.direction, m.rev_ref) == (TREND, DOWN, D(11568))
+    assert m.start_price == D(11650)                                    # still the original start
+    assert confirm_buy(m, 13, 11, 11565, level=at_level("S3", 11566, 11566)) == []    # 0 pips since 11568
+
+
+def trend_up(st):
+    """An emerging trend up from a buy rejection at S1 11640 (high 11651), then a failed red bounce and a new high
+    11654 on the upper band: a trend up started at 11650."""
+    m = machine(st)
+    run(m, [(0, F(0, c=11650))], {0: [ev(1, CONFIRMATION, BUY, OPEN)]}, setups(**{"1": at_level("S1", 11640, 11640)}))
+    bounce = F(1, o=11650, c=11648, h=11651, l=11647, ema21=11646, middle=11645, ema100=11630)
+    rise = F(2, o=11650, c=11652, h=11654, l=11650, upper=11654, reached_upper=True, upper_slope=1, stack="up",
+             stacked_for=4, ema7=11651, ema13=11650, ema21=11649, ema100=11630)
+    run(m, [(1, bounce), (2, rise)])
+    assert (m.now.state, m.now.direction) == (TREND, UP)
+    return m
+
+
+R2 = at_level("R2", 11690, 11690)
+
+
+def confirm_sell(m, i, setup_id, c, level=R2, **kw):
+    return run(m, [(i, F(i, c=c, ema100=11660, **kw))], {i: [ev(setup_id, CONFIRMATION, SELL, OPEN)]},
+               setups(**{str(setup_id): level}))
+
+
+def test_mirror_up_a_restored_trend_up_needs_a_fresh_30_pips(st):
+    m = trend_up(sw(st, **{P: True}))
+    run(m, [(3, F(3, c=11688, h=11690, ema100=11660))])                 # moved 40 pips (from the start 11650)
+    confirm_sell(m, 4, 7, 11685)
+    assert m.now.state == POSSIBLE_REVERSAL
+    run(m, [(5, F(5, c=11682, ema100=11660))], {5: [ev(7, TRIGGER, SELL, OPEN, "price went below")]},
+        setups(**{"7": R2}))
+    assert (m.now.state, m.now.direction) == (EMERGING, DOWN)
+    step(m, 6, F(6, c=11691, h=11691, ema100=11660))
+    (ch,) = run(m, [(7, F(7, c=11692, h=11692, ema100=11660))])       # restored, reference 11692
+    assert (ch.state, ch.direction, m.rev_ref, m.start_price) == (TREND, UP, D(11692), D(11650))
+    assert confirm_sell(m, 8, 8, 11695, h=11700) == []                 # earlier move not reused
+    step(m, 9, F(9, c=11715, h=11721, ema100=11660))                    # 29 pips
+    assert confirm_sell(m, 10, 9, 11715, level=at_level("R3", 11720, 11720)) == []
+    step(m, 11, F(11, c=11715, h=11722, ema100=11660))                  # 30 pips
+    (ch,) = confirm_sell(m, 12, 10, 11715, level=at_level("R3", 11720, 11720))
+    assert (ch.state, ch.direction) == (POSSIBLE_REVERSAL, DOWN)
+    assert "after a up move of 30.0 pips since the trend was restored at 11692.0" in ch.reason
+
+
+def test_off_or_without_a_restore_the_30_pips_count_from_the_trend_start(st):
+    m = trend_up(sw(st, **{P: True}))
+    run(m, [(3, F(3, c=11688, h=11690, ema100=11660))])
+    (ch,) = confirm_sell(m, 4, 7, 11685)
+    assert m.rev_ref is None and "after a up move of 40.0 pips: " in ch.reason

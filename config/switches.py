@@ -59,7 +59,8 @@
   ANALYSER_PIVOT_TREND        on or off (OFF if left out; Johnny, 11 December 2026, fix 5): an active emerging trend
                               becomes a trend on a later completed close strictly beyond the daily pivot (below it for
                               down, above it for up); a confirmed trend that a reversal interrupted is restored if the
-                              emerging trend the other way is cancelled before such a close (analyser/states.py)
+                              emerging trend the other way is cancelled before such a close, and its possible
+                              reversal then needs a fresh 30-pip move from the restoring close (analyser/states.py)
   ANALYSER_TREND_PROOF_ONE_WAY on or off (OFF if left out; Johnny, 11 December 2026, fix 6): the trend proof's failed
                               bounce may instead be every candle since the emerging trend started being the trend's
                               colour (green up, red down); the rest of the proof is unchanged (analyser/states.py)

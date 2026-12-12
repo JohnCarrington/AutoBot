@@ -78,7 +78,10 @@ sell price):
     trend down) is retained while that emerging trend down is active; if the emerging trend down is cancelled by its
     cancel rule before a qualifying pivot close, the retained trend up is restored instead of the fall back to
     consolidation or ranging. Its fading, the consolidation reading and a replacing rejection are unchanged (they do
-    not restore it). Mirror for a trend down;
+    not restore it). The restored trend keeps its start, direction and extreme; only the possible reversal's
+    min_trend_move_pips is counted afresh (12 December 2026), from the restoring candle's close to the furthest price
+    on the trend's side reached on later candles, so the move that qualified the failed reversal is not reused. Mirror
+    for a trend down;
   * E: the pivot acts only through A: a close beyond the pivot in a trend, a possible reversal, consolidation or
     ranging changes nothing.
 ANALYSER_TREND_PROOF_ONE_WAY (Johnny, 11 December 2026: fix 6; off if left out): the trend proof's failed bounce may
@@ -196,6 +199,10 @@ class StateMachine:
         # the other way is active: (direction, trend type, start price, extreme)
         self.retained: tuple[str, str | None, Decimal | None, Decimal | None] | None = None
         self._before_trend: tuple[str, str | None, Decimal | None, Decimal | None] | None = None
+        # ANALYSER_PIVOT_TREND, D (Johnny, 12 December 2026): a restored trend's reference for the possible reversal's
+        # min_trend_move_pips only: the restoring candle's close, and the furthest price on the trend's side since then
+        self.rev_ref: Decimal | None = None
+        self.rev_ext: Decimal | None = None
 
     # ---- the answer -----------------------------------------------------------------------
 
@@ -209,6 +216,8 @@ class StateMachine:
             self.pull = self.pullback = self._pullback_noted = None
         self.changes.append(ch)
         self.retained = None             # ANALYSER_PIVOT_TREND, D: kept only by the trigger that starts it (step)
+        if state not in (TREND, POSSIBLE_REVERSAL):
+            self.rev_ref = self.rev_ext = None   # the restored trend is over
         self._pending, self._pending_count = None, 0
         self._type_pending, self._type_count = None, 0
         self.last_news = self.n
@@ -348,6 +357,10 @@ class StateMachine:
         # restored 6 December 2026: the 19 November rebuild had dropped it)
         bounce_failed_before = self.failed_bounce
         watched = d if st in TRENDING else (self.before[1] if st == POSSIBLE_REVERSAL and self.before else NONE)
+        # ANALYSER_PIVOT_TREND, D: the restored trend's fresh move, from earlier candles only (as `moved` below)
+        rev_basis = self.rev_ext
+        if self.rev_ref is not None and watched in (UP, DOWN):
+            self.rev_ext = min(self.rev_ext, f.l) if watched == DOWN else max(self.rev_ext, f.h)
         if watched in (UP, DOWN) and self.extreme is not None:
             further = f.l < self.extreme if watched == DOWN else f.h > self.extreme
             if further:
@@ -417,6 +430,13 @@ class StateMachine:
         # ---- emerging trend and trend ----------------------------------------------------
         if st in TRENDING:
             moved = self._pips(self.extreme, self.start_price) if self.extreme is not None else Decimal(0)
+            since = ""
+            if st == TREND and self.rev_ref is not None and rev_basis is not None:
+                # ANALYSER_PIVOT_TREND, D (Johnny, 12 December 2026): after a restore, a possible reversal needs a
+                # fresh move from the restoring close; the move that qualified the failed reversal is not reused
+                fresh = rev_basis - self.rev_ref if d == UP else self.rev_ref - rev_basis
+                moved = (max(fresh, Decimal(0)) / self.ppp).quantize(Decimal("0.1"))
+                since = f" since the trend was restored at {self._p(self.rev_ref)} (ANALYSER_PIVOT_TREND)"
             # TREND_ENDS_IN_CONSOLIDATION (owner, 24 November 2026): once the analyser has called a trend it stays in
             # trend until it goes into consolidation: no possible reversal from a trend, and every way out of a trend
             # (the 100 EMA, fading, the ranging reading, the consolidation reading) goes to consolidation
@@ -448,7 +468,7 @@ class StateMachine:
                         self.reversal_setup = e.setup
                         return self._change(f, POSSIBLE_REVERSAL, _opposite(d), None,
                                             f"rejection at a level ({', '.join(at)}) confirmed after a {d} move of "
-                                            f"{moved} pips: {e.note}", [e.note, *signs])
+                                            f"{moved} pips{since}: {e.note}", [e.note, *signs])
             for e, stp in important_rejection(CONFIRMATION):
                 if _move(e.direction) == d:
                     self.last_news = self.n
@@ -615,12 +635,15 @@ class StateMachine:
             rd, rtype, rstart, rext = self.retained
             text = (f"the emerging {d} trend was cancelled: " + ("a close" if need == 1 else
                     f"{self.back_count} closes in a row") + f" {how} (last {self._p(f.c)}); the confirmed {rd} "
-                    "trend is restored (ANALYSER_PIVOT_TREND)")
+                    f"trend is restored (ANALYSER_PIVOT_TREND); a possible reversal now needs a fresh "
+                    f"{self.s.possible_reversal.min_trend_move_pips}-pip {rd} move from this close")
             ch = self._change(f, TREND, rd, rtype, text, [text])
             self.start_price, self.extreme = rstart, rext
             if rext is not None and (f.h > rext if rd == UP else f.l < rext):
                 self._after_extreme(f, rd)
             self.failed_bounce, self.origin, self.back_count = False, None, 0
+            # (12 December 2026) the possible reversal's 30 pips count afresh from this close
+            self.rev_ref = self.rev_ext = f.c
             return ch
         state, why = self.base(f)
         return self._change(f, state, NONE, None,
@@ -630,6 +653,7 @@ class StateMachine:
 
     def _start_emerging(self, f: Features, d: str, reason: str, setup: Any) -> StateChange:
         self.pull = self.pullback = self._pullback_noted = None
+        self.rev_ref = self.rev_ext = None
         self.start_price = f.c
         self.extreme = f.l if d == DOWN else f.h
         self.failed_bounce = False
