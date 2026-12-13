@@ -11,7 +11,9 @@ a bar whose open, high, low and close are the same), in this order (as the resea
      furthest point), filled at the stop or at the bar's open if it opened past it. In the entry bar the stop
      counts only if the bar opened past the entry price or closed beyond the stop (a candle does not say
      which came first). The slow grind's lock (strategies.common.profit_lock, 15/10): once the trade has been
-     lock_from pips up (in an earlier bar), the bot closes it if price comes back to lock_at pips up. The
+     lock_from pips up (in an earlier bar), the bot closes it if price comes back to lock_at pips up. A tick
+     may arm it and a later tick may trigger it, but a finished candle starting before the lock became eligible
+     cannot trigger it: its extremes may precede activation. The
      Bollinger bounce's trail (owner, 15 November 2026; the session strategies the same, each with its own
      trail_from_pips and trail_candles: owner, 16 November 2026): once the trade has been bounce.trail_from_pips up (12),
      after each FINISHED 5-minute candle its stop is moved at IG to a tenth of a pip beyond the last
@@ -204,6 +206,7 @@ class ManagedTrade:
     room_level: Decimal | None = None       # ... the level IG's room allowed at the last wait: asked again only beyond it
     room_waiting: bool = False              # ... a wait recorded (once) and not yet over
     step_sent_at: datetime | None = None    # ... when the last step short of the wanted level was sent
+    lock_eligible_from: datetime | None = None  # first price/bar start eligible for the profit lock; saved on restart
 
     @property
     def open(self) -> bool:
@@ -340,10 +343,10 @@ def _closer(direction: str, a: Decimal, b: Decimal) -> bool:
 
 
 def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal] | None = None,
-         rejections: list[Rejection] = ()) -> list[Decision]:
+         rejections: list[Rejection] = (), *, finished: bool = True) -> list[Decision]:
     """One bar for one open trade: the decisions it brings (empty: hold). `band` is the (upper, lower)
     Bollinger band at the last finished candle; `rejections` the analyser's confirmed rejections at levels
-    that triggered in this bar."""
+    that triggered in this bar. `finished`: a full 5-minute candle rather than an individual live price."""
     if not t.open:
         return []
     ppp = Decimal(settings.market.points_per_pip)
@@ -367,7 +370,10 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
     level = -t.stop_pips                                               # 2. the stop at IG, or the lock
     if t.stop_level is not None:                                       # the bounce's stop moved by its trail
         level = max(level, pips(t.stop_level))
-    locked = t.lock is not None and t.best is not None and t.best >= t.lock[0]
+    # The finished candle is delivered after its live ticks, but its high/low may be from BEFORE the
+    # tick that armed the lock. Use event time, not processing order, to decide eligibility.
+    locked = (t.lock is not None and t.best is not None and t.best >= t.lock[0]
+              and (t.lock_eligible_from is None or bar.start >= t.lock_eligible_from))
     if locked:
         level = max(level, Decimal(t.lock[1]))
     worst = pips(g("high") if sell else g("low"))
@@ -445,6 +451,10 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
             r = got[0]
             price = r.price + (bar.buy_open - bar.sell_open) if sell else r.price
             return finish(CLOSE, price, f"a confirmed rejection at a level: {r.levels}")
+    if t.lock is not None and (t.best is None or t.best < t.lock[0]) and best >= t.lock[0]:
+        # A candle only proves the threshold was reached by its end; a tick proves it at its own
+        # time. A strictly later tick can trigger even within the same candle.
+        t.lock_eligible_from = bar.start + (timedelta(minutes=5) if finished else timedelta(microseconds=1))
     t.best = best if t.best is None else max(t.best, best)
     if best_chart is not None:
         t.best_chart = best_chart if t.best_chart is None else max(t.best_chart, best_chart)
@@ -490,7 +500,8 @@ class TradeManager:
                 "half_pips": None if t.half_pips is None else str(t.half_pips), "half_share": str(t.half_share),
                 "watching": t.watching, "opened_at": t.opened_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "stop_moves": list(t.stop_moves)} | ({"premise": t.premise} if t.premise else {}) \
-            | ({"best_chart": str(t.best_chart)} if t.best_chart is not None else {})
+            | ({"best_chart": str(t.best_chart)} if t.best_chart is not None else {}) \
+            | ({"lock_eligible_from": t.lock_eligible_from.isoformat()} if t.lock_eligible_from is not None else {})
 
     def save_state(self) -> None:
         """Save each open trade's best pips so far, half close and watching (only when something changed)."""
@@ -516,6 +527,12 @@ class TradeManager:
         if not saved:
             return False
         t.best = None if saved["best"] is None else Decimal(saved["best"])
+        if saved.get("lock_eligible_from") is not None:
+            t.lock_eligible_from = datetime.fromisoformat(saved["lock_eligible_from"])
+        elif t.lock is not None and t.best is not None and t.best >= t.lock[0]:
+            # Legacy state knows the lock armed, not when. Keep the lock for new prices, but do
+            # not infer a retracement from a candle that started before this restart.
+            t.lock_eligible_from = self.now()
         t.bars = max(int(saved["bars"]), 1)
         t.half_done = bool(saved["half_done"])
         t.half_pips = None if saved["half_pips"] is None else Decimal(saved["half_pips"])
@@ -542,7 +559,7 @@ class TradeManager:
             self._move_stop(t)
             before = self._before(t)
             kept: list[Decision] = []                   # bot closes IG confirmed in this bar (a half close)
-            decided = step(self.s, t, bar, band, rejections)
+            decided = step(self.s, t, bar, band, rejections, finished=finished)
             for i, d in enumerate(decided):
                 sent = None
                 if d.kind == HALF_CLOSE and self.ig_confirms:
@@ -1008,7 +1025,7 @@ class TradeManager:
         t.retry_move_at, t.move_attempts = None, 0
         self._move_stop(t)
 
-    _KEEP = ("state", "best", "bars", "half_done", "half_pips", "half_share", "expected_at_ig")
+    _KEEP = ("state", "best", "bars", "half_done", "half_pips", "half_share", "expected_at_ig", "lock_eligible_from")
 
     @classmethod
     def _before(cls, t: ManagedTrade) -> dict:

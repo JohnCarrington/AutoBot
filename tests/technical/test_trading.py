@@ -655,3 +655,21 @@ def test_a_session_strategy_the_live_prices_did_not_show_is_never_sent_late(S, m
     assert ig.orders_sent() == [] and e.manager.trades == {}
     (d,) = [d for d in decisions(e) if d["kind"] == "not sent late"]
     assert d["strategy"] == SESSION_SWEEP and "not sent late" in d["why"]
+
+
+def test_finished_candle_does_not_close_a_profit_lock_armed_by_its_ticks(S, monkeypatch):
+    start = C[2].start
+    cs = C[:2] + [candle(start, 93.5, 93.5, 82.0, 82.0)]  # 5 up at the open, 16.5 up at close
+    e, ig, tracker, clock, quote = make(S, monkeypatch, cs, {C[1].start: [idea(SLOW_GRIND, C[1].start)]})
+    e.start(WED)
+    feed(e, clock, cs[:2])
+    (t,) = e.manager.trades.values()
+    for seconds, sell in [(5, 93.5), (30, 83.0), (299, 82.0)]:
+        clock["t"] = start + timedelta(seconds=seconds)
+        e.on_price(tick(clock["t"], sell))
+    assert t.open and t.best == D("16.5")
+    feed(e, clock, cs[2:])
+    assert t.open and not any(r["event"] == "close sending" for r in journal(e))
+    clock["t"] = start + timedelta(minutes=5, seconds=1)
+    e.on_price(tick(clock["t"], 88.5))
+    assert not t.open and "profit lock" in t.decisions[-1].why

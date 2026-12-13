@@ -558,3 +558,119 @@ def test_a_refused_trail_move_leaves_the_trade_to_its_old_stop(S):
     m.on_bar(bar(WED, 100, 100, 86, 87), finished=True)
     m.on_bar(bar(WED + timedelta(minutes=5), 87, 102, 87, 101), finished=True)  # buy high 103.5: past the 102.1 asked
     assert tr.stop_level is None and tr.open                    # IG refused it: still the old stop at 106
+
+# ---- live profit-lock chronology: the tick/finished-candle discrepancy, 3 and 10 Dec 2026 ---------------
+
+def _profit_bar(t, tr, o, h, l, c):
+    """Build an OHLC bar from closing-side profit pips (one point per pip), with a fixed spread."""
+    vals = [tr.fill + D(str(p)) * (1 if tr.direction == BUY else -1) for p in (o, h, l, c)]
+    prices = [vals[0], max(vals), min(vals), vals[3]]
+    return bar(t, *(v if tr.direction == BUY else v - SPREAD for v in prices))
+
+
+def _profit_tick(t, tr, pips):
+    return _profit_bar(t, tr, pips, pips, pips, pips)
+
+
+@pytest.mark.parametrize("direction", [BUY, SELL])
+@pytest.mark.parametrize("strategy,close_pips", [
+    (EMA_PULLBACK, "23.4"), (SLOW_GRIND, "22.1"),
+    (EMA_PULLBACK, "19.0"), (SLOW_GRIND, "14.6"),
+])
+def test_profit_lock_does_not_reuse_the_arming_candles_earlier_prices(S, direction, strategy, close_pips):
+    # Synthetic sequences model the reported 3/10 Dec incidents, not reconstructed historical ticks.
+    # The price began below +10, then rose past +15 and never revisited +10 before the candle finished.
+    s = _with_lock(S, True)
+    tr = trade(s, strategy, direction, trend_day="up" if direction == BUY else "down")
+    assert tr.lock == (15, 10) and tr.take_profit_pips == 100
+    sender = PretendSender()
+    m = TradeManager(s, sender, ig_confirms=True)
+    m.add(tr)
+    start = WED + timedelta(minutes=5)
+    peak = max(D("16"), D(close_pips))
+    m.on_bar(_profit_tick(WED, tr, 0))
+    m.on_bar(_profit_tick(start, tr, 5))
+    m.on_bar(_profit_tick(start + timedelta(seconds=30), tr, peak))
+    m.on_bar(_profit_tick(start + timedelta(seconds=299), tr, close_pips))
+    m.on_bar(_profit_bar(start, tr, 5, peak, 5, close_pips), finished=True)
+    assert tr.open and sender.closes == []
+    assert tr.best == peak
+    # A real later retracement must still lock in the profit.
+    (pair,) = m.on_bar(_profit_tick(start + timedelta(minutes=5, seconds=1), tr, 10))
+    assert pair[1].kind == CLOSE and pair[1].pips == D("10")
+    assert len(sender.closes) == 1 and "profit lock" in sender.closes[0][2]
+
+
+@pytest.mark.parametrize("direction", [BUY, SELL])
+def test_profit_lock_still_closes_on_a_genuine_later_tick_in_the_same_candle(S, direction):
+    tr = trade(S, SLOW_GRIND, direction)
+    m = TradeManager(S, PretendSender(), ig_confirms=True)
+    m.add(tr)
+    m.on_bar(_profit_tick(WED, tr, 0))
+    m.on_bar(_profit_tick(WED + timedelta(seconds=1), tr, 15))
+    (pair,) = m.on_bar(_profit_tick(WED + timedelta(seconds=2), tr, 10))
+    assert pair[1].kind == CLOSE and pair[1].pips == D("10")
+
+
+def test_profit_lock_does_not_read_a_late_older_tick_or_finished_candle(S):
+    tr = trade(S, SLOW_GRIND, SELL, trend_day="down")
+    m = TradeManager(S, PretendSender(), ig_confirms=True)
+    m.add(tr)
+    m.on_bar(_profit_tick(WED, tr, 0))
+    m.on_bar(_profit_tick(WED + timedelta(minutes=10, seconds=10), tr, 16))
+    m.on_bar(_profit_tick(WED + timedelta(minutes=10, seconds=9), tr, 5))
+    m.on_bar(_profit_bar(WED + timedelta(minutes=5), tr, 5, 8, 3, 7), finished=True)
+    assert tr.open and m.sender.closes == []
+
+
+def test_profit_lock_armed_by_a_finished_candle_cannot_reuse_prices_inside_it(S):
+    tr = trade(S, SLOW_GRIND, SELL, trend_day="down")
+    m = TradeManager(S, PretendSender(), ig_confirms=True)
+    m.add(tr)
+    m.on_bar(_profit_tick(WED, tr, 0))
+    start = WED + timedelta(minutes=5)
+    m.on_bar(_profit_bar(start, tr, 5, 17, 5, 15), finished=True)
+    m.on_bar(_profit_tick(start + timedelta(seconds=10), tr, 5))  # delayed, before the candle ended
+    m.on_bar(_profit_bar(start, tr, 5, 17, 5, 15), finished=True)  # duplicate finished candle
+    assert tr.open and m.sender.closes == []
+    (pair,) = m.on_bar(_profit_tick(start + timedelta(minutes=5), tr, 10))
+    assert pair[1].kind == CLOSE
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_profit_lock_arming_time_survives_restart(S, legacy):
+    clock = {"t": WED}
+    tr = trade(S, SLOW_GRIND, SELL, trend_day="down")
+    m = TradeManager(S, PretendSender(), now=lambda: clock["t"], ig_confirms=True)
+    m.add(tr)
+    m.on_bar(_profit_tick(WED, tr, 0))
+    start = WED + timedelta(minutes=5)
+    clock["t"] = start + timedelta(seconds=30, milliseconds=123)
+    m.on_bar(_profit_tick(clock["t"], tr, 17))
+    saved = m.load_state()
+    if legacy:
+        saved[tr.reference].pop("lock_eligible_from", None)
+    clock["t"] += timedelta(seconds=20)
+    restored = trade(S, SLOW_GRIND, SELL, trend_day="down")
+    again = TradeManager(S, PretendSender(), now=lambda: clock["t"], ig_confirms=True)
+    assert again.restore(restored, saved)
+    again.add(restored)
+    again.on_bar(_profit_bar(start, restored, 5, 17, 5, 16), finished=True)
+    assert restored.open and again.sender.closes == []
+    (pair,) = again.on_bar(_profit_tick(start + timedelta(minutes=5, seconds=1), restored, 10))
+    assert pair[1].kind == CLOSE
+
+
+@pytest.mark.parametrize("kind", [STOPPED_BY_IG, TAKE_PROFIT_AT_IG])
+def test_profit_lock_guard_leaves_ig_stop_and_target_checks_active(S, kind):
+    tr = trade(S, SLOW_GRIND, SELL)
+    sender = IGSender(True)
+    m = TradeManager(S, sender, ig_confirms=True)
+    m.add(tr)
+    m.on_bar(_profit_tick(WED, tr, 0))
+    start = WED + timedelta(minutes=5)
+    m.on_bar(_profit_tick(start + timedelta(seconds=10), tr, 15))
+    low, high = (-tr.stop_pips, 15) if kind == STOPPED_BY_IG else (5, tr.take_profit_pips)
+    (pair,) = m.on_bar(_profit_bar(start, tr, 5, high, low, 15), finished=True)
+    assert pair[1].kind == kind and sender.asked == [(tr.reference, kind)]
+    assert sender.closes == []
