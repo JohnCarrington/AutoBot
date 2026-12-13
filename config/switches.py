@@ -26,6 +26,13 @@
                               alert); the best level IG allows is sent from the live price, at most every
                               orders.close_retry_seconds, the final move to the wanted level as soon as IG allows it;
                               one info message when break-even is complete; genuine failures alert as before
+  STP_PUBLICATION_ENTRY       off, or the STP opportunity types listed with commas, e.g. "corrective reversal" (OFF
+                              if left out; research brief of 13 December 2026, stp_execution_20261213.md): STP
+                              structural also opens an opportunity of a listed type at its publication, the first
+                              read in which it is live (issued, or back to Watch & Wait after a failed breakout),
+                              when the executable price is then inside its zone: no M5 rejection wait. Every check,
+                              the plan, the stop and the exits are unchanged; the rejection entry is unchanged for
+                              every type (strategies/stp_structural)
   PULLBACK_ENTRY              on or off (ON if left out; owner, approved 19 November 2026): the breakout and the Asian
                               range breakout wait for a pullback to the 5-minute 8 EMA and a close back beyond it,
                               within [pullback_entry] wait_candles (6), and open at the next candle's open; a close
@@ -244,6 +251,23 @@ def _on_off(v: str) -> bool:
     return v.strip().lower() == "on"
 
 
+STP_TYPES = ("corrective reversal", "countertrend reversal", "healthy-trend pullback")
+
+
+def _stp_types(v: str) -> tuple[str, ...]:
+    """off, or STP opportunity types (STP's own "opportunity" labels) separated by commas."""
+    w = v.strip().lower()
+    if w == "off":
+        return ()
+    names = tuple(x.strip() for x in w.split(",") if x.strip())
+    bad = [n for n in names if n not in STP_TYPES]
+    if not names or bad:
+        raise ValueError(f"must be off or STP opportunity types separated by commas ({', '.join(STP_TYPES)}), got {v!r}")
+    if len(set(names)) != len(names):
+        raise ValueError("types must not repeat")
+    return names
+
+
 def _opposite_rule(v: str) -> str:
     if v.strip().lower() not in ("off", "all", "stp"):
         raise ValueError(f"must be off, all or stp, got {v!r}")
@@ -309,6 +333,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_SPREAD_AWARE_EXITS": ("stp_spread_aware_exits", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
+    "STP_PUBLICATION_ENTRY": ("stp_publication_entry", _stp_types),
     "TRADING": ("trading", _on_off),
     "STOP_LOSS_PIPS": ("stop_loss_pips", _pips(1, 100)),
     "STOP_LOSS_PIPS_EMA_PULLBACK": ("stop_loss_pips_ema_pullback", _pips(1, 100)),
@@ -375,7 +400,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STRATEGY_STP_STRUCTURAL": "off",
                             # STP structural's exit corrections (owner, 9 December 2026: D-1 to D-8): all OFF
                             "STP_SPREAD_AWARE_EXITS": "off", "STP_SINGLE_TARGET_PROTECTION": "off",
-                            "STP_BREAK_EVEN_STEPPING": "off"}
+                            "STP_BREAK_EVEN_STEPPING": "off",
+                            # STP structural's entry at publication for the types listed (research brief, 13
+                            # December 2026): OFF
+                            "STP_PUBLICATION_ENTRY": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

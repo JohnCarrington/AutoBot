@@ -17,6 +17,15 @@ Entry (D-3 a, amended by the owner: the entry zone is a mandatory execution boun
      the order is sent (orders/sender.py). Outside it: no trade. The zone is never extended (no near-level, spread or
      buffer allowance) and price is never chased: a refused setup is over, and only a new complete confirmed
      rejection makes a new idea. A refusal does not use the key.
+Entry at publication (STP_PUBLICATION_ENTRY, off if left out; research brief of 13 December 2026,
+stp_execution_20261213.md): for the STP opportunity types listed, the strategy ALSO offers an idea when it reads a live
+opportunity (WAITING or Watch & Wait) published during the forming candle or the one before it: its latest "waiting"
+(issued) or "failed breakout" (back to Watch & Wait) event in its own history. One offer per publication, at the price
+then (live: the forming candle's latest price; a finished candle: its open when the publication fell inside it, as
+the replays, else its close); the idea's candle is the candle it was read in. It goes
+through exactly the checks of 2 and 3 above (STP's opportunity_check, the D-8 key, the frozen plan, the executable
+price inside the entry zone) and the same safety rules: only the wait for a confirmed 5-minute rejection is left out.
+The rejection entry is unchanged for every type; whichever comes first takes the test's one trade.
 The plan is frozen at the trigger (frozen_plan) and travels with the order (the order record's "recovery"), so it
 survives a restart:
   * stop (D-4 B): the broker stop at the zone-break price plus STP's stop buffer ([stp_technical]
@@ -42,7 +51,7 @@ from decimal import ROUND_CEILING, Decimal
 from typing import Any
 
 from levels.current import LevelList
-from prices.model import plain, uk_short
+from prices.model import parse_iso, plain, uk_short
 from rejection.watch import RejectionWatcher
 from strategies.common import BUY, SELL, STP_STRUCTURAL, Candidate
 
@@ -83,11 +92,49 @@ class StpStructural:
     def __init__(self, settings: Any, source: Any):
         self.s, self.source = settings, source
         self.watcher = RejectionWatcher(settings, design_only=True)
+        self.offered: set = set()                # STP_PUBLICATION_ENTRY: (id, publication time) already offered
+        self.is_fork = False
 
     def fork(self) -> "StpStructural":
         other = object.__new__(StpStructural)
         other.s, other.source, other.watcher = self.s, self.source, self.watcher.fork()
+        other.offered = self.offered             # shared: one offer per publication, live or at the candle's close
+        other.is_fork = True
         return other
+
+    def publication_types(self) -> tuple:
+        return tuple(getattr(getattr(self.s, "switches", None), "stp_publication_entry", ()) or ())
+
+    def _publications(self, c: Any, state: dict | None) -> list[Candidate]:
+        """STP_PUBLICATION_ENTRY: an idea for each live opportunity of a listed type published during this candle or
+        the one before it: its latest "waiting" (issued) or "failed breakout" (back to Watch & Wait) event in its own
+        history (created_utc when it has no history), once per publication."""
+        types = self.publication_types()
+        if not types:
+            return []
+        out: list[Candidate] = []
+        side = self.s.chart.price
+        for o in live(state):
+            if (o.get("opportunity") or "") not in types:
+                continue
+            times = [h.get("time_utc") for h in (o.get("history") or [])
+                     if h.get("event") in ("waiting", "failed breakout") and h.get("time_utc")]
+            pub = max(times) if times else o.get("created_utc")
+            if not pub:
+                continue
+            at = parse_iso(pub)
+            if not (c.start - timedelta(minutes=5) <= at < c.end) or (o["id"], pub) in self.offered:
+                continue
+            self.offered.add((o["id"], pub))
+            price = getattr(c, f"{side}_close") if (self.is_fork or at < c.start) else getattr(c, f"{side}_open")
+            steps = [f"{uk_short(c.start)}  STP published {o['trade']} opportunity {o['id']} at {pub} "
+                     f"({o.get('opportunity')}, {o.get('label') or o.get('status')}), zone "
+                     f"{o['entry_zone']['low']}-{o['entry_zone']['high']}: entry at publication "
+                     f"(STP_PUBLICATION_ENTRY), price {plain(_d(price))}"]
+            out.append(Candidate(STP_STRUCTURAL, SELL if o["trade"] == "SELL" else BUY, c.start, _d(price), steps,
+                                 {"rejection_candle": _iso(c.start), "stp_candidates": [o["id"]],
+                                  "stp_entry": "publication"}))
+        return out
 
     def on_candle(self, c: Any, state: dict | None = None) -> list[Candidate]:
         if state is None and self.source is not None:
@@ -113,7 +160,7 @@ class StpStructural:
             out.append(Candidate(STP_STRUCTURAL, SELL if e.direction == SELL else BUY, e.time, e.price, steps,
                                  {"rejection_candle": _iso(st.pierce.start),
                                   "stp_candidates": [o["id"] for o in mine]}))
-        return out
+        return self._publications(c, state) + out
 
 
 def stop_buffer(settings: Any, store: Any, now: datetime) -> Decimal | None:
