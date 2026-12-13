@@ -36,7 +36,7 @@ The settings live in `config/settings.toml`, except a few **switches**, which li
 | `news.table_impacts` | Big, medium and small news come from AutoBot's news table, `config/news_table.toml` (see "News table" below). As on AutoBot 161, the table is applied only to releases Finnhub marks with one of these impacts; every other release is small. | high |
 | `limits.max_open_trades_per_strategy` | How many trades each strategy may have open at once. | 1 |
 | `limits.bollinger_bounce_extra_opposite_direction_trades` | The first build's bounce (Bollinger bounce 5m) may also have this many trades open in the opposite direction (so up to 1 buy and 1 sell), as on 9 November 2026. While `OPPOSITE_POSITION_RULE=all` (owner, 3 December 2026) the extra trade cannot open while any bot trade is open in the opposite direction. | 1 |
-| `limits.max_open_trades` | The most trades open at once, not counting the EMA pullback's (design 6). The safety part refuses a new trade that would go over it. | 5 |
+| `limits.max_open_trades` | The most trades open at once, not counting the EMA pullback's (design 6). The safety part refuses a new trade that would go over it. 5 until 13 December 2026; 7 since (owner: with LSR and Momentum), each strategy's own limit unchanged. | 7 |
 | `orders.folder` | The order sender's record: every order, confirmation, refusal and close in `<folder>/<PAIR>/orders.jsonl`, from which the open trades are rebuilt after a restart (design 7). | /opt/autobot/data/orders |
 | `orders.expiry` | IG's expiry for the orders (a daily funded spread bet). From the market search of 6 November 2026. | DFB |
 | `orders.currency` | IG's currency code for the orders. | GBP |

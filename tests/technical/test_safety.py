@@ -9,8 +9,8 @@ import pytest
 
 from config.settings_loader import load_settings
 from safety.rules import AccountFunds, OpenTrade, Order, decide, order_for
-from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL,
-                               SLOW_GRIND, Idea)
+from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, LSR, MOMENTUM, RANGE_TRADE,
+                               SELL, SLOW_GRIND, Idea)
 
 U = lambda *a: datetime(*a, tzinfo=timezone.utc)  # noqa: E731
 WED = U(2026, 11, 4, 10, 0)                         # Wednesday 10:00 UK (GMT), no news
@@ -154,25 +154,27 @@ def test_the_ema_pullback_has_no_limit_of_its_own(S):
     assert go(S, idea(EMA_PULLBACK), [opened(EMA_PULLBACK) for _ in range(12)]).allowed
 
 
-FIVE = [opened(BOLLINGER_BOUNCE, BUY), opened(BOLLINGER_BOUNCE, SELL), opened(RANGE_TRADE), opened(BREAKOUT),
-        opened(SLOW_GRIND)]
+# the most at once: 7 (owner, 13 December 2026; 5 before)
+SEVEN = [opened(BOLLINGER_BOUNCE, BUY), opened(BOLLINGER_BOUNCE, SELL), opened(RANGE_TRADE), opened(BREAKOUT),
+         opened(SLOW_GRIND), opened(LSR), opened(MOMENTUM)]
 
 
-def test_a_sixth_counted_trade_is_refused_but_an_ema_pullback_is_not(S):
-    d = go(S, idea(LEVEL_REVERSAL), FIVE)
-    assert d.reasons == ["5 trades open that count towards the most at once (5; EMA pullback trades not counted)"]
-    assert go(S, idea(EMA_PULLBACK), FIVE).allowed
+def test_an_eighth_counted_trade_is_refused_but_an_ema_pullback_is_not(S):
+    d = go(S, idea(LEVEL_REVERSAL), SEVEN)
+    assert d.reasons == ["7 trades open that count towards the most at once (7; EMA pullback trades not counted)"]
+    assert go(S, idea(EMA_PULLBACK), SEVEN).allowed
+    assert go(S, idea(LEVEL_REVERSAL), SEVEN[:6]).allowed                  # 6 open: a seventh is allowed
 
 
-def test_ema_pullback_trades_do_not_count_towards_the_5(S):
-    assert go(S, idea(LEVEL_REVERSAL), FIVE[:4] + [opened(EMA_PULLBACK) for _ in range(6)]).allowed
+def test_ema_pullback_trades_do_not_count_towards_the_7(S):
+    assert go(S, idea(LEVEL_REVERSAL), SEVEN[:6] + [opened(EMA_PULLBACK) for _ in range(6)]).allowed
 
 
 def test_the_most_at_once_is_a_setting(S):
     s = Over(S, limits=vars(S.limits) | {"max_open_trades": 2})
     assert "2 trades open that count towards the most at once (2; EMA pullback trades not counted)" in \
-        go(s, idea(LEVEL_REVERSAL), FIVE[:2]).reasons
-    assert S.limits.max_open_trades == 5
+        go(s, idea(LEVEL_REVERSAL), SEVEN[:2]).reasons
+    assert S.limits.max_open_trades == 7
 
 
 # ---- size and stop ---------------------------------------------------------------------------------
@@ -211,7 +213,7 @@ def test_total_risk_is_every_open_trades_stop_times_size_plus_the_new_one(S):
 
 def test_the_owners_total_risk_limit_is_never_reached(S):
     assert S.safety.max_total_risk_gbp == 100000
-    many = [opened(EMA_PULLBACK, stop="12") for _ in range(40)] + FIVE[:4]      # £5,040
+    many = [opened(EMA_PULLBACK, stop="12") for _ in range(40)] + SEVEN[:4]      # £5,040
     assert go(S, idea(LEVEL_REVERSAL), many).allowed
 
 

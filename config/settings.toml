@@ -65,8 +65,9 @@ country_currencies = ["GB=GBP", "UK=GBP", "US=USD", "EU=EUR", "EMU=EUR", "JP=JPY
 max_open_trades_per_strategy = 1
 # The first build's bounce (Bollinger bounce 5m): this many more open in the opposite direction (as on 9 November 2026).
 bollinger_bounce_extra_opposite_direction_trades = 1
-# Most trades open at once (design 6: 5), not counting the EMA pullback's.
-max_open_trades = 5
+# Most trades open at once (design 6: 5; 7 from 13 December 2026, owner: with LSR and Momentum), not counting the
+# EMA pullback's and STP structural's.
+max_open_trades = 7
 
 [orders]
 # The order sender (design 7). Every order, confirmation, refusal and close is recorded in

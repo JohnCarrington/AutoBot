@@ -55,7 +55,7 @@ EXPECTED = {
     "limits": {
         "max_open_trades_per_strategy": 1,
         "bollinger_bounce_extra_opposite_direction_trades": 1,
-        "max_open_trades": 5,
+        "max_open_trades": 7,
     },
     "orders": {"folder": Path("/opt/autobot/data/orders"), "expiry": "DFB", "currency": "GBP",
                "deal_reference_prefix": "AB", "unclear_checks": 3, "unclear_check_wait_seconds": 2,

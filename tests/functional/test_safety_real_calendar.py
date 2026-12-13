@@ -9,8 +9,8 @@ import pytest
 from config.settings_loader import load_settings
 from news.finnhub import store_path
 from safety.rules import AccountFunds, OpenTrade, decide, order_for
-from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL,
-                               SLOW_GRIND, Idea)
+from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, LSR, MOMENTUM, RANGE_TRADE,
+                               SELL, SLOW_GRIND, Idea)
 
 UTC = timezone.utc
 pytestmark = pytest.mark.skipif(not store_path(load_settings()).exists(),
@@ -57,15 +57,17 @@ def test_no_ema_pullback_at_20_45_uk_on_friday_6_november(S):
                          "trade"]                         # mandatory end-of-day closure (owner, 6 December 2026)
 
 
-def test_a_sixth_trade_is_refused_when_5_that_count_are_open_but_an_ema_pullback_is_allowed(S):
+def test_an_eighth_trade_is_refused_when_7_that_count_are_open_but_an_ema_pullback_is_allowed(S):
     t = datetime(2026, 11, 4, 10, 0, tzinfo=UTC)
     ago = t - timedelta(hours=1)
-    five = [OpenTrade(BOLLINGER_BOUNCE, BUY, ago, D(6), D(10)), OpenTrade(BOLLINGER_BOUNCE, SELL, ago, D(6), D(10)),
+    seven = [OpenTrade(BOLLINGER_BOUNCE, BUY, ago, D(6), D(10)), OpenTrade(BOLLINGER_BOUNCE, SELL, ago, D(6), D(10)),
             OpenTrade(RANGE_TRADE, BUY, ago, D(6), D(10)), OpenTrade(BREAKOUT, BUY, ago, D(6), D(10)),
-            OpenTrade(SLOW_GRIND, BUY, ago, D(15), D(10))]
-    d = decision(S, LEVEL_REVERSAL, t, five)
-    assert d.reasons == ["5 trades open that count towards the most at once (5; EMA pullback trades not counted)"]
-    assert decision(S, EMA_PULLBACK, t, five).allowed
+            OpenTrade(SLOW_GRIND, BUY, ago, D(15), D(10)), OpenTrade(LSR, BUY, ago, D(18), D(10)),
+            OpenTrade(MOMENTUM, BUY, ago, D(30), D(10))]                   # the most at once: 7 (owner, 13 December 2026)
+    d = decision(S, LEVEL_REVERSAL, t, seven)
+    assert d.reasons == ["7 trades open that count towards the most at once (7; EMA pullback trades not counted)"]
+    assert decision(S, EMA_PULLBACK, t, seven).allowed
+    assert decision(S, LEVEL_REVERSAL, t, seven[:6]).allowed
 
 
 # ---- one view at a time: the exception days of docs/research/one_view_20261109.md -----------------------
