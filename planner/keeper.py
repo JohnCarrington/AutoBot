@@ -61,7 +61,7 @@ from typing import Any, Callable
 from analyser.indicators import last_candles
 from housekeeping.files import safe_write
 from planner.measure import cl, freshness, hi, lo, ppp, side_of
-from planner.zones import interacts, wholly_clear
+from planner.zones import destination_touch, interacts, wholly_clear
 from prices.model import UK, Candle, parse_iso, plain, uk_short
 
 log = logging.getLogger("autobot.planner")
@@ -281,7 +281,7 @@ class Keeper:
         if timing == BEFORE:
             return
         applies = rec["invalidation"].get("destination_first_applies", True)
-        dest = interacts(self.s, c, dlow, dhigh, from_below=not bear) and (applies or rec["ever_active"])
+        dest = destination_touch(self.s, c, dlow, dhigh, from_below=not bear) and (applies or rec["ever_active"])
         zone = rec["status"] == WAITING and interacts(self.s, c, low, high, from_below=bear)
         evidence = {"candle_start_utc": _iso(c.start), "candle_end_utc": _iso(c.end), "candle_timing": timing,
                     "qualifying_event_utc": None, "event_time_basis": EVENT_BASIS}

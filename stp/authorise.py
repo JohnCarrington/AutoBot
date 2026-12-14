@@ -36,7 +36,7 @@ from typing import Any
 
 from planner.keeper import BEFORE, OVERLAPPED, candle_timing
 from planner.measure import cl, ppp, side_of
-from planner.zones import CLASS_RANK, interacts, wholly_clear
+from planner.zones import CLASS_RANK, destination_touch, interacts, wholly_clear
 from prices.model import parse_iso, plain, uk_short
 from stp.gate import bypassed, gated  # noqa: F401  (re-exported)
 
@@ -115,7 +115,7 @@ def _catch_up(settings: Any, store: Any, state: dict, o: dict, now: datetime, pa
         for c in seen:
             if candle_timing(c, o.get("created_utc")) in (BEFORE, OVERLAPPED):
                 continue                                # the tracker's own rule: only evidence after creation
-            if interacts(settings, c, dlow, dhigh, from_below=not sell):
+            if destination_touch(settings, c, dlow, dhigh, from_below=not sell):
                 when = "the live price" if getattr(c, "tick", False) else (
                     "the forming 5-minute candle" if c is partial else f"the {uk_short(c.start)} 5-minute candle")
                 out.append(f"the primary destination {o['destinations']['primary']['price']} was reached by {when}, "

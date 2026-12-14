@@ -288,13 +288,13 @@ def reference_level(members: Sequence[MapLevel]) -> MapLevel:
     return sorted(members, key=lambda m: (PRIORITY.index(m.kind), m.price))[0]
 
 
-def interacts(settings: Any, c: Candle, low: Decimal, high: Decimal, from_below: bool) -> bool:
+def interacts(settings: Any, c: Candle, low: Decimal, high: Decimal, from_below: bool, exact: bool = False) -> bool:
     """The existing level-touch rule (rejection/watch.py _pierced, [rejection] near_level_within_pips; FC-01, as
     in the strategies' own watcher, with no "opened on the near side" condition), on a zone. Coming up into a zone
     from below (a sell zone): the candle's high reaches the zone bottom less 3 pips or higher, and its low is at or
-    below the zone top. A buy zone (from above) is the mirror image."""
+    below the zone top. A buy zone (from above) is the mirror image. `exact`: no allowance (destination_touch)."""
     side = side_of(settings)
-    near = Decimal(settings.rejection.near_level_within_pips) * ppp(settings)
+    near = Decimal(0) if exact else Decimal(settings.rejection.near_level_within_pips) * ppp(settings)
     if from_below:
         return hi(c, side) >= low - near and lo(c, side) <= high
     return lo(c, side) <= high + near and hi(c, side) >= low
@@ -307,6 +307,24 @@ def ahead(price: Decimal, low: Decimal, high: Decimal, toward_low: bool) -> bool
     return price > high if toward_low else price < low
 
 
+def exact_destination(settings: Any) -> bool:
+    """STP_EXACT_DESTINATION (owner, 14 December 2026: defect register 5fbe2ee D6; off if left out): a destination is
+    reached only when price actually reaches it, with no 3-pip allowance. FC-01 approved the allowance for touches of
+    the ENTRY zone only; the executor's own exits (STP_SPREAD_AWARE_EXITS) need the price itself. Applies alike to
+    issuing (planner/assess.py, D-1), the lifecycle (planner/keeper.py, planner/opportunities.py) and the executor's
+    catch-up (stp/authorise.py), so planner and executor agree. Off: the allowance, as before."""
+    return bool(getattr(getattr(settings, "switches", None), "stp_exact_destination", False))
+
+
+def destination_touch(settings: Any, c: Candle, low: Decimal, high: Decimal, from_below: bool) -> bool:
+    """Has this candle reached the destination zone low-high, coming up into it (from_below: a buy's destination) or
+    down into it (a sell's), on the chart price? The near edge of the zone is the destination price. With
+    STP_EXACT_DESTINATION: the price itself (a sell's: the low at or below the zone top; a buy's: the high at or above
+    the zone bottom); otherwise the entry-zone touch rule with its 3-pip allowance (interacts), as before. A candle
+    wholly beyond the zone (gone past it untouched) is not a touch either way."""
+    return interacts(settings, c, low, high, from_below, exact=exact_destination(settings))
+
+
 def reached(settings: Any, c: Candle | None, price: Decimal, low: Decimal, high: Decimal, toward_low: bool) -> str | None:
     """D-1 correction (18 November 2026): is a destination zone already reached, by the lifecycle's own rule for
     "price reached the primary destination" (interacts: the existing one-sided 3-pip touch rule, coming down into it
@@ -315,8 +333,11 @@ def reached(settings: Any, c: Candle | None, price: Decimal, low: Decimal, high:
     between price and the entry zone, on the way, as before."""
     if c is None:
         return None
-    if interacts(settings, c, low, high, from_below=not toward_low):
+    if destination_touch(settings, c, low, high, from_below=not toward_low):
         ext = lo(c, side_of(settings)) if toward_low else hi(c, side_of(settings))
+        if exact_destination(settings):
+            return (f"the {uk_short(c.start)} 5-minute candle reached {plain(ext)}, at or beyond the destination "
+                    f"{plain(high if toward_low else low)} (zone {plain(low)}-{plain(high)}; STP_EXACT_DESTINATION)")
         return (f"the {uk_short(c.start)} 5-minute candle reached {plain(ext)}, within "
                 f"{settings.rejection.near_level_within_pips} pips of the destination zone {plain(low)}-{plain(high)}")
     return None
