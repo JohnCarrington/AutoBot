@@ -18,6 +18,11 @@
                               the extended) count as reached when the BID reaches them, as STP draws them; the bot
                               then closes at market, at the ask quoted then; IG's take profit stays as a backstop.
                               Buys unchanged (strategies/stp_structural trade_exits)
+  STP_STRUCTURAL_ZONE_ENTRY   on or off (OFF if left out; owner, 14 December 2026: the executor redesign, defect register
+                              5fbe2ee): with STRATEGY_STP_STRUCTURAL on, STP structural opens when the executable price
+                              (ask for a BUY, bid for a SELL) is inside a live recommendation's authorised zone, on
+                              every tick, bound to that recommendation's ID, one trade per visit (D-8 / D-25); its own
+                              rejection watcher is not built (trading/stp_zone_entry.py). Off: exactly as before
   STP_EXACT_DESTINATION       on or off (OFF if left out; owner, 14 December 2026, defect register 5fbe2ee D6): STP's
                               primary destination counts as reached only when the chart price actually reaches it, with
                               no 3-pip allowance, alike in issuing (D-1), the lifecycle (COMPLETED, destination reached
@@ -314,6 +319,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STRATEGY_MOMENTUM": ("momentum", _on_off),
     "STP_SPREAD_AWARE_EXITS": ("stp_spread_aware_exits", _on_off),
     "STP_EXACT_DESTINATION": ("stp_exact_destination", _on_off),
+    "STP_STRUCTURAL_ZONE_ENTRY": ("stp_structural_zone_entry", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -386,7 +392,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_SPREAD_AWARE_EXITS": "off", "STP_SINGLE_TARGET_PROTECTION": "off",
                             "STP_BREAK_EVEN_STEPPING": "off",
                             # STP's exact destination (owner, 14 December 2026: defect register D6): OFF
-                            "STP_EXACT_DESTINATION": "off"}
+                            "STP_EXACT_DESTINATION": "off",
+                            # STP structural's direct zone entry (owner, 14 December 2026: executor redesign): OFF
+                            "STP_STRUCTURAL_ZONE_ENTRY": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

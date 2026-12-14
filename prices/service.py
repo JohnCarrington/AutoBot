@@ -251,8 +251,8 @@ def _tick_hook(trading: dict, feed: Any, alerts: Any) -> None:
     the tick strategies for this run (the hook is removed, with an alert): never the prices, and never the other
     strategies; an open tick-strategy trade keeps its stop at the broker and its scheduled close."""
     engine = trading["engine"]
-    if engine is None or getattr(engine, "ticks", None) is None:
-        return
+    if engine is None or (getattr(engine, "ticks", None) is None and getattr(engine, "zone_entry", None) is None):
+        return                                              # (STP zone entry too: owner, 14 December 2026)
 
     def on_each_tick(tick: Any) -> None:
         e = trading["engine"]
@@ -263,12 +263,14 @@ def _tick_hook(trading: dict, feed: Any, alerts: Any) -> None:
         except Exception as ex:                             # never stop the price service or the other strategies
             feed.on_each_tick = None
             log.exception("The tick strategies stopped after a problem on a tick.")
-            alerts.problem("tick-strategies-stopped", f"The tick strategies (LSR, Momentum) stopped after a problem on a "
+            alerts.problem("tick-strategies-stopped", f"The tick strategies (LSR, Momentum, STP zone entry) stopped after a problem on a "
                                                       f"tick ({type(ex).__name__}: {ex}). Every other strategy and the "
                                                       "prices go on; an open tick trade keeps its stop at the broker "
                                                       "and its scheduled close.")
     feed.on_each_tick = on_each_tick
-    log.info("Tick strategies on: %s.", ", ".join(engine.ticks.names))
+    log.info("Every tick to the engine: %s.", ", ".join(
+        (list(engine.ticks.names) if getattr(engine, "ticks", None) is not None else [])
+        + (["STP zone entry"] if getattr(engine, "zone_entry", None) is not None else [])))
 
 
 def _start_trading(ps: Any, feed: Any, client: Any, alerts: Any, now: Callable[[], datetime], trading_on: bool) -> Any:

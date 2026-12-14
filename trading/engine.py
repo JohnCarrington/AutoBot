@@ -184,6 +184,13 @@ class Trading:
             from trading.tick_strategies import TickStrategies, switched_on
             if switched_on(settings):
                 self.ticks = TickStrategies(self)
+        # STP structural's direct zone entry (STP_STRUCTURAL_ZONE_ENTRY; owner, 14 December 2026): every tick, bound to
+        # the recommendation's ID, one trade per visit (trading/stp_zone_entry.py). Live only; off: nothing is built
+        self.zone_entry = None
+        if replay_end is None:
+            from trading import stp_zone_entry
+            if stp_zone_entry.switched_on(settings):
+                self.zone_entry = stp_zone_entry.ZoneEntry(self)
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -226,6 +233,8 @@ class Trading:
             self._changes_seen = len(self.tracker.changes)
             if self.ticks is not None:
                 self.ticks.start(now)                       # warmed up from the tick log; their open trades' exits
+            if self.zone_entry is not None:
+                self.zone_entry.start(now)                  # its saved book; nothing rebuilt from past prices
             self.ready = True
             log.info("Trading %s: %d open trade(s) taken over; the strategies are up to %s.",
                      "ON" if self.trading_on else "OFF (paper trades, nothing sent to IG)",
@@ -881,14 +890,17 @@ class Trading:
     # ---- every tick: the tick strategies (owner, 11 December 2026) -----------------------------------------------
 
     def on_tick(self, tick: Any) -> None:
-        """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py).
-        Nothing while neither LSR nor Momentum is on."""
-        if self.ticks is None:
+        """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py)
+        and STP zone entry (trading/stp_zone_entry.py). Nothing while none of them is on."""
+        if self.ticks is None and self.zone_entry is None:
             return
         with self._lock:
             if not self.ready or tick is None:
                 return
-            self.ticks.on_tick(tick)
+            if self.ticks is not None:
+                self.ticks.on_tick(tick)
+            if self.zone_entry is not None:
+                self.zone_entry.on_tick(tick)
 
     def _tick_trade(self, strategy: str, direction: str, sig: Any, tick: Any) -> Any:
         """A tick strategy's signal: one market order through the order sender (the safety rules, never sent twice), at
@@ -1040,6 +1052,7 @@ class Trading:
                 "open_trades": trades,
                 "trend_day": self.trend_watch.status(now) if self._trend_on() else None,
                 "tick_strategies": None if self.ticks is None else self.ticks.status(now),
+                "stp_zone_entry": None if self.zone_entry is None else self.zone_entry.status(),
                 "today": {"trades": today.trades, "wins": today.wins, "losses": today.losses,
                           "pips": str(today.pips), "gbp": str(today.gbp)},
                 "warnings": warnings}

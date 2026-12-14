@@ -1056,6 +1056,23 @@ class OrderSender:
                      level=t.level, entry_zone=plan["zone"], pips_outside=out.quantize(Decimal("0.1")),
                      note="the zone was checked before sending; IG filled it outside: the trade is kept (D-13 a)")
 
+    def safety_reasons(self, idea: Any, *, paused: bool = False, calendar: list | None = None, day: Any = None) -> list[str]:
+        """The safety rules place() applies first (decide: hours, news, one each way, pause, funds, limits) for this
+        idea, WITHOUT sending or recording anything: empty when they allow it. STP zone entry asks this on each
+        eligible tick, so a refusal that lasts (a zone visited outside trading hours) is not written to the order
+        journal on every tick; place() still applies every rule itself when the order is sent."""
+        with self._lock:
+            if not self.ready:
+                return ["the order sender's start-up is not done"]
+            order = order_for(self.s, idea)
+            d = decide(self.s, order, self.open_trades(), self.funds, self.now(), paused, calendar, day,
+                       self.used_once_a_day(), self.used_signals())
+            if d.allowed:
+                return []
+            held = [ref for ref, u in self.unresolved.items() if u.get("strategy") == idea.strategy]
+            return list(d.reasons) + ([f"counted as open: order {', '.join(held)} sent but not yet accounted for by IG"]
+                                      if held else [])
+
     def place(self, idea: Any, *, paused: bool = False, trend_day: str | None = None,
               calendar: list | None = None, day: Any = None, recovery: dict | None = None) -> Result:
         """Send one market order for an idea, after the safety rules. Never sent twice. `recovery`: what the engine

@@ -147,7 +147,9 @@ class StrategyRunner:
         self.sessions = [AsianRangeBreakout(s), SessionSweep(s), NewYorkOpenReversal(s)]
         for x in self.sessions:
             x.warm(self.warm)
-        if self.stp_structural_source is not None:
+        if self.stp_structural_source is not None and not getattr(s.switches, "stp_structural_zone_entry", False):
+            # STP_STRUCTURAL_ZONE_ENTRY (owner, 14 December 2026): the zone entry replaces this watcher (bounce,
+            # rejection and confirmation are no longer required); it is not built, so no STP structural candle idea
             from strategies.stp_structural.strategy import StpStructural
             self.stp_structural = StpStructural(s, self.stp_structural_source)
 

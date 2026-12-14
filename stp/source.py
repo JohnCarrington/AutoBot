@@ -25,7 +25,14 @@ class FileSource:
             return None
         return (st.st_mtime_ns, st.st_size)
 
+    def current(self) -> dict | None:
+        """The file as it is NOW (defect register 5fbe2ee D5-a: this source has no history). STP zone entry reads only
+        this; a past time is never asked of the live file."""
+        return self.state_at()
+
     def state_at(self, t: datetime | None = None) -> dict | None:
+        """The file as it is NOW, whatever `t` (the live file keeps no history: see current(); ReplaySource honours
+        `t`). Kept for the existing callers."""
         v = self.version()
         if v is None:
             self._seen, self._state = None, None
