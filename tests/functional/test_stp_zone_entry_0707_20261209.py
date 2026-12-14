@@ -79,10 +79,16 @@ def ticks_of(c):
             for k, s in seq]
 
 
-@pytest.fixture(scope="module")
-def run(tmp_path_factory):
+# The proposed deployment configuration (owner's decisions of 14 December 2026: OD-Z1, OD-Z4, OD-Z8); the minimum
+# zone width (OD-Z3) acts in the planner, whose records are the fixture here.
+DEPLOYMENT = dict(stp_exact_destination=True, stp_zone_entry_visit_departure=True,
+                  stp_zone_entry_bollinger_exception=True)
+
+
+@pytest.fixture(scope="module", params=["as built", "proposed deployment"])
+def run(tmp_path_factory, request):
     tmp = tmp_path_factory.mktemp("z0707")
-    s = make_settings(tmp)
+    s = make_settings(tmp, **(DEPLOYMENT if request.param == "proposed deployment" else {}))
     store = live_store(s)
     candles = store.read_range("5m", START, END)
     if len(candles) < 18:
