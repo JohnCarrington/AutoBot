@@ -27,7 +27,12 @@ order sender's existing one-trade-per-key rule (orders/sender.py used_stp_keys: 
 order). A continuous stay inside the zone stays one visit: one trade. A trade closing while price is still in the same
 visit makes no new entry. A genuine departure (a whole hour clear) and return is a new visit and may trade again. No
 cooldown, expiry or departure distance of the executor's own (the review of D-25 against tick-level visits is in the
-implementation report; any finer rule is an owner decision).
+implementation report; any finer rule is an owner decision). Proposed finer rule, behind STP_ZONE_ENTRY_VISIT_DEPARTURE
+(off if left out): within one D-25 test, a visit ends with a FINISHED 5-minute candle wholly more than
+near_level_within_pips clear of the zone (P-C8 on the 5-minute candle instead of the hourly one) and the next starts
+when price returns; keys <lineage>#t<n> for the test's first visit (unchanged), <lineage>#t<n>.v<m> for later ones.
+Worked out from the stored candles, so the same after a restart; a return inside the same 5-minute candle, or before a
+whole 5-minute candle clear, is the same visit (tick fluctuations never make a new one).
 
 LIFECYCLE per recommendation (recorded on each change, "STP zone entry", never once per tick): published (read; no
 eligible tick yet), awaiting zone entry, inside zone, temporarily refused (with the reason; reassessed on every tick),
@@ -74,6 +79,12 @@ PUBLISHED, AWAITING, INSIDE, REFUSED, SUSPENDED = ("published", "awaiting zone e
 PENDING, OPEN, CONSUMED, REVISIT, ENDED = ("order pending", "position open", "visit consumed",
                                            "awaiting independent revisit", "ended")
 ACCEPTED = "order accepted"
+
+
+def visit_departure(settings: Any) -> bool:
+    """STP_ZONE_ENTRY_VISIT_DEPARTURE (proposed for the owner's approval, 14 December 2026; off if left out): visits
+    within one D-25 test are told apart on finished 5-minute candles (ZoneEntry._visit). Off: one visit per D-25 test."""
+    return bool(getattr(getattr(settings, "switches", None), "stp_zone_entry_visit_departure", False))
 
 
 def switched_on(settings: Any) -> bool:
@@ -289,7 +300,9 @@ class ZoneEntry:
             if key in used:
                 self._note(b["id"], now, CONSUMED if inside else REVISIT,
                            f"visit {key} already traded (one trade per visit, D-8); {where}"
-                           + ("" if inside else "; a new visit needs a whole hourly candle clear of the zone (D-25)"), key)
+                           + ("" if inside else ("; a new visit needs a finished 5-minute candle wholly clear of the zone"
+                                                       if visit_departure(self.s) else
+                                                       "; a new visit needs a whole hourly candle clear of the zone (D-25)")), key)
                 continue
             if not inside:
                 self._note(b["id"], now, AWAITING, where, key)
@@ -330,14 +343,45 @@ class ZoneEntry:
         hour = t.replace(minute=0, second=0, microsecond=0)
         tests = o.get("tests")
         ck = (b["id"], hour, str(low), str(high), json.dumps(tests, sort_keys=True, default=str))
-        n = self._test_cache.get(ck)
-        if n is None:
+        got = self._test_cache.get(ck)
+        if got is None:
             since = b.get("lineage_created_utc") or b.get("created_utc")
-            n = which_test(self.s, self.e.store, low, high, _parse(since), t, tests=tests)
+            got = which_test(self.s, self.e.store, low, high, _parse(since), t, tests=tests, with_start=True)
             if len(self._test_cache) > 512:
                 self._test_cache.clear()
-            self._test_cache[ck] = n
-        return f"{b['lineage']}#t{n}"
+            self._test_cache[ck] = got
+        n, start = got
+        if not visit_departure(self.s):
+            return f"{b['lineage']}#t{n}"
+        m = self._visit(b, low, high, n, start, t)
+        return f"{b['lineage']}#t{n}" if m <= 1 else f"{b['lineage']}#t{n}.v{m}"
+
+    def _visit(self, b: dict, low: Decimal, high: Decimal, n: int, start: datetime, t: datetime) -> int:
+        """STP_ZONE_ENTRY_VISIT_DEPARTURE: the visit within D-25 test n (from `start`, the hour that began it), from the
+        FINISHED 5-minute candles before t (chart price): a visit starts with a candle interacting with the zone (FC-01,
+        [rejection] near_level_within_pips) and ends with a candle wholly more than that distance clear (P-C8, on the
+        5-minute candle). Price departed and not yet back in a finished candle: the tick is the next visit's."""
+        from planner.zones import interacts, wholly_clear
+        from prices.calendar import floor_5m
+        upto = floor_5m(t)
+        ck = ("v", b["id"], n, start, upto, str(low), str(high))
+        got = self._test_cache.get(ck)
+        if got is not None:
+            return got
+        m, phase = 0, "none"
+        frm = max(start, _parse(b.get("lineage_created_utc") or b.get("created_utc")) or start)
+        for c in self.e.store.read_range("5m", frm, upto):
+            if c.start < frm or c.end > upto:
+                continue
+            if phase != "in" and (interacts(self.s, c, low, high, True) or interacts(self.s, c, low, high, False)):
+                m, phase = m + 1, "in"
+            elif phase == "in" and wholly_clear(self.s, c, low, high):
+                phase = "out"
+        got = max(1, m + 1 if phase == "out" else m)
+        if len(self._test_cache) > 512:
+            self._test_cache.clear()
+        self._test_cache[ck] = got
+        return got
 
     # ---- the broker's side (orders/sender.py) ----------------------------------------------------------------
 
@@ -375,7 +419,9 @@ class ZoneEntry:
             self._note(b["id"], now, REFUSED, f"not enough finished hourly candles for STP's stop buffer "
                        f"({self.s.stp_technical.avg_range_candles} needed)", key)
             return None
-        plan = frozen_plan(self.s, o, key, buffer, now)
+        plan = frozen_plan(self.s, o, key.split(".v", 1)[0], buffer, now)
+        if ".v" in key:                                 # STP_ZONE_ENTRY_VISIT_DEPARTURE: a later visit of the test
+            plan["key"], plan["visit"] = key, int(key.rsplit(".v", 1)[1])
         plan |= {"version": b["version"], "direction": d, "entry": "zone entry", "eligible_tick_utc": _iso(tick.time),
                  "eligible_bid": str(tick.sell), "eligible_ask": str(tick.buy)}
         m = getattr(self.e.tracker, "machine", None)

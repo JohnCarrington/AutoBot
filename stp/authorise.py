@@ -64,21 +64,24 @@ def _five(store: Any, start: datetime) -> Any:
 
 
 def which_test(settings: Any, store: Any, low: Decimal, high: Decimal, since: datetime | None,
-                rejection_start: datetime, tests: dict | None = None) -> int:
+                rejection_start: datetime, tests: dict | None = None, with_start: bool = False) -> Any:
     """The D-25 test (planner/zones.py count_tests: a finished hourly candle interacting with the zone starts a test;
     one wholly clear re-arms) that contains the rejection candle: the count over the finished hourly candles before
     the rejection candle's hour, plus one if the count is armed then. A function of the rejection candle only.
     `tests`: the opportunity's own record of the tests the tracker counted, each hourly candle against the zone in
     force at that hour (review, 25 November 2026); those hours are taken from it, and only the hours after it are
     counted here, against the current zone. Without it (a file written before it existed) every hour is counted
-    against the current zone, as before."""
+    against the current zone, as before. `with_start` (STP zone entry's visits): (n, the start of the hour that began
+    test n)."""
     hour = rejection_start.replace(minute=0, second=0, microsecond=0)
     frm = since if since is not None else hour - timedelta(days=14)
-    n, armed = 0, True
+    n, armed, began = 0, True, None
     if tests is not None:
         for at, kind in tests.get("events", []):
             if parse_iso(at) < hour:
                 n, armed = (n + 1, False) if kind == "test" else (n, True)
+                if kind == "test":
+                    began = parse_iso(at)
         if tests.get("through_utc"):
             frm = max(frm, parse_iso(tests["through_utc"]))
             if since is None or frm > since:
@@ -87,10 +90,13 @@ def which_test(settings: Any, store: Any, low: Decimal, high: Decimal, since: da
         if c.end > hour or (since is not None and c.start < since):
             continue
         if armed and (interacts(settings, c, low, high, True) or interacts(settings, c, low, high, False)):
-            n, armed = n + 1, False
+            n, armed, began = n + 1, False, c.start
         elif not armed and wholly_clear(settings, c, low, high):
             armed = True
-    return n + 1 if armed else max(n, 1)
+    got = n + 1 if armed else max(n, 1)
+    if with_start:
+        return got, (hour if armed or began is None else began)
+    return got
 
 
 def _catch_up(settings: Any, store: Any, state: dict, o: dict, now: datetime, partial: Any, tick: Any) -> list[str]:
