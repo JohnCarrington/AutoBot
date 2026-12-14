@@ -6,9 +6,9 @@ trading/stp_zone_entry.py calls extreme_exception() for every entry it is about 
 before the safety rules; a non-empty answer is a temporary refusal, recorded with its reason and reassessed on the next
 tick (the visit is not used up).
 
-THE REASONING IT RECOVERS. STP's own approved exhaustion recipe (planner/assess.py, condition EXHAUSTION; decision
+THE REASONING IT RECOVERS. STP's own approved exhaustion recipe (STP's assess module, condition EXHAUSTION; decision
 register of 17 November 2026): a move is exhausted when it makes a new extreme while MOMENTUM DOES NOT CONFIRM it (the
-MACD histogram moving towards zero for [planner] macd_weakening_candles candles in a row while still on the move's
+MACD histogram moving towards zero for STP's macd_weakening_candles setting (3) candles in a row while still on the move's
 side) AND at least one of: RSI 3 back inside its line after being beyond it in the move; a close back inside the
 Bollinger band after a close beyond it in the move. CONTINUATION is the opposite reading (the histogram still growing on
 the move's side). Johnny's rule of 21 October 2026 (entry filters rule 3) reads "tiring" from the same MACD 35/45/30
@@ -19,16 +19,22 @@ THE RULE (every number an existing approved setting; no number of its own):
   1. AT THE EXTREME: the chart price ([chart] price, the bid) at the tick at or above the UPPER band for a BUY, at or
      below the LOWER band for a SELL; the band ([indicators] bollinger_periods 20, bollinger_std_devs 2) of the last
      FINISHED 5-minute candle. Anywhere else: no exception, the zone decides.
+  1b. A NEW EXTREME (STP's recipe requires it; owner, 14 December 2026, review of 1d11b1f): the move's extreme, this
+     tick included, beyond the previous confirmed swing of its kind, as STP measures it (stp.authorise.new_extreme):
+     the impulse from the last confirmed opposite HOURLY swing, its extreme against the last confirmed hourly swing of
+     its kind before it, on the hourly swings' existing rule ([levels] turning_*; no 5-minute swing rule is approved,
+     so none is invented). Being at the band is not by itself a new extreme. Swings not known: no new extreme, no
+     exception.
   2. THE MOVE: the finished 5-minute candles since the last one that closed on the other side of the middle band
      (below it for a BUY, above it for a SELL), up to and including the last finished candle.
   3. MOMENTUM NOT CONFIRMING: the 5-minute MACD ([indicators] 35/45/30) histogram moving towards zero for
-     [planner] macd_weakening_candles (3) finished candles in a row and still on the move's side of zero (above zero
-     for a BUY, below for a SELL). The planner's rule, unchanged.
+     STP's macd_weakening_candles setting (3) finished candles in a row and still on the move's side of zero (above zero
+     for a BUY, below for a SELL). STP's own rule, unchanged.
   4. RSI OR BAND TURNING BACK, at least one: RSI 3 ([indicators] rsi_periods) above rsi_upper_line (70) at an earlier
      candle of the move and at or below it at the last finished candle (a SELL: below rsi_lower_line 30, then at or
      above it); or a close above the upper band at an earlier candle of the move and the last finished close at or below
      the upper band (a SELL: the mirror at the lower band).
-  5. EXHAUSTION EVIDENT = 1 and 3 and 4: no entry on this tick (a temporary refusal). Otherwise CONTINUATION CREDIBLE
+  5. EXHAUSTION EVIDENT = 1 and 1b and 3 and 4: no entry on this tick (a temporary refusal). Otherwise CONTINUATION CREDIBLE
      (or no extreme): enter.
   Indicators not warmed up ([indicators] warm_up_seed_weight_percent) or no finished candles: not checked, the entry
   proceeds (as the entry filters do).
@@ -46,6 +52,7 @@ from typing import Any
 
 from analyser.indicators import last_candles
 from prices.indicators import bollinger, macd, needs_macd, needs_rsi, rsi
+from stp.authorise import macd_weakening_candles, new_extreme
 
 
 def switched_on(settings: Any) -> bool:
@@ -104,7 +111,7 @@ def assess(settings: Any, store: Any, direction: str, chart_price: Decimal, now:
             break
         move.append(c)
     move.reverse()
-    n = int(settings.planner.macd_weakening_candles)
+    n = macd_weakening_candles(settings)
     hist = [m[c.start].histogram for c in cs[-(n + 1):] if c.start in m]
     toward = len(hist) == n + 1 and all((hist[-k] < hist[-k - 1]) if buy else (hist[-k] > hist[-k - 1])
                                         for k in range(1, n + 1))
@@ -118,15 +125,16 @@ def assess(settings: Any, store: Any, direction: str, chart_price: Decimal, now:
     beyond = [c for c in earlier if c.start in bands
               and ((close(c) > bands[c.start].upper) if buy else (close(c) < bands[c.start].lower))]
     band_back = bool(beyond) and ((close(last) <= band.upper) if buy else (close(last) >= band.lower))
-    exhausted = fading and (rsi_back or band_back)
+    newx, newx_why = new_extreme(settings, store, buy, chart_price, now)
+    exhausted = bool(newx) and fading and (rsi_back or band_back)
     q = Decimal("0.01")
     why = (f"{'BUY at the upper' if buy else 'SELL at the lower'} Bollinger extreme (chart {chart_price}, band {edge}); "
-           f"move {len(move)} candles; histogram {', '.join(str(x.quantize(q)) for x in hist)} "
+           f"{newx_why}; move {len(move)} candles; histogram {', '.join(str(x.quantize(q)) for x in hist)} "
            f"{'towards zero' if fading else 'not fading'}; RSI 3 "
            f"{rsi_now.quantize(Decimal('0.1')) if rsi_now is not None else 'n/a'}"
            f"{' back inside its line' if rsi_back else ''}{'; close back inside the band' if band_back else ''}: "
            f"{'EXHAUSTION EVIDENT' if exhausted else 'continuation credible'}")
-    return {"extreme": True, "exhausted": exhausted, "why": why}
+    return {"extreme": True, "new_extreme": newx, "exhausted": exhausted, "why": why}
 
 
 def extreme_exception(settings: Any, store: Any, direction: str, tick: Any, now: datetime) -> str | None:

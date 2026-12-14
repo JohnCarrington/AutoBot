@@ -624,6 +624,52 @@ def test_an_opposite_recommendation_waiting_for_a_broker_retry_is_still_eligible
     assert any(d["event"] == ze.SUSPENDED for d in zone_events(w.s, "STP-B"))
 
 
+def test_an_opposite_recommendation_that_fails_stp_s_own_checks_does_not_suspend_a_valid_one(world):
+    """OD-Z5 (owner, 14 December 2026): each recommendation's own validity is checked BEFORE the conflict. SELL
+    13007-13018 (primary 12995) and BUY 13007-13018. Earlier in the forming candle the bid reached 12990, past the
+    SELL's primary: by STP's catch-up the SELL has ended, so at bid 13010 / ask 13011.5 only the BUY is eligible and it
+    trades (a068678 suspended it)."""
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12995),
+                  opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
+    e = w.engine()
+    e.tick(U(10, 0, 1), "12990", "12991.5")
+    e.tick(U(10, 0, 2), "13010", "13011.5")
+    [t] = trades(e)
+    assert t.direction == "buy" and t.recovery["stp_plan"]["opportunity"] == "STP-B"
+    assert any("primary destination" in d["why"] for d in zone_events(w.s, "STP-S") if d["event"] == ze.REFUSED)
+    assert not any(d["event"] == ze.SUSPENDED for d in zone_events(w.s))
+
+
+def test_an_exhausted_opposite_recommendation_does_not_suspend_a_valid_one(world, monkeypatch):
+    """The SELL is refused by the Bollinger extreme exception on this tick: not eligible, so the BUY trades. When the
+    exception no longer holds, both are eligible and both suspend."""
+    import strategies.stp_structural.extremes as ex
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900),
+                  opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
+    e = w.engine()
+    monkeypatch.setattr(ex, "extreme_exception", lambda s, st, d, t, n: "exhaustion evident (test)" if d == "sell" else None)
+    e.tick(U(10, 0, 1), "13010", "13011.5")
+    [t] = trades(e)
+    assert t.direction == "buy"
+    assert any("Bollinger extreme exception" in d["why"] for d in zone_events(w.s, "STP-S") if d["event"] == ze.REFUSED)
+
+
+def test_a_stale_stp_file_suspends_nothing_and_opens_nothing(world):
+    """A stale file makes every recommendation ineligible: no suspension is recorded, no order is sent."""
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900),
+                  opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
+    w.src.current_flag = False
+    e = w.engine()
+    e.tick(U(10, 0, 1), "13010", "13011.5")
+    assert trades(e) == []
+    assert not any(d["event"] == ze.SUSPENDED for d in zone_events(w.s))
+    assert all(any("STP not current" in d["why"] for d in zone_events(w.s, oid) if d["event"] == ze.REFUSED)
+               for oid in ("STP-S", "STP-B"))
+
+
 def test_a_destination_passed_earlier_in_the_forming_candle_ends_the_recommendation_before_its_zone(world):
     """STP's catch-up on the candle built from every tick: SELL 13060-13070, primary 13040; the bid at 13005 earlier in
     the same 5-minute candle passed the primary, so at 13065 there is no entry (STP's destination-first rule)."""

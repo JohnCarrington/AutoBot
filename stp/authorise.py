@@ -35,7 +35,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from planner.keeper import BEFORE, OVERLAPPED, candle_timing
-from planner.measure import cl, ppp, side_of
+from planner.measure import cl, hi, lo, ppp, side_of
 from planner.zones import CLASS_RANK, destination_touch, interacts, wholly_clear
 from prices.model import parse_iso, plain, uk_short
 from stp.gate import bypassed, gated  # noqa: F401  (re-exported)
@@ -61,6 +61,47 @@ def _d(x: Any) -> Decimal:
 def _five(store: Any, start: datetime) -> Any:
     got = [c for c in store.read_range("5m", start, start + timedelta(minutes=5)) if c.start == start]
     return got[0] if got else None
+
+
+def macd_weakening_candles(settings: Any) -> int:
+    """STP's momentum-weakening count (the EXHAUSTION recipe), for STP zone entry's Bollinger extreme exception
+    (strategies/stp_structural/extremes.py): the trading side reads STP's settings through this package only."""
+    return int(settings.planner.macd_weakening_candles)
+
+
+def new_extreme(settings: Any, store: Any, buy: bool, price: Decimal, now: datetime) -> tuple[bool | None, str]:
+    """STP's "new extreme" (the EXHAUSTION recipe, planner/assess.py condition: the impulse's extreme beyond the
+    previous swing of its kind), for STP zone entry's Bollinger extreme exception, on the HOURLY swings with their
+    existing rule ([levels] turning_candles_each_side, turning_min_move_pips, turning_move_within_candles, the hourly
+    swings the planner already uses): the impulse starts at the last confirmed opposite swing (a swing low for a BUY's
+    up move); its extreme is the highest high (BUY; SELL: lowest low) of the finished hourly candles after it, the
+    finished 5-minute candles since the last finished hour and `price` (the tick); new when beyond the last confirmed
+    swing of its kind before the impulse began. (None, why) when the swings needed are not there: no new extreme known.
+    No number of its own; the look-back is [levels] turning_levels_lookback_weeks."""
+    from planner.structure import swings
+    side = side_of(settings)
+    frm = now - timedelta(weeks=int(settings.levels.turning_levels_lookback_weeks))
+    h1 = [c for c in store.read_range("1h", frm, now) if c.end <= now]
+    sw = [x for x in swings(settings, h1, "1h") if x.known_utc <= now]
+    start_kind, ext_kind = ("low", "high") if buy else ("high", "low")
+    starts = [x for x in sw if x.kind == start_kind]
+    if not starts:
+        return None, f"no confirmed hourly swing {start_kind}: no impulse"
+    start = starts[-1]
+    prevs = [x for x in sw if x.kind == ext_kind and x.candle_utc < start.candle_utc]
+    if not prevs:
+        return None, f"no confirmed hourly swing {ext_kind} before the impulse from {start.describe()}"
+    prev = prevs[-1]
+    after = [c for c in h1 if c.start > start.candle_utc]
+    last_h = after[-1].end if after else start.known_utc
+    fives = [c for c in store.read_range("5m", last_h, now) if c.start >= last_h and c.end <= now]
+    vals = [hi(c, side) if buy else lo(c, side) for c in after + fives] + [price]
+    ext = max(vals) if buy else min(vals)
+    new = ext > prev.price if buy else ext < prev.price
+    word = "high" if buy else "low"
+    return new, (f"impulse from the {start.describe()}: extreme {plain(ext)} "
+                 f"{'beyond' if new else 'not beyond'} the previous {prev.describe()}: "
+                 f"{'a new ' + word if new else 'no new ' + word}")
 
 
 def which_test(settings: Any, store: Any, low: Decimal, high: Decimal, since: datetime | None,

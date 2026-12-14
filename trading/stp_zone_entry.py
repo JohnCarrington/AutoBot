@@ -2,7 +2,7 @@
 executor redesign; defect register autobot_reports 5fbe2ee). Off if left out: nothing here is built and STP structural
 runs exactly as before (its own rejection watcher, strategies/stp_structural/strategy.py).
 
-STP (the hourly planner) is the decision-maker: direction, opportunity, entry zone, destinations, invalidation. This
+STP (the hourly structural trade plan) is the decision-maker: direction, opportunity, entry zone, destinations, invalidation. This
 module is its executor. It opens a trade when the EXECUTABLE price is inside an authorised zone: a BUY when the ask is
 inside a live BUY recommendation's zone, a SELL when the bid is inside a live SELL recommendation's zone, both edges
 included, no allowance, never widened, never chased. No bounce, rejection, reversal or confirmation candle, breakout
@@ -20,7 +20,7 @@ carry that ID, its direction, its version and its visit key. A zone amendment ke
 force from the moment the executor reads it. Nothing before publication counts: only ticks stamped at or after the
 recommendation's creation time are used, each received after the executor has read the recommendation.
 
-VISITS (D-8, owner: one trade per visit). A visit is the planner's own D-25 test of the zone (planner/opportunities.py
+VISITS (D-8, owner: one trade per visit). A visit is STP's own D-25 test of the zone (STP's opportunities module
 _count_test, stp.authorise.which_test): a test starts with an hourly candle reaching the zone and a new one can start only
 after a whole hourly candle more than [rejection] near_level_within_pips clear of it. Its key <lineage>#t<n> is the
 order sender's existing one-trade-per-key rule (orders/sender.py used_stp_keys: every opened, unsettled and unclear
@@ -308,8 +308,20 @@ class ZoneEntry:
                 self._note(b["id"], now, AWAITING, where, key)
                 continue
             inside_free.append((b, o, key, name, price, d))
+        # Each recommendation's own strategic validity FIRST (owner, 14 December 2026, OD-Z5): STP's checks on it
+        # (file fresh and current, the catch-up: destination, zone break, structure break; FC-07) and the Bollinger
+        # extreme exception. A recommendation that fails them is not eligible and suspends nothing.
+        valid = []
+        for b, o, key, name, price, d in inside_free:
+            why = self._strategic(b, o, d, price, tick, now, state, partial)
+            if why:
+                self._note(b["id"], now, REFUSED, why, key)
+                continue
+            valid.append((b, o, key, name, price, d))
+        inside_free = valid
         # Opposite directions: suspended only when both are eligible at THIS tick, each at its own executable price
-        # (owner, 14 December 2026); an overlap of the zones elsewhere does not suspend.
+        # (owner, 14 December 2026); an overlap of the zones elsewhere does not suspend. A broker retry pending stays
+        # eligible (OD-Z5).
         for b, o, key, name, price, d in inside_free:
             conflict = [x for x in inside_free if x[5] != d]
             if conflict:
@@ -327,7 +339,7 @@ class ZoneEntry:
         for d, cands in eligible.items():
             if not cands:
                 continue
-            from planner.zones import CLASS_RANK
+            from stp.authorise import CLASS_RANK
             cands.sort(key=lambda x: (x[0].get("lineage_created_utc") or x[0].get("created_utc") or "",
                                       -CLASS_RANK.get(x[1]["entry_zone"].get("class"), 0), x[0]["id"]))
             for b, o, key, name, price in cands:
@@ -361,7 +373,7 @@ class ZoneEntry:
         FINISHED 5-minute candles before t (chart price): a visit starts with a candle interacting with the zone (FC-01,
         [rejection] near_level_within_pips) and ends with a candle wholly more than that distance clear (P-C8, on the
         5-minute candle). Price departed and not yet back in a finished candle: the tick is the next visit's."""
-        from planner.zones import interacts, wholly_clear
+        from stp.authorise import interacts, wholly_clear
         from prices.calendar import floor_5m
         upto = floor_5m(t)
         ck = ("v", b["id"], n, start, upto, str(low), str(high))
@@ -404,16 +416,7 @@ class ZoneEntry:
     def _attempt(self, b: dict, o: dict, key: str, d: str, name: str, price: Decimal, tick: Any, now: datetime,
                  state: dict, partial: Any) -> Any:
         from strategies.common import Idea
-        from strategies.stp_structural.extremes import extreme_exception
         from strategies.stp_structural.strategy import frozen_plan, stop_buffer
-        why = self._recommendation_check(o, state, now, partial, tick, price)
-        if why:
-            self._note(b["id"], now, REFUSED, "; ".join(why), key)
-            return None
-        ex = extreme_exception(self.s, self.e.store, d, tick, now)
-        if ex:
-            self._note(b["id"], now, REFUSED, f"Bollinger extreme exception: {ex}", key)
-            return None
         buffer = stop_buffer(self.s, self.e.store, now)
         if buffer is None:
             self._note(b["id"], now, REFUSED, f"not enough finished hourly candles for STP's stop buffer "
@@ -471,6 +474,19 @@ class ZoneEntry:
                    force=True)
         log.info("STP zone entry: %s %s opened at %s (%s %s, visit %s).", d, o["id"], r.level, name, price, key)
         return r
+
+    def _strategic(self, b: dict, o: dict, d: str, price: Decimal, tick: Any, now: datetime, state: dict,
+                   partial: Any) -> str | None:
+        """Why this recommendation is not strategically eligible on this tick (STP's own checks, then the Bollinger
+        extreme exception), or None."""
+        from strategies.stp_structural.extremes import extreme_exception
+        why = self._recommendation_check(o, state, now, partial, tick, price)
+        if why:
+            return "; ".join(why)
+        ex = extreme_exception(self.s, self.e.store, d, tick, now)
+        if ex:
+            return f"Bollinger extreme exception: {ex}"
+        return None
 
     def _recommendation_check(self, o: dict, state: dict, now: datetime, partial: Any, tick: Any,
                               price: Decimal) -> list[str]:
