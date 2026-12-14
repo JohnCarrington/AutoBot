@@ -31,7 +31,7 @@ implementation report; any finer rule is an owner decision).
 
 LIFECYCLE per recommendation (recorded on each change, "STP zone entry", never once per tick): published (read; no
 eligible tick yet), awaiting zone entry, inside zone, temporarily refused (with the reason; reassessed on every tick),
-suspended (an opposite-direction live recommendation's zone overlaps it; BROKEN), order pending (sent, not yet settled
+suspended (an opposite-direction recommendation eligible at the same tick; BROKEN), order pending (sent, not yet settled
 by the broker), position open, visit consumed (the visit's key used: traded, or an unclear order), awaiting independent
 revisit (consumed and price outside), ended (completed, invalidated, superseded: no longer in STP's file).
 
@@ -39,8 +39,10 @@ REFUSALS. Every refusal is temporary and reassessed on the next tick, except the
 consumed). An order the sender or the broker refuses is tried again for the same visit no sooner than
 orders.close_retry_seconds later (the existing retry interval for the broker; owner to confirm). Several eligible
 recommendations of one direction: the oldest lineage first (then the stronger class), among those whose zone holds the
-executable price only. Opposite-direction recommendations whose zones overlap: both suspended until one ends or they no
-longer overlap.
+executable price only. Opposite directions (owner, 14 December 2026, review of f5a12c8): suspended only when a BUY and a
+SELL recommendation are BOTH eligible at the same tick, each at its own executable price (the ask inside the BUY zone
+and the bid inside the SELL zone, each published, live, its visit unused and no order of it pending or open); zones that
+merely overlap somewhere, with only one side's executable price inside, do not suspend: that side trades.
 
 RESTART (R8). Persisted in trade_manager.folder/<PAIR>/stp_zone_entry.json: when each ID was first read, its version
 and zone, and the retry times. Open trades, unsettled and unclear orders and used keys come from the order journal, as
@@ -261,6 +263,7 @@ class ZoneEntry:
         pending = self._pending_keys()
         open_keys = self._open_keys()
         eligible: dict[str, list] = {"buy": [], "sell": []}
+        inside_free: list[tuple] = []
         for b in live:
             o = opps.get(b["id"])
             if o is None:
@@ -291,10 +294,16 @@ class ZoneEntry:
             if not inside:
                 self._note(b["id"], now, AWAITING, where, key)
                 continue
-            conflict = [x for x in live if x["trade"] != b["trade"] and _d(x["zone"][0]) <= high and low <= _d(x["zone"][1])]
+            inside_free.append((b, o, key, name, price, d))
+        # Opposite directions: suspended only when both are eligible at THIS tick, each at its own executable price
+        # (owner, 14 December 2026); an overlap of the zones elsewhere does not suspend.
+        for b, o, key, name, price, d in inside_free:
+            conflict = [x for x in inside_free if x[5] != d]
             if conflict:
-                self._note(b["id"], now, SUSPENDED, "inside the zone; suspended: conflicting opposite-direction "
-                           "recommendation(s) " + ", ".join(f"{x['trade']} {x['id']} {x['zone'][0]}-{x['zone'][1]}" for x in conflict), key)
+                self._note(b["id"], now, SUSPENDED, f"inside the zone on the {name}; suspended: the opposite "
+                           "direction is eligible at the same tick (each on its own executable price): " + ", ".join(
+                               f"{x[0]['trade']} {x[0]['id']} {x[0]['zone'][0]}-{x[0]['zone'][1]} on the {x[3]}"
+                               for x in conflict), key)
                 continue
             ra = _parse(self.retry_after.get(key))
             if ra is not None and now < ra:

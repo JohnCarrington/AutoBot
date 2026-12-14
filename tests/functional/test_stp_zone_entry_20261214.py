@@ -545,6 +545,85 @@ def test_opposite_recommendations_that_do_not_overlap_trade_independently(world)
     assert sorted(t.direction for t in trades(e)) == ["buy", "sell"]
 
 
+def test_overlapping_opposite_zones_suspend_only_when_both_are_eligible_at_the_tick(world):
+    """Owner, 14 December 2026 (review of f5a12c8): suspension needs BOTH directions eligible at the same tick, each on
+    its own executable price. SELL 13010-13020 and BUY 13000-13012 overlap at 13010-13012. Bid 13015 / ask 13016.5:
+    only the SELL's price is inside its zone, so the SELL trades (f5a12c8 suspended it for the overlap alone)."""
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13010, 13020, U(9)), opp("STP-B", "BUY", 13000, 13012, U(9))]
+    e = w.engine()
+    e.tick(U(10, 0, 1), "13015", "13016.5")
+    [t] = trades(e)
+    assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-S"
+    assert not any(d["event"] == ze.SUSPENDED for d in zone_events(w.s))
+
+
+def test_identical_opposite_zones_the_spread_decides_which_side_is_eligible(world):
+    """SELL and BUY both 13007-13018 (9 Dec 129/130). Bid 13017.5 / ask 13019: the ask is above the BUY zone, only the
+    SELL is eligible: it trades. Later bid 13005.5 / ask 13007: the bid is below the SELL zone, only the BUY is
+    eligible: it trades."""
+    w = world()
+    w.src.opps = [opp("STP-129", "SELL", 13007, 13018, U(9), primary=12900),
+                  opp("STP-130", "BUY", 13007, 13018, U(9), primary=13200)]
+    e = w.engine()
+    e.tick(U(10, 0, 1), "13017.5", "13019")
+    [t] = trades(e)
+    assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-129"
+    close_all(e)
+    e.tick(U(10, 0, 2), "13005.5", "13007")
+    assert sorted((t.direction, t.recovery["stp_plan"]["opportunity"]) for t in trades(e)) == [
+        ("buy", "STP-130"), ("sell", "STP-129")]
+    assert not any(d["event"] == ze.SUSPENDED for d in zone_events(w.s))
+
+
+def test_both_eligible_suspends_both_and_entry_follows_when_one_side_leaves(world):
+    """Both executable prices inside their zones at one tick: neither trades and both are recorded suspended (once).
+    The next tick has the ask above the BUY zone: only the SELL is eligible, and it trades at once."""
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900),
+                  opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
+    e = w.engine()
+    for sec in range(1, 6):
+        e.tick(U(10, 0, sec), "13010", "13011.5")
+    assert trades(e) == []
+    for oid in ("STP-S", "STP-B"):
+        assert sum(d["event"] == ze.SUSPENDED for d in zone_events(w.s, oid)) == 1
+    e.tick(U(10, 0, 6), "13017.8", "13019.3")
+    [t] = trades(e)
+    assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-S"
+
+
+def test_an_opposite_recommendation_whose_visit_is_consumed_is_not_eligible_and_does_not_suspend(world):
+    """The SELL traded this visit (key used); with it closed, the BUY at a price inside both zones is the only
+    eligible side: it trades. A used visit is not eligible, so it suspends nothing."""
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900),
+                  opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
+    e = w.engine()
+    e.tick(U(10, 0, 1), "13017.5", "13019")
+    close_all(e)
+    e.tick(U(10, 0, 2), "13010", "13011.5")
+    assert sorted(t.direction for t in trades(e)) == ["buy", "sell"]
+    assert any(d["event"] == ze.CONSUMED for d in zone_events(w.s, "STP-S"))
+
+
+def test_an_opposite_recommendation_waiting_for_a_broker_retry_is_still_eligible_and_suspends(world):
+    """A temporary refusal leaves a recommendation eligible: a SELL whose order the broker refused (retry pending) and a
+    BUY inside its zone at the same tick: suspended, no BUY."""
+    from orders.sender import Result
+    w = world()
+    w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900)]
+    e = w.engine()
+    real = e.sender.place
+    e.sender.place = lambda idea, **kw: Result(False, "refused", "REF1", reasons=["IG refused it (test)"])
+    e.tick(U(10, 0, 1), "13010", "13011.5")
+    e.sender.place = real
+    w.src.opps.append(opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200))
+    e.tick(U(10, 0, 5), "13010", "13011.5")
+    assert trades(e) == []
+    assert any(d["event"] == ze.SUSPENDED for d in zone_events(w.s, "STP-B"))
+
+
 def test_a_destination_passed_earlier_in_the_forming_candle_ends_the_recommendation_before_its_zone(world):
     """STP's catch-up on the candle built from every tick: SELL 13060-13070, primary 13040; the bid at 13005 earlier in
     the same 5-minute candle passed the primary, so at 13065 there is no entry (STP's destination-first rule)."""
