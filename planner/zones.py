@@ -251,6 +251,7 @@ class Zone:
     tests: int = 0
     reference: MapLevel | None = None
     notes: list[str] = field(default_factory=list)
+    structural: tuple | None = None             # STP_MINIMUM_ZONE_WIDTH: the edges as built from the levels, if widened
 
     @property
     def fixed_identity(self) -> tuple:
@@ -265,7 +266,9 @@ class Zone:
         return {"low": plain(self.low), "high": plain(self.high), "class": self.klass, "families": self.families,
                 "daily_or_weekly_level": self.daily_or_weekly, "tests": self.tests,
                 "reference": None if self.reference is None else self.reference.as_dict(),
-                "levels": [m.as_dict() for m in self.members]}
+                "levels": [m.as_dict() for m in self.members]} | (
+            {} if self.structural is None else {"structural_low": plain(self.structural[0]),
+                                                "structural_high": plain(self.structural[1])})
 
 
 def zone_width(settings: Any, adr: Decimal) -> Decimal:

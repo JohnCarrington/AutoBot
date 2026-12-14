@@ -823,6 +823,10 @@ panel_history = 5
 # levels: a close at least this many pips beyond it (owner, 19 November 2026: the planner's own number; on main it
 # reads [hourly_read] break_beyond_pips, the hourly read's, which first-build-plus does not have).
 break_beyond_pips = 3
+# STP_MINIMUM_ZONE_WIDTH (switch, off if left out; owner, 14 December 2026, OD-Z3): a published entry zone narrower
+# than this is extended symmetrically about its centre to this width, its structural levels, targets and invalidation
+# unchanged; not when the extension would reach the zone break or the nearest destination (recorded instead).
+min_executable_zone_pips = 3
 
 [stp_technical]
 # STP technical opportunities (GitHub issue #3, 20 November 2026; planner/technical.py). OBSERVE ONLY: it never feeds

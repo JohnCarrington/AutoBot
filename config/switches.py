@@ -23,6 +23,10 @@
                               (ask for a BUY, bid for a SELL) is inside a live recommendation's authorised zone, on
                               every tick, bound to that recommendation's ID, one trade per visit (D-8 / D-25); its own
                               rejection watcher is not built (trading/stp_zone_entry.py). Off: exactly as before
+  STP_MINIMUM_ZONE_WIDTH      on or off (OFF if left out; owner, 14 December 2026, OD-Z3): STP publishes no entry zone
+                              narrower than [planner] min_executable_zone_pips (3): a narrower one is extended
+                              symmetrically about its centre, its levels, targets and invalidation unchanged; not when
+                              that would reach the zone break or the nearest destination (recorded). Off: as built
   STP_ZONE_ENTRY_VISIT_DEPARTURE  on or off (OFF if left out; proposed for the owner's approval, 14 December 2026): with
                               STP_STRUCTURAL_ZONE_ENTRY on, several visits within one D-25 hourly test: a visit ends
                               with a finished 5-minute candle wholly more than [rejection] near_level_within_pips clear of
@@ -333,6 +337,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_STRUCTURAL_ZONE_ENTRY": ("stp_structural_zone_entry", _on_off),
     "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": ("stp_zone_entry_bollinger_exception", _on_off),
     "STP_ZONE_ENTRY_VISIT_DEPARTURE": ("stp_zone_entry_visit_departure", _on_off),
+    "STP_MINIMUM_ZONE_WIDTH": ("stp_minimum_zone_width", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -409,7 +414,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # STP structural's direct zone entry (owner, 14 December 2026: executor redesign): OFF
                             "STP_STRUCTURAL_ZONE_ENTRY": "off",
                             "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": "off",
-                            "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off"}
+                            "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off",
+                            "STP_MINIMUM_ZONE_WIDTH": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

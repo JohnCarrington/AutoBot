@@ -504,6 +504,7 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
              ahead(price, majors[0].low, majors[0].high, toward_low=bear) else
              f"(the primary destination {plain(edge(majors[0]))} lies between price and the zone: no 'reached first' check)")],
     }
+    executable_width(settings, plan, z, bear, zone_break, dests[0])
     ref = z.reference.price
     risk = abs(zone_break - ref)
     if risk > 0:
@@ -513,6 +514,42 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
     plan.observations["primary_distance_pips"] = plain(pips(settings, to_primary))
     plan.observations["primary_distance_adr"] = plain((to_primary / snap.adr).quantize(Decimal("0.01")))
     return plan
+
+
+def executable_width(settings: Any, plan: Plan, z: Zone, bear: bool, zone_break: Decimal, nearest: Zone) -> None:
+    """STP_MINIMUM_ZONE_WIDTH (owner, 14 December 2026, OD-Z3; off if left out): a chosen entry zone narrower than
+    [planner] min_executable_zone_pips is published extended symmetrically about its centre to that width, so the
+    executable price can land in it (a zero-width zone is passed with no tick inside about 3 times in 4: implementation
+    report section 3). Its member levels, class, reference, destinations and invalidation (computed above from the
+    structural edges) are unchanged; the structural edges are kept in the zone (structural_low/high). Not widened, and
+    recorded, when the extension would reach the zone break (an hourly close there invalidates it) or the nearest
+    destination zone (intermediate). Every outcome is recorded in observations["executable_width"]."""
+    from dataclasses import replace
+    if not bool(getattr(getattr(settings, "switches", None), "stp_minimum_zone_width", False)):
+        return
+    need = Decimal(settings.planner.min_executable_zone_pips) * ppp(settings)
+    if z.high - z.low >= need:
+        return
+    half = need / 2
+    centre = (z.low + z.high) / 2
+    low, high = centre - half, centre + half
+    conflicts = []
+    if (high >= zone_break) if bear else (low <= zone_break):
+        conflicts.append(f"the zone break {plain(zone_break)}")
+    if (low <= nearest.high) if bear else (high >= nearest.low):
+        conflicts.append(f"the destination zone {plain(nearest.low)}-{plain(nearest.high)}")
+    rec = {"structural": [plain(z.low), plain(z.high)], "minimum_pips": plain(Decimal(settings.planner.min_executable_zone_pips))}
+    if conflicts:
+        plan.observations["executable_width"] = rec | {
+            "widened": False, "conflict": conflicts,
+            "why": f"extending to {plain(low)}-{plain(high)} would reach " + " and ".join(conflicts) + ": kept as built"}
+        return
+    plan.zone = replace(z, low=low, high=high, structural=(z.low, z.high),
+                        notes=list(z.notes) + [f"extended from {plain(z.low)}-{plain(z.high)} to the minimum executable "
+                                               f"width {rec['minimum_pips']} pips (STP_MINIMUM_ZONE_WIDTH)"])
+    plan.observations["executable_width"] = rec | {"widened": True, "published": [plain(low), plain(high)],
+                                                   "room_to_zone_break_pips": plain(pips(settings, abs(zone_break - (high if bear else low)))),
+                                                   "room_to_destination_pips": plain(pips(settings, (low - nearest.high) if bear else (nearest.low - high)))}
 
 
 def structure_snapshot(lmap: list, zs: list, h4: list, d1: list, h1: list) -> dict | None:
