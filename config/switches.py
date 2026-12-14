@@ -23,6 +23,12 @@
                               (ask for a BUY, bid for a SELL) is inside a live recommendation's authorised zone, on
                               every tick, bound to that recommendation's ID, one trade per visit (D-8 / D-25); its own
                               rejection watcher is not built (trading/stp_zone_entry.py). Off: exactly as before
+  STP_ZONE_ENTRY_BOLLINGER_EXCEPTION  on or off (OFF if left out; proposed for the owner's approval, 14 December 2026):
+                              with STP_STRUCTURAL_ZONE_ENTRY on, a BUY with the chart price at or above the 5-minute
+                              upper Bollinger band (a SELL at or below the lower) waits while exhaustion is evident
+                              (STP's own EXHAUSTION recipe on the 5-minute chart: MACD histogram towards zero for
+                              [planner] macd_weakening_candles candles, and RSI 3 or the close back inside; existing
+                              settings only; strategies/stp_structural/extremes.py). A temporary refusal. Off: nothing
   STP_EXACT_DESTINATION       on or off (OFF if left out; owner, 14 December 2026, defect register 5fbe2ee D6): STP's
                               primary destination counts as reached only when the chart price actually reaches it, with
                               no 3-pip allowance, alike in issuing (D-1), the lifecycle (COMPLETED, destination reached
@@ -320,6 +326,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_SPREAD_AWARE_EXITS": ("stp_spread_aware_exits", _on_off),
     "STP_EXACT_DESTINATION": ("stp_exact_destination", _on_off),
     "STP_STRUCTURAL_ZONE_ENTRY": ("stp_structural_zone_entry", _on_off),
+    "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": ("stp_zone_entry_bollinger_exception", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -394,7 +401,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # STP's exact destination (owner, 14 December 2026: defect register D6): OFF
                             "STP_EXACT_DESTINATION": "off",
                             # STP structural's direct zone entry (owner, 14 December 2026: executor redesign): OFF
-                            "STP_STRUCTURAL_ZONE_ENTRY": "off"}
+                            "STP_STRUCTURAL_ZONE_ENTRY": "off",
+                            "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:
