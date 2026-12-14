@@ -144,6 +144,7 @@ class Trading:
         # REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D5; off if left out): each trade's premise from the same
         # context, and the trade manager's structural events from the context of each finished candle
         self.context_source = None
+        self._structure_unmatched = False                   # D-MI-1: a missing context already warned about
         admit = getattr(settings.switches, "regime_admission", False)
         manage = getattr(settings.switches, "regime_management", False)
         if admit or manage:
@@ -587,16 +588,34 @@ class Trading:
         """REGIME_MANAGEMENT (owner, 8 December 2026: market intelligence Phase 5, P5-D1 to P5-D6): after each finished
         candle, once the trade manager has run the trades' own exits on it, each open trade with a premise is managed
         on the Market Context of that candle (trade_manager/manager.py on_structure: half close and break-even at
-        arrival, close on rejection or invalidation; M-6). No context (not published, or out of date): nothing."""
+        arrival, close on rejection or invalidation; M-6). No context (not published, or out of date): nothing, with a
+        warning (D-MI-1 fix, owner, 14 December 2026).
+
+        `now` is when the candle arrived: live, the wall clock, a moment after the 5-minute mark (prices/feed.py); in a
+        replay, the candle's end exactly. The context and the candle are read at the finished candle's END, the
+        5-minute mark (D-MI-1, owner, 14 December 2026: the published context is kept by the exact candle start, so
+        the wall clock never found it and no structural action was ever taken live); the close price is still the
+        price `now`."""
         if self.context_source is None or not getattr(self.s.switches, "regime_management", False):
             return
-        if not any(t.open and t.premise for t in self.manager.trades.values()):
+        held = [t.reference for t in self.manager.trades.values() if t.open and t.premise]
+        if not held:
             return
-        ctx = self.context_source(now)
+        end = floor_5m(now)                                 # the finished candle's end (= now in a replay)
+        ctx = self.context_source(end)
         if ctx is None:
+            if not self._structure_unmatched:
+                log.warning("Structural trade management (REGIME_MANAGEMENT): no Market Context for the candle ending "
+                            "%s, so %d open trade(s) with a premise (%s) get no structural check on it. Warned once "
+                            "until a context is found again.", f"{end:%Y-%m-%d %H:%M} UTC", len(held), ", ".join(held))
+                self._structure_unmatched = True
             return
-        last = self._last_candle(now)
-        high, low = (last.sell_high, last.sell_low) if last is not None and last.end == now else (None, None)
+        if self._structure_unmatched:
+            log.info("Structural trade management (REGIME_MANAGEMENT): the Market Context is found again (candle ending "
+                     "%s).", f"{end:%Y-%m-%d %H:%M} UTC")
+            self._structure_unmatched = False
+        last = self._last_candle(end)
+        high, low = (last.sell_high, last.sell_low) if last is not None and last.end == end else (None, None)
         self.manager.on_structure(ctx, high, low, lambda mt: self._close_price(mt, now), now)
 
     def _unbooked_recoveries(self) -> None:
