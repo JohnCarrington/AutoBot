@@ -54,6 +54,7 @@ from analyser.market_state import MemoStore, StateTracker
 from analyser.trend_day import trend_day_at
 from orders.sender import OrderSender, Result
 from records.book import Book, daily_text
+from trading.opportunity import OpportunityRecorder, fields as opportunity_fields
 from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
@@ -192,6 +193,10 @@ class Trading:
             from trading import stp_zone_entry
             if stp_zone_entry.switched_on(settings):
                 self.zone_entry = stp_zone_entry.ZoneEntry(self)
+        # O-1 (OPPORTUNITY_RECORDING; owner, 15 December 2026: recording only): the opportunity as published, on every
+        # idea record and on the trade record at open (trading/opportunity.py). Written, never read; off: {} (records
+        # exactly as before)
+        self.opportunity = OpportunityRecorder(self)
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -357,7 +362,8 @@ class Trading:
                 sent_live = key in self.fired
                 self.book.decision("idea", idea.time, strategy=idea.strategy, direction=idea.direction,
                                    entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
-                                   state=idea.state, already_sent_live=sent_live)
+                                   state=idea.state, already_sent_live=sent_live,
+                                   **opportunity_fields(self, idea.time))
                 if idea.allowed and not sent_live and key in tried:
                     self.book.decision("idea not sent again", idea.time, strategy=idea.strategy,
                                        direction=idea.direction, entry_price=idea.entry_price,
@@ -742,6 +748,7 @@ class Trading:
         if getattr(self.s.switches, "regime_management", False):
             from strategies.common import premise_text
             rec["premise"] = premise_text(mt.premise)
+        rec |= opportunity_fields(self, opened_at)          # O-1 (OPPORTUNITY_RECORDING): off, nothing added
         self.meta[r.reference] = rec
         self.book.opened(rec)
         if self.trading_on:
@@ -945,7 +952,7 @@ class Trading:
                     st.state if st is not None else "unknown", st.direction if st is not None else "none",
                     st.trend_type if st is not None else None, "not applied (tick strategy)", steps, context=ctx)
         self.book.decision("idea", tick.time, strategy=strategy, direction=direction, entry_price=entry, allowed=True,
-                           blocked_by="", state=idea.state, tick=True)
+                           blocked_by="", state=idea.state, tick=True, **opportunity_fields(self, tick.time))
         td = None
         r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
                               recovery=recovery_of(idea, td))
@@ -998,7 +1005,8 @@ class Trading:
             idea.steps.append(f"reached on the live price at {tick.time.strftime('%H:%M:%S')} UTC "
                               f"(bid {tick.sell}, offer {tick.buy})")
             self.book.decision("idea", tick.time, strategy=idea.strategy, direction=idea.direction,
-                               entry_price=idea.entry_price, allowed=True, blocked_by="", state=idea.state, live=True)
+                               entry_price=idea.entry_price, allowed=True, blocked_by="", state=idea.state, live=True,
+                               **opportunity_fields(self, tick.time))
             verdict = self._against_trend(idea, p.start)
             if verdict is not None and not verdict.valid:
                 continue

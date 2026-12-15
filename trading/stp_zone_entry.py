@@ -448,11 +448,12 @@ class ZoneEntry:
             self._note(b["id"], now, REFUSED, "; ".join(safety), key)
             return None
         from trading.engine import recovery_of
+        from trading.opportunity import fields as opportunity_fields
         self._note(b["id"], now, INSIDE, f"the {name} {price} inside the zone: order sent (visit {key}, version "
                    f"{b['version']})", key, force=True)
         self.e.book.decision("idea", tick.time, strategy=STP_STRUCTURAL, direction=d, entry_price=price, allowed=True,
                              blocked_by="", state=idea.state, zone_entry=True, opportunity=o["id"], version=b["version"],
-                             stp_key=key)
+                             stp_key=key, **opportunity_fields(self.e, tick.time))
         r = self.e.sender.place(idea, paused=paused, trend_day=None, calendar=self.e.calendar, day=None,
                                 recovery=recovery_of(idea, None))
         self.e.book.decision("order", self.e.now(), strategy=STP_STRUCTURAL, direction=d, result=r.what,
