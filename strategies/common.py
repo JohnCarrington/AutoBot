@@ -299,8 +299,17 @@ def may_open(settings: Any, pair: str, strategy: str, t: datetime, calendar: lis
     if strategy in TICK_STRATEGIES:
         # their own trading hours (strategies/tick): the universal NEW_TRADES window does not apply (owner, 11 December
         # 2026); the entry window itself is the strategy's recognition, so here only: no new trade at or after its close.
-        # No big-news window (NEWS_ALLOWED; owner, 11 December 2026: D-18 (a), as researched)
-        return reasons + tick_hours_reasons(settings, strategy, t)
+        # No big-news window (NEWS_ALLOWED; owner, 11 December 2026: D-18 (a), as researched), except Momentum's while
+        # MOMENTUM_NEWS_NO_OPENS is on (owner, 15 December 2026: D-18 (b), the no-opens part only; incident report
+        # momentum_news_spike_incident_20261215.md): the existing big-news window refuses a new Momentum trade.
+        # Momentum stays in NEWS_ALLOWED, so an open Momentum trade is not closed before big news; LSR is unchanged.
+        reasons += tick_hours_reasons(settings, strategy, t)
+        if strategy == MOMENTUM and switch_on(settings, "momentum_news_no_opens"):
+            windows = no_new_trades(settings, pair, t, calendar)
+            if windows:
+                reasons.append("in a big-news window: " + ", ".join(sorted({w.event for w in windows}))
+                               + f" (MOMENTUM_NEWS_NO_OPENS): no new {strategy} trade")
+        return reasons
     else:
         reasons += trading_hours_reasons(settings, t)
     if strategy == BREAKOUT:
