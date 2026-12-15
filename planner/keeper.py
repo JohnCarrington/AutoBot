@@ -105,6 +105,44 @@ def identity(plan_dict: dict) -> list:
     return [plan_dict["trade"], fixed]
 
 
+def _observed(inv: dict) -> bool:
+    return (inv.get("structure_reference") or {}).get("basis") == "observed extreme"
+
+
+def keep_published_structure_break(settings: Any, rec: dict, published: dict) -> None:
+    """STP_OBSERVED_EXTREME_REFERENCE (owner, 15 December 2026: "once a recommendation is published, its invalidation
+    level must remain fixed; do not move it further away as price makes new extremes"). Called after a same-identity
+    re-plan has updated a live recommendation in place. If either the published structure break or the re-plan's was
+    set from an observed extreme, the published structure-break close, its reference and its 4-hour condition text are
+    kept; the re-plan's are recorded in the recommendation's observations (`structure_break_replan`), not in its
+    invalidation, so the executor's authorised version does not change. Everything else updates as before (zone edges and
+    the zone break follow the zone, FC-05). Two confirmed-swing levels: unchanged behaviour. Off: nothing happens."""
+    if not bool(getattr(getattr(settings, "switches", None), "stp_observed_extreme_reference", False)):
+        return
+    new = rec.get("invalidation") or {}
+    old_sb, new_sb = published.get("structure_break_close"), new.get("structure_break_close")
+    if old_sb is None or new_sb is None or old_sb == new_sb or not (_observed(published) or _observed(new)):
+        return
+    kept = dict(new)
+    for k in ("structure_break_close", "structure_break_timeframe", "structure_reference"):
+        if k in published:
+            kept[k] = published[k]
+        else:
+            kept.pop(k, None)
+    four = lambda cs: next((i for i, c in enumerate(cs) if c.startswith("a 4-hour close")), None)  # noqa: E731
+    conds, pconds = list(new.get("conditions") or []), list(published.get("conditions") or [])
+    i, j = four(conds), four(pconds)
+    if i is not None and j is not None:
+        conds[i] = pconds[j]
+    kept["conditions"] = conds
+    rec["invalidation"] = kept
+    # recorded outside the invalidation, so the executor's authorised version (trading/stp_zone_entry.py fingerprint:
+    # trade, zone, invalidation, destinations) does not change when only the re-plan's level moves
+    rec["observations"] = dict(rec.get("observations") or {}) | {"structure_break_replan": {
+        "structure_break_close": new_sb, "structure_reference": new.get("structure_reference"),
+        "kept": f"the published structure break {old_sb} is kept (STP_OBSERVED_EXTREME_REFERENCE)"}}
+
+
 class Keeper:
     def __init__(self, settings: Any, store: Any, planner: Callable | None = None, calendar: list | None = None):
         from planner.assess import plan_at
@@ -232,6 +270,7 @@ class Keeper:
         """Update the live recommendation from a re-plan with the same identity; what changed, in words (moving
         averages drifting and test counts are not called a change)."""
         rec = self.state["recommendation"]
+        published_invalidation = rec.get("invalidation") or {}
         changed = []
         oz, nz = rec["entry_zone"], plan["entry_zone"]
         if (oz["low"], oz["high"]) != (nz["low"], nz["high"]):
@@ -253,6 +292,7 @@ class Keeper:
                   "selection_reason", "destinations", "invalidation", "observations", "direction_evidence",
                   "condition_evidence", "alternative", "market_data_utc"):
             rec[k] = plan.get(k)
+        keep_published_structure_break(self.s, rec, published_invalidation)
         bear = rec["trade"] == "SELL"
         rec["far_edge"] = rec["entry_zone"]["high"] if bear else rec["entry_zone"]["low"]
         rec["six_factors"] = six_factors(plan)

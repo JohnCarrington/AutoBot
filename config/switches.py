@@ -23,6 +23,13 @@
                               (ask for a BUY, bid for a SELL) is inside a live recommendation's authorised zone, on
                               every tick, bound to that recommendation's ID, one trade per visit (D-8 / D-25); its own
                               rejection watcher is not built (trading/stp_zone_entry.py). Off: exactly as before
+  STP_OBSERVED_EXTREME_REFERENCE  on or off (OFF if left out; owner, 15 December 2026, Bi of the STP recommendation
+                              generation investigation 76f370f): while price is beyond the last confirmed 4-hour swing
+                              on a plan's side (a BUY: below the last swing low; a SELL: above the last swing high), the
+                              observed extreme of the finished candles since that swing replaces it as the reference
+                              for reachability (UNLIKELY) and for the 4-hour structure-break invalidation; once
+                              published, a recommendation's structure break stays where it was published. The confirmed
+                              swing and its confirmation are unchanged. Off: exactly as before
   STP_MINIMUM_ZONE_WIDTH      on or off (OFF if left out; owner, 14 December 2026, OD-Z3): STP publishes no entry zone
                               narrower than [planner] min_executable_zone_pips (3): a narrower one is extended
                               symmetrically about its centre, its levels, targets and invalidation unchanged; not when
@@ -343,6 +350,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": ("stp_zone_entry_bollinger_exception", _on_off),
     "STP_ZONE_ENTRY_VISIT_DEPARTURE": ("stp_zone_entry_visit_departure", _on_off),
     "STP_MINIMUM_ZONE_WIDTH": ("stp_minimum_zone_width", _on_off),
+    "STP_OBSERVED_EXTREME_REFERENCE": ("stp_observed_extreme_reference", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
@@ -422,6 +430,7 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": "off",
                             "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off",
                             "STP_MINIMUM_ZONE_WIDTH": "off",
+                            "STP_OBSERVED_EXTREME_REFERENCE": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
                             "MOMENTUM_NEWS_NO_OPENS": "off"}
 
