@@ -23,15 +23,32 @@
                               (ask for a BUY, bid for a SELL) is inside a live recommendation's authorised zone, on
                               every tick, bound to that recommendation's ID, one trade per visit (D-8 / D-25); its own
                               rejection watcher is not built (trading/stp_zone_entry.py). Off: exactly as before
+  STP_OBSERVED_EXTREME_REFERENCE  on or off (OFF if left out; owner, 15 December 2026, Bi of the STP recommendation
+                              generation investigation 76f370f): while price is beyond the last confirmed 4-hour swing
+                              on a plan's side (a BUY: below the last swing low; a SELL: above the last swing high), the
+                              observed extreme of the finished candles since that swing replaces it as the reference
+                              for reachability (UNLIKELY) and for the 4-hour structure-break invalidation; once
+                              published, a recommendation's structure break stays where it was published. The confirmed
+                              swing and its confirmation are unchanged. Off: exactly as before
   STP_MINIMUM_ZONE_WIDTH      on or off (OFF if left out; owner, 14 December 2026, OD-Z3): STP publishes no entry zone
                               narrower than [planner] min_executable_zone_pips (3): a narrower one is extended
                               symmetrically about its centre, its levels, targets and invalidation unchanged; not when
                               that would reach the zone break or the nearest destination (recorded). Off: as built
+  EMERGING_LADDER_EXCLUDES_EMA_PULLBACK  on or off (OFF if left out; owner, 15 December 2026: PR-2 of
+                              profit_retention_investigation_20261215.md): the EMA pullback is left out of the
+                              emerging-trend ladder (EMERGING_LADDER), whatever state it opened in; its stop, take
+                              profit and TP100 lock unchanged; every other strategy keeps the ladder (trade_manager
+                              plan()). Off: the ladder applies to the EMA pullback opened in emerging trend, as before
   MOMENTUM_NEWS_NO_OPENS      on or off (OFF if left out; owner, 15 December 2026: D-18 (b), no-opens part only, for
                               Momentum only): no new Momentum trade in a big-news no-new-trades window (the existing
                               news.* window and calendar, as every other strategy outside NEWS_ALLOWED). Momentum
                               stays in NEWS_ALLOWED: an open Momentum trade is NOT closed before big news. LSR
                               unchanged. Off: Momentum opens through big news, as researched (D-18 (a))
+  OPPORTUNITY_RECORDING       on or off (OFF if left out; owner, 15 December 2026: O-1, recording only): every idea
+                              decision record and every trade record at open also carry `opportunity_context`, the
+                              Market Context regime and journey and STP's live recommendations as already published
+                              at that moment (trading/opportunity.py). Written, never read: no trading effect. Off: the
+                              records exactly as before (no such field)
   STP_ZONE_ENTRY_VISIT_DEPARTURE  on or off (OFF if left out; proposed for the owner's approval, 14 December 2026): with
                               STP_STRUCTURAL_ZONE_ENTRY on, several visits within one D-25 hourly test: a visit ends
                               with a finished 5-minute candle wholly more than [rejection] near_level_within_pips clear of
@@ -85,6 +102,26 @@
                               persistence (each of the last ema100_flat_candles candles closed beyond the 100 EMA on
                               the trend's side) as well as the band's speed, and the consolidation and ranging readings
                               do not end an emerging trend or trend while its last pullback holds (analyser/states.py)
+  ANALYSER_SLOW_TREND_FAILED_EXTENSION on or off (OFF if left out; owner, 15 December 2026, P-2): ST-2 keeps only a
+                              proved trend through the consolidation and ranging readings, not an emerging trend
+                              (whose last extension failed the trend proof)
+  ANALYSER_POST_EXHAUSTION_CONSOLIDATION on or off (OFF if left out; owner, 15 December 2026, PEC): in the
+                              consolidation that follows a failed extension, a level rejection in the exhausted
+                              direction restarts an emerging trend only with its close beyond the failed extension's
+                              extreme; a breakout, and the opposite direction, as before
+  ANALYSER_PIVOT_TREND        on or off (OFF if left out; Johnny, 11 December 2026, fix 5): an active emerging trend
+                              becomes a trend on a later completed close strictly beyond the daily pivot (below it for
+                              down, above it for up); a confirmed trend that a reversal interrupted is restored if the
+                              emerging trend the other way is cancelled before such a close, and its possible
+                              reversal then needs a fresh 30-pip move from the restoring close (analyser/states.py)
+  ANALYSER_TREND_PROOF_ONE_WAY on or off (OFF if left out; Johnny, 11 December 2026, fix 6): the trend proof's failed
+                              bounce may instead be every candle since the emerging trend started being the trend's
+                              colour (green up, red down), once the run is at least [market_states]
+                              one_way_min_candles long; the rest of the proof is unchanged (analyser/states.py)
+  ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL on or off (OFF if left out; owner, 16 December 2026, option B; matters only
+                              with ANALYSER_TREND_PROOF_ONE_WAY on): a trend proved by the one-way route stays subject
+                              to the emerging trend's own cancel rule until a later new extreme passes the normal proof;
+                              the cancel wins on the candle that would prove it (analyser/states.py)
   STP_KEEPS_CONSOLIDATION     on or off (OFF if left out; owner, 3 December 2026, P3): STP authorisation no longer
                               replaces the analyser-state check in consolidation: consolidation refuses the 5m
                               bounce and the level reversal (strategies/common.py)
@@ -325,6 +362,11 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "ANALYSER_CONSOLIDATION_FIRST": ("analyser_consolidation_first", _on_off),
     "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": ("analyser_consolidation_ends_on_breakout", _on_off),
     "ANALYSER_SLOW_TREND": ("analyser_slow_trend", _on_off),
+    "ANALYSER_SLOW_TREND_FAILED_EXTENSION": ("analyser_slow_trend_failed_extension", _on_off),
+    "ANALYSER_POST_EXHAUSTION_CONSOLIDATION": ("analyser_post_exhaustion_consolidation", _on_off),
+    "ANALYSER_PIVOT_TREND": ("analyser_pivot_trend", _on_off),
+    "ANALYSER_TREND_PROOF_ONE_WAY": ("analyser_trend_proof_one_way", _on_off),
+    "ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL": ("analyser_trend_proof_one_way_provisional", _on_off),
     "STP_KEEPS_CONSOLIDATION": ("stp_keeps_consolidation", _on_off),
     "OPPOSITE_POSITION_RULE": ("opposite_position_rule", _opposite_rule),
     "COUNTER_TREND_HOURLY_CONFIRMED": ("counter_trend_hourly_confirmed", _on_off),
@@ -343,7 +385,10 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": ("stp_zone_entry_bollinger_exception", _on_off),
     "STP_ZONE_ENTRY_VISIT_DEPARTURE": ("stp_zone_entry_visit_departure", _on_off),
     "STP_MINIMUM_ZONE_WIDTH": ("stp_minimum_zone_width", _on_off),
+    "STP_OBSERVED_EXTREME_REFERENCE": ("stp_observed_extreme_reference", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
+    "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
+    "OPPORTUNITY_RECORDING": ("opportunity_recording", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -401,6 +446,14 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "ANALYSER_CONSOLIDATION_FIRST": "off", "ANALYSER_CONSOLIDATION_ENDS_ON_BREAKOUT": "off",
                             # slow trend recognition, ST-1/ST-2 (owner, 9 December 2026)
                             "ANALYSER_SLOW_TREND": "off",
+                            # exhaustion P-2 (owner, 15 December 2026): OFF until the owner activates it
+                            "ANALYSER_SLOW_TREND_FAILED_EXTENSION": "off",
+                            # post-exhaustion consolidation, PEC (owner, 15 December 2026): OFF until activated
+                            "ANALYSER_POST_EXHAUSTION_CONSOLIDATION": "off",
+                            # Johnny's pivot rule and the one-way trend proof (11 December 2026): fixes 5 and 6, OFF
+                            "ANALYSER_PIVOT_TREND": "off", "ANALYSER_TREND_PROOF_ONE_WAY": "off",
+                            # one-way trend proof, option B (owner, 16 December 2026): OFF until activated
+                            "ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL": "off",
                             "STP_KEEPS_CONSOLIDATION": "off",
                             # opposite-position research, options A ("all") and B ("stp") (3 December 2026): OFF
                             "OPPOSITE_POSITION_RULE": "off",
@@ -422,8 +475,14 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_ZONE_ENTRY_BOLLINGER_EXCEPTION": "off",
                             "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off",
                             "STP_MINIMUM_ZONE_WIDTH": "off",
+                            "STP_OBSERVED_EXTREME_REFERENCE": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
-                            "MOMENTUM_NEWS_NO_OPENS": "off"}
+                            "MOMENTUM_NEWS_NO_OPENS": "off",
+                            # the EMA pullback left out of the emerging-trend ladder (owner, 15 December 2026: PR-2): OFF
+                            "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": "off",
+                            # O-1, the opportunity recorded on ideas and trades, recording only (owner, 15 December
+                            # 2026): OFF
+                            "OPPORTUNITY_RECORDING": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

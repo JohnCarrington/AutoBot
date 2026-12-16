@@ -635,6 +635,7 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "evidence_fades_after_candles": _whole_number(2, 500),
         "ema_stacked_candles": _whole_number(1, 50),
         "failed_bounce_within_pips": _whole_number(0, 20),
+        "one_way_min_candles": _whole_number(1, 50),
         "push_candles": _whole_number(2, 50),
         "push_colour_body_percent": _whole_number(1, 100),
         "push_band_widening_percent": _whole_number(100, 1000),

@@ -304,7 +304,7 @@ def choose_zone(settings: Any, zs: list[Zone], price: Decimal, bear: bool, last_
         if CLASS_RANK[z.klass] < min_rank:
             why.append(f"{z.klass} is below the minimum class {settings.planner.min_entry_class}")
         if reach not in (NEAR, PLAUSIBLE):
-            why.append({UNLIKELY: f"beyond the last 4-hour swing {last_opp.kind} {plain(last_opp.price)}",
+            why.append({UNLIKELY: f"beyond {reference_words(last_opp)}",
                         EXTENDED: "a Major zone lies in between"}[reach])
         info = {"reachability": reach, "distance_pips": plain(pips(settings, dist)),
                 "distance_adr": plain((dist / adr).quantize(Decimal("0.01"))), "tests": z.tests,
@@ -314,6 +314,53 @@ def choose_zone(settings: Any, zs: list[Zone], price: Decimal, bear: bool, last_
             good.append((z, reach, dist, info))
     good.sort(key=lambda x: (-CLASS_RANK[x[0].klass], x[2]))
     return looked, good
+
+
+@dataclass(frozen=True)
+class ObservedExtreme:
+    """STP_OBSERVED_EXTREME_REFERENCE: the furthest price observed beyond the last confirmed 4-hour swing on a plan's
+    side, since that swing's candle. Used in place of the swing for reachability and the structure break only; it is
+    never a confirmed swing (no direction, structure or condition reads it)."""
+    kind: str                       # "high" or "low", as the swing it stands in for
+    price: Decimal
+    candle_utc: datetime            # the confirmed swing's candle (the start of the observation)
+    confirmed_price: Decimal        # the confirmed swing it replaces
+    observed: bool = True
+
+
+def observed_extreme_on(settings: Any) -> bool:
+    return bool(getattr(getattr(settings, "switches", None), "stp_observed_extreme_reference", False))
+
+
+def reference_words(ref: Any) -> str:
+    """The structural reference in words. A confirmed swing reads exactly as before the switch existed."""
+    if getattr(ref, "observed", False):
+        return (f"the observed {ref.kind} {plain(ref.price)} (price is beyond the last confirmed 4-hour swing "
+                f"{ref.kind} {plain(ref.confirmed_price)}; not a confirmed swing)")
+    return f"the last 4-hour swing {ref.kind} {plain(ref.price)}"
+
+
+def structural_reference(settings: Any, snap: Snapshot, conf: Any, bear: bool) -> tuple[Any, dict]:
+    """(reference, record) for a one-direction plan, with STP_OBSERVED_EXTREME_REFERENCE on (owner, 15 December 2026;
+    Bi of autobot_reports 76f370f). `conf` is the last confirmed 4-hour swing on the plan's side (a SELL: the last
+    swing high; a BUY: the last swing low). While the price is beyond it (a SELL: above; a BUY: below), the reference
+    is the observed extreme: the highest high (SELL) or lowest low (BUY) of the finished 4-hour candles from the
+    swing's own candle, the finished hourly candles after the last of them, and the price itself. Otherwise the
+    confirmed swing, unchanged. Uses only candles finished at the plan's time. Swing confirmation is not touched."""
+    side = side_of(settings)
+    price = snap.price
+    record = {"basis": "confirmed swing", "kind": conf.kind, "price": plain(conf.price),
+              "confirmed_swing": plain(conf.price), "confirmed_swing_candle_utc": _iso(conf.candle_utc)}
+    if not ((price > conf.price) if bear else (price < conf.price)):
+        return conf, record
+    h4 = [c for c in snap.h4.candles if c.start >= conf.candle_utc]
+    after = h4[-1].end if h4 else conf.candle_utc
+    cs = h4 + [c for c in snap.h1.candles if c.start >= after]
+    ext = max([hi(c, side) for c in cs] + [price]) if bear else min([lo(c, side) for c in cs] + [price])
+    ref = ObservedExtreme(conf.kind, ext, conf.candle_utc, conf.price)
+    return ref, record | {"basis": "observed extreme", "price": plain(ext),
+                          "why": f"price {plain(price)} is {'above' if bear else 'below'} the last confirmed 4-hour "
+                                 f"swing {conf.kind} {plain(conf.price)}"}
 
 
 def opportunity_of(cond: str) -> str | None:
@@ -396,6 +443,13 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
         return plan
     last_opp = side_swings[-1]
     plan.h4_last_swing = {"kind": last_opp.kind, "price": plain(last_opp.price), "candle_utc": _iso(last_opp.candle_utc)}
+    # STP_OBSERVED_EXTREME_REFERENCE (owner, 15 December 2026, Bi; off if left out): while price is beyond the last
+    # confirmed swing on this plan's side, the observed extreme since it is the reference for reachability (UNLIKELY)
+    # and for the 4-hour structure break. The confirmed swing (h4_last_swing above) keeps every other role.
+    reference_record = None
+    if observed_extreme_on(settings):
+        last_opp, reference_record = structural_reference(settings, snap, last_opp, bear)
+        plan.observations["structural_reference"] = reference_record
     if trade is None:
         cond, cond_ev, facts = condition(settings, snap, st, d1, h1_found)
     else:
@@ -433,7 +487,7 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
         plan.candidates = [_zone_dict(z, i) for z, _, _, i in looked]
         plan.no_recommendation = ("no defensible entry zone: no " + ("resistance" if bear else "support")
                                   + f" zone of at least {settings.planner.min_entry_class} class that is NEAR or PLAUSIBLE"
-                                  + f" before the last 4-hour swing {last_opp.kind} {plain(last_opp.price)}")
+                                  + f" before {reference_words(last_opp)}")
         return plan
     z, reach, dist, info = good[0]
     for zz, r, d, i in looked:
@@ -497,13 +551,15 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
             f"an hourly close at or {'above' if bear else 'below'} {plain(zone_break)} "
             f"({settings.planner.break_beyond_pips} pips beyond the zone {'top' if bear else 'bottom'})",
             f"a 4-hour close at or {'above' if bear else 'below'} {plain(struct_break)} "
-            f"(beyond the last 4-hour swing {last_opp.kind} {plain(last_opp.price)})",
+            f"(beyond {reference_words(last_opp)})",
             (f"the 4-hour direction no longer {dirn}" if trade is None else
              f"(the 4-hour direction, {dirn}, is context only: OD-06)"),
             (f"price reaching the primary destination {plain(edge(majors[0]))} before the zone" if
              ahead(price, majors[0].low, majors[0].high, toward_low=bear) else
              f"(the primary destination {plain(edge(majors[0]))} lies between price and the zone: no 'reached first' check)")],
     }
+    if reference_record is not None:
+        plan.invalidation["structure_reference"] = reference_record
     executable_width(settings, plan, z, bear, zone_break, dests[0])
     ref = z.reference.price
     risk = abs(zone_break - ref)

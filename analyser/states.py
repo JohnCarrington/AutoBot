@@ -56,6 +56,19 @@ ANALYSER_SLOW_TREND (owner, 9 December 2026; off if left out; slow_trend_recogni
     new extreme (its low in an up trend, its high in a down trend). Once a close breaks it, both readings apply as
     before. Every other way out (the 100 EMA, fading, the cancel rules, a possible reversal, a replacing rejection) is
     unchanged.
+ANALYSER_SLOW_TREND_FAILED_EXTENSION (owner, 15 December 2026, P-2; off if left out; needs ANALYSER_SLOW_TREND to
+matter): ST-2 keeps only a proved trend through the consolidation and ranging readings. In an emerging trend the last
+pullback is always followed by an extension that failed the trend proof (otherwise the state would be trend): a
+failed extension, so the readings apply as without ST-2. ST-1, and ST-2 in a trend, unchanged.
+ANALYSER_POST_EXHAUSTION_CONSOLIDATION (owner, 15 December 2026, PEC; off if left out;
+exhaustion_post_exhaustion_consolidation_design_20261215.md): when an emerging trend settles into consolidation while
+it carries a failed extension (a recorded pullback: a new extreme after a failed bounce that failed the trend proof),
+the analyser keeps the exhausted direction and that extension's extreme for as long as it stays in consolidation or
+ranging. Meanwhile a level rejection in the exhausted direction restarts an emerging trend only if its confirming close
+is beyond the extreme (renewed progress); a breakout restarts as before, and the opposite direction keeps every
+existing rule (exhaustion authorises no reversal). Ordinary consolidation (a proved trend's pause, a cancelled or faded
+emerging trend, one that never extended, the week's start) is unchanged. It ends when the state leaves consolidation /
+ranging, or at the weekly reset. No new number.
 An emerging trend is cancelled only by persistence_candles closes in a row back
 beyond the level it was rejected at (if it started from a level rejection), or
 back inside the Bollinger bands (if it started from a breakout). While
@@ -67,6 +80,33 @@ Changes that depend on a CONDITION (ranging, consolidation, a trend ending
 beyond the 100 EMA) need it to hold for persistence_candles candles in a row.
 Evidence fades: an emerging trend, trend or possible reversal with nothing new
 (no new extreme, no new rejection) for evidence_fades_after_candles ends.
+ANALYSER_PIVOT_TREND (Johnny, 11 December 2026: fix 5 with A, B, D and E; off if left out; pivot_trend_rule_prebuild
+and morning_trend_up reports of 11 December 2026). The daily pivot (H+L+C)/3, as the levels have it (levels/rules.py,
+sell price):
+  * A/B: in an emerging trend down that is already active (not the candle that started it), a completed 5-minute close
+    strictly below the daily pivot makes it a trend down; a close exactly at the pivot changes nothing. Mirror: an
+    emerging trend up and a close strictly above the pivot. No other condition. The trend type is chosen as the proof's
+    is (strong push or slow grind). It opens no trade itself;
+  * D: a trend that a possible reversal interrupts (trend up -> possible reversal down -> its trigger -> emerging
+    trend down) is retained while that emerging trend down is active; if the emerging trend down is cancelled by its
+    cancel rule before a qualifying pivot close, the retained trend up is restored instead of the fall back to
+    consolidation or ranging. Its fading, the consolidation reading and a replacing rejection are unchanged (they do
+    not restore it). The restored trend keeps its start, direction and extreme; only the possible reversal's
+    min_trend_move_pips is counted afresh (12 December 2026), from the restoring candle's close to the furthest price
+    on the trend's side reached on later candles, so the move that qualified the failed reversal is not reused. Mirror
+    for a trend down;
+  * E: the pivot acts only through A: a close beyond the pivot in a trend, a possible reversal, consolidation or
+    ranging changes nothing.
+ANALYSER_TREND_PROOF_ONE_WAY (Johnny, 11 December 2026: fix 6; off if left out): the trend proof's failed bounce may
+instead be a one-way move: every completed 5-minute candle from the one that started the emerging trend up to and
+including the new-high candle is green (red for a trend down). Every other part of the proof is still needed. The run
+must be at least market_states.one_way_min_candles candles long, the starting candle included (owner, 16 December
+2026: 3; 1 = as first built).
+ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL (owner, 16 December 2026, option B; off if left out; matters only with
+ANALYSER_TREND_PROOF_ONE_WAY on): a trend proved by the one-way route is provisional: it stays subject to the emerging
+trend's own cancel rule until a later new extreme passes the normal proof (or the state leaves trend), and a cancel
+completing on the candle that would prove it by the one-way route wins. A trend proved the normal way is never
+provisional.
 
 The machine starts fresh at each weekly open, in consolidation ("watch and
 wait") with no direction, so a replay of the week reaches exactly the state a
@@ -173,6 +213,24 @@ class StateMachine:
         self.pull: Decimal | None = None
         self.pullback: Decimal | None = None
         self._pullback_noted: Decimal | None = None
+        # ANALYSER_POST_EXHAUSTION_CONSOLIDATION, PEC (owner, 15 December 2026): (exhausted direction, extreme of the
+        # failed extension) while the consolidation that followed a failed extension lasts; None otherwise
+        self.pec: tuple[str, Decimal] | None = None
+        self._pec_noted: set[int] = set()
+        # ANALYSER_TREND_PROOF_ONE_WAY: every candle since the emerging trend started was the trend's colour
+        self.one_way = False
+        self.one_way_n = 0               # its length in candles, the starting candle included (one_way_min_candles)
+        # ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL: the trend was proved by the one-way route and not yet by the
+        # normal proof, so the emerging trend's cancel rule still applies to it
+        self.ow_prov = False
+        # ANALYSER_PIVOT_TREND, D: the confirmed trend a possible reversal interrupted, kept while the emerging trend
+        # the other way is active: (direction, trend type, start price, extreme)
+        self.retained: tuple[str, str | None, Decimal | None, Decimal | None] | None = None
+        self._before_trend: tuple[str, str | None, Decimal | None, Decimal | None] | None = None
+        # ANALYSER_PIVOT_TREND, D (Johnny, 12 December 2026): a restored trend's reference for the possible reversal's
+        # min_trend_move_pips only: the restoring candle's close, and the furthest price on the trend's side since then
+        self.rev_ref: Decimal | None = None
+        self.rev_ext: Decimal | None = None
 
     # ---- the answer -----------------------------------------------------------------------
 
@@ -182,9 +240,16 @@ class StateMachine:
         ch = StateChange(f.candle.start, state, direction, trend_type, prev.state, prev.direction, reason,
                          tuple(evidence))
         self.now = MarketState(state, direction, trend_type, f.candle.start, list(evidence))
+        if state not in (CONSOLIDATION, RANGING):
+            self.pec = None              # PEC ends when the analyser leaves consolidation / ranging by any route
         if state not in TRENDING:
             self.pull = self.pullback = self._pullback_noted = None
         self.changes.append(ch)
+        if state != TREND:
+            self.ow_prov = False         # ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL: ends with the trend
+        self.retained = None             # ANALYSER_PIVOT_TREND, D: kept only by the trigger that starts it (step)
+        if state not in (TREND, POSSIBLE_REVERSAL):
+            self.rev_ref = self.rev_ext = None   # the restored trend is over
         self._pending, self._pending_count = None, 0
         self._type_pending, self._type_count = None, 0
         self.last_news = self.n
@@ -246,9 +311,14 @@ class StateMachine:
     def _on(self, name: str) -> bool:
         return bool(getattr(getattr(self.s, "switches", None), name, False))
 
-    def proof(self, f: Features, d: str, new_extreme: bool, bounce_failed_before: bool) -> tuple[bool, str]:
-        """`bounce_failed_before`: a bounce failed on an earlier candle, after the last new extreme."""
+    def proof(self, f: Features, d: str, new_extreme: bool, bounce_failed_before: bool,
+              one_way: bool = False) -> tuple[bool, str]:
+        """`bounce_failed_before`: a bounce failed on an earlier candle, after the last new extreme. `one_way`: every
+        candle since the emerging trend started, this one included, was the trend's colour (ANALYSER_TREND_PROOF_ONE_WAY
+        lets it stand in for the failed bounce)."""
         m = self.m
+        by_one_way = not bounce_failed_before and one_way and self._on("analyser_trend_proof_one_way")
+        bounce_failed_before = bounce_failed_before or by_one_way
         beyond = (lambda a, b: a < b) if d == DOWN else (lambda a, b: a > b)
         band = f.lower if d == DOWN else f.upper
         band_slope = f.lower_slope if d == DOWN else f.upper_slope
@@ -263,7 +333,10 @@ class StateMachine:
               and None not in (f.ema7, f.ema13, f.ema21, f.ema100, band_slope)
               and all(beyond(f.c, e) for e in (f.ema7, f.ema13, f.ema21, f.ema100))
               and (speed or held))
-        why = (f"a bounce failed under the 21 EMA and middle band, then a new {'low' if d == DOWN else 'high'} "
+        first = (f"every candle since the emerging trend started was {'red' if d == DOWN else 'green'} (no pullback; "
+                 f"ANALYSER_TREND_PROOF_ONE_WAY)" if by_one_way
+                 else "a bounce failed under the 21 EMA and middle band")
+        why = (f"{first}, then a new {'low' if d == DOWN else 'high'} "
                f"{self._p(f.l if d == DOWN else f.h)} on the {'lower' if d == DOWN else 'upper'} band "
                f"{self._p(band)}; EMAs 7/13/21 stacked {d} for {f.stacked_for} candles, close {self._p(f.c)} "
                f"{'below' if d == DOWN else 'above'} them and the 100 EMA {self._p(f.ema100)}; band sloping "
@@ -299,10 +372,16 @@ class StateMachine:
 
     # ---- one candle -------------------------------------------------------------------------
 
-    def step(self, f: Features, events: list, setup_of: Callable[[int], Any]) -> StateChange | None:
+    def step(self, f: Features, events: list, setup_of: Callable[[int], Any],
+             pivot: Decimal | None = None) -> StateChange | None:
+        """`pivot`: the daily pivot as the levels have it at this candle (used only by ANALYSER_PIVOT_TREND)."""
         self.n += 1
         st, d = self.now.state, self.now.direction
         bounce = [e for e in events if e.version == BOUNCE]
+        if st == EMERGING:
+            # ANALYSER_TREND_PROOF_ONE_WAY: this candle keeps the one-way run only if it is the trend's colour
+            self.one_way = self.one_way and (f.red if d == DOWN else f.green)
+            self.one_way_n = self.one_way_n + 1 if self.one_way else 0
 
         # the trend's extreme (also kept while a possible reversal watches it)
         new_extreme = False
@@ -311,6 +390,10 @@ class StateMachine:
         # restored 6 December 2026: the 19 November rebuild had dropped it)
         bounce_failed_before = self.failed_bounce
         watched = d if st in TRENDING else (self.before[1] if st == POSSIBLE_REVERSAL and self.before else NONE)
+        # ANALYSER_PIVOT_TREND, D: the restored trend's fresh move, from earlier candles only (as `moved` below)
+        rev_basis = self.rev_ext
+        if self.rev_ref is not None and watched in (UP, DOWN):
+            self.rev_ext = min(self.rev_ext, f.l) if watched == DOWN else max(self.rev_ext, f.h)
         if watched in (UP, DOWN) and self.extreme is not None:
             further = f.l < self.extreme if watched == DOWN else f.h > self.extreme
             if further:
@@ -349,8 +432,18 @@ class StateMachine:
             old_state, old_dir, old_type = self.before
             for e in bounce:
                 if e.setup == self.reversal_setup and e.kind == TRIGGER:
-                    return self._start_emerging(f, _move(e.direction), f"the reversal triggered: {e.note}",
-                                                setup_of(e.setup))
+                    keep = (old_state == TREND and self._on("analyser_pivot_trend")
+                            and self._before_trend is not None)
+                    ch = self._start_emerging(f, _move(e.direction), f"the reversal triggered: {e.note}",
+                                              setup_of(e.setup))
+                    if keep:
+                        # ANALYSER_PIVOT_TREND, D: the confirmed trend is kept while this emerging trend is active
+                        self.retained = self._before_trend
+                        self.now.evidence.append(
+                            f"the confirmed {old_dir} trend is kept: restored if this emerging trend is cancelled "
+                            f"before a close {'below' if _move(e.direction) == DOWN else 'above'} the daily pivot "
+                            "(ANALYSER_PIVOT_TREND)")
+                    return ch
             if new_extreme:
                 ch = self._change(f, old_state, old_dir, old_type,
                                   f"the {old_dir} trend carried on: new {'low' if old_dir == DOWN else 'high'} "
@@ -370,10 +463,27 @@ class StateMachine:
         # ---- emerging trend and trend ----------------------------------------------------
         if st in TRENDING:
             moved = self._pips(self.extreme, self.start_price) if self.extreme is not None else Decimal(0)
+            since = ""
+            if st == TREND and self.rev_ref is not None and rev_basis is not None:
+                # ANALYSER_PIVOT_TREND, D (Johnny, 12 December 2026): after a restore, a possible reversal needs a
+                # fresh move from the restoring close; the move that qualified the failed reversal is not reused
+                fresh = rev_basis - self.rev_ref if d == UP else self.rev_ref - rev_basis
+                moved = (max(fresh, Decimal(0)) / self.ppp).quantize(Decimal("0.1"))
+                since = f" since the trend was restored at {self._p(self.rev_ref)} (ANALYSER_PIVOT_TREND)"
             # TREND_ENDS_IN_CONSOLIDATION (owner, 24 November 2026): once the analyser has called a trend it stays in
             # trend until it goes into consolidation: no possible reversal from a trend, and every way out of a trend
             # (the 100 EMA, fading, the ranging reading, the consolidation reading) goes to consolidation
             stay = st == TREND and getattr(getattr(self.s, "switches", None), "trend_ends_in_consolidation", False)
+            if st == EMERGING and pivot is not None and self._on("analyser_pivot_trend") and (
+                    f.c < pivot if d == DOWN else f.c > pivot):
+                # ANALYSER_PIVOT_TREND, A/B (Johnny, 11 December 2026): an active emerging trend (this is a later
+                # candle than the one that started it) and a completed close strictly beyond the daily pivot
+                if new_extreme:
+                    self._after_extreme(f, d)
+                why = (f"closed {self._p(f.c)} {'below' if d == DOWN else 'above'} the daily pivot {self._p(pivot)} "
+                       f"in an emerging {d} trend (ANALYSER_PIVOT_TREND)")
+                return self._change(f, TREND, d, STRONG_PUSH if self.push(f, d) else SLOW_GRIND,
+                                    f"the emerging {d} trend was confirmed by the pivot: {why}", [why])
             if st == EMERGING:
                 for e, stp in important_rejection(CONFIRMATION):
                     if _move(e.direction) == _opposite(d):
@@ -387,20 +497,43 @@ class StateMachine:
                     if moved >= self.s.possible_reversal.min_trend_move_pips and at:
                         signs = self.reversal_signs(f, d, stp)
                         self.before = (st, d, self.now.trend_type)
+                        self._before_trend = (d, self.now.trend_type, self.start_price, self.extreme)
                         self.reversal_setup = e.setup
                         return self._change(f, POSSIBLE_REVERSAL, _opposite(d), None,
                                             f"rejection at a level ({', '.join(at)}) confirmed after a {d} move of "
-                                            f"{moved} pips: {e.note}", [e.note, *signs])
+                                            f"{moved} pips{since}: {e.note}", [e.note, *signs])
             for e, stp in important_rejection(CONFIRMATION):
                 if _move(e.direction) == d:
                     self.last_news = self.n
                     self.now.evidence.append(f"{uk_short(f.candle.start)} level rejection with the trend: {e.note}")
             if new_extreme:
-                ok, why = self.proof(f, d, True, bounce_failed_before) if st == EMERGING else (False, "")
+                # the one-way run stands in for the failed bounce only once it is one_way_min_candles long (read only
+                # while ANALYSER_TREND_PROOF_ONE_WAY is on; the proof ignores the run otherwise)
+                one_way = (self.one_way and self._on("analyser_trend_proof_one_way")
+                           and self.one_way_n >= self.m.one_way_min_candles)
+                ok, why = (self.proof(f, d, True, bounce_failed_before, one_way) if st == EMERGING
+                           else (False, ""))
+                if st == TREND and self.ow_prov and self.proof(f, d, True, bounce_failed_before, False)[0]:
+                    self.ow_prov = False         # ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL: now proved the normal way
                 self._after_extreme(f, d)
                 if ok:
-                    return self._change(f, TREND, d, STRONG_PUSH if self.push(f, d) else SLOW_GRIND,
-                                        f"the rejection became a trend: {why}", [why])
+                    by_one_way = "ANALYSER_TREND_PROOF_ONE_WAY" in why
+                    provisional = by_one_way and self._on("analyser_trend_proof_one_way_provisional")
+                    if provisional and self.origin is not None:
+                        ch = self._cancel_check(f, d)   # option B: the cancel wins on its own candle
+                        if ch is not None:
+                            return ch
+                    ch = self._change(f, TREND, d, STRONG_PUSH if self.push(f, d) else SLOW_GRIND,
+                                      f"the rejection became a trend: {why}", [why])
+                    self.ow_prov = provisional
+                    return ch
+            if st == TREND and self.ow_prov and self.origin is not None:
+                # ANALYSER_TREND_PROOF_ONE_WAY_PROVISIONAL: a one-way trend not yet proved the normal way is still
+                # cancelled by the emerging trend's cancel rule
+                ch = self._cancel_check(f, d)
+                if ch is not None:
+                    self.ow_prov = False
+                    return ch
             if st == EMERGING and self.origin is not None:
                 ch = self._cancel_check(f, d)
                 if ch is not None:
@@ -417,8 +550,19 @@ class StateMachine:
                 # ends only in consolidation (owner's rule, 7 November 2026), held for persistence_candles
                 c_ok, c_why = self.consolidation(f)
                 c_ok = c_ok and not self._pullback_holds(f, d, "consolidation")
-                return self._persist(f, (CONSOLIDATION, NONE, f"the emerging {d} trend settled into "
-                                                              f"consolidation: {c_why}") if c_ok else None)
+                # PEC: a recorded pullback in an emerging trend is a failed extension (a new extreme after it failed
+                # the trend proof, or the state would be trend); kept before the change clears it
+                failed = self.pullback is not None and self.extreme is not None
+                ch = self._persist(f, (CONSOLIDATION, NONE, f"the emerging {d} trend settled into "
+                                                            f"consolidation: {c_why}") if c_ok else None)
+                if ch is not None and failed and self._on("analyser_post_exhaustion_consolidation"):
+                    self.pec = (d, self.extreme)
+                    self.now.evidence.append(
+                        f"{uk_short(f.candle.start)} consolidation after a failed extension: an emerging {d} trend "
+                        f"restarts from it only by a breakout or a level rejection that closes "
+                        f"{'below' if d == DOWN else 'above'} the extreme {self._p(self.extreme)} "
+                        f"(ANALYSER_POST_EXHAUSTION_CONSOLIDATION)")
+                return ch
             # a trend's conditions (with persistence): price back past the 100 EMA, or ranging / consolidation
             wrong_side = f.ema100 is not None and ((d == DOWN and f.c > f.ema100) or (d == UP and f.c < f.ema100))
             r_ok, r_why = self.ranging(f)
@@ -452,6 +596,8 @@ class StateMachine:
         # consolidation (only a breakout does, or the ranging reading); from ranging it still starts an emerging trend
         if not (st == CONSOLIDATION and self._on("analyser_consolidation_ends_on_breakout")):
             for e, stp in important_rejection(CONFIRMATION):
+                if self._pec_holds(f, e, stp):
+                    continue
                 return self._start_emerging(f, _move(e.direction), f"rejected at a level: {e.note}", stp)
         if st == CONSOLIDATION and f.upper is not None:
             if f.c > f.upper:
@@ -487,12 +633,43 @@ class StateMachine:
         if not self._on("analyser_slow_trend") or self.pullback is None:
             return False
         holds = f.c >= self.pullback if d == UP else f.c <= self.pullback
+        if holds and self.now.state == EMERGING and self._on("analyser_slow_trend_failed_extension"):
+            # P-2 (owner, 15 December 2026): in an emerging trend the pullback is followed by an extension that did
+            # not prove the trend (a new extreme after the failed bounce that failed the trend proof, or the state
+            # would be trend): a failed extension, so the reading applies; a proved trend keeps ST-2
+            if self._pullback_noted != self.pullback:
+                self._pullback_noted = self.pullback
+                self.now.evidence.append(
+                    f"{uk_short(f.candle.start)} the {reading} reading applies although the last pullback's "
+                    f"{'low' if d == UP else 'high'} {self._p(self.pullback)} holds: the extension after it did not "
+                    f"prove the trend (ANALYSER_SLOW_TREND_FAILED_EXTENSION)")
+            return False
         if holds and self._pullback_noted != self.pullback:
             self._pullback_noted = self.pullback
             self.now.evidence.append(f"{uk_short(f.candle.start)} the {reading} reading does not end the {d} "
                                      f"{self.now.state}: the last pullback's {'low' if d == UP else 'high'} "
                                      f"{self._p(self.pullback)} holds (ANALYSER_SLOW_TREND)")
         return holds
+
+    def _pec_holds(self, f: Features, e: Any, setup: Any) -> bool:
+        """ANALYSER_POST_EXHAUSTION_CONSOLIDATION, PEC (owner, 15 December 2026): in the consolidation (or ranging) that
+        followed a failed extension, a level rejection in the exhausted direction restarts an emerging trend only if its
+        confirming close is beyond the failed extension's extreme (renewed directional progress). A breakout restarts
+        as before; a rejection the other way keeps the existing rules. True: this rejection does not restart (noted
+        once per setup)."""
+        if self.pec is None or not self._on("analyser_post_exhaustion_consolidation"):
+            return False
+        d, extreme = self.pec
+        if _move(e.direction) != d or (f.c < extreme if d == DOWN else f.c > extreme):
+            return False
+        if e.setup not in self._pec_noted:
+            self._pec_noted.add(e.setup)
+            self.now.evidence.append(
+                f"{uk_short(f.candle.start)} a level rejection {'down' if d == DOWN else 'up'} at "
+                f"{', '.join(self._levels_of(setup)) or 'a level'} closed {self._p(f.c)}, not "
+                f"{'below' if d == DOWN else 'above'} the failed extension's extreme {self._p(extreme)}: no renewed "
+                f"progress, the consolidation holds (ANALYSER_POST_EXHAUSTION_CONSOLIDATION)")
+        return True
 
     def _after_extreme(self, f: Features, d: str) -> None:
         self.extreme = f.l if d == DOWN else f.h
@@ -550,6 +727,22 @@ class StateMachine:
         self.back_count = self.back_count + 1 if back else 0
         if self.back_count < need:
             return None
+        if self.retained is not None:
+            # ANALYSER_PIVOT_TREND, D (Johnny, 11 December 2026): cancelled before a close beyond the pivot: the
+            # confirmed trend it interrupted is restored, not the fall back to consolidation or ranging
+            rd, rtype, rstart, rext = self.retained
+            text = (f"the emerging {d} trend was cancelled: " + ("a close" if need == 1 else
+                    f"{self.back_count} closes in a row") + f" {how} (last {self._p(f.c)}); the confirmed {rd} "
+                    f"trend is restored (ANALYSER_PIVOT_TREND); a possible reversal now needs a fresh "
+                    f"{self.s.possible_reversal.min_trend_move_pips}-pip {rd} move from this close")
+            ch = self._change(f, TREND, rd, rtype, text, [text])
+            self.start_price, self.extreme = rstart, rext
+            if rext is not None and (f.h > rext if rd == UP else f.l < rext):
+                self._after_extreme(f, rd)
+            self.failed_bounce, self.origin, self.back_count = False, None, 0
+            # (12 December 2026) the possible reversal's 30 pips count afresh from this close
+            self.rev_ref = self.rev_ext = f.c
+            return ch
         state, why = self.base(f)
         return self._change(f, state, NONE, None,
                             f"the emerging {d} trend was cancelled: "
@@ -558,6 +751,7 @@ class StateMachine:
 
     def _start_emerging(self, f: Features, d: str, reason: str, setup: Any) -> StateChange:
         self.pull = self.pullback = self._pullback_noted = None
+        self.rev_ref = self.rev_ext = None
         self.start_price = f.c
         self.extreme = f.l if d == DOWN else f.h
         self.failed_bounce = False
@@ -565,6 +759,8 @@ class StateMachine:
         self.reversal_setup = None
         self.breakout_run = (None, 0)
         self.back_count = 0
+        self.one_way = f.red if d == DOWN else f.green      # ANALYSER_TREND_PROOF_ONE_WAY: the starting candle counts
+        self.one_way_n = 1 if self.one_way else 0
         ev = [reason, f"started at {self._p(f.c)}"]
         if setup is not None:
             what, level = self._rejected_level(setup, d)

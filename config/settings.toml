@@ -586,6 +586,10 @@ ema_stacked_candles = 3
 # A failed bounce: its high (low, for an uptrend) at or within this many pips
 # above the higher of the 21 EMA and the middle band (new).
 failed_bounce_within_pips = 1
+# The one-way trend proof (switch ANALYSER_TREND_PROOF_ONE_WAY in .env; only read while it is on): a one-way run may
+# stand in for the failed bounce only once it is at least this many 5-minute candles long, the emerging trend's
+# starting candle included. Owner's value, 16 December 2026 (1 = the one-way proof as first built, 11 December 2026).
+one_way_min_candles = 3
 # Strong push, over this many candles (new): at least this percent of the total
 # candle body size in the trend's colour (owner's rule, 7 November 2026: by body
 # size, so a few big red candles with small green ones between still count), the band at least this percent of its width this many

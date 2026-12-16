@@ -229,7 +229,10 @@ def test_only_the_admission_path_reads_the_regime_and_the_context():
                                               "analyser.regime.exhaustion_event", "analyser.regime.reach_override",
                                               "analyser.regime.exhaustion_admission"},
                      "strategies/replay.py": {"analyser.context.ContextBefore"},
-                     "trading/engine.py": {"analyser.context.ContextBefore"}}
+                     "trading/engine.py": {"analyser.context.ContextBefore"},
+                     # O-1 (OPPORTUNITY_RECORDING; owner, 16 December 2026): the recording-only reader; nothing that
+                     # decides a trade consumes what it records (tests/functional/test_opportunity_recording_20261215.py)
+                     "trading/opportunity.py": {"analyser.context.ContextBefore", "analyser.context.published_before"}}
     for pkg in TRADING:
         for p in (ROOT / pkg).rglob("*.py"):
             rel = str(p.relative_to(ROOT))

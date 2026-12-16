@@ -35,6 +35,10 @@ a bar whose open, high, low and close are the same), in this order (as the resea
      there yet (the nearest level IG allowed, or a move given up), at the trail's pace. Never
      backwards, and whichever stop is tighter wins: the ladder moves only to a level closer than the stop IG holds and
      than a move still waiting, and a trail level looser than the ladder's is not sent. The take profit is unchanged.
+     EMERGING_LADDER_EXCLUDES_EMA_PULLBACK (owner, 15 December 2026: PR-2 of profit_retention_investigation_20261215.md;
+     off if left out): the EMA pullback is left out of the ladder, whatever state it opened in (plan(): ladder False, the same
+     opt-out a strategy can give through `exits`); its stop, take profit and TP100 lock are unchanged, and every other
+     strategy keeps the ladder exactly as before.
      Every confirmed stop move (trail or ladder) is kept on the trade (ManagedTrade.stop_moves) and recorded;
   3. the range trade's half close at the opposite band (range_trade.close_percent_at_opposite_band, 50%),
      the band as it stood at the last finished candle; the bot closes that part;
@@ -79,8 +83,8 @@ from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from pathlib import Path
 from typing import Any
 
-from analyser.states import EMERGING
-from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, LEVEL_REVERSAL, RANGE_TRADE, SELL, TICK_STRATEGIES,
+from analyser.states import EMERGING, switch_on
+from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL, TICK_STRATEGIES,
                                closed_before_big_news, closed_on_level_rejection, forced_close_at, profit_lock,
                                take_profit_pips, trail)
 from zoneinfo import ZoneInfo
@@ -275,6 +279,8 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
             setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
     if (exits and exits.get("ladder") is False) or strategy in TICK_STRATEGIES:
         t.ladder = False                                # the tick strategies: their own exits only
+    if strategy == EMA_PULLBACK and switch_on(settings, "emerging_ladder_excludes_ema_pullback"):
+        t.ladder = False                                # PR-2 (owner, 15 December 2026): no ladder for the EMA pullback
     for k in ("targets_on_chart", "break_even_on_chart", "room_wait"):
         if exits and exits.get(k):
             setattr(t, k, True)

@@ -538,6 +538,10 @@ def test_no_trading_part_uses_the_planner_and_there_is_no_authorisation_switch_y
     # as context only: never its recommendations, lifecycle or authority (tests/technical/test_market_context.py)
     reads_as_context = {"analyser/context.py", "analyser/context_hourly.py", "analyser/journey.py",
                         "analyser/regime.py"}
+    # O-1 (OPPORTUNITY_RECORDING; owner, 16 December 2026: "permit the approved recording-only dependency within the
+    # boundary tests"): trading/opportunity.py copies what is published onto records; it decides nothing.
+    # tests/functional/test_opportunity_recording_20261215.py enforces that nothing that decides a trade consumes it.
+    reads_as_context |= {"trading/opportunity.py"}
     for folder in ("strategies", "trading", "orders", "trade_manager", "safety", "rejection", "analyser", "levels"):
         for f in (ROOT / folder).rglob("*.py"):
             src = f.read_text()

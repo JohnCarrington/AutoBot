@@ -230,7 +230,10 @@ def test_only_strategy_admission_reads_the_context():
     """Phase 4 (owner, 8 December 2026): the strategies' runner and the engine take the context of the candles finished
     before an idea (analyser.context.ContextBefore), behind REGIME_ADMISSION; nothing else that decides a trade
     imports it (tests/technical/test_regime_admission.py checks the names)."""
-    readers = {"strategies/replay.py", "trading/engine.py"}
+    # O-1 (OPPORTUNITY_RECORDING; owner, 16 December 2026: "permit the approved recording-only dependency within the
+    # boundary tests"): trading/opportunity.py copies what is published onto records; it decides nothing.
+    # tests/functional/test_opportunity_recording_20261215.py enforces that nothing that decides a trade consumes it.
+    readers = {"strategies/replay.py", "trading/engine.py", "trading/opportunity.py"}
     for pkg in TRADING:
         for p in (ROOT / pkg).rglob("*.py"):
             tree = ast.parse(p.read_text())
