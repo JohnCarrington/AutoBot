@@ -117,6 +117,9 @@ for _name in TICK_STRATEGIES:
 # strategy trades. Continuation: a move continuing in its direction. Rejection: a turn at a level or zone. The
 # ranging-market requirements (PD-09) apply to every strategy except STP structural.
 CONTINUATION_STRATEGIES = (SLOW_GRIND, EMA_PULLBACK, BREAKOUT, ASIAN_RANGE_BREAKOUT)
+# TREND_ONLY_MODE (owner's trend-only brief, 16 December 2026): the only strategies that may open a new trade while it is
+# on (safety.rules rule 13), each only in the direction of an emerging trend or a trend.
+TREND_ONLY_STRATEGIES = (SLOW_GRIND, EMA_PULLBACK, BREAKOUT)
 REJECTION_STRATEGIES = (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER_BOUNCE_5M, SESSION_SWEEP,
                         NEW_YORK_OPEN_REVERSAL)
 # STP structural is independent of the Market Intelligence programme (owner, 8 December 2026, superseding P4-Q1): no

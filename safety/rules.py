@@ -39,6 +39,12 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
  STP structural (owner, 7 December 2026; D-10): at most limits.max_open_trades_per_strategy (1) open each way; its
      trades are not counted in the most at once (5), so they never hold back another strategy; left out of rule 12 both
      ways. Rules 9 and 11 never apply to it (it is not a reversal trade and carries no shared signal key).
+ 13. trend-only mode (TREND_ONLY_MODE; owner's trend-only brief, 16 December 2026; off if left out): every new entry,
+     whatever its route (the candle strategies, the tick strategies, STP zone entry), must be a trend strategy
+     (strategies.common.TREND_ONLY_STRATEGIES: slow grind, EMA pullback, breakout) and in the direction of the analyser's
+     state at the idea, which must be an emerging trend or a trend (a buy in "up", a sell in "down"); ranging,
+     consolidation, possible reversal, an unknown state or no direction refuse. It only refuses new entries: open
+     trades keep every exit, stop move, safeguard and the end-of-day close. Off: not checked (exactly as before).
  10. once a day (owner, 16 November 2026): the Asian range breakout one trade each way per day, the session sweep
      one trade per level per day, the New York open reversal one trade a day: counted from the trades that opened
      (the idea's context "once_a_day", kept with each trade in the order record).
@@ -55,7 +61,8 @@ from typing import Any
 
 from analyser.states import EMERGING, POSSIBLE_REVERSAL, STRONG_PUSH, TREND
 from strategies.common import (BOLLINGER_BOUNCE_5M, EMA_PULLBACK, LEVEL_REVERSAL, NEW_YORK_OPEN_REVERSAL, SESSION_SWEEP,
-                               STP_STRUCTURAL, SWITCH, WITHOUT_HINDRANCE, counts_towards_most_at_once, may_open, stop_loss_pips, stop_price)
+                               STP_STRUCTURAL, SWITCH, TREND_ONLY_STRATEGIES, WITHOUT_HINDRANCE, counts_towards_most_at_once,
+                               may_open, stop_loss_pips, stop_price)
 
 
 @dataclass(frozen=True)
@@ -265,6 +272,25 @@ def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade]) -
     return [why + ("; STP Stage B did not authorise this entry" if mode == "stp" else "")]
 
 
+def _trend_only(settings: Any, idea: Any) -> list[str]:
+    """Rule 13, TREND_ONLY_MODE (off if left out): only a trend strategy, only in the direction of an emerging trend or
+    a trend as the analyser said at the idea. Every reason is given."""
+    if not getattr(getattr(settings, "switches", None), "trend_only_mode", False):
+        return []
+    out = []
+    if idea.strategy not in TREND_ONLY_STRATEGIES:
+        out.append(f"TREND_ONLY_MODE: {idea.strategy} opens no new trade (trend strategies only: "
+                   f"{', '.join(TREND_ONLY_STRATEGIES)})")
+    want = "up" if idea.direction == "buy" else "down"
+    state, sd = getattr(idea, "state", None), getattr(idea, "state_direction", None)
+    if state not in (EMERGING, TREND):
+        out.append(f"TREND_ONLY_MODE: the analyser says {state} {sd}: no new trade outside an emerging trend or a trend")
+    elif sd != want:
+        out.append(f"TREND_ONLY_MODE: a {idea.direction} against the analyser's {state} {sd}: only in the trend's "
+                   f"direction")
+    return out
+
+
 def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: AccountFunds | None,
            now: datetime, paused: bool, calendar: list | None = None, day: Any = None,
            used_once_a_day: set | None = None, used_signals: dict | None = None) -> Decision:
@@ -290,4 +316,5 @@ def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: Acc
     reasons += _once_a_day(idea, used_once_a_day)
     reasons += _one_signal(settings, idea, used_signals)
     reasons += _opposite_position(settings, idea, open_trades)
+    reasons += _trend_only(settings, idea)
     return Decision(not reasons, reasons)

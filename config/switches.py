@@ -32,6 +32,11 @@
                               news.* window and calendar, as every other strategy outside NEWS_ALLOWED). Momentum
                               stays in NEWS_ALLOWED: an open Momentum trade is NOT closed before big news. LSR
                               unchanged. Off: Momentum opens through big news, as researched (D-18 (a))
+  TREND_ONLY_MODE             on or off (OFF if left out; owner's trend-only brief, 16 December 2026; activation needs
+                              the owner's approval): safety rule 13: every new entry, by any route (candle, tick, STP
+                              zone entry), must be slow grind, EMA pullback or breakout, in the direction of the
+                              analyser's emerging trend or trend at the idea; every other state refuses. Open trades are
+                              managed exactly as before. Off: not checked (exactly as before)
   STP_ZONE_ENTRY_VISIT_DEPARTURE  on or off (OFF if left out; proposed for the owner's approval, 14 December 2026): with
                               STP_STRUCTURAL_ZONE_ENTRY on, several visits within one D-25 hourly test: a visit ends
                               with a finished 5-minute candle wholly more than [rejection] near_level_within_pips clear of
@@ -344,6 +349,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_ZONE_ENTRY_VISIT_DEPARTURE": ("stp_zone_entry_visit_departure", _on_off),
     "STP_MINIMUM_ZONE_WIDTH": ("stp_minimum_zone_width", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
+    "TREND_ONLY_MODE": ("trend_only_mode", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -423,7 +429,7 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off",
                             "STP_MINIMUM_ZONE_WIDTH": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
-                            "MOMENTUM_NEWS_NO_OPENS": "off"}
+                            "MOMENTUM_NEWS_NO_OPENS": "off", "TREND_ONLY_MODE": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:
