@@ -239,7 +239,9 @@ class Keeper:
             "far_edge": z["high"] if bear else z["low"], "ever_active": False, "history": [],
         } | {k: plan[k] for k in ("dominant_direction", "condition", "opportunity", "expected_movement", "entry_zone",
                                   "reference_entry", "reachability", "selection_reason", "destinations", "invalidation",
-                                  "observations", "direction_evidence", "condition_evidence", "alternative")}
+                                  "observations", "direction_evidence", "condition_evidence", "alternative")} | (
+            # the STP projection record (owner, 16 December 2026: 082760d F4); present only with a projection switch on
+            {"projection": plan["projection"]} if "projection" in plan else {})
         rec["six_factors"] = six_factors(plan)
         self.state["recommendation"] = rec
         self._event(t, "created", why, status=CANDIDATE, plan=summary(plan))
@@ -292,6 +294,8 @@ class Keeper:
                   "selection_reason", "destinations", "invalidation", "observations", "direction_evidence",
                   "condition_evidence", "alternative", "market_data_utc"):
             rec[k] = plan.get(k)
+        if "projection" in plan:                       # 082760d F4: the latest projection record (not authorising content)
+            rec["projection"] = plan["projection"]
         keep_published_structure_break(self.s, rec, published_invalidation)
         bear = rec["trade"] == "SELL"
         rec["far_edge"] = rec["entry_zone"]["high"] if bear else rec["entry_zone"]["low"]

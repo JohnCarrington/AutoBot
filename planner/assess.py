@@ -69,6 +69,7 @@ from typing import Any
 from planner.measure import Snapshot, cl, hi, lo, op, pips, ppp, side_of, snapshot
 from planner.structure import DOWN, MIXED, UP, Structure, dominant_structure, structure, swings, threshold_misses
 from planner.zones import CLASS_RANK, MAJOR, Zone, ahead, interacts, label, level_map, reached, zones
+from planner.projection import stp as _projection
 from prices.model import UK, plain, uk_short
 
 BULLISH, BEARISH, NEUTRAL, TRANSITIONAL, INDETERMINATE_DIR = "BULLISH", "BEARISH", "NEUTRAL", "TRANSITIONAL", "INDETERMINATE"
@@ -111,6 +112,9 @@ class Plan:
     # STP_BIDIRECTIONAL (owner, 24 November 2026; OD-06, OD-16): a plan for one direction; the 4-hour direction is
     # context: "with" or "against" it, or "none (NEUTRAL)" etc. None: the plan in the 4-hour direction (as before).
     relation_to_h4: str | None = None
+    # The STP projection uses (owner, 16 December 2026: 082760d; planner/projection/stp.py): the context, written as
+    # "projection" (the F4 record block) only when a projection switch is on.
+    projection_ctx: Any = None
 
     @property
     def recommends(self) -> bool:
@@ -133,7 +137,8 @@ class Plan:
             "threshold_misses": self.threshold_misses, "h4_last_swing": self.h4_last_swing,
             "destination_reached": self.destination_reached, "structure": self.structure,
             "condition_unclassified": self.condition_unclassified,
-        } | ({"relation_to_h4": self.relation_to_h4} if self.relation_to_h4 is not None else {})
+        } | ({"relation_to_h4": self.relation_to_h4} if self.relation_to_h4 is not None else {}) | (
+            {} if self.projection_ctx is None else {"projection": _projection.block(self.projection_ctx)})
 
 
 def _iso(t: datetime | None) -> str | None:
@@ -399,12 +404,16 @@ def _zone_dict(z: Zone, extra: dict) -> dict:
 
 
 def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list | None = None,
-           five_minute_rule: dict | None = None, trade: str | None = None) -> Plan:
+           five_minute_rule: dict | None = None, trade: str | None = None, projection: Any = None,
+           analyser_state_at: Any = None) -> Plan:
     """The plan from a snapshot (planner/measure.py) and the existing levels list (levels/current.py) at its time.
     `trade` "SELL" or "BUY" (STP_BIDIRECTIONAL; owner, 24 November 2026; OD-06, OD-16, OD-17): the plan for that
     direction with every approved criterion unchanged (zone class, reachability before the last 4-hour swing in that
     direction, a Major zone for the primary destination, destination-first, invalidation), the 4-hour direction and
-    the condition recorded as context instead of gating it. None: the plan in the 4-hour direction, exactly as before."""
+    the condition recorded as context instead of gating it. None: the plan in the 4-hour direction, exactly as before.
+    `projection` (planner/projection engine state) and `analyser_state_at` (the analyser journal reader): the STP
+    projection uses (owner, 16 December 2026: 082760d), each behind its own switch; with every switch off they are
+    not read and the plan is exactly as before."""
     side = side_of(settings)
     pair = settings.market.pair
     near = Decimal(settings.rejection.near_level_within_pips) * ppp(settings)
@@ -481,8 +490,18 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
     zs = zones(settings, lmap, snap.adr, snap.h1.candles, snap.price)
     plan.structure = structure_snapshot(lmap, zs, h4_found, d1_found, h1_found)
     price = snap.price
+    pctx, pool = None, zs
+    if _projection.any_on(settings):
+        pctx = _projection.prepare(settings, projection, bear, plan.opportunity, analyser_state_at, snap.as_of,
+                                   ppp(settings))
+        plan.projection_ctx = pctx
+        pctx.s2 = [{"kind": x.kind, "price": plain(x.price), "candle_utc": _iso(x.candle_utc), "known_utc": _iso(x.known_utc)}
+                   for x in h1_found[-3:]]            # F2: STP's own hourly swings, recorded beside S1 for comparison
+        _projection.mark_confluence(settings, pctx, zs, ppp(settings))
+        if _projection.on(settings, "stp_projection_zones"):       # R5: one shared ranking (owner decisions E, F)
+            pool = zs + _projection.projection_zones(settings, pctx, zs, snap.h1.candles, ppp(settings))
     # candidate entry zones: above price (or containing it) for a sell; below (or containing) for a buy
-    looked, good = choose_zone(settings, zs, price, bear, last_opp, snap.adr)
+    looked, good = choose_zone(settings, pool, price, bear, last_opp, snap.adr)
     if not good:
         plan.candidates = [_zone_dict(z, i) for z, _, _, i in looked]
         plan.no_recommendation = ("no defensible entry zone: no " + ("resistance" if bear else "support")
@@ -505,7 +524,19 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
         sorted([o for o in zs if o.low > z.high], key=lambda o: o.low)
     edge = (lambda o: o.high) if bear else (lambda o: o.low)
     majors = [o for o in dests if o.klass == MAJOR]
-    if not majors:
+    r6 = pctx is not None and _projection.on(settings, "stp_projected_destinations")
+    if r6:                                               # R6 (owner, item 10; R4 folded in, decision G)
+        p6, e6, ranked6 = _projection.destinations(settings, pctx, z, dests, ppp(settings))
+        if p6 is None:
+            plan.no_recommendation = (f"no Major or Major-equivalent {'support' if bear else 'resistance'} destination "
+                                      f"(structural or projection) {'below' if bear else 'above'} the entry zone for "
+                                      f"the primary destination (STP_PROJECTED_DESTINATIONS)")
+            plan.candidates = [_zone_dict(zz, i) for zz, _, _, i in looked]
+            return plan
+        prim_low, prim_high, prim_edge = p6.low, p6.high, p6.edge(bear)
+    elif majors:
+        prim_low, prim_high, prim_edge = majors[0].low, majors[0].high, edge(majors[0])
+    if not r6 and not majors:
         plan.no_recommendation = (f"no Major {'support' if bear else 'resistance'} zone "
                                   f"{'below' if bear else 'above'} the entry zone for the primary destination")
         plan.candidates = [_zone_dict(zz, i) for zz, _, _, i in looked]
@@ -516,12 +547,12 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
     # the next touch would end as "destination reached before entry" is not issued. (Before: admission compared the last close with the destination edge
     # by more than 3 pips, while the lifecycle used the candle's extreme, so a recommendation could be issued with its
     # destination already touched, and be invalidated by the next candle; 17 November 2026, 22:00.)
-    hit = reached(settings, snap.five, price, majors[0].low, majors[0].high, toward_low=bear)
+    hit = reached(settings, snap.five, price, prim_low, prim_high, toward_low=bear)
     if hit:
-        plan.destination_reached = {"primary": plain(edge(majors[0])), "zone": [plain(majors[0].low), plain(majors[0].high)],
+        plan.destination_reached = {"primary": plain(prim_edge), "zone": [plain(prim_low), plain(prim_high)],
                                     "zone_candidate": [plain(z.low), plain(z.high)], "how": hit,
                                     "candle_utc": _iso(snap.five.start) if snap.five else None}
-        plan.no_recommendation = (f"the primary destination {plain(edge(majors[0]))} is already reached ({hit}); no "
+        plan.no_recommendation = (f"the primary destination {plain(prim_edge)} is already reached ({hit}); no "
                                   f"recommendation is issued for a destination price has already reached (D-1 "
                                   f"correction), so the zone {plain(z.low)}-{plain(z.high)} is not recommended")
         plan.candidates = [_zone_dict(zz, i) for zz, _, _, i in looked]
@@ -532,21 +563,39 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
                              f"{'containing price' if dist == 0 else plain(pips(settings, dist)) + ' pips away'}, {reach}; "
                              f"the strongest class among the reachable zones" + (", and the nearer of equals" if
                                                                                   sum(1 for g in good if g[0].klass == z.klass) > 1 else ""))
-    plan.destinations = {
-        "intermediate": {"price": plain(edge(dests[0])), "zone": _zone_dict(dests[0], {})},
-        "primary": {"price": plain(edge(majors[0])), "zone": _zone_dict(majors[0], {})},
-        "extended": None if len(majors) < 2 else {"price": plain(edge(majors[1])), "zone": _zone_dict(majors[1], {})},
-    }
+    if r6:
+        def _r6(d):
+            if d is None:
+                return None
+            return {"price": plain(d.edge(bear)),
+                    "zone": _zone_dict(d.zone, {}) if d.zone is not None else d.candidate.as_dict(),
+                    "source": d.source, "rank": _projection.RANK_WORDS[d.rank]}
+        plan.destinations = {
+            "intermediate": None if not dests else {"price": plain(edge(dests[0])), "zone": _zone_dict(dests[0], {})},
+            "primary": _r6(p6), "extended": _r6(e6),
+            # what D-18/D-19 alone would give (the counterfactual, design F4)
+            "structural_primary": None if not majors else {"price": plain(edge(majors[0])), "zone": _zone_dict(majors[0], {})},
+            "structural_extended": None if len(majors) < 2 else {"price": plain(edge(majors[1])), "zone": _zone_dict(majors[1], {})},
+            "ranked": [d.as_dict(bear) for d in ranked6[:8]],
+        }
+        pctx.uses["R6"]["applied"] = (not majors) or p6.zone is not majors[0] or (
+            (e6.zone if e6 else None) is not (majors[1] if len(majors) > 1 else None))
+    else:
+        plan.destinations = {
+            "intermediate": {"price": plain(edge(dests[0])), "zone": _zone_dict(dests[0], {})},
+            "primary": {"price": plain(edge(majors[0])), "zone": _zone_dict(majors[0], {})},
+            "extended": None if len(majors) < 2 else {"price": plain(edge(majors[1])), "zone": _zone_dict(majors[1], {})},
+        }
     zone_break = (z.high + beyond) if bear else (z.low - beyond)
     struct_break = (last_opp.price + beyond) if bear else (last_opp.price - beyond)
     plan.invalidation = {
         "zone_break_close": plain(zone_break), "zone_break_timeframe": "1h",
         "structure_break_close": plain(struct_break), "structure_break_timeframe": "4h",
-        "destination_first": plain(edge(majors[0])),
+        "destination_first": plain(prim_edge),
         # "destination reached before entry" applies to a destination wholly beyond price (D-1 correction: decided
         # with the same zone edges and touch rule as the lifecycle; one that is ahead and already touched was refused
         # above). One between price and the zone, or containing price, is simply on the way.
-        "destination_first_applies": ahead(price, majors[0].low, majors[0].high, toward_low=bear),
+        "destination_first_applies": ahead(price, prim_low, prim_high, toward_low=bear),
         "conditions": [
             f"an hourly close at or {'above' if bear else 'below'} {plain(zone_break)} "
             f"({settings.planner.break_beyond_pips} pips beyond the zone {'top' if bear else 'bottom'})",
@@ -554,19 +603,28 @@ def assess(settings: Any, snap: Snapshot, existing_levels: Any, calendar: list |
             f"(beyond {reference_words(last_opp)})",
             (f"the 4-hour direction no longer {dirn}" if trade is None else
              f"(the 4-hour direction, {dirn}, is context only: OD-06)"),
-            (f"price reaching the primary destination {plain(edge(majors[0]))} before the zone" if
-             ahead(price, majors[0].low, majors[0].high, toward_low=bear) else
-             f"(the primary destination {plain(edge(majors[0]))} lies between price and the zone: no 'reached first' check)")],
+            (f"price reaching the primary destination {plain(prim_edge)} before the zone" if
+             ahead(price, prim_low, prim_high, toward_low=bear) else
+             f"(the primary destination {plain(prim_edge)} lies between price and the zone: no 'reached first' check)")],
     }
     if reference_record is not None:
         plan.invalidation["structure_reference"] = reference_record
-    executable_width(settings, plan, z, bear, zone_break, dests[0])
+    executable_width(settings, plan, z, bear, zone_break, dests[0] if dests else None)
     ref = z.reference.price
     risk = abs(zone_break - ref)
     if risk > 0:
-        plan.observations["reward_to_invalidation"] = plain((abs(ref - edge(majors[0])) / risk).quantize(Decimal("0.1")))
+        plan.observations["reward_to_invalidation"] = plain((abs(ref - prim_edge) / risk).quantize(Decimal("0.1")))
+    if pctx is not None:
+        if _projection.on(settings, "stp_tdst_stop"):           # R2-b, C1-C3 (owner decision B)
+            pctx.r2 = _projection.r2(settings, pctx, zone_break, struct_break, ref, prim_edge, beyond)
+            pctx.uses["R2"]["applied"] = pctx.r2["applied"]
+        if _projection.on(settings, "stp_projected_intermediate"):   # R1 (owner decision A)
+            pctx.uses["R1"]["pi_candidates"] = _projection.pi_candidates(pctx, z, prim_edge)
+        if pctx.marker is not None:
+            pctx.uses["R3-1"]["applied"] = _projection.on(settings, "stp_demark_evidence")
+        pctx.evidence = _projection.authorisation_evidence(settings, pctx, z, plan.relation_to_h4)
     # context only (no rule uses it): how far the primary destination is from price, in pips and ADR
-    to_primary = abs(price - edge(majors[0]))
+    to_primary = abs(price - prim_edge)
     plan.observations["primary_distance_pips"] = plain(pips(settings, to_primary))
     plan.observations["primary_distance_adr"] = plain((to_primary / snap.adr).quantize(Decimal("0.01")))
     return plan
@@ -592,7 +650,7 @@ def executable_width(settings: Any, plan: Plan, z: Zone, bear: bool, zone_break:
     conflicts = []
     if (high >= zone_break) if bear else (low <= zone_break):
         conflicts.append(f"the zone break {plain(zone_break)}")
-    if (low <= nearest.high) if bear else (high >= nearest.low):
+    if nearest is not None and ((low <= nearest.high) if bear else (high >= nearest.low)):   # None: R6 with no zone beyond
         conflicts.append(f"the destination zone {plain(nearest.low)}-{plain(nearest.high)}")
     rec = {"structural": [plain(z.low), plain(z.high)], "minimum_pips": plain(Decimal(settings.planner.min_executable_zone_pips))}
     if conflicts:
@@ -735,4 +793,28 @@ def plan_at(settings: Any, store: Any, as_of: datetime, calendar: list | None = 
         rule = {"side": d.side, "reason": d.reason}
     except Exception:                                    # noqa: BLE001  (context only)
         rule = None
-    return assess(settings, snap, existing, calendar, rule, trade=trade)
+    projection = reader = None
+    if _projection.any_on(settings):                   # 082760d: computed once per analysis time, shared by both directions
+        projection = _projection_state(settings, store, as_of)
+        from planner.projection.analyser_state import reader_for
+        reader = reader_for(settings)
+    return assess(settings, snap, existing, calendar, rule, trade=trade, projection=projection, analyser_state_at=reader)
+
+
+_PROJECTION_CACHE: dict = {}
+
+
+def _projection_state(settings: Any, store: Any, as_of: datetime) -> Any:
+    """The projection engine's state at `as_of` (planner/projection/engine.py), cached for the two directions of one
+    analysis. A failure is logged in the plan as no projection (every use then applies nothing), never stops the plan."""
+    key = (id(store), as_of)
+    if key not in _PROJECTION_CACHE:
+        try:
+            from planner.projection.engine import compute
+            _PROJECTION_CACHE.clear()
+            _PROJECTION_CACHE[key] = compute(settings, store, as_of)
+        except Exception as e:                           # noqa: BLE001
+            import logging
+            logging.getLogger(__name__).warning("STP projection not computed at %s (%s: %s)", as_of, type(e).__name__, e)
+            _PROJECTION_CACHE[key] = None
+    return _PROJECTION_CACHE[key]

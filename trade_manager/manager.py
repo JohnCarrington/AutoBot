@@ -109,6 +109,11 @@ BY_TRAIL, BY_LADDER = "trail", "emerging ladder"
 CLOSED_BY_OWNER = "closed by owner"
 GONE = ("gone at IG", CLOSED_BY_OWNER)
 BOT_CLOSES = (HALF_CLOSE, CLOSE, FORCED_CLOSE)
+# Projection R1 (owner, 16 December 2026: 082760d decision A): a part step the order sender did not send because the
+# part, or what it would leave open, is under the broker's smallest stake (orders/sender.py PART_SKIPPED); recorded,
+# never retried. The order sender's answer for it has the same name.
+PART_SKIPPED = "part skipped"
+BY_PROTECTION = "projected intermediate protection"
 IG_CLOSES = (STOPPED_BY_IG, TAKE_PROFIT_AT_IG)
 
 
@@ -148,6 +153,7 @@ class Decision:
     why: str = ""
     part: Decimal = Decimal(1)          # the share of the trade this decision closes
     at: datetime | None = None          # the start of the bar it was made on
+    step: str | None = None             # projection R1: the part step this half close is (None: every other)
 
 
 @dataclass
@@ -211,6 +217,16 @@ class ManagedTrade:
     room_waiting: bool = False              # ... a wait recorded (once) and not yet over
     step_sent_at: datetime | None = None    # ... when the last step short of the wanted level was sent
     lock_eligible_from: datetime | None = None  # first price/bar start eligible for the profit lock; saved on restart
+    # Projection R1 (owner, 16 December 2026: 082760d decision A; the strategy's own switch, off if left out): an
+    # ordered list of part steps given by plan()'s `exits` "partials" (worked out by the strategy): {"step", "at_pips", "share" (of the original stake), "break_even", "protect"}. None: every other trade,
+    # and a trade without them (the single half close exactly as before).
+    partials: list | None = None
+    parts_done: dict = field(default_factory=dict)      # step -> {"price", "pips", "share", "at", "why"} or
+                                                        # {"skipped": True, "why"}; saved and restored with the trade
+    part_retry_at: dict = field(default_factory=dict)   # live: step -> a part IG did not confirm is tried again from then
+    part_attempts: int = 0                              # live: part closes sent that IG did not confirm
+    protect: dict | None = None             # R1 step 2, armed once the step with "protect" is done: {"level", "target",
+                                            # "beyond_pips", "armed_at", "last_hour", "done"}; saved and restored
 
     @property
     def open(self) -> bool:
@@ -222,13 +238,33 @@ class ManagedTrade:
         return WATCHING if (self.open and self.watching) else self.state
 
     def total_pips(self) -> Decimal | None:
-        """The whole trade's pips once closed (the half close's share included)."""
+        """The whole trade's pips once closed (the half close's share included; with R1's part steps, each part at its
+        own share and the rest at its share)."""
         last = self.decisions[-1] if self.decisions else None
         if last is None or self.open:
             return None
+        if self.parts_done and self.parts_closed():
+            if last.pips is None or any(p.get("pips") is None for p in self.parts_closed()):
+                return None
+            got = sum((Decimal(p["pips"]) * Decimal(p["share"]) for p in self.parts_closed()), Decimal(0))
+            return got + last.pips * self.rest_share()
         if self.half_pips is None:
             return last.pips
         return self.half_pips * self.half_share + last.pips * (1 - self.half_share)
+
+    def parts_closed(self) -> list[dict]:
+        """R1: the part steps closed (not skipped), in the order of the steps."""
+        order = [p["step"] for p in (self.partials or [])]
+        done = [(k, v) for k, v in self.parts_done.items() if not v.get("skipped")]
+        done.sort(key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order))
+        return [dict(v, step=k) for k, v in done]
+
+    def rest_share(self) -> Decimal:
+        """The share of the original trade still open: 1, or after the half close 1 less its share (as before); with
+        R1's part steps, 1 less every part closed."""
+        if self.partials is None and not self.parts_done:
+            return (1 - self.half_share) if self.half_done else Decimal(1)
+        return Decimal(1) - sum((Decimal(p["share"]) for p in self.parts_closed()), Decimal(0))
 
 
 def day_news_direction(settings: Any, pair: str, t: datetime, calendar: list | None = None) -> str | None:
@@ -284,6 +320,9 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     for k in ("targets_on_chart", "break_even_on_chart", "room_wait"):
         if exits and exits.get(k):
             setattr(t, k, True)
+    if exits and exits.get("partials"):               # projection R1 (082760d)
+        t.partials = [dict(p, at_pips=Decimal(str(p["at_pips"])), share=Decimal(str(p["share"])))
+                      for p in exits["partials"]]
     return t
 
 
@@ -365,7 +404,7 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
     out: list[Decision] = []
 
     def finish(kind: str, price: Decimal, why: str) -> list[Decision]:
-        d = Decision(kind, price, pips(price), why, (1 - t.half_share) if t.half_done else Decimal(1), bar.start)
+        d = Decision(kind, price, pips(price), why, t.rest_share(), bar.start)
         t.decisions.append(d)
         t.state = kind
         out.append(d)
@@ -443,6 +482,24 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
         t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, share, HALF_CLOSE
         t.decisions.append(d)
         out.append(d)
+    for p in t.partials or ():                                         # 3c. R1's part steps, in order (082760d)
+        if p["step"] in t.parts_done:
+            continue
+        if (best_chart if by_chart else best) < p["at_pips"]:
+            break                                                       # a later step waits for this one
+        why = f"its {p['step']} part target ({p['at_pips']} pips; {p['share']} of the trade)"
+        if by_chart:
+            price = on_chart(p["at_pips"])
+            why += " reached on the chart's sell price; closed at the buy price"
+        else:
+            price = (t.fill - p["at_pips"] * ppp) if sell else (t.fill + p["at_pips"] * ppp)
+            if (g("open") <= price) if sell else (g("open") >= price):
+                price = g("open")                                       # opened past it: closed at the open
+        d = Decision(HALF_CLOSE, price, pips(price), why, p["share"], bar.start, step=p["step"])
+        t.parts_done = {**t.parts_done, p["step"]: _part_entry(d)}     # replaced, never changed in place (_before)
+        t.state = HALF_CLOSE
+        t.decisions.append(d)
+        out.append(d)
     if by_chart and t.take_profit_pips is not None and best_chart >= t.take_profit_pips:                  # 4. its take profit destination reached on
         return finish(CLOSE, on_chart(t.take_profit_pips),             # the chart: the bot closes (IG's limit stays)
                       f"its take profit destination ({t.take_profit_pips} pips) reached on the chart's sell price; "
@@ -467,6 +524,12 @@ def step(settings: Any, t: ManagedTrade, bar: Bar, band: tuple[Decimal, Decimal]
     return out
 
 
+def _part_entry(d: Decision) -> dict:
+    """R1: a part step closed, as saved with the trade (strings, so open_trades.json keeps it as it is)."""
+    return {"price": None if d.price is None else str(d.price), "pips": None if d.pips is None else str(d.pips),
+            "share": str(d.part), "at": None if d.at is None else d.at.strftime("%Y-%m-%dT%H:%M:%SZ"), "why": d.why}
+
+
 class TradeManager:
     """Keeps the open trades, takes each bar, and tells the order sender to close (in full or by half).
     The stop and take profit are IG's: recorded, never sent."""
@@ -489,6 +552,8 @@ class TradeManager:
         row = {"time_utc": self.now().strftime("%Y-%m-%dT%H:%M:%SZ"), "reference": t.reference, "strategy": t.strategy,
                "decision": d.kind, "price": str(d.price) if d.price is not None else None,
                "pips": str(d.pips) if d.pips is not None else None, "part": str(d.part), "why": d.why}
+        if d.step is not None:                          # R1: which part step (082760d); every other row as before
+            row["step"] = d.step
         if sent is not None:
             row["order_sender"] = getattr(sent, "what", str(sent))
         with self.journal.open("a") as f:
@@ -507,7 +572,9 @@ class TradeManager:
                 "watching": t.watching, "opened_at": t.opened_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "stop_moves": list(t.stop_moves)} | ({"premise": t.premise} if t.premise else {}) \
             | ({"best_chart": str(t.best_chart)} if t.best_chart is not None else {}) \
-            | ({"lock_eligible_from": t.lock_eligible_from.isoformat()} if t.lock_eligible_from is not None else {})
+            | ({"lock_eligible_from": t.lock_eligible_from.isoformat()} if t.lock_eligible_from is not None else {}) \
+            | ({"parts": dict(t.parts_done)} if t.parts_done else {}) \
+            | ({"protect": dict(t.protect)} if t.protect else {})
 
     def save_state(self) -> None:
         """Save each open trade's best pips so far, half close and watching (only when something changed)."""
@@ -548,7 +615,13 @@ class TradeManager:
         t.premise = saved.get("premise")
         if saved.get("best_chart") is not None:
             t.best_chart = Decimal(saved["best_chart"])
+        if saved.get("parts"):                          # R1: each part step done (or skipped) is never asked again
+            t.parts_done = {k: dict(v) for k, v in saved["parts"].items()}
+        if saved.get("protect"):                        # R1 step 2: armed, and how far it has got
+            t.protect = dict(saved["protect"])
         if t.half_done and t.state == HOLD:
+            t.state = HALF_CLOSE
+        if t.parts_closed() and t.state == HOLD:
             t.state = HALF_CLOSE
         return True
 
@@ -566,8 +639,19 @@ class TradeManager:
             before = self._before(t)
             kept: list[Decision] = []                   # bot closes IG confirmed in this bar (a half close)
             decided = step(self.s, t, bar, band, rejections, finished=finished)
+            held_parts = False                          # R1: a part step not done holds back the later steps of this bar
             for i, d in enumerate(decided):
                 sent = None
+                if d.kind == HALF_CLOSE and d.step is not None:
+                    got = self._part(t, d, decided[i + 1:], before, kept, held_parts)
+                    if got == "gone":
+                        done.append((t, t.decisions[-1]))
+                        break
+                    if got == "held":
+                        held_parts = True
+                    elif got is not None:
+                        done.append((t, got))
+                    continue
                 if d.kind == HALF_CLOSE and self.ig_confirms:
                     # A half close not done (owner, 7 December 2026) undoes only itself: the best pips, the bars and
                     # every other exit of this bar stand, so break-even, the trail, the ladder, the lock, the take
@@ -898,6 +982,164 @@ class TradeManager:
             self.sender.alerts.info(f"AutoBot: break-even complete: the stop of {t.strategy} {t.direction} trade "
                                     f"{t.reference} is at its open price {level} at IG.")
 
+    # ---- projection R1: part steps and the protection of the rest (owner, 16 December 2026: 082760d A) --------
+
+    def _part(self, t: ManagedTrade, d: Decision, later: list[Decision], before: dict, kept: list[Decision],
+              held: bool) -> Decision | str | None:
+        """One R1 part step decided by step(): sent through the order sender's part close (by its step name and its
+        share of the original stake). Each step is done once. Live, it counts only once IG confirms it; one IG does not
+        confirm is taken back (only itself, and the later steps of the bar; the trade's other exits carry on, as the
+        half close) and tried again on its own timer after orders.close_retry_seconds. A part the order sender does not
+        send because of the broker's smallest stake is skipped (recorded), never retried. A step done or skipped:
+        break-even and the protection of the rest when the step says so (_part_protects). Returns the decision to
+        report, "gone" (IG had closed the position: finished), "held" (not done) or None."""
+        now = self.now()
+        if held or (self.ig_confirms and t.part_retry_at.get(d.step) is not None and now < t.part_retry_at[d.step]):
+            self._undo_part(t, d, later)                # not tried again yet (or an earlier step of this bar not done)
+            return "held"
+        sent = self.sender.close(t.reference, half=True, why=d.why, price=d.price, step=d.step, share=d.part)
+        what = getattr(sent, "what", "")
+        if self.ig_confirms and what in GONE:
+            self._put_back(t, before, kept)
+            self._closed_at_ig(t, sent)
+            return "gone"
+        if what == PART_SKIPPED:
+            self._undo_part(t, d, later)
+            why = "; ".join(getattr(sent, "reasons", None) or []) or "under the broker's smallest stake"
+            t.parts_done = {**t.parts_done, d.step: {"skipped": True, "why": why}}
+            t.part_retry_at.pop(d.step, None)
+            self._record(t, Decision(PART_SKIPPED, d.price, None, f"its {d.step} part not sent: {why}; the step is "
+                                     f"skipped (recorded, not tried again) and the rest runs on", Decimal(0), d.at,
+                                     step=d.step), sent)
+            self._part_protects(t, d.step)
+            return None
+        if self.ig_confirms and not getattr(sent, "ok", False):
+            self._undo_part(t, d, later)
+            t.part_attempts += 1
+            t.part_retry_at[d.step] = now + timedelta(seconds=self.s.orders.close_retry_seconds)
+            why = "; ".join(getattr(sent, "reasons", None) or [what or "no answer"])
+            self._record(t, Decision(CLOSE_NOT_DONE, d.price, None,
+                                     f"{d.kind} ({d.why}) not done: IG did not confirm it ({why}); the part is tried "
+                                     f"again in {self.s.orders.close_retry_seconds} seconds, the trade's other exits "
+                                     f"carry on", d.part, step=d.step), sent)
+            return "held"
+        t.part_retry_at.pop(d.step, None)
+        if self.ig_confirms:
+            d = self._at_igs_level(t, d, sent)          # IG's confirmed price and time
+        share = getattr(sent, "part_share", None)
+        if isinstance(share, Decimal) and share > 0 and share != d.part:
+            d.part = share                              # the share the broker actually closed (size rounded down)
+        t.parts_done = {**t.parts_done, d.step: _part_entry(d)}
+        for x in later:                                 # a full close later in this bar closes the rest
+            if x.step is None and x.kind not in (HALF_CLOSE,):
+                x.part = t.rest_share()
+        kept.append(d)
+        self._record(t, d, sent)
+        self._part_protects(t, d.step)
+        return d
+
+    @staticmethod
+    def _undo_part(t: ManagedTrade, d: Decision, later: list[Decision]) -> None:
+        """R1: a part step not done is taken back (the trade as it was before it); a later full close of this bar then
+        closes what is still open."""
+        t.parts_done = {k: v for k, v in t.parts_done.items() if k != d.step}
+        at = next((i for i in range(len(t.decisions) - 1, -1, -1) if t.decisions[i] is d), None)
+        if at is not None:
+            del t.decisions[at]
+        for x in later:
+            if x.step is None and x.kind != HALF_CLOSE:
+                x.part = t.rest_share()
+        closes = [x for x in later if x.step is None and x.kind != HALF_CLOSE]
+        t.state = closes[-1].kind if closes else (HALF_CLOSE if (t.half_done or t.parts_closed()) else HOLD)
+
+    def _part_protects(self, t: ManagedTrade, step_name: str, send: bool = True) -> None:
+        """R1 after a part step is done (or skipped: the trigger was reached either way): "break_even" moves the stop to
+        break-even through the existing path (_break_even's request, then _move_stop; room_wait when the trade has it;
+        never backwards); "protect" arms step 2 (hourly_protection)."""
+        p = next((x for x in t.partials or () if x["step"] == step_name), None)
+        if p is None or not t.open:
+            return
+        if p.get("protect") and t.protect is None:
+            pr = p["protect"]
+            ppp = Decimal(self.s.market.points_per_pip)
+            level = Decimal(str(pr["level"]))
+            buf = Decimal(str(pr["buffer_pips"])) * ppp
+            t.protect = {"step": step_name, "level": str(level),
+                         "target": str((level + buf) if t.direction == SELL else (level - buf)),
+                         "beyond_pips": str(pr["beyond_pips"]), "buffer_pips": str(pr["buffer_pips"]),
+                         "armed_at": self.now().strftime("%Y-%m-%dT%H:%M:%SZ"), "last_hour": None, "done": False}
+        if p.get("break_even"):
+            held = self._held_stop(t)
+            if _closer(t.direction, t.fill, held) and (t.trail_want is None or _closer(t.direction, t.fill, t.trail_want)):
+                t.trail_want, t.want_by = t.fill, "break-even"
+                t.want_why = f"its {step_name} part target reached: the stop moves to the open price {t.fill}"
+                t.retry_move_at, t.move_attempts = None, 0
+                if send:
+                    self._move_stop(t)                  # (after a restart: asked on the next price, as any move waiting)
+
+    def _held_stop(self, t: ManagedTrade) -> Decimal:
+        """The stop IG holds now, as a price."""
+        if t.stop_level is not None:
+            return t.stop_level
+        ppp = Decimal(self.s.market.points_per_pip)
+        return (t.fill + t.stop_pips * ppp) if t.direction == SELL else (t.fill - t.stop_pips * ppp)
+
+    def hourly_protection(self, reference: str, candles: list) -> None:
+        """R1 step 2 (owner, 16 December 2026: 082760d decision A): once armed, each FINISHED hourly candle that ended
+        after it was armed is read once, on the chart price (settings.chart.price): a close at least "beyond_pips" beyond
+        the protected level (a BUY: at or above level + beyond; a SELL: at or below level - beyond) moves the stop to
+        the level less the strategy's stop buffer (a BUY: level - buffer; a SELL: level + buffer), through _move_stop (room_wait
+        stepping when the trade has it), only if tighter than the stop IG holds and than a move waiting (never
+        backwards). A wick never moves it: only the close counts. Done once IG holds the stop there or tighter; saved
+        and restored with the trade (each candle read once, across a restart too). `candles`: hourly candles (start,
+        end, <side>_close), finished by now."""
+        t = self.trades.get(reference)
+        if t is None or not t.open or not t.protect or t.protect.get("done"):
+            return
+        pr = dict(t.protect)
+        ppp = Decimal(self.s.market.points_per_pip)
+        sell = t.direction == SELL
+        level, target = Decimal(pr["level"]), Decimal(pr["target"])
+        beyond = Decimal(pr["beyond_pips"]) * ppp
+        armed = datetime.fromisoformat(pr["armed_at"].replace("Z", "+00:00"))
+        last = datetime.fromisoformat(pr["last_hour"].replace("Z", "+00:00")) if pr.get("last_hour") else None
+        side = self.s.chart.price
+        for c in sorted(candles, key=lambda c: c.start):
+            if c.end <= armed or (last is not None and c.start <= last):
+                continue
+            last = c.start
+            pr["last_hour"] = c.start.strftime("%Y-%m-%dT%H:%M:%SZ")
+            close = Decimal(getattr(c, f"{side}_close"))
+            if not ((close <= level - beyond) if sell else (close >= level + beyond)):
+                continue
+            held = self._held_stop(t)
+            if not _closer(t.direction, target, held):
+                pr["done"] = True
+                break
+            if t.trail_want is not None and not _closer(t.direction, target, t.trail_want):
+                continue                                # a move as tight or tighter is already waiting
+            t.trail_want, t.want_by = target, BY_PROTECTION
+            t.want_why = (f"the {c.start:%H:%M} UTC hourly candle closed at {close}, {pr['beyond_pips']} pips or more "
+                          f"beyond the projected intermediate {level}: the stop moves to {target} (the projected "
+                          f"intermediate less the strategy's stop buffer, {pr['buffer_pips']} pips)")
+            t.retry_move_at, t.move_attempts = None, 0
+            t.protect = pr
+            self._move_stop(t)
+        if not pr.get("done") and not _closer(t.direction, target, self._held_stop(t)):
+            pr["done"] = True                           # IG holds the stop there or tighter
+        t.protect = pr
+        self.save_state()
+
+    def restore_part(self, t: ManagedTrade, step_name: str, entry: dict) -> None:
+        """After a restart: a part step the order journal shows done that the trade manager's saved state does not
+        have (the order journal stands over it, as for the half close): booked once, and its protection armed."""
+        if step_name in t.parts_done and not t.parts_done[step_name].get("skipped"):
+            return
+        t.parts_done = {**t.parts_done, step_name: dict(entry)}
+        if t.state == HOLD:
+            t.state = HALF_CLOSE
+        self._part_protects(t, step_name, send=False)
+
     def close_now(self, reference: str, price: Decimal, why: str, at: datetime) -> Decision | None:
         """Close one open trade in full at once, outside a bar (Step 3's pace and target rule, restored 6 December 2026: a Bollinger bounce at a
         level, price moving slowly, closes every trade open the other way; trading/engine.py). `price`: the bot's
@@ -910,7 +1152,7 @@ class TradeManager:
             return None
         ppp = Decimal(self.s.market.points_per_pip)
         pips = ((t.fill - price) if t.direction == SELL else (price - t.fill)) / ppp
-        d = Decision(CLOSE, price, pips, why, (1 - t.half_share) if t.half_done else Decimal(1), at)
+        d = Decision(CLOSE, price, pips, why, t.rest_share(), at)
         sent = self.sender.close(reference, half=False, why=why, price=price)
         if self.ig_confirms and getattr(sent, "what", "") in GONE:
             self._closed_at_ig(t, sent)
@@ -1031,7 +1273,8 @@ class TradeManager:
         t.retry_move_at, t.move_attempts = None, 0
         self._move_stop(t)
 
-    _KEEP = ("state", "best", "bars", "half_done", "half_pips", "half_share", "expected_at_ig", "lock_eligible_from")
+    _KEEP = ("state", "best", "bars", "half_done", "half_pips", "half_share", "expected_at_ig", "lock_eligible_from",
+             "parts_done")
 
     @classmethod
     def _before(cls, t: ManagedTrade) -> dict:
@@ -1053,10 +1296,18 @@ class TradeManager:
     @classmethod
     def _put_back(cls, t: ManagedTrade, before: dict, kept: list[Decision]) -> None:
         """The trade as it was before this bar, plus the half close IG confirmed in it (if any)."""
+        skipped = {k: v for k, v in t.parts_done.items() if v.get("skipped")}     # R1: a skip stands
         for k in cls._KEEP:
             setattr(t, k, before[k])
         del t.decisions[before["decisions"]:]
+        if skipped:
+            t.parts_done = {**t.parts_done, **skipped}
         for d in kept:
+            if d.step is not None:                      # R1: a part step IG confirmed in this bar
+                t.parts_done = {**t.parts_done, d.step: _part_entry(d)}
+                t.state = HALF_CLOSE
+                t.decisions.append(d)
+                continue
             t.half_done, t.half_pips, t.half_share, t.state = True, d.pips, d.part, HALF_CLOSE
             t.decisions.append(d)
 
@@ -1068,8 +1319,7 @@ class TradeManager:
         pips = None if level is None else (((t.fill - level) if t.direction == SELL else (level - t.fill)) / ppp)
         why = "; ".join(getattr(found, "reasons", None) or []) or "closed at IG without the bot"
         kind = CLOSED_BY_OWNER if getattr(found, "what", "") == CLOSED_BY_OWNER else CLOSED_AT_IG
-        d = Decision(kind, level, pips, why, (1 - t.half_share) if t.half_done else Decimal(1),
-                     getattr(found, "closed_utc", None) or self.now())
+        d = Decision(kind, level, pips, why, t.rest_share(), getattr(found, "closed_utc", None) or self.now())
         t.decisions.append(d)
         t.state = kind
         self._record(t, d, found)
@@ -1090,7 +1340,8 @@ class TradeManager:
             return d
         ppp = Decimal(self.s.market.points_per_pip)
         pips = ((t.fill - level) if t.direction == SELL else (level - t.fill)) / ppp
-        new = Decision(d.kind, level, pips, d.why + (" (IG's level)" if level != d.price else ""), d.part, when or d.at)
+        new = Decision(d.kind, level, pips, d.why + (" (IG's level)" if level != d.price else ""), d.part, when or d.at,
+                       step=d.step)
         at = next((i for i in range(len(t.decisions) - 1, -1, -1) if t.decisions[i] is d), len(t.decisions) - 1)
         t.decisions[at] = new                           # this decision (a half close may have later ones in its bar)
         return new

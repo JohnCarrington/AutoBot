@@ -832,6 +832,31 @@ break_beyond_pips = 3
 # unchanged; not when the extension would reach the zone break or the nearest destination (recorded instead).
 min_executable_zone_pips = 3
 
+[stp_projection]
+# The STP projection techniques (owner, 16 December 2026: STP projection functional design 082760d, decisions A-I;
+# planner/projection). Each use has its own switch in .env, off if left out; with every switch off nothing here is read.
+# R1 (STP_PROJECTED_INTERMEDIATE): the share of the original stake closed at the projected intermediate, and the share
+# closed at the primary destination; the rest runs to the extended destination (owner, decisions A and H: thirds).
+projected_intermediate_close_share = 0.3333
+primary_close_share = 0.3333
+# R2 (STP_TDST_STOP), control C3: with the stop beyond the TDST, the distance from the entry-zone reference to the
+# primary destination must be at least this multiple of the risk (owner, decision H: 1).
+tdst_min_reward_to_risk = 1
+# R2: the TDST timeframes used (design: M15 and H1; M5 is not used).
+tdst_timeframes = ["15m", "1h"]
+# R3 (STP_DEMARK_EVIDENCE): a perfected setup 9 counts while it completed within this many candles of its timeframe
+# (owner, decision H: 9, the setup's own span), on these timeframes.
+demark_recent_candles = 9
+demark_timeframes = ["5m", "15m", "30m"]
+# F7: the TD risk levels used as projection candidates, by timeframe.
+risk_level_timeframes = ["5m", "15m", "30m", "1h"]
+# R1 part closes and R2's constant money risk (C4-b) send stakes other than trade.size_gbp_per_pip: the broker's smallest
+# stake and its step, in £ a pip. A part or a scaled stake is rounded DOWN to the step; one under the minimum is not
+# sent as such (R1: that part is skipped and recorded; R2: the trade keeps the switch-off stop and stake, recorded).
+# TO CONFIRM against the broker's dealing rules for the market before DEMO activation (not verified in this build).
+min_stake_gbp_per_pip = 0.5
+stake_step_gbp_per_pip = 0.01
+
 [stp_technical]
 # STP technical opportunities (GitHub issue #3, 20 November 2026; planner/technical.py). OBSERVE ONLY: it never feeds
 # the recommendation lifecycle, never contacts IG and never places an order. Every number here is PROVISIONAL, for the

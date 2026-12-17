@@ -1,0 +1,4 @@
+store overlap: 23 days held by both (2026-10-25 .. 2026-11-19), differing 2 [datetime.date(2026, 11, 16), datetime.date(2026, 11, 19)]
+records: {'1h reversal quantiles compared': 78, '1h reversal': 78, 'fields': 4017, '4h state': 18, 'fib levels compared': 113, '1h state': 59, '4h extension': 16, '4h reversal quantiles compared': 13, '4h reversal': 13, '1h extension': 54}
+records with any mismatch: {}
+engine calls 191 (mid=False): first (cold) 3.18 s, median 1.97 s, max 5.05 s

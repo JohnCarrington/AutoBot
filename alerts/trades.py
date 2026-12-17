@@ -77,6 +77,9 @@ class TradeClosed:
     rest: PartClose | None = None    # and its rest
     today_trades: int | None = None
     today_pips: Decimal | None = None
+    # STP projection R1 (owner, 16 December 2026: 082760d decision A): every part close as (step, part), in order;
+    # when given, these lines replace the single "Half close" line
+    parts: tuple = ()
 
     @property
     def result(self) -> str:
@@ -178,7 +181,10 @@ def closed_text(c: TradeClosed) -> str:
     lines.append(item("Duration", _duration(t.opened_utc, c.closed_utc)))
     if c.best_pips is not None:
         lines.append(item("Best", pips(c.best_pips)))
-    if c.half is not None:
+    if c.parts:
+        for step, part in c.parts:
+            lines.append(_part(f"Part close ({step})", part, t.price_scale))
+    elif c.half is not None:
         lines.append(_part("Half close", c.half, t.price_scale))
     if c.rest is not None:
         lines.append(_part("Rest", c.rest, t.price_scale))

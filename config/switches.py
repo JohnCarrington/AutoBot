@@ -34,6 +34,30 @@
                               narrower than [planner] min_executable_zone_pips (3): a narrower one is extended
                               symmetrically about its centre, its levels, targets and invalidation unchanged; not when
                               that would reach the zone break or the nearest destination (recorded). Off: as built
+  STP_PROJECTED_INTERMEDIATE  on or off (OFF if left out; owner, 16 December 2026: STP projection design 082760d, R1):
+                              an STP structural trade closes a third at the projected intermediate (planner/projection,
+                              F7) with break-even there, moves its stop to that level less STP's stop buffer after an
+                              hourly close beyond it, closes a third at the primary and the rest at the extended
+                              destination. Off: D-5/D-6 exactly as before
+  STP_TDST_STOP               on or off (OFF if left out; owner, 16 December 2026, 082760d R2-b with C1-C3 and C4-b): an
+                              active M15/H1 TDST between the zone break and the structure break moves the trade's
+                              invalidation (hourly close) and broker stop beyond it; the stake is scaled so the money at
+                              risk is unchanged. Off: D-4 B exactly as before
+  STP_DEMARK_EVIDENCE         on or off (OFF if left out; owner, 16 December 2026, 082760d R3-1): perfected setup 9s with
+                              the analyser's emerging trend against the prior move are projection evidence (F7). Off:
+                              not used
+  STP_DEMARK_RISK_EXIT        on or off (OFF if left out; owner, 16 December 2026, 082760d R3-4): a trade whose plan
+                              carried the DeMark marker closes on an hourly close beyond the 9's risk level. Off: no exit
+  STP_DEMARK_CORRECTIVE_AUTHORISATION  on or off (OFF if left out; 082760d R3-2, to be turned on only through the
+                              owner's Q2-C answer): the DeMark marker is recorded as admissible corrective evidence
+  STP_DEMARK_TURN_CONFIRMATION  on or off (OFF if left out; 082760d R3-3, to be turned on only through the owner's Q2-D
+                              answer): a perfected M15/M30 9 at or inside the zone is recorded as turn confirmation
+  STP_PROJECTION_ZONES        on or off (OFF if left out; owner, 16 December 2026, 082760d R5): projection zones of
+                              Moderate or Major projection class (F7) are published and ranked with structural zones on
+                              one scale (D-16). Off: zones exactly as before
+  STP_PROJECTED_DESTINATIONS  on or off (OFF if left out; owner, 16 December 2026, 082760d R6, R4 folded in): the primary
+                              and extended destinations are the most credible candidates (structural or projection),
+                              not simply the nearest Major. Off: D-18/D-19 exactly as before
   EMERGING_LADDER_EXCLUDES_EMA_PULLBACK  on or off (OFF if left out; owner, 15 December 2026: PR-2 of
                               profit_retention_investigation_20261215.md): the EMA pullback is left out of the
                               emerging-trend ladder (EMERGING_LADDER), whatever state it opened in; its stop, take
@@ -386,6 +410,14 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_ZONE_ENTRY_VISIT_DEPARTURE": ("stp_zone_entry_visit_departure", _on_off),
     "STP_MINIMUM_ZONE_WIDTH": ("stp_minimum_zone_width", _on_off),
     "STP_OBSERVED_EXTREME_REFERENCE": ("stp_observed_extreme_reference", _on_off),
+    "STP_PROJECTED_INTERMEDIATE": ("stp_projected_intermediate", _on_off),
+    "STP_TDST_STOP": ("stp_tdst_stop", _on_off),
+    "STP_DEMARK_EVIDENCE": ("stp_demark_evidence", _on_off),
+    "STP_DEMARK_RISK_EXIT": ("stp_demark_risk_exit", _on_off),
+    "STP_DEMARK_CORRECTIVE_AUTHORISATION": ("stp_demark_corrective_authorisation", _on_off),
+    "STP_DEMARK_TURN_CONFIRMATION": ("stp_demark_turn_confirmation", _on_off),
+    "STP_PROJECTION_ZONES": ("stp_projection_zones", _on_off),
+    "STP_PROJECTED_DESTINATIONS": ("stp_projected_destinations", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
     "OPPORTUNITY_RECORDING": ("opportunity_recording", _on_off),
@@ -476,6 +508,15 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off",
                             "STP_MINIMUM_ZONE_WIDTH": "off",
                             "STP_OBSERVED_EXTREME_REFERENCE": "off",
+                            # the STP projection techniques (owner, 16 December 2026: design 082760d): OFF
+                            "STP_PROJECTED_INTERMEDIATE": "off",
+                            "STP_TDST_STOP": "off",
+                            "STP_DEMARK_EVIDENCE": "off",
+                            "STP_DEMARK_RISK_EXIT": "off",
+                            "STP_DEMARK_CORRECTIVE_AUTHORISATION": "off",
+                            "STP_DEMARK_TURN_CONFIRMATION": "off",
+                            "STP_PROJECTION_ZONES": "off",
+                            "STP_PROJECTED_DESTINATIONS": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
                             "MOMENTUM_NEWS_NO_OPENS": "off",
                             # the EMA pullback left out of the emerging-trend ladder (owner, 15 December 2026: PR-2): OFF

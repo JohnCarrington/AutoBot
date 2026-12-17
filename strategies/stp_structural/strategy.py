@@ -145,13 +145,47 @@ def frozen_plan(settings: Any, opportunity: dict, key: str, buffer: Decimal, now
     dest = o.get("destinations") or {}
     price = lambda k: (dest.get(k) or {}).get("price")          # noqa: E731
     lineage, test = key.rsplit("#t", 1)
-    return {"opportunity": o["id"], "lineage": lineage, "test": int(test), "key": key,
-            "type": o.get("opportunity"), "trade": o["trade"],
-            "zone": [plain(_d(o["entry_zone"]["low"])), plain(_d(o["entry_zone"]["high"]))],
-            "zone_break": plain(zb), "structure_break": inv.get("structure_break_close"),
-            "stop_buffer_pips": plain((buffer / ppp).quantize(Decimal("0.1"))), "stop_price": plain(stop),
-            "intermediate": price("intermediate"), "primary": price("primary"), "extended": price("extended"),
-            "planned_utc": _iso(now)}
+    out = {"opportunity": o["id"], "lineage": lineage, "test": int(test), "key": key,
+           "type": o.get("opportunity"), "trade": o["trade"],
+           "zone": [plain(_d(o["entry_zone"]["low"])), plain(_d(o["entry_zone"]["high"]))],
+           "zone_break": plain(zb), "structure_break": inv.get("structure_break_close"),
+           "stop_buffer_pips": plain((buffer / ppp).quantize(Decimal("0.1"))), "stop_price": plain(stop),
+           "intermediate": price("intermediate"), "primary": price("primary"), "extended": price("extended"),
+           "planned_utc": _iso(now)}
+    return out | projection_plan(settings, o, sell, zb, stop, buffer)
+
+
+def projection_plan(settings: Any, o: dict, sell: bool, zb: Decimal, stop: Decimal, buffer: Decimal) -> dict:
+    """The STP projection uses frozen with the trade (owner, 16 December 2026: design 082760d).
+    Nothing when every switch is off (the plan is then exactly as before). From the opportunity's own projection
+    record (STP decided; the strategy only copies):
+      R2 (STP_TDST_STOP, R2-b): the trade's zone break (its hourly-close test, structural_break) is STP's
+         trade_zone_break_close beyond the TDST and the broker stop that plus STP's stop buffer; the published zone
+         break and the switch-off stop are kept in "r2" (C4-b: the order sender scales the stake by the two stop
+         distances so the money at risk is unchanged);
+      R1 (STP_PROJECTED_INTERMEDIATE): the projected-intermediate candidates and the shares (trade_exits picks the PI
+         from the fill);
+      R3-4 (STP_DEMARK_RISK_EXIT): the DeMark marker's risk level (an hourly close beyond it closes the trade)."""
+    sw = getattr(settings, "switches", None)
+    on = lambda name: bool(getattr(sw, name, False))                                            # noqa: E731
+    proj = o.get("projection") or {}
+    out: dict = {}
+    r2 = proj.get("r2") or {}
+    if on("stp_tdst_stop") and r2.get("applied") and r2.get("trade_zone_break_close") is not None:
+        tzb = _d(r2["trade_zone_break_close"])
+        out["zone_break"] = plain(tzb)
+        out["stop_price"] = plain(tzb + buffer if sell else tzb - buffer)
+        out["r2"] = {"tdst": r2.get("tdst"), "timeframe": r2.get("timeframe"), "published_zone_break": plain(zb),
+                     "stop_price_switch_off": plain(stop), "reward_to_risk": r2.get("reward_to_risk")}
+    if on("stp_projected_intermediate"):
+        cfg = settings.stp_projection
+        out["r1"] = {"candidates": ((proj.get("uses") or {}).get("R1") or {}).get("pi_candidates") or [],
+                     "pi_share": str(cfg.projected_intermediate_close_share),
+                     "primary_share": str(cfg.primary_close_share), "stop_buffer": plain(buffer)}
+    m = proj.get("demark_marker")
+    if on("stp_demark_risk_exit") and m and m.get("risk") is not None and m.get("risk_intact"):
+        out["demark_risk"] = {"price": m["risk"], "timeframe": m["timeframe"], "completed_utc": m.get("completed_utc")}
+    return out
 
 
 def _spread(tick: Any, partial: Any, q: Any) -> Decimal:
@@ -239,7 +273,10 @@ def structural_break(settings: Any, store: Any, plan: dict, opened_at: datetime,
     (chart price, as STP). None while neither has happened."""
     side = settings.chart.price
     sell = plan["trade"] == "SELL"
-    for tf, name, level in (("1h", "hourly", plan.get("zone_break")), ("4h", "4-hour", plan.get("structure_break"))):
+    checks = [("1h", "hourly", plan.get("zone_break")), ("4h", "4-hour", plan.get("structure_break"))]
+    if plan.get("demark_risk"):                      # R3-4 (STP_DEMARK_RISK_EXIT; frozen only with it on): 082760d
+        checks.append(("1h", "hourly", plan["demark_risk"]["price"]))
+    for k, (tf, name, level) in enumerate(checks):
         if level is None:
             continue
         lv = _d(level)
@@ -249,7 +286,8 @@ def structural_break(settings: Any, store: Any, plan: dict, opened_at: datetime,
                 continue
             close = getattr(c, f"{side}_close")
             if (close >= lv) if sell else (close <= lv):
-                what = "zone break" if tf == "1h" else "structure break"
+                what = ("zone break" if tf == "1h" else "structure break") if k < 2 else \
+                    f"DeMark risk level ({plan['demark_risk']['timeframe']} setup 9: the turn thesis failed)"
                 return (f"STP's {what}: the {uk_short(c.start)} {name} candle closed at {plain(close)}, at or "
                         f"{'above' if sell else 'below'} {plain(lv)} (opportunity {plan['opportunity']})")
     return None
@@ -294,4 +332,43 @@ def trade_exits(settings: Any, direction: str, fill: Decimal, plan: dict) -> dic
         out["break_even_on_chart"] = True
     if on("stp_break_even_stepping"):
         out["room_wait"] = True
+    r1 = plan.get("r1")
+    if r1 is not None and on("stp_projected_intermediate"):
+        out |= projected_intermediate_exits(settings, direction, fill, plan, r1, primary, tp)
     return out
+
+
+def projected_intermediate_exits(settings: Any, direction: str, fill: Decimal, plan: dict, r1: dict,
+                                 primary: Decimal, tp: Decimal) -> dict:
+    """R1 (owner, 16 December 2026: 082760d decision A, thirds and structural protection). The projected
+    intermediate (PI): the nearest of the plan's candidates at least STP's stop buffer beyond the fill and at least the
+    stop buffer short of the primary (both in pips from the fill). With a PI:
+      1. at the PI: close [stp_projection] projected_intermediate_close_share of the original stake; break-even;
+      2. after an hourly close at least break_beyond_pips beyond the PI: the stop to the PI less the stop buffer
+         (the trade manager's hourly step; never backwards);
+      3. at the primary: close [stp_projection] primary_close_share of the original stake when there is an extended
+         destination (the rest to the take profit at the extended); without one, the rest at the primary (the take
+         profit, as D-5);
+    replacing D-5's half at the primary and D-6's break-even for this trade. No PI: nothing changes (recorded)."""
+    from stp.source import break_beyond_pips
+    ppp = Decimal(settings.market.points_per_pip)
+    buf = _d(r1["stop_buffer"]) / ppp
+    away = lambda price: ((fill - _d(price)) if direction == SELL else (_d(price) - fill)) / ppp   # noqa: E731
+    chosen = None
+    for c in r1.get("candidates") or []:
+        d = away(c["price"])
+        if d >= buf and d <= primary - buf:
+            chosen = (c, d)
+            break
+    if chosen is None:
+        return {"projected_intermediate": None,
+                "projected_intermediate_note": "no projected intermediate at least the stop buffer beyond the fill and "
+                                               "short of the primary: D-5/D-6 unchanged"}
+    c, d = chosen
+    parts = [{"step": "projected intermediate", "at_pips": d, "share": _d(r1["pi_share"]), "break_even": True,
+              "protect": {"level": c["price"], "beyond_pips": _d(break_beyond_pips(settings)),
+                          "buffer_pips": buf}}]
+    if plan.get("extended"):
+        parts.append({"step": "primary", "at_pips": primary, "share": _d(r1["primary_share"]), "break_even": False})
+    return {"projected_intermediate": c, "partials": parts, "half_at_pips": None, "break_even_after": d,
+            "take_profit_pips": tp}

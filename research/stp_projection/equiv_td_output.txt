@@ -1,0 +1,29 @@
+sell 2024 M5: bars 74876 (bars identical True) events 5143 (non-Combo 3604) identical True; light state identical True  {'setup9': 1826, 'cd_cancel': 839, 'combo_cancel': 1006, 'cd13': 641, 'cd_recycle': 193, 'combo_recycle': 207, 'combo13': 326, 'perfected_later': 105}
+sell 2024 M15: bars 24968 (bars identical True) events 1772 (non-Combo 1241) identical True; light state identical True  {'setup9': 628, 'cd_recycle': 72, 'combo_recycle': 81, 'cd13': 191, 'combo_cancel': 353, 'cd_cancel': 310, 'perfected_later': 40, 'combo13': 97}
+sell 2024 M30: bars 12485 (bars identical True) events 829 (non-Combo 581) identical True; light state identical True  {'setup9': 301, 'cd_cancel': 151, 'combo_cancel': 167, 'cd13': 92, 'combo_recycle': 24, 'combo13': 57, 'cd_recycle': 19, 'perfected_later': 18}
+sell 2024 H1: bars 6243 (bars identical True) events 436 (non-Combo 303) identical True; light state identical True full-state identical True  {'setup9': 151, 'cd13': 46, 'combo_cancel': 83, 'cd_cancel': 72, 'cd_recycle': 25, 'combo_recycle': 33, 'perfected_later': 9, 'combo13': 17}
+sell 2024 H4: bars 1616 (bars identical True) events 125 (non-Combo 85) identical True; light state identical True full-state identical True  {'setup9': 41, 'cd13': 13, 'combo_cancel': 25, 'cd_cancel': 23, 'combo13': 7, 'cd_recycle': 8, 'combo_recycle': 8}
+sell 2025 M5: bars 74650 (bars identical True) events 5093 (non-Combo 3575) identical True; light state identical True  {'setup9': 1803, 'cd_recycle': 191, 'combo_recycle': 223, 'cd_cancel': 837, 'combo_cancel': 971, 'perfected_later': 113, 'cd13': 631, 'combo13': 324}
+sell 2025 M15: bars 24896 (bars identical True) events 1718 (non-Combo 1207) identical True; light state identical True  {'setup9': 616, 'cd_cancel': 289, 'combo_cancel': 341, 'cd13': 198, 'combo13': 93, 'cd_recycle': 66, 'combo_recycle': 77, 'perfected_later': 38}
+sell 2025 M30: bars 12450 (bars identical True) events 877 (non-Combo 608) identical True; light state identical True  {'setup9': 312, 'cd_recycle': 30, 'combo_recycle': 44, 'cd_cancel': 150, 'combo_cancel': 175, 'cd13': 100, 'combo13': 50, 'perfected_later': 16}
+sell 2025 H1: bars 6225 (bars identical True) events 406 (non-Combo 288) identical True; light state identical True full-state identical True  {'setup9': 147, 'cd_cancel': 64, 'combo_cancel': 76, 'cd13': 50, 'combo13': 26, 'perfected_later': 10, 'cd_recycle': 17, 'combo_recycle': 16}
+sell 2025 H4: bars 1610 (bars identical True) events 140 (non-Combo 97) identical True; light state identical True full-state identical True  {'setup9': 48, 'cd_cancel': 25, 'combo_cancel': 28, 'perfected_later': 5, 'cd13': 14, 'combo13': 8, 'cd_recycle': 5, 'combo_recycle': 7}
+sell 2026 M5: bars 63740 (bars identical True) events 4239 (non-Combo 2977) identical True; light state identical True  {'setup9': 1507, 'cd_cancel': 675, 'combo_cancel': 797, 'cd13': 531, 'combo13': 266, 'cd_recycle': 172, 'combo_recycle': 199, 'perfected_later': 92}
+sell 2026 M15: bars 21307 (bars identical True) events 1533 (non-Combo 1078) identical True; light state identical True  {'setup9': 536, 'combo13': 83, 'cd13': 177, 'cd_cancel': 262, 'combo_cancel': 303, 'perfected_later': 41, 'combo_recycle': 69, 'cd_recycle': 62}
+sell 2026 M30: bars 10671 (bars identical True) events 675 (non-Combo 474) identical True; light state identical True  {'setup9': 241, 'cd_recycle': 20, 'combo_recycle': 31, 'cd13': 102, 'combo_cancel': 125, 'cd_cancel': 100, 'combo13': 45, 'perfected_later': 11}
+sell 2026 H1: bars 5346 (bars identical True) events 361 (non-Combo 254) identical True; light state identical True full-state identical True  {'setup9': 130, 'cd_cancel': 56, 'combo_cancel': 70, 'cd13': 48, 'combo13': 21, 'perfected_later': 7, 'cd_recycle': 13, 'combo_recycle': 16}
+sell 2026 H4: bars 1380 (bars identical True) events 98 (non-Combo 68) identical True; light state identical True full-state identical True  {'setup9': 35, 'cd_recycle': 7, 'combo_recycle': 8, 'cd_cancel': 15, 'combo_cancel': 17, 'combo13': 5, 'cd13': 11}
+mid 2026 M5: bars 63740 (bars identical True) events 4180 (non-Combo 2942) identical True; light state identical True  {'setup9': 1490, 'cd_cancel': 658, 'combo_cancel': 776, 'combo13': 270, 'cd13': 538, 'cd_recycle': 160, 'combo_recycle': 192, 'perfected_later': 96}
+mid 2026 M15: bars 21307 (bars identical True) events 1503 (non-Combo 1058) identical True; light state identical True  {'setup9': 528, 'combo13': 80, 'cd13': 180, 'cd_cancel': 253, 'combo_cancel': 298, 'cd_recycle': 59, 'combo_recycle': 67, 'perfected_later': 38}
+mid 2026 M30: bars 10671 (bars identical True) events 687 (non-Combo 483) identical True; light state identical True  {'setup9': 238, 'cd_recycle': 22, 'combo_recycle': 31, 'cd13': 91, 'combo_cancel': 128, 'perfected_later': 19, 'cd_cancel': 113, 'combo13': 45}
+mid 2026 H1: bars 5346 (bars identical True) events 346 (non-Combo 248) identical True; light state identical True full-state identical True  {'setup9': 129, 'cd_cancel': 48, 'combo_cancel': 58, 'cd13': 54, 'perfected_later': 8, 'combo13': 26, 'cd_recycle': 9, 'combo_recycle': 14}
+mid 2026 H4: bars 1380 (bars identical True) events 97 (non-Combo 68) identical True; light state identical True full-state identical True  {'setup9': 35, 'cd_recycle': 6, 'combo_recycle': 7, 'cd_cancel': 16, 'combo_cancel': 17, 'combo13': 5, 'cd13': 11}
+TOTAL bars 444907, events 30258 (non-Combo 21239); mismatching events 0, state runs differing 0, bar sets differing 0, full-state runs differing 0
+sell 2024 1dfx: bars 261 identical True
+sell 2024 1wfx: bars 53 identical True
+sell 2025 1dfx: bars 260 identical True
+sell 2025 1wfx: bars 53 identical True
+sell 2026 1dfx: bars 229 identical True
+sell 2026 1wfx: bars 47 identical True
+mid 2026 1dfx: bars 229 identical True
+mid 2026 1wfx: bars 47 identical True

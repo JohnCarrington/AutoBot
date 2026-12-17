@@ -252,6 +252,12 @@ class Zone:
     reference: MapLevel | None = None
     notes: list[str] = field(default_factory=list)
     structural: tuple | None = None             # STP_MINIMUM_ZONE_WIDTH: the edges as built from the levels, if widened
+    # STP_PROJECTION_ZONES (owner, 16 December 2026: 082760d R5): "projection" for a projection zone (planner/projection,
+    # F7), whose class is the projection class on the same scale; `projection` holds its sources (and, on a structural
+    # zone, the projection candidates that mark it as a projected turning location). Both absent from as_dict() when
+    # unused, so every switch off is byte-identical.
+    source: str = "structural"
+    projection: dict | None = None
 
     @property
     def fixed_identity(self) -> tuple:
@@ -268,7 +274,9 @@ class Zone:
                 "reference": None if self.reference is None else self.reference.as_dict(),
                 "levels": [m.as_dict() for m in self.members]} | (
             {} if self.structural is None else {"structural_low": plain(self.structural[0]),
-                                                "structural_high": plain(self.structural[1])})
+                                                "structural_high": plain(self.structural[1])}) | (
+            {} if self.source == "structural" else {"source": self.source}) | (
+            {} if self.projection is None else {"projection": self.projection})
 
 
 def zone_width(settings: Any, adr: Decimal) -> Decimal:

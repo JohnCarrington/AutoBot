@@ -178,14 +178,22 @@ class Book:
 
 def corrected_figures(row: dict, close_price: Any) -> dict:
     """A closed trade's pips, £ and result at another close level (IG's), as the trade manager works them out: the
-    whole trade, or for a trade closed by half first, the half as recorded and the rest at the new level."""
+    whole trade, or for a trade closed by half first, the half as recorded and the rest at the new level; for an STP
+    trade closed by R1 part steps first ("parts"), each part as recorded and the rest at the new level."""
     q1, q2 = Decimal("0.1"), Decimal("0.01")
     level, opened = Decimal(str(close_price)), Decimal(str(row["open_price"]))
     size = Decimal(str(row.get("size_gbp_per_pip") or 10))
     pips = (opened - level) if row["direction"] == "sell" else (level - opened)
     out: dict = {"close_price": str(level)}
     half = row.get("half_close")
-    if half:
+    if row.get("parts"):                                    # STP projection R1 (082760d): each part at its own share
+        rest_share = Decimal(1) - sum((Decimal(str(p["share"])) for p in row["parts"]), Decimal(0))
+        rest_gbp = (pips * size * rest_share).quantize(q2)
+        out["rest"] = dict(row.get("rest") or {}, pips=str(pips.quantize(q1)), gbp=str(rest_gbp), price=str(level))
+        total_pips = sum((Decimal(str(p["pips"])) * Decimal(str(p["share"])) for p in row["parts"]), Decimal(0)) \
+            + pips * rest_share
+        gbp = sum((Decimal(str(p["gbp"])) for p in row["parts"]), Decimal(0)) + rest_gbp
+    elif half:
         share = Decimal("0.5")
         rest_gbp = (pips * size * (1 - share)).quantize(q2)
         out["rest"] = dict(row.get("rest") or {}, pips=str(pips.quantize(q1)), gbp=str(rest_gbp), price=str(level))

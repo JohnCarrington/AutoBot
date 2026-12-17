@@ -15,7 +15,9 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
      most limits.max_open_trades (5) in total not counting the EMA pullback's
      (strategies.common.counts_towards_most_at_once); the Bollinger bounce is not held back by that total;
      the three session strategies (owner, 16 November 2026) as the bounce: 1 in each direction, not held back;
-  6. the size is trade.size_gbp_per_pip (£10 a pip);
+  6. the size is trade.size_gbp_per_pip (£10 a pip); except (owner, 16 December 2026: 082760d decision C, C4-b) an STP
+     structural order whose frozen plan has "r2" while STP_TDST_STOP is on: its constant-money-risk stake (the order
+     sender's _r2_order) may be smaller, more than 0 and not above trade.size_gbp_per_pip. Every other order unchanged;
   7. total risk: every open trade's risk (its stop distance x its size) plus the new trade's, at most
      safety.max_total_risk_gbp (£100,000; owner, 8 November 2026: set so it is never reached);
   8. available funds: the account's available funds at least safety.margin_per_trade_gbp (£5,000, the
@@ -265,6 +267,13 @@ def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade]) -
     return [why + ("; STP Stage B did not authorise this entry" if mode == "stp" else "")]
 
 
+def _r2_stake(settings: Any, idea: Any) -> bool:
+    """Rule 6's one exception: STP structural, STP_TDST_STOP on, a frozen plan with "r2" (082760d C4-b)."""
+    from analyser.states import switch_on
+    plan = ((getattr(idea, "context", None) or {}).get("stp_plan") or {})
+    return idea.strategy == STP_STRUCTURAL and switch_on(settings, "stp_tdst_stop") and bool(plan.get("r2"))
+
+
 def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: AccountFunds | None,
            now: datetime, paused: bool, calendar: list | None = None, day: Any = None,
            used_once_a_day: set | None = None, used_signals: dict | None = None) -> Decision:
@@ -282,7 +291,11 @@ def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: Acc
     reasons += may_open(settings, settings.market.pair, idea.strategy, now, calendar)
     reasons += _limits(settings, order, open_trades)
     want = Decimal(settings.trade.size_gbp_per_pip)
-    if Decimal(order.size_gbp_per_pip) != want:
+    if _r2_stake(settings, idea):                   # rule 6, C4-b (owner, 16 December 2026: 082760d decision C)
+        if not Decimal(0) < Decimal(order.size_gbp_per_pip) <= want:
+            reasons.append(f"the size is £{order.size_gbp_per_pip} a pip: an STP structural constant-risk stake must be "
+                           f"more than £0 and at most £{want}")
+    elif Decimal(order.size_gbp_per_pip) != want:
         reasons.append(f"the size is £{order.size_gbp_per_pip} a pip, not £{want}")
     reasons += _risk(settings, order, open_trades)
     reasons += _funds(settings, funds)

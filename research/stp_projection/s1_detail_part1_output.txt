@@ -1,0 +1,109 @@
+## Part 1: swings, classified (original swings confirmed from 6 Dec)
+
+### 1h
+original swings: 79 = genuine 18 + same-bar 21 + flip 40 (flip inside the two spells 25, outside 15)
+genuine swings: same extreme bar, price and confirmation 18; confirmation delay 0; not found 0
+corrected swings that are not an original swing: 5
+same-bar reversals (rule a): kept with a confirmation delay 6; not kept 15 (price made a new extreme in the old direction before a later bar met the reversal test)
+
+confirmation delays (extreme price and bar unchanged):
+| extreme | bar (start) | bar range vs R | confirmation original -> corrected |
+|---|---|---|---|
+| H 13020.5 | 07 Dec 08:00 | 27.5 vs 17.0 | 07 Dec 09:00 -> 07 Dec 10:00 |
+| H 12998.9 | 08 Dec 08:00 | 17.8 vs 14.4 | 08 Dec 09:00 -> 08 Dec 10:00 |
+| H 13010.9 | 08 Dec 11:00 | 28.0 vs 18.6 | 08 Dec 12:00 -> 08 Dec 13:00 |
+| L 12999.8 | 09 Dec 06:00 | 15.1 vs 14.0 | 09 Dec 07:00 -> 09 Dec 08:00 |
+| L 12971.3 | 09 Dec 19:00 | 86.0 vs 29.1 | 09 Dec 20:00 -> 09 Dec 21:00 |
+| L 12734.8 | 16 Dec 12:00 | 31.3 vs 23.6 | 16 Dec 13:00 -> 16 Dec 14:00 |
+
+same-bar reversals not kept (extreme, bar, original confirmation; the next extreme of the old move):
+  L 12981.5 bar 07 Dec 12:00 (range 19.5 vs R 19.4) confirmed 07 Dec 13:00; corrected after the next bar: down extreme 12977.1 bar 07 Dec 13:00
+  H 13010.5 bar 08 Dec 15:00 (range 29.0 vs R 21.9) confirmed 08 Dec 16:00; corrected after the next bar: up extreme 13011.3 bar 08 Dec 16:00
+  H 13027.2 bar 09 Dec 07:00 (range 24.7 vs R 15.7) confirmed 09 Dec 08:00; corrected after the next bar: up extreme 13028.5 bar 09 Dec 08:00
+  H 13036.1 bar 09 Dec 11:00 (range 20.7 vs R 17.2) confirmed 09 Dec 12:00; corrected after the next bar: up extreme 13050.1 bar 09 Dec 12:00
+  L 12951.5 bar 10 Dec 14:00 (range 47.5 vs R 27.0) confirmed 10 Dec 15:00 [spell]; corrected after the next bar: down extreme 12930.5 bar 10 Dec 15:00
+  H 12968.7 bar 11 Dec 08:00 (range 32.2 vs R 23.6) confirmed 11 Dec 09:00; corrected after the next bar: up extreme 12968.8 bar 11 Dec 09:00
+  L 12919.0 bar 11 Dec 14:00 (range 28.4 vs R 26.7) confirmed 11 Dec 15:00; corrected after the next bar: down extreme 12917.2 bar 11 Dec 15:00
+  L 12888.5 bar 14 Dec 07:00 (range 30.0 vs R 16.9) confirmed 14 Dec 08:00; corrected after the next bar: down extreme 12885.0 bar 14 Dec 08:00
+  L 12869.1 bar 14 Dec 11:00 (range 20.8 vs R 20.0) confirmed 14 Dec 12:00; corrected after the next bar: down extreme 12867.7 bar 14 Dec 12:00
+  L 12860.9 bar 14 Dec 14:00 (range 30.4 vs R 23.8) confirmed 14 Dec 15:00; corrected after the next bar: down extreme 12854.0 bar 14 Dec 15:00
+  L 12831.1 bar 15 Dec 06:00 (range 16.8 vs R 14.3) confirmed 15 Dec 07:00; corrected after the next bar: down extreme 12813.6 bar 15 Dec 07:00
+  H 12845.3 bar 15 Dec 15:00 (range 23.3 vs R 23.1) confirmed 15 Dec 16:00; corrected after the next bar: up extreme 12845.8 bar 15 Dec 16:00
+  L 12776.1 bar 16 Dec 07:00 (range 35.2 vs R 16.1) confirmed 16 Dec 08:00; corrected after the next bar: down extreme 12764.4 bar 16 Dec 08:00
+  L 12760.7 bar 16 Dec 09:00 (range 23.0 vs R 18.1) confirmed 16 Dec 10:00; corrected after the next bar: down extreme 12760.0 bar 16 Dec 10:00
+  H 12787.0 bar 16 Dec 10:00 (range 27.0 vs R 20.0) confirmed 16 Dec 11:00; corrected after the next bar: down extreme 12750.3 bar 16 Dec 11:00
+
+corrected swings that are not an original swing:
+  L 12972.8 bar 06 Dec 21:00 confirmed 07 Dec 07:00 [spell]
+  L 12981.7 bar 08 Dec 09:00 confirmed 08 Dec 11:00
+  H 13055.7 bar 09 Dec 21:00 confirmed 10 Dec 08:00 [spell]
+  L 13005.7 bar 10 Dec 08:00 confirmed 10 Dec 10:00 [spell]
+  H 13044.6 bar 10 Dec 10:00 confirmed 10 Dec 12:00 [spell]
+
+flip swings removed (original only), with the bar they flip on:
+  L 12941.6 bar 04 Dec 13:00 (range 71.1 vs R 26.5) confirmed 06 Dec 22:00 [spell]; corrected has it: False
+  H 13012.7 bar 04 Dec 13:00 (range 71.1 vs R 26.2) confirmed 06 Dec 23:00 [spell]; corrected has it: True
+  L 12941.6 bar 04 Dec 13:00 (range 71.1 vs R 25.9) confirmed 07 Dec 00:00 [spell]; corrected has it: False
+  H 13012.7 bar 04 Dec 13:00 (range 71.1 vs R 24.4) confirmed 07 Dec 01:00 [spell]; corrected has it: True
+  L 12941.6 bar 04 Dec 13:00 (range 71.1 vs R 25.1) confirmed 07 Dec 02:00 [spell]; corrected has it: False
+  H 13012.7 bar 04 Dec 13:00 (range 71.1 vs R 18.3) confirmed 07 Dec 03:00 [spell]; corrected has it: True
+  L 12941.6 bar 04 Dec 13:00 (range 71.1 vs R 17.3) confirmed 07 Dec 04:00 [spell]; corrected has it: False
+  H 13012.7 bar 04 Dec 13:00 (range 71.1 vs R 16.1) confirmed 07 Dec 05:00 [spell]; corrected has it: True
+  L 12941.6 bar 04 Dec 13:00 (range 71.1 vs R 15.6) confirmed 07 Dec 06:00 [spell]; corrected has it: False
+  H 13012.7 bar 04 Dec 13:00 (range 71.1 vs R 14.6) confirmed 07 Dec 07:00 [spell]; corrected has it: True
+  L 12941.6 bar 04 Dec 13:00 (range 71.1 vs R 14.5) confirmed 07 Dec 08:00 [spell]; corrected has it: False
+  L 12993.0 bar 07 Dec 08:00 (range 27.5 vs R 18.8) confirmed 07 Dec 10:00; corrected has it: False
+  H 13020.5 bar 07 Dec 08:00 (range 27.5 vs R 18.5) confirmed 07 Dec 11:00; corrected has it: True
+  H 13001.0 bar 07 Dec 12:00 (range 19.5 vs R 20.5) confirmed 07 Dec 14:00; corrected has it: False
+  L 12981.1 bar 08 Dec 08:00 (range 17.8 vs R 16.6) confirmed 08 Dec 11:00; corrected has it: False
+  L 12981.5 bar 08 Dec 15:00 (range 29.0 vs R 21.9) confirmed 08 Dec 17:00; corrected has it: False
+  L 13002.5 bar 09 Dec 07:00 (range 24.7 vs R 15.9) confirmed 09 Dec 09:00; corrected has it: False
+  L 13015.4 bar 09 Dec 11:00 (range 20.7 vs R 17.9) confirmed 09 Dec 13:00; corrected has it: False
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 31.5) confirmed 09 Dec 21:00 [spell]; corrected has it: False
+  L 12971.3 bar 09 Dec 19:00 (range 86.0 vs R 30.2) confirmed 09 Dec 22:00 [spell]; corrected has it: True
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 30.5) confirmed 10 Dec 03:00 [spell]; corrected has it: False
+  L 12971.3 bar 09 Dec 19:00 (range 86.0 vs R 29.9) confirmed 10 Dec 04:00 [spell]; corrected has it: True
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 29.3) confirmed 10 Dec 05:00 [spell]; corrected has it: False
+  L 12971.3 bar 09 Dec 19:00 (range 86.0 vs R 28.2) confirmed 10 Dec 06:00 [spell]; corrected has it: True
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 28.7) confirmed 10 Dec 08:00 [spell]; corrected has it: False
+  L 12971.3 bar 09 Dec 19:00 (range 86.0 vs R 30.2) confirmed 10 Dec 09:00 [spell]; corrected has it: True
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 22.4) confirmed 10 Dec 10:00 [spell]; corrected has it: False
+  L 12971.3 bar 09 Dec 19:00 (range 86.0 vs R 20.0) confirmed 10 Dec 11:00 [spell]; corrected has it: True
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 20.7) confirmed 10 Dec 12:00 [spell]; corrected has it: False
+  L 12971.3 bar 09 Dec 19:00 (range 86.0 vs R 21.3) confirmed 10 Dec 13:00 [spell]; corrected has it: True
+  H 13057.3 bar 09 Dec 19:00 (range 86.0 vs R 23.6) confirmed 10 Dec 14:00 [spell]; corrected has it: False
+  H 12999.0 bar 10 Dec 14:00 (range 47.5 vs R 29.4) confirmed 10 Dec 16:00 [spell]; corrected has it: False
+  L 12936.5 bar 11 Dec 08:00 (range 32.2 vs R 23.7) confirmed 11 Dec 10:00; corrected has it: False
+  H 12947.4 bar 11 Dec 14:00 (range 28.4 vs R 27.4) confirmed 11 Dec 16:00; corrected has it: False
+  H 12918.5 bar 14 Dec 07:00 (range 30.0 vs R 18.1) confirmed 14 Dec 09:00; corrected has it: False
+  H 12889.9 bar 14 Dec 11:00 (range 20.8 vs R 20.8) confirmed 14 Dec 13:00; corrected has it: False
+  H 12891.3 bar 14 Dec 14:00 (range 30.4 vs R 24.1) confirmed 14 Dec 16:00; corrected has it: False
+  H 12847.9 bar 15 Dec 06:00 (range 16.8 vs R 15.0) confirmed 15 Dec 08:00; corrected has it: False
+  L 12822.0 bar 15 Dec 15:00 (range 23.3 vs R 23.3) confirmed 15 Dec 17:00; corrected has it: False
+  H 12811.3 bar 16 Dec 07:00 (range 35.2 vs R 16.6) confirmed 16 Dec 09:00; corrected has it: False
+
+recorder reversal records (1h), by class, spell and corrected result: flip/outside/delayed: 1; flip/outside/not in corrected: 14; flip/spell/delayed: 11; flip/spell/not in corrected: 14; genuine/outside/same: 18; same-bar/outside/delayed: 5; same-bar/outside/not in corrected: 14; same-bar/spell/delayed: 1; same-bar/spell/not in corrected: 1
+
+### 4h
+original swings: 13 = genuine 8 + same-bar 2 + flip 3 (flip inside the two spells 1, outside 2)
+genuine swings: same extreme bar, price and confirmation 8; confirmation delay 0; not found 0
+corrected swings that are not an original swing: 1
+same-bar reversals (rule a): kept with a confirmation delay 0; not kept 2 (price made a new extreme in the old direction before a later bar met the reversal test)
+
+confirmation delays (extreme price and bar unchanged):
+| extreme | bar (start) | bar range vs R | confirmation original -> corrected |
+|---|---|---|---|
+
+same-bar reversals not kept (extreme, bar, original confirmation; the next extreme of the old move):
+  L 12930.5 bar 10 Dec 12:00 (range 106.1 vs R 54.1) confirmed 10 Dec 16:00 [spell]; corrected after the next bar: down extreme 12907.1 bar 10 Dec 16:00
+  L 12776.1 bar 16 Dec 04:00 (range 47.1 vs R 42.2) confirmed 16 Dec 08:00; corrected after the next bar: down extreme 12750.3 bar 16 Dec 08:00
+
+corrected swings that are not an original swing:
+  H 13055.7 bar 09 Dec 20:00 confirmed 10 Dec 12:00 [spell]
+
+flip swings removed (original only), with the bar they flip on:
+  H 13057.3 bar 09 Dec 16:00 (range 86.0 vs R 44.9) confirmed 10 Dec 12:00 [spell]; corrected has it: False
+  H 13036.6 bar 10 Dec 12:00 (range 106.1 vs R 56.0) confirmed 10 Dec 20:00; corrected has it: False
+  H 12823.2 bar 16 Dec 04:00 (range 47.1 vs R 44.3) confirmed 16 Dec 12:00; corrected has it: False
+
+recorder reversal records (4h), by class, spell and corrected result: flip/outside/not in corrected: 2; flip/spell/not in corrected: 1; genuine/outside/same: 6; genuine/spell/same: 2; same-bar/outside/not in corrected: 1; same-bar/spell/not in corrected: 1

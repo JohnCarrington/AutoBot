@@ -164,6 +164,13 @@ def _ig_word(v: Any) -> str:
     return v
 
 
+def _TIMEFRAME_LIST(v: Any) -> tuple[str, ...]:
+    """A list of the projection timeframes (planner/projection): 5m, 15m, 30m, 1h."""
+    if not isinstance(v, list) or not v or any(x not in ("5m", "15m", "30m", "1h") for x in v) or len(set(v)) != len(v):
+        raise ValueError("must be a list of distinct timeframes from 5m, 15m, 30m, 1h")
+    return tuple(v)
+
+
 def _level_reversal_types(v: Any) -> tuple[str, ...]:
     """The level types the level reversal trades (design 3.6): a non-empty list of S2, R2 and round_number."""
     known = ("S2", "R2", "round_number")
@@ -402,6 +409,17 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
     },
     "market_context": {
         "folder": _absolute_folder,
+    },
+    "stp_projection": {
+        "projected_intermediate_close_share": _decimal_number("0", "1"),
+        "primary_close_share": _decimal_number("0", "1"),
+        "tdst_min_reward_to_risk": _decimal_number("0", "10"),
+        "tdst_timeframes": _TIMEFRAME_LIST,
+        "demark_recent_candles": _whole_number(1, 100),
+        "demark_timeframes": _TIMEFRAME_LIST,
+        "risk_level_timeframes": _TIMEFRAME_LIST,
+        "min_stake_gbp_per_pip": _decimal_number("0", "1000"),
+        "stake_step_gbp_per_pip": _decimal_number("0", "100"),
     },
     "stp_technical": {
         "enabled": _yes_no,

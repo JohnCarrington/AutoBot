@@ -224,6 +224,8 @@ class Trading:
                     mt.half_done, mt.state = True, "half close"     # trade manager state saved before it
                 if t.half_closed:
                     self._restore_half(mt, t)
+                if getattr(t, "parts", None):                # STP projection R1: the order journal's part closes
+                    self._restore_parts(mt, t)              # stand over an older trade manager state (082760d)
                 self.manager.add(mt)
             self._unbooked_recoveries()                     # from the journal, not a memory queue (review R2)
             self._take_recovered()                          # orders IG accounted for only after they were sent
@@ -272,6 +274,30 @@ class Trading:
         mt.decisions.insert(0, Decision(HALF_CLOSE, level, pips, "half closed before the restart (the order journal)",
                                         mt.half_share, h.get("at")))
         log.info("Trade %s: its half close before the restart restored (%s pips at %s).", t.reference, pips, level)
+
+    def _restore_parts(self, mt: Any, t: Any) -> None:
+        """After a restart (STP projection R1, owner, 16 December 2026: 082760d): each part step the order journal shows
+        closed ("part closed") is given back to the trade manager once, at IG's level (the saved one when the journal
+        has none) and the share IG actually closed, with its break-even and protection armed (restore_part)."""
+        ppp = Decimal(self.s.market.points_per_pip)
+        for name, p in t.parts.items():
+            saved = mt.parts_done.get(name) or {}
+            if saved and not saved.get("skipped"):
+                continue
+            level = p.get("level")
+            pips = None if level is None or mt.fill is None else \
+                ((mt.fill - level) if mt.direction == "sell" else (level - mt.fill)) / ppp
+            if level is None:
+                log.warning("Trade %s: its %s part was closed before the restart at a level not known: its result will "
+                            "be recorded as unknown.", t.reference, name)
+            share = p.get("share") or next((x["share"] for x in mt.partials or () if x["step"] == name), Decimal(0))
+            at = p.get("at")
+            self.manager.restore_part(mt, name, {
+                "price": None if level is None else str(level), "pips": None if pips is None else str(pips),
+                "share": str(share), "at": None if at is None else _iso_utc(at),
+                "why": f"its {name} part, closed before the restart (the order journal)"})
+            log.info("Trade %s: its %s part close before the restart restored (%s pips at %s).", t.reference, name,
+                     pips, level)
 
     # ---- Johnny's slow-grind trend day ---------------------------------------------------------------
 
@@ -328,6 +354,7 @@ class Trading:
             self._changes_seen = len(self.tracker.changes)
             self._take_new_candles()
             self._stp_structural_breaks(now)                # STP structural's closes on STP's own breaks
+            self._stp_projection_protection(now)            # R1 step 2 (STP_PROJECTED_INTERMEDIATE): none armed, nothing
             self._structure(now)                            # Phase 5: the trades' structural events (REGIME_MANAGEMENT)
             self._levels = None                             # the forming candle's levels again, with this candle stored
             self._sync_ig()
@@ -576,6 +603,20 @@ class Trading:
                 price = (last.buy_close if mt.direction == "sell" else last.sell_close) if last is not None else mt.fill
             self.manager.close_now(ref, price, why, now)
 
+    def _stp_projection_protection(self, now: datetime) -> None:
+        """STP projection R1 step 2 (owner, 16 December 2026: 082760d decision A): each open STP structural trade whose
+        protection is armed (its projected-intermediate part done) is given the hourly candles finished by `now` since
+        it was armed (trade_manager hourly_protection: an hourly close beyond the level moves its stop; a wick never
+        does). Nothing is read for a trade without one (every switch off: none)."""
+        for ref, mt in list(self.manager.trades.items()):
+            pr = getattr(mt, "protect", None)
+            if not mt.open or mt.strategy != STP_STRUCTURAL or not pr or pr.get("done"):
+                continue
+            armed = datetime.fromisoformat(pr["armed_at"].replace("Z", "+00:00"))
+            done = [c for c in self.store.read_range("1h", armed - timedelta(hours=1), now) if armed < c.end <= now]
+            if done:
+                self.manager.hourly_protection(ref, done)
+
     def _last_candle(self, now: datetime) -> Any:
         """The 5-minute candle that ended at `now` (a replay's store holds later days too)."""
         done = [c for c in self.store.read_range("5m", now - timedelta(minutes=15), now) if c.end <= now]
@@ -733,8 +774,10 @@ class Trading:
         self.opened.append((idea, mt))
         ppp = Decimal(self.s.market.points_per_pip)
         sign = Decimal(1) if idea.direction == "buy" else Decimal(-1)
+        r2 = ((getattr(idea, "context", None) or {}).get("stp_plan") or {}).get("r2") or {}
+        stake = self.s.trade.size_gbp_per_pip if not r2.get("applied_at_entry") else Decimal(r2["stake_gbp_per_pip"])
         rec = {"reference": r.reference, "deal_id": r.deal_id, "pair": self.s.market.pair, "strategy": idea.strategy,
-               "direction": idea.direction, "size_gbp_per_pip": self.s.trade.size_gbp_per_pip, "market_state": state,
+               "direction": idea.direction, "size_gbp_per_pip": stake, "market_state": state,
                "opened_utc": opened_at, "entry_price": idea.entry_price, "open_price": r.level,
                "stop_pips": mt.stop_pips, "stop_price": mt.fill - sign * mt.stop_pips * ppp,
                "take_profit_pips": mt.take_profit_pips, "take_profit_price": None if mt.take_profit_pips is None
@@ -788,7 +831,16 @@ class Trading:
                 continue
             gbp = (pips * size).quantize(Decimal("0.01"))
             half = rest = None
-            if mt.half_pips is not None:
+            parts = mt.parts_closed() if getattr(mt, "parts_done", None) else []
+            if parts:                                       # STP projection R1 (082760d): each part at its own share
+                ps = [PartClose(datetime.fromisoformat(p["at"].replace("Z", "+00:00")) if p.get("at") else last.at,
+                                Decimal(p["price"]), Decimal(p["pips"]),
+                                (Decimal(p["pips"]) * size * Decimal(p["share"])).quantize(Decimal("0.01")), p["why"])
+                      for p in parts]
+                half = ps[0]                                # the first part (the message and the dashboard's flag)
+                rest = PartClose(last.at, last.price, last.pips,
+                                 (last.pips * size * mt.rest_share()).quantize(Decimal("0.01")), last.why)
+            elif mt.half_pips is not None:
                 h = half_close
                 half = PartClose(h.at or last.at, h.price, h.pips, (h.pips * size * mt.half_share).quantize(Decimal("0.01")), h.why)
                 rest = PartClose(last.at, last.price, last.pips,
@@ -804,12 +856,16 @@ class Trading:
                 "levels_lined_up": lined,
                 "half_close": None if half is None else vars(half), "rest": None if rest is None else vars(rest),
                 "closed_by": by, "stop_moves": list(mt.stop_moves)}
+            if parts:                                       # R1: every part, its step and the share IG closed
+                row["parts"] = [vars(x) | {"step": p["step"], "share": p["share"]} for x, p in zip(ps, parts)]
+                row["rest"] = vars(rest) | {"share": str(mt.rest_share())}
             row["price_source"] = self.sender.close_source.get(ref, "")
             self.book.closed(row)
             if self.trading_on and by == "bot":            # the owner's close: the order sender's short message
                 today = self.book.today(closed_at)
                 self.alerts.trade_closed(TradeClosed(self._opened_message(rec), last.price, closed_at, last.why, gbp,
-                                                     pips, best, half, rest, today.trades, today.pips))
+                                                     pips, best, half, rest, today.trades, today.pips,
+                                                     tuple((p["step"], x) for x, p in zip(ps, parts)) if parts else ()))
 
     def _rebuild_meta(self) -> None:
         """After a restart: what the records and messages need for each trade opened before it and not yet
