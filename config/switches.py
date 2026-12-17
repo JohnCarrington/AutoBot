@@ -224,6 +224,11 @@
   EMA_PULLBACK_RECHECK_AT_OPEN on or off (off if left out; owner, 25 November 2026): the full hourly check (step 0) is
                               run again when the entry price is reached, not only at the touch candle; if it fails
                               the setup is cancelled (strategies/ema_pullback/strategy.py, EmaPullback)
+  EMA_PULLBACK_CANCEL_ON_EMA21_CROSS on or off (off if left out; owner, 17 December 2026): a waiting EMA pullback
+                              setup is cancelled as soon as the price trades beyond the 5-minute 21 EMA against it
+                              (below for a buy, above for a sell), live on the price, not at a candle's close; a
+                              setup whose entry the price reached first still opens (strategies/ema_pullback/
+                              strategy.py, EmaPullback.on_live_price; trading/engine.py, live entries)
   EMA_PULLBACK_ENTRY_PULLBACK_CANDLE on or off (off if left out; owner, 25 November 2026): the EMA pullback's entry is
                               when a later candle trades beyond the touch candle (above its high for a buy, below its
                               low for a sell), in place of 3 pips beyond the last 5 candles' high or low
@@ -349,6 +354,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "EMA_PULLBACK_RECHECK_AT_OPEN": ("ema_pullback_recheck_at_open", _on_off),
     "EMA_PULLBACK_NO_R3_S3": ("ema_pullback_no_r3_s3", _on_off),
     "EMA_PULLBACK_ENTRY_PULLBACK_CANDLE": ("ema_pullback_entry_pullback_candle", _on_off),
+    "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": ("ema_pullback_cancel_on_ema21_cross", _on_off),
     "ANALYSER_TREND_HOLDS_TO_100EMA": ("analyser_trend_holds_to_100ema", _on_off),
     "EMA_PULLBACK_NO_HOURLY_GAP_MIN": ("ema_pullback_no_hourly_gap_min", _on_off),
     "HOURLY_CONTEXT": ("hourly_context", _on_off),
@@ -476,6 +482,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_ZONE_ENTRY_VISIT_DEPARTURE": "off",
                             "STP_MINIMUM_ZONE_WIDTH": "off",
                             "STP_OBSERVED_EXTREME_REFERENCE": "off",
+                            # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
+                            # 2026): OFF
+                            "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
                             "MOMENTUM_NEWS_NO_OPENS": "off",
                             # the EMA pullback left out of the emerging-trend ladder (owner, 15 December 2026: PR-2): OFF

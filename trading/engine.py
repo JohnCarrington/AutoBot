@@ -996,6 +996,10 @@ class Trading:
                 self._levels = (p.start, self.runner.levels_at(p.start, MemoStore(self.store)), version)
         elif self._levels is None or self._levels[0] != p.start:
             self._levels = (p.start, build(self.s, MemoStore(self.store), p.start))
+        if hasattr(self.runner, "live_price"):
+            # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026): the EMA pullback's immediate cancel on this
+            # price, before its entries are checked (nothing while the switch is off)
+            self.runner.live_price(p, tick.time, getattr(tick, self.s.chart.price))
         for idea in self.runner.peek(p, self._levels[1]):
             key = (idea.strategy, idea.direction, p.start)
             if not idea.allowed or key in self.fired:

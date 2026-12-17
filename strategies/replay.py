@@ -175,6 +175,17 @@ class StrategyRunner:
             self.pivots[t] = p
         return p
 
+    def live_price(self, partial: Any, t: datetime, price: Any) -> None:
+        """EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026): one live price (the chart side) given to the
+        EMA pullback ITSELF (not a copy), before peek(), so a setup is cancelled at once when the price crosses its 21
+        EMA, and one whose entry the price reached first is marked. Only when peek() would look at this candle.
+        Nothing while the switch is off (EmaPullback.on_live_price)."""
+        if self.week_open is None or self.week_open != self.tracker.week_open or not self.week:
+            return
+        if partial.start <= self.week[-1].start or self.waiting_for_finished_candle(partial.start):
+            return
+        self.pullback.on_live_price(t, price)
+
     def peek(self, partial: Any, levels: Any = None) -> list[Idea]:
         """The live check (design 3: a trade opens as soon as the live price reaches its trigger): the strategies'
         COPIES are given the 5-minute candle forming now, as far as it has gone (`partial`), exactly as step()

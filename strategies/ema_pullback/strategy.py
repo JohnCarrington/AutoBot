@@ -27,6 +27,18 @@ Switches in .env (owner, 25 November 2026), each off if left out:
   * EMA_PULLBACK_RECHECK_AT_OPEN: step 0 is run again in full when the entry price is reached (step 4), from the
     hourly candles finished by the start of that 5-minute candle; if it is not qualified the same way, the setup is
     cancelled (noted) and nothing opens.
+  * EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026: "cancel immediately upon an adverse EMA21
+    crossing"): rule 2 no longer waits for a 5-minute close. A setup is cancelled as soon as the price trades
+    beyond the 21 EMA against it: below it for a buy, above it for a sell. The live 21 EMA moves with the price,
+    and the price is beyond it exactly when it is beyond the last finished candle's 21 EMA, so that value is the
+    line. Live (on_live_price, every price before the live entry check): a price beyond the line cancels every
+    setup whose entry has not yet been reached; a price reaching a setup's entry first marks it reached, and a
+    later crossing does not undo it. On a finished candle (also the replay, and a gap in the live prices): a
+    setup not reached live is cancelled when the candle traded beyond the line, unless the candle opened past the
+    entry (its open is its first price); when one stored candle both reached the entry and crossed the line, the
+    order is unknown and the cancel is taken. A touch candle that itself traded beyond the line starts no setup.
+    The 20-minute expiry, the entry, the stop and the take profit are unchanged. Off (rule 2 on the close, as
+    before) if left out.
 
 Choices section 3.2 does not make (the simplest, adding no rule; listed for the owner):
   * the live 8 EMA moves with the price, and price is at or below it exactly
@@ -133,6 +145,7 @@ class _Setup:
     entry: Decimal
     steps: list = field(default_factory=list)
     beyond: bool = False        # EMA_PULLBACK_ENTRY_PULLBACK_CANDLE: price must trade beyond the entry, not just reach it
+    reached_live: bool = False  # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS: a live price reached the entry before any crossing
 
 
 class EmaPullback:
@@ -143,6 +156,7 @@ class EmaPullback:
         self.hourly = hourly
         self.done: list[Candle] = []                    # finished 5-minute candles so far
         self.prev_fast: Decimal | None = None
+        self.prev_slow: Decimal | None = None           # the last finished candle's 21 EMA
         self.setups: list[_Setup] = []
         self.notes: list[tuple] = []              # (time, direction, what happened), for checking
 
@@ -151,10 +165,44 @@ class EmaPullback:
     def _l(self, c): return getattr(c, f"{self.side}_low")
     def _c(self, c): return getattr(c, f"{self.side}_close")
 
+    def _crossed(self, buy: bool, low: Decimal, high: Decimal) -> bool:
+        """EMA_PULLBACK_CANCEL_ON_EMA21_CROSS: has a price from low to high been beyond the 21 EMA line (the last
+        finished candle's 21 EMA) against a buy (below it) or a sell (above it)?"""
+        if self.prev_slow is None:
+            return False
+        return low < self.prev_slow if buy else high > self.prev_slow
+
+    def on_live_price(self, t: datetime, price: Decimal) -> None:
+        """EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026), live: one price (the chart side) during the
+        forming 5-minute candle, before the live entry check. In time order, per waiting setup: its entry reached
+        first marks it reached (it then opens as before); a price beyond the 21 EMA line first cancels it at once.
+        Nothing while the switch is off."""
+        if not switch_on(self.s, "ema_pullback_cancel_on_ema21_cross"):
+            return
+        q = lambda x: plain(x.quantize(Decimal("0.1")))  # noqa: E731
+        for st in list(self.setups):
+            if st.reached_live:
+                continue
+            d, buy = st.direction, st.direction == BUY
+            if st.beyond:
+                reached = price > st.entry if buy else price < st.entry
+            else:
+                reached = price >= st.entry if buy else price <= st.entry
+            if reached:
+                st.reached_live = True
+                continue
+            if self._crossed(buy, price, price):
+                self.setups.remove(st)
+                self.notes.append((t, d, f"setup from {uk_short(st.touch.start)[-9:]}: price {plain(price)} at "
+                                          f"{t.strftime('%H:%M:%S')} UTC {'below' if buy else 'above'} the "
+                                          f"{self.e.slow_ema_periods} EMA {q(self.prev_slow)}: cancelled at once "
+                                          "(EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
+
     def on_candle(self, c: Candle, fast: Decimal | None, slow: Decimal | None) -> list[Candidate]:
         out: list[Candidate] = []
         q = lambda x: plain(x.quantize(Decimal("0.1")))  # noqa: E731
         expire = timedelta(minutes=self.e.setup_expires_after_minutes)
+        cross_cancel = switch_on(self.s, "ema_pullback_cancel_on_ema21_cross")
         for st in list(self.setups):
             d, buy = st.direction, st.direction == BUY
             tag = f"setup from {uk_short(st.touch.start)[-9:]}"
@@ -163,10 +211,24 @@ class EmaPullback:
                 self.notes.append((c.start, d, f"{tag}: expired, {plain(st.entry)} not reached within "
                                                f"{self.e.setup_expires_after_minutes} minutes"))
                 continue
+            if cross_cancel and not st.reached_live and self._crossed(buy, self._l(c), self._h(c)):
+                # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS: the candle traded beyond the 21 EMA line; cancelled unless the
+                # candle opened past the entry (its first price) or a live price reached the entry first
+                if st.beyond:
+                    opened_past = self._o(c) > st.entry if buy else self._o(c) < st.entry
+                else:
+                    opened_past = self._o(c) >= st.entry if buy else self._o(c) <= st.entry
+                if not opened_past:
+                    self.setups.remove(st)
+                    self.notes.append((c.start, d, f"{tag}: traded to {q(self._l(c) if buy else self._h(c))}, "
+                                                   f"{'below' if buy else 'above'} the {self.e.slow_ema_periods} EMA "
+                                                   f"{q(self.prev_slow)}: cancelled (EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
+                    continue
             if st.beyond:                                                   # 4. (past the touch candle)
                 reached = self._h(c) > st.entry if buy else self._l(c) < st.entry
             else:                                                           # 4.
                 reached = self._h(c) >= st.entry if buy else self._l(c) <= st.entry
+            reached = reached or st.reached_live        # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS: reached live first
             if reached:
                 recheck = None
                 if switch_on(self.s, "ema_pullback_recheck_at_open"):
@@ -209,6 +271,12 @@ class EmaPullback:
                         self.notes.append((c.start, d, f"touched the 8 EMA {q(self.prev_fast)}; the hourly trend "
                                                        f"is not qualified ({trend.why})"))
                     continue
+                if cross_cancel and self._crossed(buy, self._l(c), self._h(c)):
+                    self.notes.append((c.start, d, f"touched the 8 EMA {q(self.prev_fast)}; the touch candle traded to "
+                                                   f"{q(self._l(c) if buy else self._h(c))}, {'below' if buy else 'above'} "
+                                                   f"the {self.e.slow_ema_periods} EMA {q(self.prev_slow)}: cancelled "
+                                                   "(EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
+                    continue
                 if (self._c(c) < slow) if buy else (self._c(c) > slow):
                     self.notes.append((c.start, d, f"touched the 8 EMA {q(self.prev_fast)}; the touch candle closed "
                                                    f"{q(self._c(c))} {'below' if buy else 'above'} the "
@@ -240,4 +308,5 @@ class EmaPullback:
                 self.notes.append((c.start, d, f"setup: touched the 8 EMA {q(self.prev_fast)}, entry {plain(entry)}"))
         self.done.append(c)
         self.prev_fast = fast
+        self.prev_slow = slow
         return out
