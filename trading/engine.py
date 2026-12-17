@@ -58,7 +58,7 @@ from trading.opportunity import OpportunityRecorder, fields as opportunity_field
 from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
-from prices.model import Candle
+from prices.model import Candle, plain
 from strategies.common import (SESSION_STRATEGIES, STP_STRUCTURAL, TICK_STRATEGIES, most_trail_candles,
                                opens_at_next_candle)
 from strategies import entry_filters
@@ -188,6 +188,11 @@ class Trading:
                 self.ticks = TickStrategies(self)
         # STP structural's direct zone entry (STP_STRUCTURAL_ZONE_ENTRY; owner, 14 December 2026): every tick, bound to
         # the recommendation's ID, one trade per visit (trading/stp_zone_entry.py). Live only; off: nothing is built
+        # EMA_PULLBACK_INTRABAR (owner, 17 December 2026): live only, the tick log for the EMA pullback's start-up
+        # rebuild (strategies/ema_pullback/ticks.py; read only). Off, or a replay of candles: nothing is built
+        if replay_end is None and getattr(settings.switches, "ema_pullback_intrabar", False):
+            from strategies.ema_pullback.ticks import TickLogSource
+            self.runner.tick_source = TickLogSource.for_settings(settings)
         self.zone_entry = None
         if replay_end is None:
             from trading import stp_zone_entry
@@ -236,6 +241,9 @@ class Trading:
             if not self.replay:
                 self.tracker.replay(now)
                 self.runner.step()                          # the week so far: nothing is sent for the past
+                for note in (self.runner.pullback_go_live(now)  # EMA_PULLBACK_INTRABAR: from here, every tick
+                             if hasattr(self.runner, "pullback_go_live") else []):
+                    self.book.decision("EMA pullback start-up", now, strategy="EMA pullback", why=note)
                 n = most_trail_candles(self.s)              # the last finished candles, for the trails
                 self.manager.recent = [Bar.of(h[0].candle) for h in self.tracker.history[-n:]]
             self._changes_seen = len(self.tracker.changes)
@@ -353,6 +361,9 @@ class Trading:
                                    trend_type=ch.trend_type, line=ch.line() if hasattr(ch, "line") else str(ch))
             self._changes_seen = len(self.tracker.changes)
             self._take_new_candles()
+            for idea, tick in (self.runner.pullback_flush()    # EMA_PULLBACK_INTRABAR: ticks that waited for the candle
+                               if hasattr(self.runner, "pullback_flush") else []):
+                self._pullback_entry(idea, tick)
             self._stp_structural_breaks(now)                # STP structural's closes on STP's own breaks
             self._stp_projection_protection(now)            # R1 step 2 (STP_PROJECTED_INTERMEDIATE): none armed, nothing
             self._structure(now)                            # Phase 5: the trades' structural events (REGIME_MANAGEMENT)
@@ -974,7 +985,8 @@ class Trading:
     def on_tick(self, tick: Any) -> None:
         """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py)
         and STP zone entry (trading/stp_zone_entry.py). Nothing while none of them is on."""
-        if self.ticks is None and self.zone_entry is None:
+        intrabar = getattr(self.s.switches, "ema_pullback_intrabar", False)
+        if self.ticks is None and self.zone_entry is None and not intrabar:
             return
         with self._lock:
             if not self.ready or tick is None:
@@ -983,6 +995,64 @@ class Trading:
                 self.ticks.on_tick(tick)
             if self.zone_entry is not None:
                 self.zone_entry.on_tick(tick)
+            if intrabar:
+                for idea, t in self.runner.pullback_tick(tick):
+                    self._pullback_entry(idea, t)
+
+    def _pullback_entry(self, idea: Any, tick: Any) -> Any:
+        """EMA_PULLBACK_INTRABAR (owner, 17 December 2026, design 02f8fc9 "with both safeguards"): an EMA pullback idea
+        whose entry a tick reached, sent on that tick as a market order through the order sender (the safety rules,
+        never sent twice), unless:
+          * it is not allowed (analyser state, direction rule, regime, entry filters: as at entry today);
+          * the strategy already had a try in this direction in this 5-minute candle (owner, 16 November 2026);
+          * the triggering tick is more than ema_pullback.intrabar_max_quote_age_seconds (3) old at sending, or more
+            than ema_pullback.intrabar_max_entry_slippage_pips (2) beyond the entry on the chart side (AutoBot 161's
+            QUOTE_MAX_AGE_SECONDS and MAX_ENTRY_SLIPPAGE_PIPS).
+        A refused idea ends its setup (the strategy has already let it go)."""
+        import dataclasses
+        e, ppp = self.s.ema_pullback, Decimal(self.s.market.points_per_pip)
+        start = floor_5m(tick.time)
+        key = (idea.strategy, idea.direction, start)
+        idea = dataclasses.replace(idea, time=tick.time)
+        price = getattr(tick, self.s.chart.price)
+        slip = ((price - idea.entry_price) if idea.direction == "buy" else (idea.entry_price - price)) / ppp
+        age = (self.now() - tick.time).total_seconds()
+        idea.steps.append(f"reached on the tick at {tick.time.strftime('%H:%M:%S')} UTC (bid {tick.sell}, offer "
+                          f"{tick.buy}); {age:.1f} s old at sending, {plain(slip.quantize(Decimal('0.1')))} pips beyond "
+                          "the entry")
+        self.book.decision("idea", tick.time, strategy=idea.strategy, direction=idea.direction,
+                           entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
+                           state=idea.state, live=True, tick=True, trigger_price=price,
+                           quote_age_seconds=round(age, 3), slippage_pips=str(slip.quantize(Decimal("0.1"))),
+                           **opportunity_fields(self, tick.time))
+        if not idea.allowed:
+            return None
+        if key in self.fired:
+            self.book.decision("idea not sent again", tick.time, strategy=idea.strategy, direction=idea.direction,
+                               entry_price=idea.entry_price,
+                               why="this strategy already had a try in this direction on this candle")
+            return None
+        self.fired.add(key)
+        why = None
+        if age > float(e.intrabar_max_quote_age_seconds):
+            why = (f"the triggering tick was {age:.1f} s old at sending (more than "
+                   f"{e.intrabar_max_quote_age_seconds} s)")
+        elif slip > Decimal(e.intrabar_max_entry_slippage_pips):
+            why = (f"the triggering tick {price} was {plain(slip.quantize(Decimal('0.1')))} pips beyond the entry "
+                   f"{idea.entry_price} (more than {e.intrabar_max_entry_slippage_pips})")
+        if why is not None:
+            self.book.decision("EMA pullback refused", tick.time, strategy=idea.strategy, direction=idea.direction,
+                               entry_price=idea.entry_price, why=why + " (EMA_PULLBACK_INTRABAR safeguard)")
+            log.info("EMA pullback %s not sent: %s.", idea.direction, why)
+            return None
+        td = self._trend_day(idea.time)
+        r = self._place(idea, td)
+        if not r.ok:
+            return r
+        self._opened(idea, r, tick.time, td)
+        log.info("Tick entry: EMA pullback %s at %s (entry %s, tick %s).", idea.direction, r.level, idea.entry_price,
+                 price)
+        return r
 
     def _tick_trade(self, strategy: str, direction: str, sig: Any, tick: Any) -> Any:
         """A tick strategy's signal: one market order through the order sender (the safety rules, never sent twice), at
@@ -1052,6 +1122,10 @@ class Trading:
                 self._levels = (p.start, self.runner.levels_at(p.start, MemoStore(self.store)), version)
         elif self._levels is None or self._levels[0] != p.start:
             self._levels = (p.start, build(self.s, MemoStore(self.store), p.start))
+        if hasattr(self.runner, "live_price"):
+            # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026): the EMA pullback's immediate cancel on this
+            # price, before its entries are checked (nothing while the switch is off)
+            self.runner.live_price(p, tick.time, getattr(tick, self.s.chart.price))
         for idea in self.runner.peek(p, self._levels[1]):
             key = (idea.strategy, idea.direction, p.start)
             if not idea.allowed or key in self.fired:

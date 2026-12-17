@@ -273,6 +273,11 @@ hourly_history_candles = 600
 # once (owner, 13 November 2026; the slow grind's window, design 6).
 rollover_no_new_trades_from = "21:55"
 rollover_no_new_trades_until = "22:15"
+# EMA_PULLBACK_INTRABAR (owner, 17 December 2026, "with both safeguards"; AutoBot 161's QUOTE_MAX_AGE_SECONDS and
+# MAX_ENTRY_SLIPPAGE_PIPS): a tick entry is refused when the triggering tick is more than intrabar_max_quote_age_seconds
+# old at sending, or more than intrabar_max_entry_slippage_pips beyond the entry (chart side).
+intrabar_max_quote_age_seconds = 3
+intrabar_max_entry_slippage_pips = 2
 
 [possible_reversal]
 min_trend_move_pips = 30

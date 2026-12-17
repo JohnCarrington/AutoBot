@@ -120,6 +120,7 @@ EXPECTED = {
         "hourly_min_gap_fast_mid_pips": Decimal("0.25"), "hourly_min_gap_mid_slow_pips": Decimal("0.20"),
         "hourly_history_candles": 600,
         "rollover_no_new_trades_from": time(21, 55), "rollover_no_new_trades_until": time(22, 15),
+        "intrabar_max_quote_age_seconds": Decimal("3"), "intrabar_max_entry_slippage_pips": Decimal("2"),
     },
     "possible_reversal": {"min_trend_move_pips": 30},
     "breakout": {"trigger_within_candles": 3, "stop_loss_pips": 12, "take_profit_pips": 50},   # stop 12: Step 3
