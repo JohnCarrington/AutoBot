@@ -109,6 +109,12 @@ class StrategyRunner:
         # candles finished before t (analyser.context.ContextBefore), set by whoever runs the strategies; None: no
         # regime, the existing checks decide
         self.context: Any = None
+        # EMA_PULLBACK_INTRABAR (owner, 17 December 2026): the EMA pullback driven by every live tick once the engine
+        # has started (pullback_live), the tick log for the replay and the start-up rebuild (tick_source: a stored
+        # candle -> its ticks, or None), and the ticks that arrive before the candle before them is taken
+        self.pullback_live = False
+        self.tick_source: Any = None
+        self._pb_waiting: list = []
 
     def context_before(self, t: datetime) -> Any:
         return None if self.context is None else self.context(t)
@@ -139,6 +145,7 @@ class StrategyRunner:
         self.pivots: dict = {}
         self.grind = SlowGrind(s)
         self.pullback = EmaPullback(s, self._hourly(self.hourly_end or self.week_open))
+        self.pullback.live, self.pullback.ticks_for = self.pullback_live, self.tick_source
         self.watcher = RejectionWatcher(s, design_only=True)
         self.breakout = Breakout(s)
         self.reversal = LevelReversal(s)
@@ -184,7 +191,94 @@ class StrategyRunner:
             return
         if partial.start <= self.week[-1].start or self.waiting_for_finished_candle(partial.start):
             return
+        if switch_on(self.s, "ema_pullback_intrabar"):
+            return                                       # every tick goes to pullback_tick instead
         self.pullback.on_live_price(t, price)
+
+    # ---- EMA_PULLBACK_INTRABAR (owner, 17 December 2026: design 02f8fc9, "with both safeguards") ----------------------
+
+    def pullback_go_live(self, now: datetime) -> list[str]:
+        """After start-up (the week so far taken, with the logged ticks where the tick log covers a candle and the
+        candle path elsewhere): setups armed on the candle path are dropped; the forming candle's logged ticks so far
+        go through the strategy with nothing sent (an entry they reach happened while the bot was down); from now on
+        every live tick drives it. Returns what was noted."""
+        self.pullback_live = True
+        if not self.week or not switch_on(self.s, "ema_pullback_intrabar"):
+            if self.week_open is not None:
+                self.pullback.live = True
+            return []
+        pb = self.pullback
+        pb.live, pb.ticks_for = True, self.tick_source
+        notes = []
+        n = pb.drop_candle_path_setups(now)
+        if n:
+            notes.append(f"{n} EMA pullback setup(s) armed on the candle path dropped at start-up")
+        start = self.week[-1].end
+        if self.tick_source is not None and start <= now and not self.waiting_for_finished_candle(
+                now - timedelta(minutes=now.minute % 5, seconds=now.second, microseconds=now.microsecond)):
+            from types import SimpleNamespace
+            got = self.tick_source(SimpleNamespace(start=start, end=now))
+            for t, price in got or []:
+                for cand in pb.on_tick(t, price):
+                    notes.append(f"EMA pullback {cand.direction} entry {cand.entry_price} reached at {t:%H:%M:%S} UTC "
+                                 "while the bot was down: not sent")
+            if got:
+                pb.last_tick = got[-1][0]
+        return notes
+
+    def pullback_tick(self, tick: Any) -> list[tuple[Idea, Any]]:
+        """EMA_PULLBACK_INTRABAR: one live tick to the EMA pullback ITSELF; the ideas whose entry it reached (checked as
+        at entry: the state after the last finished candle), each with its tick. A tick whose candle before is not yet taken waits
+        (pullback_flush, after that candle is taken): the strategy's lines are that candle's EMAs."""
+        if not (self.pullback_live and switch_on(self.s, "ema_pullback_intrabar")):
+            return []
+        if self.week_open is None or self.week_open != self.tracker.week_open or not self.week:
+            return []
+        start = tick.time - timedelta(minutes=tick.time.minute % 5, seconds=tick.time.second,
+                                      microseconds=tick.time.microsecond)
+        if start <= self.week[-1].start:
+            return []                                    # a late tick of a candle already taken
+        if self.waiting_for_finished_candle(start) or self._pb_waiting:
+            self._pb_waiting.append(tick)
+            if self.waiting_for_finished_candle(start):
+                return []
+            return self.pullback_flush()
+        return self._pullback_ideas([(tick, self.pullback.on_live_tick(
+            tick.time, getattr(tick, self.s.chart.price), float(self.s.tick_strategies.max_gap_seconds)))])
+
+    def pullback_flush(self) -> list[tuple[Idea, Any]]:
+        """The ticks that waited for the candle before them, in order, once it is taken (each idea keeps its tick)."""
+        out = []
+        while self._pb_waiting:
+            tick = self._pb_waiting[0]
+            start = tick.time - timedelta(minutes=tick.time.minute % 5, seconds=tick.time.second,
+                                          microseconds=tick.time.microsecond)
+            if self.week and start > self.week[-1].start and self.waiting_for_finished_candle(start):
+                break
+            self._pb_waiting.pop(0)
+            if not self.week or start <= self.week[-1].start:
+                continue
+            out.append((tick, self.pullback.on_live_tick(tick.time, getattr(tick, self.s.chart.price),
+                                                         float(self.s.tick_strategies.max_gap_seconds))))
+        return self._pullback_ideas(out)
+
+    def _pullback_ideas(self, got: list) -> list[tuple[Idea, Any]]:
+        if not any(c for _, c in got):
+            return []
+        s, side = self.s, self.s.chart.price
+        self._fresh()
+        ema100 = ema(self.warm + self.week, side, s.analyser.direction_ema_periods)
+        st = self.state_after(len(self.week) - 1)
+        e100 = ema100.get(self.week[-1].start)
+        out = []
+        for tick, cands in got:
+            for cand in cands:
+                start = tick.time - timedelta(minutes=tick.time.minute % 5, seconds=tick.time.second,
+                                              microseconds=tick.time.microsecond)
+                idea = check(s, s.market.pair, cand, st, self.pivot_at(start, keep=False), e100,
+                             self.context_before(start))
+                out.append((idea, tick))
+        return out
 
     def peek(self, partial: Any, levels: Any = None) -> list[Idea]:
         """The live check (design 3: a trade opens as soon as the live price reaches its trigger): the strategies'
@@ -214,7 +308,8 @@ class StrategyRunner:
         events = watcher.on_candle(partial, band, levels if levels is not None else self.levels_at(partial.start))
         cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start))
                  + grind.on_candle(partial, sg_ema.get(partial.start))
-                 + pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start))
+                 + ([] if switch_on(s, "ema_pullback_intrabar")    # EMA_PULLBACK_INTRABAR: its own every-tick path
+                    else pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)))
                  + bounce.on_candle(partial) + bounce_5m_candidates(watcher, events, self.stp is not None)
                  + range_candidates(watcher, events)
                  + reversal.on_candle(partial, watcher, events)
@@ -265,6 +360,7 @@ class StrategyRunner:
             ema100 = ema(allc, side, s.analyser.direction_ema_periods)
             if self.hourly_end is None:
                 self.pullback.hourly = self._hourly(c.end)
+            self.pullback.live, self.pullback.ticks_for = self.pullback_live, self.tick_source
             changes = self.tracker.changes
             change_at = {ch.time: (k, ch) for k, ch in enumerate(changes)}
             band = Band(c.start, f.middle, f.upper, f.lower) if f.upper is not None else None

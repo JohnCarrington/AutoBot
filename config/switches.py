@@ -224,6 +224,12 @@
   EMA_PULLBACK_RECHECK_AT_OPEN on or off (off if left out; owner, 25 November 2026): the full hourly check (step 0) is
                               run again when the entry price is reached, not only at the touch candle; if it fails
                               the setup is cancelled (strategies/ema_pullback/strategy.py, EmaPullback)
+  EMA_PULLBACK_INTRABAR       on or off (off if left out; owner, 17 December 2026, design 02f8fc9 approved "with both
+                              safeguards"): the EMA pullback is driven by every live tick: the first tick at or
+                              beyond the 5-minute 8 EMA arms a setup at once (once per candle and direction), the first
+                              tick reaching its entry opens it (the touch candle included), 20 minutes from the touch
+                              tick; refused when the triggering tick is over 3 s old or over 2 pips beyond the entry
+                              (strategies/ema_pullback/strategy.py, EmaPullback.on_tick; trading/engine.py, on_tick)
   EMA_PULLBACK_CANCEL_ON_EMA21_CROSS on or off (off if left out; owner, 17 December 2026): a waiting EMA pullback
                               setup is cancelled as soon as the price trades beyond the 5-minute 21 EMA against it
                               (below for a buy, above for a sell), live on the price, not at a candle's close; a
@@ -355,6 +361,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "EMA_PULLBACK_NO_R3_S3": ("ema_pullback_no_r3_s3", _on_off),
     "EMA_PULLBACK_ENTRY_PULLBACK_CANDLE": ("ema_pullback_entry_pullback_candle", _on_off),
     "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": ("ema_pullback_cancel_on_ema21_cross", _on_off),
+    "EMA_PULLBACK_INTRABAR": ("ema_pullback_intrabar", _on_off),
     "ANALYSER_TREND_HOLDS_TO_100EMA": ("analyser_trend_holds_to_100ema", _on_off),
     "EMA_PULLBACK_NO_HOURLY_GAP_MIN": ("ema_pullback_no_hourly_gap_min", _on_off),
     "HOURLY_CONTEXT": ("hourly_context", _on_off),
@@ -485,6 +492,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
                             # 2026): OFF
                             "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",
+                            # the EMA pullback's intrabar touch, arming and tick entry (owner, 17 December 2026): OFF
+                            "EMA_PULLBACK_INTRABAR": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
                             "MOMENTUM_NEWS_NO_OPENS": "off",
                             # the EMA pullback left out of the emerging-trend ladder (owner, 15 December 2026: PR-2): OFF

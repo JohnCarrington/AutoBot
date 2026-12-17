@@ -462,6 +462,8 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "hourly_history_candles": _whole_number(50, 5000),
         "rollover_no_new_trades_from": _clock_time,
         "rollover_no_new_trades_until": _clock_time,
+        "intrabar_max_quote_age_seconds": _decimal_number("0", "60"),
+        "intrabar_max_entry_slippage_pips": _decimal_number("0", "100"),
     },
     "pullback_entry": {
         "wait_candles": _whole_number(1, 100),

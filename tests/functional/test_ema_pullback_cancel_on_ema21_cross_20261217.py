@@ -171,6 +171,7 @@ def test_the_runner_gives_the_live_price_to_the_strategy_itself_only_when_it_loo
     from strategies.replay import StrategyRunner
     seen = []
     r = StrategyRunner.__new__(StrategyRunner)
+    r.s = ON
     r.tracker = SimpleNamespace(week_open=TOUCH.start)
     r.week_open, r.week = TOUCH.start, [TOUCH]
     r.pullback = SimpleNamespace(on_live_price=lambda t, price: seen.append((t, price)))

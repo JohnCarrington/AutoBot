@@ -39,6 +39,12 @@ Switches in .env (owner, 25 November 2026), each off if left out:
     order is unknown and the cancel is taken. A touch candle that itself traded beyond the line starts no setup.
     The 20-minute expiry, the entry, the stop and the take profit are unchanged. Off (rule 2 on the close, as
     before) if left out.
+  * EMA_PULLBACK_INTRABAR (owner, 17 December 2026: design 02f8fc9 approved "with both safeguards"; the agreed design
+    3.2 step 1 "while a 5-minute candle is forming"): every live tick drives this object (on_tick, in the order expire,
+    cancel, enter, touch); the first tick of a candle at or beyond the 8 EMA line arms a setup at once, and the first
+    tick reaching its entry opens it, the touch candle included; 20 minutes from the touch tick. A finished candle only
+    moves the lines (live), or is replayed from its logged ticks or on the candle path (a replay). The choices above
+    about the touch candle and finished candles do not apply while it is on; EMA_PULLBACK_ENTRY_PULLBACK_CANDLE neither.
 
 Choices section 3.2 does not make (the simplest, adding no rule; listed for the owner):
   * the live 8 EMA moves with the price, and price is at or below it exactly
@@ -146,6 +152,8 @@ class _Setup:
     steps: list = field(default_factory=list)
     beyond: bool = False        # EMA_PULLBACK_ENTRY_PULLBACK_CANDLE: price must trade beyond the entry, not just reach it
     reached_live: bool = False  # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS: a live price reached the entry before any crossing
+    armed_at: datetime | None = None   # EMA_PULLBACK_INTRABAR: the touch tick (the setup armed then)
+    from_ticks: bool = True            # EMA_PULLBACK_INTRABAR: armed on a real tick (False: the candle path)
 
 
 class EmaPullback:
@@ -157,6 +165,14 @@ class EmaPullback:
         self.done: list[Candle] = []                    # finished 5-minute candles so far
         self.prev_fast: Decimal | None = None
         self.prev_slow: Decimal | None = None           # the last finished candle's 21 EMA
+        # EMA_PULLBACK_INTRABAR (owner, 17 December 2026): live (every tick drives the strategy; the runner sets it
+        # after start-up), the ticks of a stored candle for the replay (`ticks_for(candle)`: [(time, chart price)] or
+        # None where the tick log does not cover it), the candle each direction last touched in, the live tick gaps
+        self.live = False
+        self.ticks_for: Any = None
+        self.touched: dict[str, datetime] = {}
+        self.last_tick: datetime | None = None
+        self.gapped: set[datetime] = set()
         self.setups: list[_Setup] = []
         self.notes: list[tuple] = []              # (time, direction, what happened), for checking
 
@@ -198,7 +214,184 @@ class EmaPullback:
                                           f"{self.e.slow_ema_periods} EMA {q(self.prev_slow)}: cancelled at once "
                                           "(EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
 
+
+    # ---- EMA_PULLBACK_INTRABAR (owner, 17 December 2026: design 02f8fc9, "with both safeguards") ----------------------
+
+    def _tag(self, st: _Setup) -> str:
+        if st.armed_at is not None:
+            return f"setup from {st.armed_at.strftime('%H:%M:%S')} UTC"
+        return f"setup from {uk_short(st.touch.start)[-9:]}"
+
+    def on_tick(self, t: datetime, price: Decimal, only: str | None = None, live: bool = True) -> list[Candidate]:
+        """One price (the chart side) at time t, in time order, inside the forming 5-minute candle; the lines are the
+        last finished candle's 8 and 21 EMAs (the live EMAs move with the price, so the price is at or beyond a live
+        EMA exactly when it is at or beyond that value). In this order (design section 2):
+          1. expire every waiting setup armed setup_expires_after_minutes (20) or more before t;
+          2. cancel every waiting setup when the price is beyond the 21 EMA line against it
+             (EMA_PULLBACK_CANCEL_ON_EMA21_CROSS on; off: only a candle closing beyond it cancels, AutoBot 161's rule);
+          3. a waiting setup whose entry the price reaches is a candidate at once (the setup ends);
+          4. touch: the first price in this candle at or beyond the 8 EMA line, for a direction step 0 qualifies, arms a
+             setup now: its entry 3 pips beyond the 5 completed candles before this candle, frozen (unless the price
+             is also beyond the 21 EMA line: cancelled at once). Once per candle and direction (161: "fires AT MOST
+             ONCE per forming bar").
+        `only`: one direction (the candle path of the replay walks each direction separately). `live`: a real tick."""
+        out: list[Candidate] = []
+        q = lambda x: plain(x.quantize(Decimal("0.1")))  # noqa: E731
+        cs = t - timedelta(minutes=t.minute % 5, seconds=t.second, microseconds=t.microsecond)
+        expire = timedelta(minutes=self.e.setup_expires_after_minutes)
+        cross_cancel = switch_on(self.s, "ema_pullback_cancel_on_ema21_cross")
+        mine = lambda st: only is None or st.direction == only  # noqa: E731
+        for st in [x for x in self.setups if mine(x) and x.armed_at is not None]:            # 1.
+            if t >= st.armed_at + expire:
+                self.setups.remove(st)
+                self.notes.append((t, st.direction, f"{self._tag(st)}: expired, {plain(st.entry)} not reached within "
+                                                    f"{self.e.setup_expires_after_minutes} minutes of the touch"))
+        if cross_cancel:                                                                       # 2.
+            for st in [x for x in self.setups if mine(x)]:
+                if self._crossed(st.direction == BUY, price, price):
+                    self.setups.remove(st)
+                    self.notes.append((t, st.direction, f"{self._tag(st)}: price {plain(price)} at "
+                                       f"{t.strftime('%H:%M:%S')} UTC {'below' if st.direction == BUY else 'above'} the "
+                                       f"{self.e.slow_ema_periods} EMA {q(self.prev_slow)}: cancelled at once "
+                                       "(EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
+        for st in [x for x in self.setups if mine(x)]:                                         # 3.
+            d, buy = st.direction, st.direction == BUY
+            if not (price >= st.entry if buy else price <= st.entry):
+                continue
+            recheck = None
+            if switch_on(self.s, "ema_pullback_recheck_at_open"):
+                recheck = self.hourly.at(t)
+                if recheck.direction != d or not recheck.qualified:
+                    self.setups.remove(st)
+                    self.notes.append((t, d, f"{self._tag(st)}: reached the entry {plain(st.entry)}, but the hourly "
+                                              f"check at the open failed ({recheck.why}): cancelled "
+                                              "(EMA_PULLBACK_RECHECK_AT_OPEN)"))
+                    continue
+            self.setups.remove(st)
+            self.notes.append((t, d, f"{self._tag(st)}: price {plain(price)} reached the entry {plain(st.entry)} at "
+                                     f"{t.strftime('%H:%M:%S')} UTC"))
+            out.append(Candidate(EMA_PULLBACK, d, t, st.entry, st.steps + [
+                f"{t.strftime('%a %d %b %H:%M:%S')} UTC: the {'tick' if live else 'candle path'} reached the entry "
+                f"{plain(st.entry)} (price {plain(price)}; EMA_PULLBACK_INTRABAR)"]
+                + ([f"hourly check again at the open (EMA_PULLBACK_RECHECK_AT_OPEN): {recheck.why}"]
+                   if recheck is not None else []),
+                context={"intrabar": {"trigger_price": str(price), "trigger_utc": t.strftime("%Y-%m-%dT%H:%M:%S.")
+                                      + f"{t.microsecond // 1000:03d}Z", "armed_utc": st.armed_at.strftime(
+                                          "%Y-%m-%dT%H:%M:%SZ") if st.armed_at else None, "live": live}}))
+        if self.prev_fast is None or self.prev_slow is None or len(self.done) < self.e.entry_lookback_candles:
+            return out                                                                         # 4.
+        for d in ((only,) if only else (BUY, SELL)):
+            buy = d == BUY
+            if self.touched.get(d) == cs or not (price <= self.prev_fast if buy else price >= self.prev_fast):
+                continue
+            self.touched[d] = cs
+            trend = self.hourly.at(t)
+            if trend.direction != d or not trend.qualified:
+                if trend.direction == d:
+                    self.notes.append((t, d, f"touched the 8 EMA {q(self.prev_fast)} at {t.strftime('%H:%M:%S')} UTC; "
+                                             f"the hourly trend is not qualified ({trend.why})"))
+                continue
+            if cross_cancel and self._crossed(buy, price, price):
+                self.notes.append((t, d, f"touched the 8 EMA {q(self.prev_fast)} at {t.strftime('%H:%M:%S')} UTC at "
+                                         f"{plain(price)}, {'below' if buy else 'above'} the {self.e.slow_ema_periods} "
+                                         f"EMA {q(self.prev_slow)}: cancelled at once (EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
+                continue
+            before = self.done[-self.e.entry_lookback_candles:]
+            beyond = Decimal(self.e.entry_beyond_pips) * self.ppp
+            entry = (max(self._h(x) for x in before) + beyond) if buy else (min(self._l(x) for x in before) - beyond)
+            self.setups.append(_Setup(d, before[-1], entry, [
+                f"step 0, {trend.why}",
+                f"{t.strftime('%a %d %b %H:%M:%S')} UTC: price {plain(price)} {'dropped' if buy else 'rose'} to the "
+                f"5-minute {self.e.fast_ema_periods} EMA {q(self.prev_fast)} during the forming candle; armed at once "
+                f"(EMA_PULLBACK_INTRABAR{'' if live else ', candle path'})",
+                f"entry {plain(entry)}: {self.e.entry_beyond_pips} pips {'above the highest high' if buy else 'below the lowest low'} "
+                f"of the {self.e.entry_lookback_candles} candles before the touch candle "
+                f"({uk_short(before[0].start)[-9:]} to {uk_short(before[-1].start)[-9:]}); expires "
+                f"{self.e.setup_expires_after_minutes} minutes after the touch"],
+                armed_at=t, from_ticks=live))
+            self.notes.append((t, d, f"setup: touched the 8 EMA {q(self.prev_fast)} at {t.strftime('%H:%M:%S')} UTC, "
+                                     f"entry {plain(entry)}"))
+        return out
+
+    def on_live_tick(self, t: datetime, price: Decimal, max_gap_seconds: float) -> list[Candidate]:
+        """A live tick (EMA_PULLBACK_INTRABAR): the four steps, and the gaps in the live prices noted per candle (a gap
+        longer than max_gap_seconds marks every candle it touches)."""
+        if self.last_tick is not None and (t - self.last_tick).total_seconds() > max_gap_seconds:
+            k = self.last_tick - timedelta(minutes=self.last_tick.minute % 5, seconds=self.last_tick.second,
+                                           microseconds=self.last_tick.microsecond)
+            while k <= t:
+                self.gapped.add(k)
+                k += timedelta(minutes=5)
+        if self.last_tick is None or t >= self.last_tick:
+            self.last_tick = t
+        return self.on_tick(t, price)
+
+    def _path(self, c: Candle, d: str) -> list[tuple[datetime, Decimal]]:
+        """The candle path where no ticks exist (design section 4; AutoBot 161's replay convention, "adverse-first
+        synthetic path ... a scenario, not a historical fact"): a buy walks open, low, high, close; a sell open, high,
+        low, close."""
+        a, b = (self._l(c), self._h(c)) if d == BUY else (self._h(c), self._l(c))
+        return [(c.start, self._o(c)), (c.start + timedelta(seconds=75), a), (c.start + timedelta(seconds=150), b),
+                (c.start + timedelta(seconds=295), self._c(c))]
+
+    def _intrabar_candle(self, c: Candle, fast: Decimal | None, slow: Decimal | None,
+                         max_gap_seconds: float = 120) -> list[Candidate]:
+        """EMA_PULLBACK_INTRABAR, a finished candle. Live: the ticks already did the four steps; nothing is armed or
+        entered from the candle (nothing is sent late); when the live prices had a gap in this candle, a setup armed
+        before it is cancelled if the candle traded beyond the 21 EMA line. Replay: the candle's logged ticks if the log
+        covers it, else the candle path per direction. Then (both) with the immediate cancel off, 161's rule: a close
+        beyond the 21 EMA cancels. The lines then move to this candle."""
+        out: list[Candidate] = []
+        q = lambda x: plain(x.quantize(Decimal("0.1")))  # noqa: E731
+        cross_cancel = switch_on(self.s, "ema_pullback_cancel_on_ema21_cross")
+        if self.live:
+            silent_end = self.last_tick is None or (c.end - self.last_tick).total_seconds() > max_gap_seconds
+            if cross_cancel and (c.start in self.gapped or silent_end):
+                for st in list(self.setups):
+                    if (st.armed_at is None or st.armed_at < c.start) and self._crossed(st.direction == BUY, self._l(c),
+                                                                                        self._h(c)):
+                        self.setups.remove(st)
+                        self.notes.append((c.start, st.direction, f"{self._tag(st)}: the candle traded beyond the "
+                                           f"{self.e.slow_ema_periods} EMA {q(self.prev_slow)} during a gap in the live "
+                                           "prices: cancelled (EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
+            self.gapped = {k for k in self.gapped if k > c.start}
+        else:
+            ticks = self.ticks_for(c) if self.ticks_for is not None else None
+            if ticks:
+                for t, price in ticks:
+                    out += self.on_tick(t, price, live=True)
+            else:
+                for d in (BUY, SELL):
+                    for t, price in self._path(c, d):
+                        out += self.on_tick(t, price, only=d, live=False)
+        if not cross_cancel and slow is not None:
+            for st in list(self.setups):
+                if (self._c(c) < slow) if st.direction == BUY else (self._c(c) > slow):
+                    self.setups.remove(st)
+                    self.notes.append((c.start, st.direction, f"{self._tag(st)}: closed {q(self._c(c))} "
+                                       f"{'below' if st.direction == BUY else 'above'} the {self.e.slow_ema_periods} "
+                                       f"EMA {q(slow)}: cancelled"))
+        self.done.append(c)
+        self.prev_fast, self.prev_slow = fast, slow
+        return out
+
+    def drop_candle_path_setups(self, now: datetime) -> int:
+        """At start-up (EMA_PULLBACK_INTRABAR, design section 3): waiting setups armed on the candle path, not on logged
+        ticks, are dropped: nothing is armed until a fresh touch where the tick log does not cover it."""
+        gone = [st for st in self.setups if st.armed_at is not None and not st.from_ticks]
+        for st in gone:
+            self.setups.remove(st)
+            self.notes.append((now, st.direction, f"{self._tag(st)}: armed on the candle path (no logged ticks): "
+                                                  "dropped at start-up"))
+        return len(gone)
+
     def on_candle(self, c: Candle, fast: Decimal | None, slow: Decimal | None) -> list[Candidate]:
+        if switch_on(self.s, "ema_pullback_intrabar"):
+            return self._intrabar_candle(c, fast, slow, float(getattr(getattr(self.s, "tick_strategies", None),
+                                                                      "max_gap_seconds", 120)))
+        return self._on_candle(c, fast, slow)
+
+    def _on_candle(self, c: Candle, fast: Decimal | None, slow: Decimal | None) -> list[Candidate]:
         out: list[Candidate] = []
         q = lambda x: plain(x.quantize(Decimal("0.1")))  # noqa: E731
         expire = timedelta(minutes=self.e.setup_expires_after_minutes)
