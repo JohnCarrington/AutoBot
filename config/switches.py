@@ -58,6 +58,18 @@
   STP_PROJECTED_DESTINATIONS  on or off (OFF if left out; owner, 16 December 2026, 082760d R6, R4 folded in): the primary
                               and extended destinations are the most credible candidates (structural or projection),
                               not simply the nearest Major. Off: D-18/D-19 exactly as before
+  STP_INTRA_HOUR_PLANNING     on or off (OFF if left out; owner, 18 December 2026, stp_planning_cadence_spec_20261218):
+                              STP's planning also at each planner.intra_hour_every_minutes (15) boundary, on finished
+                              higher-timeframe candles; it only adds opportunities (never updates, supersedes or ends;
+                              nothing overlapping a tracked one of the same direction). Off: hourly only, as before
+  STP_NO_REISSUE_AFTER_DESTINATION  on or off (OFF if left out; owner, 18 December 2026): an opportunity ended
+                              "destination reached before entry" is not issued again (same direction, overlapping zone,
+                              same primary; a new ID or session level is not new) until the 00:00 UK re-plan
+  STP_ONE_ENTRY_PER_PHYSICAL_VISIT  on or off (OFF if left out; owner, 18 December 2026): one same-direction STP zone
+                              entry per physical visit of an overlapping zone, across recommendations; the opposite
+                              direction and the existing visit rules unchanged
+  STP_ROLLOVER_AFTER_DAILY_CANDLE  on or off (OFF if left out; owner, 18 December 2026): the 00:00 UK re-plan waits for
+                              the previous day's daily (and previous week's weekly) candle; no re-plan without them
   EMERGING_LADDER_EXCLUDES_EMA_PULLBACK  on or off (OFF if left out; owner, 15 December 2026: PR-2 of
                               profit_retention_investigation_20261215.md): the EMA pullback is left out of the
                               emerging-trend ladder (EMERGING_LADDER), whatever state it opened in; its stop, take
@@ -431,6 +443,10 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_DEMARK_TURN_CONFIRMATION": ("stp_demark_turn_confirmation", _on_off),
     "STP_PROJECTION_ZONES": ("stp_projection_zones", _on_off),
     "STP_PROJECTED_DESTINATIONS": ("stp_projected_destinations", _on_off),
+    "STP_INTRA_HOUR_PLANNING": ("stp_intra_hour_planning", _on_off),
+    "STP_NO_REISSUE_AFTER_DESTINATION": ("stp_no_reissue_after_destination", _on_off),
+    "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": ("stp_one_entry_per_physical_visit", _on_off),
+    "STP_ROLLOVER_AFTER_DAILY_CANDLE": ("stp_rollover_after_daily_candle", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
     "OPPORTUNITY_RECORDING": ("opportunity_recording", _on_off),
@@ -530,6 +546,11 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_DEMARK_TURN_CONFIRMATION": "off",
                             "STP_PROJECTION_ZONES": "off",
                             "STP_PROJECTED_DESTINATIONS": "off",
+                            # STP planning cadence and visit corrections (owner, 18 December 2026): OFF
+                            "STP_INTRA_HOUR_PLANNING": "off",
+                            "STP_NO_REISSUE_AFTER_DESTINATION": "off",
+                            "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": "off",
+                            "STP_ROLLOVER_AFTER_DAILY_CANDLE": "off",
                             # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
                             # 2026): OFF
                             "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",
