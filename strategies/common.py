@@ -139,6 +139,42 @@ def trend_independent(settings: Any, strategy: str) -> bool:
     return strategy in CONTINUATION_STRATEGIES and switch_on(settings, "trend_strategies_independent")
 
 
+# The refusals kept for an exempt trend strategy (owner, 18 December 2026: admission corrections A, specification
+# admission_corrections_spec_20261218.md; each off if left out). TREND_STRATEGIES_INDEPENDENT stays: only the named
+# existing refusal applies again, word for word as Phase 4 gives it; nothing else of the regime's admission, no
+# Phase 6 4-hour check (X-1), no premise (no structural management), and the EMA pullback and the Asian range
+# breakout are unchanged.
+#   BREAKOUT_AT_BARRIER_REFUSAL: the breakout gets A-3's continuation refusal, in AT BARRIER and REVERSAL RISK, for a
+#     breakout in the journey's direction ("continuation into the journey's destination waits until the journey
+#     continues through it"; owner: "both regimes for breakout");
+#   SLOW_GRIND_RANGING_REFUSAL: the slow grind gets A-1's refusal in RANGING ("moves within the range are not a
+#     trend (continuation waits for a confirmed breakout)").
+KEPT_REFUSALS = {BREAKOUT: ("breakout_at_barrier_refusal", ("AT BARRIER", "REVERSAL RISK"), "BREAKOUT_AT_BARRIER_REFUSAL"),
+                 SLOW_GRIND: ("slow_grind_ranging_refusal", ("RANGING",), "SLOW_GRIND_RANGING_REFUSAL")}
+
+
+def kept_regime_refusal(settings: Any, strategy: str, direction: str, price: Decimal,
+                        context: Any) -> tuple[str | None, str]:
+    """For a trend strategy TREND_STRATEGIES_INDEPENDENT exempts: (None, TREND_NOT_APPLIED), except the one existing
+    refusal its switch keeps (KEPT_REFUSALS), given by the regime's own admission (A-1 or A-3) without X-1."""
+    kept = KEPT_REFUSALS.get(strategy)
+    if kept is None or not switch_on(settings, kept[0]):
+        return None, TREND_NOT_APPLIED
+    name, regimes, switch = kept
+    r = getattr(context, "regime", None) if context is not None else None
+    regime = getattr(r, "regime", None)
+    note = f"{TREND_NOT_APPLIED}, except the {regimes[0] if len(regimes) == 1 else 'at-barrier'} refusal ({switch})"
+    if regime not in regimes:
+        return None, note
+    with_journey = regime == "RANGING" or ((direction == BUY) == (getattr(r, "direction", None) == UP))
+    if not with_journey:                                # A-3 refuses only continuation INTO the destination
+        return None, note
+    from analyser.regime import CONTINUATION, admission
+    why, read = admission(context, CONTINUATION, direction, price, settings.rejection.near_level_within_pips,
+                          exhaustion=False)
+    return why, (f"{read} ({switch}; otherwise {TREND_NOT_APPLIED})" if why else note)
+
+
 def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
     """REGIME_ADMISSION (owner, 8 December 2026: Phase 4, P4-D1 to P4-D7; off if left out): the market regime's reason
     to refuse this idea (analyser/regime.py admission: in RANGING, continuation waits for a confirmed breakout and a
@@ -151,12 +187,13 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
     if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
         return None, NOT_APPLIED
     if trend_independent(settings, strategy):          # owner, 9 December 2026 (P-TREND-IND): Phases 4 and 6
-        return None, TREND_NOT_APPLIED
+        return kept_regime_refusal(settings, strategy, direction, price, context)
     from analyser.regime import CONTINUATION, REJECTION, admission
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
     # REGIME_EXHAUSTION (owner, 8 December 2026: Phase 6, P6-D1): also the confirmed 4-hour journey (X-1)
     return admission(context, group, direction, price, settings.rejection.near_level_within_pips,
-                     exhaustion=switch_on(settings, "regime_exhaustion"))
+                     exhaustion=switch_on(settings, "regime_exhaustion"),
+                     arrived_refusal=switch_on(settings, "rejection_arrived_refusal"))   # owner, 18 December 2026 (B)
 
 
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:

@@ -217,6 +217,21 @@
                               rule, their own exits and the account-wide risk, news and trading-hours controls. The
                               range and rejection strategies, the range trading corrections and STP structural are
                               unchanged. Off: exactly as before
+  BREAKOUT_AT_BARRIER_REFUSAL on or off (off if left out; owner, 18 December 2026: admission corrections A): with
+                              TREND_STRATEGIES_INDEPENDENT, the breakout gets the regime's existing continuation refusal
+                              at a journey's destination again (A-3: AT BARRIER and REVERSAL RISK, in the journey's
+                              direction); nothing else of the regime's admission, no 4-hour check, no premise
+  SLOW_GRIND_RANGING_REFUSAL  on or off (off if left out; owner, 18 December 2026: admission corrections A): with
+                              TREND_STRATEGIES_INDEPENDENT, the slow grind gets the regime's existing refusal in RANGING
+                              again (A-1); nothing else of the regime's admission, no 4-hour check, no premise
+  REJECTION_ARRIVED_REFUSAL   on or off (off if left out; owner, 18 December 2026: admission corrections B): in AT
+                              BARRIER (the journey arrived at its destination) a rejection strategy's idea in the
+                              journey's direction is refused as continuation is; against the journey, REVERSAL RISK and
+                              every other regime unchanged; never STP structural or the tick strategies
+  LEVEL_REVERSAL_CHASE_LIMIT_KEPT on or off (off if left out; owner, 18 December 2026: admission corrections C): a
+                              level reversal idea the regime refused as chasing keeps that limit for the same rejection
+                              (same direction and level, set-up pierced by then) when the regime changes; a later set-up
+                              is new (strategies/level_reversal/chase.py)
   PLANNER_OBSERVE             on or off (off if left out): the Structural Trade Planner (planner/), OBSERVE ONLY
   STP_OPPORTUNITIES           on or off (OFF if left out; owner, 24 November 2026, OD-01/OD-02/OD-29): STP's tracker
                               keeps several opportunities, each ended only by its own conditions (planner/opportunities.py);
@@ -371,6 +386,10 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "REGIME_MANAGEMENT": ("regime_management", _on_off),
     "REGIME_EXHAUSTION": ("regime_exhaustion", _on_off),
     "TREND_STRATEGIES_INDEPENDENT": ("trend_strategies_independent", _on_off),
+    "BREAKOUT_AT_BARRIER_REFUSAL": ("breakout_at_barrier_refusal", _on_off),
+    "SLOW_GRIND_RANGING_REFUSAL": ("slow_grind_ranging_refusal", _on_off),
+    "REJECTION_ARRIVED_REFUSAL": ("rejection_arrived_refusal", _on_off),
+    "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": ("level_reversal_chase_limit_kept", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
@@ -461,6 +480,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # the trend strategies exempt from the regime's admission and management (owner, 9
                             # December 2026: P-TREND-IND, C-1)
                             "TREND_STRATEGIES_INDEPENDENT": "off",
+                            # admission corrections A, B, C (owner, 18 December 2026): each off if left out
+                            "BREAKOUT_AT_BARRIER_REFUSAL": "off", "SLOW_GRIND_RANGING_REFUSAL": "off",
+                            "REJECTION_ARRIVED_REFUSAL": "off", "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",

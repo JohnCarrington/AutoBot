@@ -45,6 +45,7 @@ from strategies.ema_pullback.strategy import EmaPullback, HourlyTrendReader
 from strategies.range_trade.strategy import candidates as range_candidates, edge_entry
 from strategies.slow_grind.strategy import SlowGrind
 from strategies.breakout.strategy import Breakout
+from strategies.level_reversal.chase import ChaseLimits
 from strategies.level_reversal.strategy import LevelReversal
 from strategies.asian_range_breakout.strategy import AsianRangeBreakout
 from strategies.session_sweep.strategy import SessionSweep
@@ -149,6 +150,8 @@ class StrategyRunner:
         self.watcher = RejectionWatcher(s, design_only=True)
         self.breakout = Breakout(s)
         self.reversal = LevelReversal(s)
+        # LEVEL_REVERSAL_CHASE_LIMIT_KEPT (owner, 18 December 2026: admission corrections C; off if left out)
+        self.chase = ChaseLimits(s)
         self.bounce = BollingerBounce(s)
         self.bounce.warm(self.warm)
         self.sessions = [AsianRangeBreakout(s), SessionSweep(s), NewYorkOpenReversal(s)]
@@ -319,7 +322,8 @@ class StrategyRunner:
         st = self.state_after(len(self.week) - 1)
         e100 = ema100.get(self.week[-1].start)
         ctx = self.context_before(partial.start) if cands else None
-        return [check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100, ctx)
+        return [self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False),
+                                             e100, ctx))
                 for cand in cands]
 
     def _edge_entries(self, c: Any) -> list:
@@ -381,7 +385,9 @@ class StrategyRunner:
                 e100 = ema100.get(self.week[i - 1].start) if i > 0 else None
                 ctx = self.context_before(c.start)
                 for cand in cands:
-                    out.append((c, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx)))
+                    idea = self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx))
+                    self.chase.note(cand, idea, ctx)    # LEVEL_REVERSAL_CHASE_LIMIT_KEPT: kept from finished candles
+                    out.append((c, idea))
         self.done = len(hist)
         return out
 

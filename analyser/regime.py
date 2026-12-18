@@ -320,6 +320,19 @@ def _inner_limit(ctx: Any, z: Any, sell: bool, far: Any = None) -> tuple[Decimal
     return (b.high if sell else b.low), f"{b.klass} {plain(b.low)}-{plain(b.high)} ({b.reference})"
 
 
+class Refusal(str):
+    """A "chasing after the rejection" refusal: the reason's text, and `limit`, the band's end it was refused at (the
+    inner zone's near side, or the rejection line). LEVEL_REVERSAL_CHASE_LIMIT_KEPT (owner, 18 December 2026:
+    admission corrections C) keeps that limit for the same rejection; the text is unchanged everywhere."""
+    limit: Decimal | None = None
+
+
+def _chase(text: str, limit: Decimal) -> Refusal:
+    r = Refusal(text)
+    r.limit = limit
+    return r
+
+
 def _band(ctx: Any, z: Any, sell: bool, price: Decimal, how: str, fallback: Decimal, fallback_text: str,
           far: Any = None) -> tuple[str | None, str]:
     """A-2 / A-3 positioning: admitted while the entry is between the edge zone and the first inner zone (a sell
@@ -332,28 +345,36 @@ def _band(ctx: Any, z: Any, sell: bool, price: Decimal, how: str, fallback: Deci
         desc = f"{how}; the band ends at the inner zone {text}: an entry {side} {plain(limit)}"
         if ok:
             return None, desc
-        return (f"the entry {plain(price)} is past the band at the {'top' if sell else 'bottom'} ({how}): at or "
-                f"{'below' if sell else 'above'} the inner zone {text}: chasing after the rejection"), desc
+        return _chase(f"the entry {plain(price)} is past the band at the {'top' if sell else 'bottom'} ({how}): at "
+                      f"or {'below' if sell else 'above'} the inner zone {text}: chasing after the rejection", limit), desc
     ok = price >= fallback if sell else price <= fallback
     desc = f"{how}; no inner zone: the band ends at {fallback_text} {plain(fallback)}"
     if ok:
         return None, desc
-    return (f"the entry {plain(price)} is past the band ({how}): {'below' if sell else 'above'} {fallback_text} "
-            f"{plain(fallback)}: chasing after the rejection"), desc
+    return _chase(f"the entry {plain(price)} is past the band ({how}): {'below' if sell else 'above'} {fallback_text} "
+                  f"{plain(fallback)}: chasing after the rejection", fallback), desc
+
+
+def _prefixed(prefix: str, why: str) -> str:
+    """`why` with `prefix` in front, keeping a Refusal's limit."""
+    lim = getattr(why, "limit", None)
+    return prefix + why if lim is None else _chase(prefix + why, lim)
 
 
 def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal,
-              exhaustion: bool = False) -> tuple[str | None, str]:
+              exhaustion: bool = False, arrived_refusal: bool = False) -> tuple[str | None, str]:
     """The regime's reason to refuse (A-1 to A-4), then, with `exhaustion` (REGIME_EXHAUSTION, Phase 6 X-1), the
-    4-hour journey's (exhaustion_admission) for an idea A-1 to A-4 admit outside RANGING."""
-    why, read = _admission(ctx, group, direction, price, near_pips)
+    4-hour journey's (exhaustion_admission) for an idea A-1 to A-4 admit outside RANGING. `arrived_refusal`:
+    REJECTION_ARRIVED_REFUSAL (see _admission, A-3)."""
+    why, read = _admission(ctx, group, direction, price, near_pips, arrived_refusal)
     if why is not None or not exhaustion:
         return why, read
     x_why, x_read = exhaustion_admission(ctx, group, direction, price, near_pips)
     return x_why, read + (f"; {x_read}" if x_read else "")
 
 
-def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal) -> tuple[str | None, str]:
+def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal,
+               arrived_refusal: bool = False) -> tuple[str | None, str]:
     """The regime's reason to refuse an idea, or None, and what it read (for the idea's steps). `group`: CONTINUATION
     or REJECTION (strategies/common.py, P4-D1); `direction`: buy / sell; `near_pips`: the existing 3-pip distance
     ([rejection] near_level_within_pips). A-1 to A-4 of the design; it never admits what the other checks refuse."""
@@ -382,7 +403,7 @@ def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: 
             fb = e.zone.low - near if sell else e.zone.high + near
             fbt = "the rejection line"
         why, desc = _band(ctx, e.zone, sell, price, how, fb, fbt, far)
-        return (None if why is None else f"{where}: {why}"), f"{where}: {desc}"
+        return (None if why is None else _prefixed(f"{where}: ", why)), f"{where}: {desc}"
     if r.regime in (AT_BARRIER, REVERSAL_RISK):                                          # A-3
         up = r.direction == UP
         with_journey = (not sell) == up
@@ -390,6 +411,17 @@ def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: 
             if group == CONTINUATION:
                 return (f"regime {name}: continuation into the journey's destination waits until the journey "
                         f"continues through it"), f"regime {name}"
+            if arrived_refusal and r.regime == AT_BARRIER:
+                # REJECTION_ARRIVED_REFUSAL (owner, 18 December 2026: admission corrections B; off if left out): the
+                # journey has ARRIVED at its destination, so a rejection trade with the journey trades into it, as
+                # continuation does: the same refusal. Against the journey (A-2's band, below), REVERSAL RISK, RANGING
+                # and every other regime are unchanged
+                j = ctx.journey
+                dest = (f" {j.destination.text()}" if j is not None and getattr(j, "destination", None) is not None
+                        else "")
+                return (f"regime {name}: the journey has arrived at its destination{dest}; a trade with the journey "
+                        f"into it waits until the journey continues through it (REJECTION_ARRIVED_REFUSAL)"), \
+                    f"regime {name}"
             return None, f"regime {name}: a rejection strategy with the journey (the existing checks decide)"
         j = ctx.journey
         z = None
@@ -404,7 +436,7 @@ def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: 
         against_sell = sell                                   # against an up journey: a sell from its top
         fb = z.low - near if against_sell else z.high + near
         why, desc = _band(ctx, z, against_sell, price, how, fb, "the rejection line")
-        return (None if why is None else f"regime {name}: {why}"), f"regime {name}: {desc}"
+        return (None if why is None else _prefixed(f"regime {name}: ", why)), f"regime {name}: {desc}"
     return None, f"regime {name} (the existing checks decide)"                           # A-4
 
 
@@ -441,9 +473,9 @@ def reach_override(ctx: Any, group: str, direction: str, price: Decimal, near_pi
             f"{plain(line)} (RT-3): an entry at or {side} {plain(line)}")
     if (price >= line) if sell else (price <= line):
         return None, desc
-    return (f"{where}: the entry {plain(price)} is past the band at the {edge} ({how}): "
-            f"{'below' if sell else 'above'} the rejection line {plain(line)} (the inner zone {text} lies within "
-            f"the edge's reach): chasing after the rejection"), desc
+    return _chase(f"{where}: the entry {plain(price)} is past the band at the {edge} ({how}): "
+                  f"{'below' if sell else 'above'} the rejection line {plain(line)} (the inner zone {text} lies within "
+                  f"the edge's reach): chasing after the rejection", line), desc
 
 
 # ---- Phase 5: trade management by structure (owner's approval, 8 December 2026: P5-D1 to P5-D6; design
@@ -692,7 +724,7 @@ def exhaustion_admission(ctx: Any, group: str, direction: str, price: Decimal,
     near = Decimal(near_pips) * ctx.points_per_pip
     fb = z.low - near if sell else z.high + near
     why, desc = _band(ctx, z, sell, price, how, fb, "the rejection line")
-    return (None if why is None else f"4-hour journey: {why}"), f"4-hour journey: {desc}"
+    return (None if why is None else _prefixed("4-hour journey: ", why)), f"4-hour journey: {desc}"
 
 
 DEVELOPING_REVERSAL = "developing reversal"

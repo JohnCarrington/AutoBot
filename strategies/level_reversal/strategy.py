@@ -125,6 +125,8 @@ class LevelReversal:
                          f"take profit {self.lr.take_profit_pips} pips")
             return Candidate(LEVEL_REVERSAL, SELL if sell else BUY, e.time, e.price, steps,
                              context={"level": p["price"], "level_name": name, "furthest": furthest,
-                                      "past_level_pips": past / self.ppp, "stop_price": stop}
+                                      "past_level_pips": past / self.ppp, "stop_price": stop,
+                                      # the setup's piercing candle (LEVEL_REVERSAL_CHASE_LIMIT_KEPT: which rejection)
+                                      "pierce_utc": st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")}
                              | ({"rejection_candle": st.pierce.start.strftime("%Y-%m-%dT%H:%M:%SZ")} if self.stp else {}))
         return None
