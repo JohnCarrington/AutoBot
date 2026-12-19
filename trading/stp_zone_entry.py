@@ -87,6 +87,12 @@ def visit_departure(settings: Any) -> bool:
     return bool(getattr(getattr(settings, "switches", None), "stp_zone_entry_visit_departure", False))
 
 
+def one_per_physical_visit(settings: Any) -> bool:
+    """STP_ONE_ENTRY_PER_PHYSICAL_VISIT (owner, 18 December 2026, C-3; off if left out): one same-direction STP zone
+    entry per physical visit of an overlapping zone, across recommendations (ZoneEntry._same_visit_traded)."""
+    return bool(getattr(getattr(settings, "switches", None), "stp_one_entry_per_physical_visit", False))
+
+
 def switched_on(settings: Any) -> bool:
     sw = getattr(settings, "switches", None)
     return bool(getattr(sw, "stp_structural", False)) and bool(getattr(sw, "stp_structural_zone_entry", False))
@@ -153,6 +159,7 @@ class ZoneEntry:
         self.disabled: str | None = None
         self._dirty = False
         self._test_cache: dict = {}
+        self._visit_ended: dict[str, bool] = {}  # STP_ONE_ENTRY_PER_PHYSICAL_VISIT: trade key -> its visit ended
         self.last_state: dict | None = None
 
     # ---- persistence -------------------------------------------------------------------------------------------
@@ -307,6 +314,15 @@ class ZoneEntry:
             if not inside:
                 self._note(b["id"], now, AWAITING, where, key)
                 continue
+            if one_per_physical_visit(self.s):
+                other = self._same_visit_traded(b, d, low, high, tick.time)
+                if other is not None:
+                    self._note(b["id"], now, CONSUMED, f"same physical visit already traded: {other['direction']} "
+                               f"{other['key']} in the zone {other['zone'][0]}-{other['zone'][1]} at "
+                               f"{other['tick_utc']}, and no finished 5-minute candle wholly clear of that zone since "
+                               f"(one same-direction STP entry per physical visit; owner, 18 December 2026); {where}",
+                               key)
+                    continue
             inside_free.append((b, o, key, name, price, d))
         # Each recommendation's own strategic validity FIRST (owner, 14 December 2026, OD-Z5): STP's checks on it
         # (file fresh and current, the catch-up: destination, zone break, structure break; FC-07) and the Bollinger
@@ -394,6 +410,56 @@ class ZoneEntry:
             self._test_cache.clear()
         self._test_cache[ck] = got
         return got
+
+    # ---- one same-direction entry per physical visit (owner, 18 December 2026) -------------------------------
+
+    def _stp_entries(self) -> list[dict]:
+        """Every STP zone entry the order sender holds that used its key (opened, open or closed; sent and not yet
+        settled; not placed and unclear): exactly what uses a visit key today (used_stp_keys). A refused order is not
+        among them. From the sender's journal, so it holds across restarts."""
+        snd = self.e.sender
+        recs = ([t.recovery for t in snd.trades.values()] + [u.get("recovery") for u in snd.unresolved.values()]
+                + [u.get("recovery") for u in snd.not_placed.values()])
+        out = []
+        for rec in recs:
+            plan = (rec or {}).get("stp_plan") or {}
+            if plan.get("key") and plan.get("zone") and plan.get("eligible_tick_utc") and plan.get("direction"):
+                out.append({"key": plan["key"], "zone": [str(plan["zone"][0]), str(plan["zone"][1])],
+                            "direction": plan["direction"], "tick_utc": plan["eligible_tick_utc"]})
+        return out
+
+    def _same_visit_traded(self, b: dict, d: str, low: Decimal, high: Decimal, t: datetime) -> dict | None:
+        """STP_ONE_ENTRY_PER_PHYSICAL_VISIT: a same-direction STP entry of ANOTHER recommendation lineage whose zone
+        overlaps this one (edges included; C-3) and whose physical visit has not ended. Its visit starts at its entry
+        tick and ends with the first FINISHED 5-minute candle after it lying wholly clear of ITS zone (the existing
+        departure tolerance, near_level_within_pips; P-C8). The recommendation's own lineage is left to its own keys
+        (D-8/D-25 and the visit departure rule, unchanged); the opposite direction is never looked at."""
+        from stp.authorise import wholly_clear
+        from prices.calendar import floor_5m
+        lineage = b.get("lineage") or b["id"]
+        upto = floor_5m(t)
+        for x in self._stp_entries():
+            if x["direction"] != d or x["key"].split("#", 1)[0] == lineage:
+                continue
+            zl, zh = _d(x["zone"][0]), _d(x["zone"][1])
+            if not (zl <= high and low <= zh):
+                continue
+            entered = _parse(x["tick_utc"])
+            if entered is None or t - entered > timedelta(days=2):
+                continue                                # a visit never lasts two days without a clear 5-minute candle
+            ck = (x["key"], x["tick_utc"])
+            if self._visit_ended.get(ck):
+                continue
+            ended = False
+            for c in self.e.store.read_range("5m", floor_5m(entered), upto):
+                if c.start >= floor_5m(entered) and c.end <= upto and wholly_clear(self.s, c, zl, zh):
+                    ended = True
+                    break
+            if ended:
+                self._visit_ended[ck] = True
+                continue
+            return x
+        return None
 
     # ---- the broker's side (orders/sender.py) ----------------------------------------------------------------
 

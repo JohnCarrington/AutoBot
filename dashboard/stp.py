@@ -548,12 +548,43 @@ def overview(settings: Any, now: datetime) -> dict:
         out["recommendation"] = None
         out["explanation"] = explanation(st, fresh, prices)
     out["overlays"] = overlays(p, rec, prices)
+    out["hourly_plans"] = hourly_plans(st, prices)
     out["technical"] = technical(st, p, prices)
     if isinstance(st.get("opportunities"), list):          # STP_OPPORTUNITIES (owner, 24 November 2026; WP-5)
         out["opportunities"] = opportunities(st, prices, mode(settings)["authorises_entries"], stp_trades.executions(settings))
     out["recent"] = [{"id": x["id"], "trade": x["trade"], "zone": prices.zone(*x["zone"]), "status": x["status"],
                       "why": prices.text(x.get("why")), "created_utc": x.get("created_utc"), "ended_utc": x.get("ended_utc")}
                      for x in st.get("recent") or [] if isinstance(x, dict) and x.get("zone")]
+    return out
+
+
+OUTCOME_LABEL = {"issued": "PUBLISHED", "kept": "PUBLISHED (already live)", "withheld": "WITHHELD",
+                 "no recommendation": "NO RECOMMENDATION"}
+
+
+def hourly_plans(st: dict | None, prices: Prices) -> list[dict] | None:
+    """Both directions' plans of the last hourly analysis (STP_BIDIRECTIONAL), each with what became of it: published
+    (a new recommendation, or the same one already live) or withheld, and the planner's own recorded reason (owner,
+    17 December 2026: "Display both hourly STP plans on the dashboard, clearly identifying which was published and why
+    the other was withheld"). None when the planner has not recorded both plans."""
+    plans = (st or {}).get("last_plans")
+    if not isinstance(plans, dict) or not {"SELL", "BUY"} <= set(plans):
+        return None
+    out = []
+    for trade in ("SELL", "BUY"):
+        p = plans[trade] or {}
+        o = p.get("outcome")
+        z = p.get("zone")
+        status = (o or {}).get("status")
+        out.append({"trade": trade, "opportunity": p.get("opportunity"), "condition": p.get("condition"),
+                    "zone": None if not z else prices.zone(z["low"], z["high"]),
+                    "zone_class": None if not z else z.get("class"),
+                    "primary": prices.real(p["primary"]) if p.get("primary") else None,
+                    "published": None if o is None else bool(o.get("published")),
+                    "status": status, "label": OUTCOME_LABEL.get(status, "NOT RECORDED"),
+                    "id": (o or {}).get("id") or (o or {}).get("duplicate_of"),
+                    "why": prices.text((o or {}).get("why") or p.get("no_recommendation")),
+                    "analysis_utc": (o or {}).get("time_utc")})
     return out
 
 
