@@ -1,0 +1,938 @@
+[
+ {
+  "t": "2026-12-18T06:12:07Z",
+  "what": "movement initiated (initial selection)",
+  "dir": "SELL",
+  "plan": "STP-GBPUSD-20261218-0600-3",
+  "detail": "zone ['12810.5', '12817.2'], primary 12800.6",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "up",
+   "phase": "continuation",
+   "protected": "12759.8",
+   "extreme": "12810.1",
+   "evidence": {
+    "t": "2026-12-18T06:12:06.924000+00:00",
+    "kind": "extension",
+    "price": "12810.1"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "failed_extension_swing",
+   "protected": "12795.4",
+   "extreme": "12788",
+   "evidence": {
+    "t": "2026-12-18T05:45:00+00:00",
+    "kind": "higher_low",
+    "price": "12791.9"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T06:12:07Z",
+  "what": "STP entry",
+  "dir": "SELL",
+  "plan": "STP-GBPUSD-20261218-0600-3",
+  "detail": "at 12810.8",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "up",
+   "phase": "continuation",
+   "protected": "12759.8",
+   "extreme": "12810.1",
+   "evidence": {
+    "t": "2026-12-18T06:12:06.924000+00:00",
+    "kind": "extension",
+    "price": "12810.1"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "failed_extension_swing",
+   "protected": "12795.4",
+   "extreme": "12788",
+   "evidence": {
+    "t": "2026-12-18T05:45:00+00:00",
+    "kind": "higher_low",
+    "price": "12791.9"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T07:22:47.886000+00:00",
+  "what": "STP exit: half close",
+  "dir": "SELL",
+  "plan": "STP-GBPUSD-20261218-0600-3",
+  "detail": "12802.1 (its half-close target (the rest to its take profit) reached )",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "up",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "unknown",
+   "phase": "failed_extension_swing",
+   "protected": "12795.4",
+   "extreme": "12788",
+   "evidence": {
+    "t": "2026-12-18T05:45:00+00:00",
+    "kind": "higher_low",
+    "price": "12791.9"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T07:25:00Z",
+  "what": "at destination",
+  "dir": "SELL",
+  "plan": "STP-GBPUSD-20261218-0600-3",
+  "detail": "",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "up",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "unknown",
+   "phase": "failed_extension_swing",
+   "protected": "12795.4",
+   "extreme": "12788",
+   "evidence": {
+    "t": "2026-12-18T05:45:00+00:00",
+    "kind": "higher_low",
+    "price": "12791.9"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T09:01:04.580000+00:00",
+  "what": "STP exit: close",
+  "dir": "SELL",
+  "plan": "STP-GBPUSD-20261218-0600-3",
+  "detail": "12778.7 (completion of movement STP-GBPUSD-20261218-0600-3: terminal )",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "range",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "continuation",
+   "protected": "12791",
+   "extreme": "12777.4",
+   "evidence": {
+    "t": "2026-12-18T09:01:02.901000+00:00",
+    "kind": "extension",
+    "price": "12777.4"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T09:01:04Z",
+  "what": "movement concluded by terminal arrival at STP-GBPUSD-20261218-0815-7",
+  "dir": "SELL",
+  "plan": "STP-GBPUSD-20261218-0600-3",
+  "detail": "the concluded movement's direction",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "range",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "continuation",
+   "protected": "12791",
+   "extreme": "12777.4",
+   "evidence": {
+    "t": "2026-12-18T09:01:02.901000+00:00",
+    "kind": "extension",
+    "price": "12777.4"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T09:01:04Z",
+  "what": "completion close",
+  "dir": "SELL",
+  "plan": "AB261218061207-156e26e3",
+  "detail": "12778.7",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "range",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "support",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "continuation",
+   "protected": "12791",
+   "extreme": "12777.4",
+   "evidence": {
+    "t": "2026-12-18T09:01:02.901000+00:00",
+    "kind": "extension",
+    "price": "12777.4"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T09:01:04Z",
+  "what": "movement initiated (terminal arrival)",
+  "dir": "BUY",
+  "plan": "STP-GBPUSD-20261218-0815-7",
+  "detail": "zone ['12767.6', '12778.7'], primary 12810.5",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "support",
+   "leg": "up",
+   "structure": "range",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "continuation",
+   "protected": "12791",
+   "extreme": "12777.4",
+   "evidence": {
+    "t": "2026-12-18T09:01:02.901000+00:00",
+    "kind": "extension",
+    "price": "12777.4"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T09:01:04Z",
+  "what": "STP entry",
+  "dir": "BUY",
+  "plan": "STP-GBPUSD-20261218-0815-7",
+  "detail": "at 12778.7",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "support",
+   "leg": "up",
+   "structure": "range",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "continuation",
+   "protected": "12791",
+   "extreme": "12777.4",
+   "evidence": {
+    "t": "2026-12-18T09:01:02.901000+00:00",
+    "kind": "extension",
+    "price": "12777.4"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T10:14:11.900000+00:00",
+  "what": "STP exit: stopped by IG",
+  "dir": "BUY",
+  "plan": "STP-GBPUSD-20261218-0815-7",
+  "detail": "12778.6 (the stop at IG (trailed to 12778.7))",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "support",
+   "leg": "up",
+   "structure": "up",
+   "phase": "correction",
+   "protected": "12759.8",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "reclaimed",
+   "protected": "12787.4",
+   "extreme": "12773.5",
+   "evidence": {
+    "t": "2026-12-18T10:10:00+00:00",
+    "kind": "failed_breach_closed_inside",
+    "price": "12784.5"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T14:38:23Z",
+  "what": "STP entry",
+  "dir": "BUY",
+  "plan": "STP-GBPUSD-20261218-0815-7",
+  "detail": "at 12778.7",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "support",
+   "leg": "up",
+   "structure": "up",
+   "phase": "correction",
+   "protected": "12773.5",
+   "extreme": "12817.7",
+   "evidence": {
+    "t": "2026-12-18T06:48:47.441000+00:00",
+    "kind": "extension",
+    "price": "12817.7"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "mixed",
+   "phase": "breach_held",
+   "protected": "12790.6",
+   "extreme": "12804.7",
+   "evidence": {
+    "t": "2026-12-18T14:25:00+00:00",
+    "kind": "breach_held_at_m5_close",
+    "price": "12790.2"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T20:30:00.693000+00:00",
+  "what": "STP exit: forced close",
+  "dir": "BUY",
+  "plan": "STP-GBPUSD-20261218-0815-7",
+  "detail": "12782.9 (20:30 UK close)",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12817.7",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12809.2",
+   "extreme": "12781.7",
+   "evidence": {
+    "t": "2026-12-18T20:24:04.187000+00:00",
+    "kind": "extension",
+    "price": "12781.7"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "up",
+   "phase": "breach_unconfirmed",
+   "protected": "12783.3",
+   "extreme": "12787.9",
+   "evidence": {
+    "t": "2026-12-18T20:30:00.484000+00:00",
+    "kind": "breach_episode_open",
+    "price": "12782.7"
+   }
+  }
+ },
+ {
+  "t": "2026-12-18T21:00:00Z",
+  "what": "break pending",
+  "dir": "BUY",
+  "plan": "STP-GBPUSD-20261218-0815-7",
+  "detail": "12763.6",
+  "1w": {
+   "verdict": "unresolved",
+   "leg": "down",
+   "structure": "mixed",
+   "phase": "correction",
+   "protected": "13567.9",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1d": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "4h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12817.7",
+   "extreme": "12711.6",
+   "evidence": {
+    "t": "2026-12-17T12:01:08.929000+00:00",
+    "kind": "extension",
+    "price": "12711.6"
+   }
+  },
+  "1h": {
+   "verdict": "contradict",
+   "leg": "down",
+   "structure": "down",
+   "phase": "correction",
+   "protected": "12809.2",
+   "extreme": "12763.5",
+   "evidence": {
+    "t": "2026-12-18T20:59:55.392000+00:00",
+    "kind": "extension",
+    "price": "12763.5"
+   }
+  },
+  "5m": {
+   "verdict": "contradict",
+   "leg": "up",
+   "structure": "up",
+   "phase": "breach_held",
+   "protected": "12783.3",
+   "extreme": "12787.9",
+   "evidence": {
+    "t": "2026-12-18T20:35:00+00:00",
+    "kind": "breach_held_at_m5_close",
+    "price": "12779.7"
+   }
+  }
+ }
+]
