@@ -1,0 +1,210 @@
+{
+ "STP SELL": {
+  "1w": {
+   "structure": "mixed",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13567.9",
+   "origin": "13675.5",
+   "extreme": "12711.6",
+   "retrace_pips": "95.4",
+   "quality": "quote"
+  },
+  "1d": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "origin": "13503.1",
+   "extreme": "12711.6",
+   "retrace_pips": "95.4",
+   "quality": "quote"
+  },
+  "4h": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "origin": "13062.8",
+   "extreme": "12711.6",
+   "retrace_pips": "95.4",
+   "quality": "quote"
+  },
+  "1h": {
+   "structure": "up",
+   "leg": "up",
+   "phase": "correction",
+   "protected": "12759.8",
+   "origin": "12711.6",
+   "extreme": "12807.5",
+   "retrace_pips": "0.5",
+   "quality": "quote"
+  },
+  "5m": {
+   "structure": "mixed",
+   "leg": "down",
+   "phase": "failed_extension_swing",
+   "protected": "12795.4",
+   "origin": "12802.6",
+   "extreme": "12788",
+   "retrace_pips": "19.0",
+   "quality": "quote"
+  }
+ },
+ "STP BUY": {
+  "1w": {
+   "structure": "mixed",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13567.9",
+   "origin": "13675.5",
+   "extreme": "12711.6",
+   "retrace_pips": "69.7",
+   "quality": "quote"
+  },
+  "1d": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "origin": "13503.1",
+   "extreme": "12711.6",
+   "retrace_pips": "69.7",
+   "quality": "quote"
+  },
+  "4h": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "origin": "13062.8",
+   "extreme": "12711.6",
+   "retrace_pips": "69.7",
+   "quality": "quote"
+  },
+  "1h": {
+   "structure": "range",
+   "leg": "up",
+   "phase": "correction",
+   "protected": "12759.8",
+   "origin": "12711.6",
+   "extreme": "12817.7",
+   "retrace_pips": "36.4",
+   "quality": "quote"
+  },
+  "5m": {
+   "structure": "mixed",
+   "leg": "down",
+   "phase": "failed_extension_swing",
+   "protected": "12791",
+   "origin": "12802.6",
+   "extreme": "12778.7",
+   "retrace_pips": "2.6",
+   "quality": "quote"
+  }
+ },
+ "STP SELL (failed passage)": {
+  "1w": {
+   "structure": "mixed",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13567.9",
+   "origin": "13675.5",
+   "extreme": "12711.6",
+   "retrace_pips": "88.6",
+   "quality": "quote"
+  },
+  "1d": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "origin": "13503.1",
+   "extreme": "12711.6",
+   "retrace_pips": "88.6",
+   "quality": "quote"
+  },
+  "4h": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "origin": "13062.8",
+   "extreme": "12711.6",
+   "retrace_pips": "88.6",
+   "quality": "quote"
+  },
+  "1h": {
+   "structure": "up",
+   "leg": "up",
+   "phase": "correction",
+   "protected": "12773.5",
+   "origin": "12711.6",
+   "extreme": "12817.7",
+   "retrace_pips": "17.5",
+   "quality": "quote"
+  },
+  "5m": {
+   "structure": "up",
+   "leg": "up",
+   "phase": "correction",
+   "protected": "12790.6",
+   "origin": "12789.3",
+   "extreme": "12804.7",
+   "retrace_pips": "4.5",
+   "quality": "quote"
+  }
+ },
+ "STP BUY (terminal)": {
+  "1w": {
+   "structure": "mixed",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13567.9",
+   "origin": "13675.5",
+   "extreme": "12711.6",
+   "retrace_pips": "58.9",
+   "quality": "quote"
+  },
+  "1d": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "13062.8",
+   "origin": "13503.1",
+   "extreme": "12711.6",
+   "retrace_pips": "58.9",
+   "quality": "quote"
+  },
+  "4h": {
+   "structure": "down",
+   "leg": "down",
+   "phase": "correction",
+   "protected": "12863.3",
+   "origin": "13062.8",
+   "extreme": "12711.6",
+   "retrace_pips": "58.9",
+   "quality": "quote"
+  },
+  "1h": {
+   "structure": "up",
+   "leg": "up",
+   "phase": "invalidated",
+   "protected": "12773.5",
+   "origin": "12711.6",
+   "extreme": "12817.7",
+   "retrace_pips": null,
+   "quality": "quote"
+  },
+  "5m": {
+   "structure": "mixed",
+   "leg": "up",
+   "phase": "breach_held",
+   "protected": "12790.6",
+   "origin": "12789.3",
+   "extreme": "12804.7",
+   "retrace_pips": "34.2",
+   "quality": "quote"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+test_confirmed_hh_hl (test_movement.TestHistoricM5.test_confirmed_hh_hl) ... ok
+test_no_swing_across_missing_bars (test_movement.TestHistoricM5.test_no_swing_across_missing_bars) ... ok
+test_pivot_cannot_be_confirmed_before_right_shoulder (test_movement.TestHistoricM5.test_pivot_cannot_be_confirmed_before_right_shoulder) ... ok
+test_repeated_high_not_strict_swing (test_movement.TestHistoricM5.test_repeated_high_not_strict_swing) ... ok
+test_chart_side_is_explicit (test_movement.TestMovement.test_chart_side_is_explicit) ... ok
+test_chronology (test_movement.TestMovement.test_chronology) ... ok
+test_confirmed_lower_high_is_fact_not_reversal (test_movement.TestMovement.test_confirmed_lower_high_is_fact_not_reversal) ... ok
+test_confirmed_opposite_and_invalidation_same_source_update (test_movement.TestMovement.test_confirmed_opposite_and_invalidation_same_source_update) ... ok
+test_crossed_quote_rejected (test_movement.TestMovement.test_crossed_quote_rejected) ... ok
+test_duplicate_snapshot_does_not_restart_movement (test_movement.TestMovement.test_duplicate_snapshot_does_not_restart_movement) ... ok
+test_extension_and_retracement_retain_origin (test_movement.TestMovement.test_extension_and_retracement_retain_origin) ... ok
+test_gap_marks_unknown_crossing_time (test_movement.TestMovement.test_gap_marks_unknown_crossing_time) ... ok
+test_invalidation_is_not_opposite_movement (test_movement.TestMovement.test_invalidation_is_not_opposite_movement) ... ok
+test_local_turn_not_htf_turn (test_movement.TestMovement.test_local_turn_not_htf_turn) ... ok
+test_mixed_structure_is_reported_not_invented_direction (test_movement.TestMovement.test_mixed_structure_is_reported_not_invented_direction) ... ok
+test_new_protection_does_not_claim_crossing (test_movement.TestMovement.test_new_protection_does_not_claim_crossing) ... ok
+test_ohlc_retracement_uses_close (test_movement.TestMovement.test_ohlc_retracement_uses_close) ... ok
+test_point_in_time_references (test_movement.TestMovement.test_point_in_time_references) ... ok
+test_ppp_used (test_movement.TestMovement.test_ppp_used) ... ok
+test_range_edges_not_directions (test_movement.TestMovement.test_range_edges_not_directions) ... ok
+test_reclaim_does_not_change_leg (test_movement.TestMovement.test_reclaim_does_not_change_leg) ... ok
+test_repeated_beyond_not_repeated_flip_or_event (test_movement.TestMovement.test_repeated_beyond_not_repeated_flip_or_event) ... ok
+test_stale_refs_do_not_renew_invalidated_movement (test_movement.TestMovement.test_stale_refs_do_not_renew_invalidated_movement) ... ok
+test_three_structures_can_disagree (test_movement.TestMovement.test_three_structures_can_disagree) ... ok
+test_tick_breach_not_structural_reversal (test_movement.TestMovement.test_tick_breach_not_structural_reversal) ... ok
+test_wick_without_inventing_intrabar_order (test_movement.TestMovement.test_wick_without_inventing_intrabar_order) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.002s
+
+OK

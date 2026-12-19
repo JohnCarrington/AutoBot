@@ -1,0 +1,16 @@
+Known UTC | close | observations (5m) | last established
+07:35 | 13223.35 | - | down
+07:40 | 13221.35 | - | down
+07:45 | 13223.85 | - | down
+07:50 | 13227.25 | - | down
+07:55 | 13228.05 | wick_beyond_close_inside | down
+08:00 | 13231.05 | protection_breach_observed | down
+08:05 | 13231.95 | - | down
+08:10 | 13236.45 | - | down
+08:15 | 13239.05 | - | down
+08:20 | 13236.25 | - | down
+08:25 | 13236.35 | - | down
+First wick evidence: 07:55, 15 min before logged NMS flip
+First close beyond reference: 08:00, 10 min before logged NMS flip
+No opposite directional confirmation claimed; only the earlier fact is established.
+H1/H4 not seeded: the excerpt lacks those point-in-time structural inputs.
