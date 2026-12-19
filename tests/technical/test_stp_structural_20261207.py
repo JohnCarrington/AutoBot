@@ -174,6 +174,10 @@ def test_a_refused_setup_is_not_chased_only_a_new_complete_rejection_makes_a_new
     assert len(later) == 1                                                          # a new complete rejection
 
 
+def row_tp(sender):
+    return sending(sender)[0]["take_profit_pips"]
+
+
 # ---- (8): the stop and take profit from the same quote ----------------------------------------------------------------
 
 def test_the_stop_and_take_profit_come_from_the_checked_quote(S):
@@ -182,7 +186,9 @@ def test_the_stop_and_take_profit_come_from_the_checked_quote(S):
     ppp = D(S.market.points_per_pip)
     body = sent(ig)[0][3]
     assert D(str(body["stopDistance"])) == (D("13412") - D("13401")) * ppp              # zone break + buffer - bid
-    assert D(str(body["limitDistance"])) == (D("13401") - D("13360")) * ppp             # bid - the extended destination
+    # the take profit at IG is the extended destination itself, as a level (owner, 17 December 2026)
+    assert body["limitLevel"] == 13360.0 and body["limitDistance"] is None
+    assert D(str(row_tp(sender))) == D("13401") - D("13360")                           # recorded: bid - the destination, pips
     row = sending(sender)[0]
     assert row["checked_quote"] == {"bid": "13401", "offer": "13402.5"} and row["stp_key"] == "STP-T-1#t1"
 
@@ -190,7 +196,7 @@ def test_the_stop_and_take_profit_come_from_the_checked_quote(S):
 def test_without_an_extended_destination_the_take_profit_is_the_primary(S):
     sender, ig, *_ = make(S, quote=(D("13401"), D("13402.5")))
     assert place(sender, dict(SELL_PLAN, extended=None)).ok
-    assert D(str(sent(ig)[0][3]["limitDistance"])) == (D("13401") - D("13380")) * D(S.market.points_per_pip)
+    assert sent(ig)[0][3]["limitLevel"] == 13380.0 and sent(ig)[0][3]["limitDistance"] is None
 
 
 # ---- (9): other strategies are unaffected ---------------------------------------------------------------------------------
@@ -651,7 +657,8 @@ class KeepsIG(PretendIG):
         p = self.positions[-1]["position"]
         sign = 1 if body["direction"] == "SELL" else -1
         p["stopLevel"] = round(p["level"] + sign * body["stopDistance"], 1)
-        p["limitLevel"] = round(p["level"] - sign * body["limitDistance"], 1)
+        p["limitLevel"] = (body["limitLevel"] if body.get("limitLevel") is not None
+                           else round(p["level"] - sign * body["limitDistance"], 1))
 
 
 class DropsIG(KeepsIG):
@@ -790,14 +797,14 @@ def test_the_rest_keeps_its_stop_and_extended_take_profit_and_break_even_keeps_t
     assert sender.close(ref, half=True).ok
     rest = next(p["position"] for p in ig.positions if p["position"]["dealId"] == sender.trades[ref].deal_id)
     assert (rest["stopLevel"], rest["limitLevel"]) == (before["stopLevel"], before["limitLevel"])
-    assert before["limitLevel"] == 13360.5                       # the fill 13400.5 less 40: the extended destination
+    assert before["limitLevel"] == 13360.0     # the extended destination itself (owner, 17 December 2026; was the fill less 40)
     rec = [x for x in records(sender) if x["event"] == "rest protection"]
-    assert rec and rec[-1]["limit_level"] == "13360.5"
+    assert rec and rec[-1]["limit_level"] == "13360.0"
     assert not [c for c in ig.calls if c[0] == "PUT"] and not alerts.sent
     ig.min_stop = 0.0                                            # (IG's minimum stop distance aside)
     assert sender.move_stop(ref, D("13400.5"), why="break-even").ok       # the rest to its open price
     put = [c for c in ig.calls if c[0] == "PUT"][-1][3]
-    assert put["limitLevel"] == 13360.5 and put["stopLevel"] is not None     # the take profit is never removed
+    assert put["limitLevel"] == 13360.0 and put["stopLevel"] is not None     # the take profit is never removed
 
 
 def test_a_rest_without_its_stop_or_limit_at_ig_gets_them_back_and_the_owner_is_alerted(S):
