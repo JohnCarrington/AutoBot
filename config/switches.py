@@ -70,6 +70,14 @@
                               direction and the existing visit rules unchanged
   STP_ROLLOVER_AFTER_DAILY_CANDLE  on or off (OFF if left out; owner, 18 December 2026): the 00:00 UK re-plan waits for
                               the previous day's daily (and previous week's weekly) candle; no re-plan without them
+  STP_SEQUENTIAL_MOVEMENT     on or off (OFF if left out; owner, 18 December 2026: ID-1..ID-5, design fa2786e): STP
+                              holds one active structural movement; only its origin enters in its direction, an
+                              opposing plan only as its successor (terminal arrival), the first direction from the
+                              approach on finished 5-minute candles; completion close before the successor's entry.
+                              Needs STRATEGY_STP_STRUCTURAL and STP_STRUCTURAL_ZONE_ENTRY. Off: exactly as before
+  STP_SEQUENTIAL_FAILED_PASSAGE  on or off (OFF if left out; owner, 18 December 2026: ID-2): the planner's existing
+                              wick sweep on the current opposing obstacle plan concludes the movement (design 5.1-5.3).
+                              Only with STP_SEQUENTIAL_MOVEMENT on. Off: a movement ends only by terminal arrival
   EMERGING_LADDER_EXCLUDES_EMA_PULLBACK  on or off (OFF if left out; owner, 15 December 2026: PR-2 of
                               profit_retention_investigation_20261215.md): the EMA pullback is left out of the
                               emerging-trend ladder (EMERGING_LADDER), whatever state it opened in; its stop, take
@@ -466,6 +474,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_NO_REISSUE_AFTER_DESTINATION": ("stp_no_reissue_after_destination", _on_off),
     "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": ("stp_one_entry_per_physical_visit", _on_off),
     "STP_ROLLOVER_AFTER_DAILY_CANDLE": ("stp_rollover_after_daily_candle", _on_off),
+    "STP_SEQUENTIAL_MOVEMENT": ("stp_sequential_movement", _on_off),
+    "STP_SEQUENTIAL_FAILED_PASSAGE": ("stp_sequential_failed_passage", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
     "OPPORTUNITY_RECORDING": ("opportunity_recording", _on_off),
@@ -573,6 +583,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_NO_REISSUE_AFTER_DESTINATION": "off",
                             "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": "off",
                             "STP_ROLLOVER_AFTER_DAILY_CANDLE": "off",
+                            # STP sequential structural movement (owner, 18 December 2026: ID-1..ID-5): OFF
+                            "STP_SEQUENTIAL_MOVEMENT": "off",
+                            "STP_SEQUENTIAL_FAILED_PASSAGE": "off",
                             # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
                             # 2026): OFF
                             "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",

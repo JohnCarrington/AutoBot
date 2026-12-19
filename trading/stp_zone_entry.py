@@ -57,7 +57,23 @@ needs a live tick after the restart. A recommendation first read after a restart
 Trade management is unchanged: the frozen plan (strategies/stp_structural frozen_plan), the stop at the zone break plus
 STP's buffer, the targets, half close, break-even, the structural breaks, the 20:30 close, news, reconciliation, all as
 for STP structural before. The account-wide safety rules (orders/sender.py decide: hours, news, one each way, pause,
-funds) apply; the market analyser's admission does not (P-STP-IND, R9)."""
+funds) apply; the market analyser's admission does not (P-STP-IND, R9).
+
+SEQUENTIAL MOVEMENT (STP_SEQUENTIAL_MOVEMENT, STP_SEQUENTIAL_FAILED_PASSAGE; owner, 18 December 2026: ID-1..ID-5, design
+autobot_reports fa2786e; both off if left out, and off everything above is exactly as before). One active structural
+movement M (rules in stp/movement.py), saved in the state file above under "movement":
+  * only the CURRENT plan in each direction (STP's latest evaluation) is ever entered; superseded plans never;
+  * M's origin enters in M's direction (its re-entries by the unchanged visit rules); an aligned intermediate plan never
+    (SQ-4); an opposing current plan only as M's successor: TERMINAL arrival (its zone contains or lies beyond M's primary
+    destination; direct zone entry, every check and safety rule passed) or, with the second switch, FAILED PASSAGE (the
+    STP's wick sweep on the current opposing OBSTACLE plan, F1-F5);
+  * the successor is initiated, and its order sent, only once every open STP structural trade of M is closed by the
+    trade manager's market close (completion close, SQ-3); until then nothing enters;
+  * with no movement, the first direction comes from the approach (I1-I4: the last finished 5-minute candle wholly clear
+    of each candidate's zone against the plan's expected movement) in place of the pair suspension (SQ-5);
+  * M is invalidated by STP's own hourly break rule on M's frozen origin zone (BREAK PENDING for up to
+    failed_breakout_within_candles closes); positions keep their own management throughout (no new exit).
+Every movement event is recorded as "STP movement"."""
 
 from __future__ import annotations
 
@@ -79,6 +95,7 @@ PUBLISHED, AWAITING, INSIDE, REFUSED, SUSPENDED = ("published", "awaiting zone e
 PENDING, OPEN, CONSUMED, REVISIT, ENDED = ("order pending", "position open", "visit consumed",
                                            "awaiting independent revisit", "ended")
 ACCEPTED = "order accepted"
+MOVEMENT = "not an entry of the movement"          # STP_SEQUENTIAL_MOVEMENT: superseded / aligned / opposing non-successor
 
 
 def visit_departure(settings: Any) -> bool:
@@ -91,6 +108,13 @@ def one_per_physical_visit(settings: Any) -> bool:
     """STP_ONE_ENTRY_PER_PHYSICAL_VISIT (owner, 18 December 2026, C-3; off if left out): one same-direction STP zone
     entry per physical visit of an overlapping zone, across recommendations (ZoneEntry._same_visit_traded)."""
     return bool(getattr(getattr(settings, "switches", None), "stp_one_entry_per_physical_visit", False))
+
+
+def sequential(settings: Any) -> tuple[bool, bool]:
+    """(STP_SEQUENTIAL_MOVEMENT, STP_SEQUENTIAL_FAILED_PASSAGE), each off if left out; the second only with the first."""
+    sw = getattr(settings, "switches", None)
+    on = bool(getattr(sw, "stp_sequential_movement", False))
+    return on, on and bool(getattr(sw, "stp_sequential_failed_passage", False))
 
 
 def switched_on(settings: Any) -> bool:
@@ -161,6 +185,12 @@ class ZoneEntry:
         self._test_cache: dict = {}
         self._visit_ended: dict[str, bool] = {}  # STP_ONE_ENTRY_PER_PHYSICAL_VISIT: trade key -> its visit ended
         self.last_state: dict | None = None
+        self.seq, self.fp = sequential(self.s)
+        self.mv: dict | None = None             # STP_SEQUENTIAL_MOVEMENT: the active movement M
+        self.mvx: dict = {"current": {"SELL": None, "BUY": None}, "history": [], "swept": [], "pending": None,
+                          "h1_through": None}
+        self._mv_loaded = False
+        self._last_sel = None
 
     # ---- persistence -------------------------------------------------------------------------------------------
 
@@ -175,12 +205,18 @@ class ZoneEntry:
             return
         self.book = st.get("book") or {}
         self.retry_after = st.get("retry_after") or {}
+        if self.seq and "movement" in st:
+            self.mv = st.get("movement")
+            self.mvx.update(st.get("movement_aux") or {})
+            self._mv_loaded = True
 
     def _save(self) -> None:
         if not self._dirty:
             return
         from housekeeping.files import safe_write
         data = {"book": self.book, "retry_after": self.retry_after, "written_utc": _iso(self.e.now())}
+        if self.seq:
+            data |= {"movement": self.mv, "movement_aux": self.mvx}
         safe_write(self.path, (json.dumps(data, indent=1, default=str) + "\n").encode())
         self._dirty = False
 
@@ -190,7 +226,10 @@ class ZoneEntry:
         """After a restart: the saved book (when each recommendation was first read, its version); the file read now.
         Nothing is rebuilt from past prices: an entry needs a live tick after this."""
         self._load()
-        self._sync(self.source.current(), now)
+        state = self.source.current()
+        self._sync(state, now)
+        if self.seq:
+            self._mv_start(state, now)
         self._save()
         self.e.book.decision(KIND, now, event="started", recommendations=sorted(self.book),
                              note="no setup is rebuilt from past prices; entries need live ticks from now")
@@ -268,9 +307,16 @@ class ZoneEntry:
         now = self.e.now()
         partial = self.candle.on_tick(tick)
         state = self.source.current()
+        fresh = state is not None and state is not self.last_state
         self._sync(state, now)
         live = [b for b in self.book.values() if not b.get("ended") and b.get("status") in AUTHORISING]
         opps = {o["id"]: o for o in (state or {}).get("opportunities") or [] if isinstance(o, dict) and "id" in o}
+        role: dict = {}
+        if self.seq:
+            if fresh and isinstance(state.get("opportunities"), list):
+                self._mv_file(state, now)
+                self._mv_hourly(now)
+            live = self._mv_filter(live, opps, now, tick, role)
         for b in self.book.values():                    # BROKEN: tracked by STP, authorises nothing
             if not b.get("ended") and b.get("status") not in AUTHORISING:
                 self._note(b["id"], now, SUSPENDED, f"STP status {b.get('status')}: authorises nothing", key=None)
@@ -335,11 +381,13 @@ class ZoneEntry:
                 continue
             valid.append((b, o, key, name, price, d))
         inside_free = valid
+        if self.seq:                                    # the movement's own selection, in place of the pair suspension
+            inside_free = self._mv_select(inside_free, role, tick, now)
         # Opposite directions: suspended only when both are eligible at THIS tick, each at its own executable price
         # (owner, 14 December 2026); an overlap of the zones elsewhere does not suspend. A broker retry pending stays
         # eligible (OD-Z5).
         for b, o, key, name, price, d in inside_free:
-            conflict = [x for x in inside_free if x[5] != d]
+            conflict = [] if self.seq else [x for x in inside_free if x[5] != d]
             if conflict:
                 self._note(b["id"], now, SUSPENDED, f"inside the zone on the {name}; suspended: the opposite "
                            "direction is eligible at the same tick (each on its own executable price): " + ", ".join(
@@ -359,10 +407,319 @@ class ZoneEntry:
             cands.sort(key=lambda x: (x[0].get("lineage_created_utc") or x[0].get("created_utc") or "",
                                       -CLASS_RANK.get(x[1]["entry_zone"].get("class"), 0), x[0]["id"]))
             for b, o, key, name, price in cands:
-                r = self._attempt(b, o, key, d, name, price, tick, now, state, partial)
+                hook = self._mv_before_place(b, o, role.get(b["id"]), tick, now) if self.seq else None
+                r = self._attempt(b, o, key, d, name, price, tick, now, state, partial, before_place=hook)
                 if r is not None:
                     break                               # one submission per direction per tick (sent or refused)
+            if self.seq and any(role.get(x[0]["id"]) == "terminal" for x in cands):
+                break                                   # a terminal arrival is the only order on its tick
         self._save()
+
+    # ---- STP_SEQUENTIAL_MOVEMENT (owner, 18 December 2026: ID-1..ID-5; design fa2786e) -------------------------
+
+    def _mv_rec(self, now: datetime, event: str, **k: Any) -> None:
+        from stp.movement import KIND as MKIND
+        self.e.book.decision(MKIND, now, event=event, **k)
+
+    def _mv_start(self, state: dict | None, now: datetime) -> None:
+        """Restart: M from the saved state (design 11). First activation (no saved movement): the deployment rule of
+        section 7 (STP structural trades open in one direction only: M from the most recent one's frozen plan; in both
+        directions: no movement until I1-I4 select)."""
+        from stp.movement import from_plan
+        self._dirty = True
+        if self._mv_loaded:
+            self._mv_rec(now, "restored after restart", movement=self.mv, pending=self.mvx.get("pending"))
+        else:
+            plans = [t.recovery["stp_plan"] for t in self.e.sender.trades.values()
+                     if t.status == "open" and ((t.recovery or {}).get("stp_plan") or {}).get("opportunity")]
+            dirs = {p.get("trade") for p in plans}
+            if len(dirs) == 1:
+                p = max(plans, key=lambda p: p.get("eligible_tick_utc") or p.get("planned_utc") or "")
+                self.mv = from_plan(p, "deployment: STP structural trades open in one direction", _iso(now))
+                self.mvx["h1_through"] = _iso(now)
+                self._mv_rec(now, "initiated", movement=self.mv, cause=self.mv["cause"],
+                             open_trades=[x.get("key") for x in plans])
+            else:
+                self._mv_rec(now, "no movement", why=("STP structural trades open in both directions: no movement "
+                                                      "until the first-direction rule selects (section 7)") if dirs
+                             else "first activation: no movement until the first-direction rule selects (section 7)",
+                             open_trades=[x.get("key") for x in plans])
+        if state is not None and isinstance(state.get("opportunities"), list):
+            self._mv_file(state, now)
+
+    def _zone_at(self, oid: str, t: datetime) -> tuple | None:
+        """A recommendation's zone in force before t, from the executor's book (its amendments as read)."""
+        b = self.book.get(oid)
+        if b is None:
+            return None
+        am = b.get("amendments") or []
+        z = am[0]["zone_from"] if am else b["zone"]
+        for a in am:
+            if (_parse(a.get("seen_utc")) or t) < t:
+                z = a["zone_to"]
+        return _d(z[0]), _d(z[1])
+
+    def _mv_file(self, state: dict, now: datetime) -> None:
+        """Each new STP file: the current plans (and their evaluation time, kept for F2), M at destination, class
+        changes, and the failed-passage test on each new wick sweep (section 5)."""
+        from stp.movement import (ADVANCING, AT_DESTINATION, BREAK_PENDING, classify, current_at, current_plans,
+                                  failed_passage, outcome_time, sweep_fields)
+        x = self.mvx
+        t = outcome_time(state)
+        ci = state.get("current_ids") or {}
+        if ci.get("ids") and ci.get("time_utc") and t and ci["time_utc"][:16] == t[:16]:
+            cur, notes = dict(ci["ids"]), dict(ci.get("notes") or {})     # as STP recorded them for this evaluation
+        else:
+            cur, notes = current_plans(state, x.get("current"))
+        if t and (not x["history"] or x["history"][-1]["time_utc"] != t):
+            x["history"] = (x["history"] + [{"time_utc": t, "ids": cur}])[-96:]
+            self._dirty = True
+        if cur != x["current"] or notes != x.get("current_notes"):
+            x["current"], x["current_notes"] = cur, notes
+            self._dirty = True
+            self._mv_rec(now, "current plans", SELL=cur["SELL"], BUY=cur["BUY"], why=notes, evaluated_utc=t)
+        live = {o["id"]: o for o in state.get("opportunities") or [] if isinstance(o, dict) and "id" in o}
+        M = self.mv
+        if M is not None:
+            b = self.book.get(M["origin"]) or {}
+            if b.get("ended") == "COMPLETED" and (M["state"] == ADVANCING or M.get("before_bp") == ADVANCING):
+                if M["state"] == BREAK_PENDING:
+                    M["before_bp"] = AT_DESTINATION
+                else:
+                    M["state"] = AT_DESTINATION
+                self._dirty = True
+                self._mv_rec(now, "at destination", origin=M["origin"],
+                             note="the origin COMPLETED (primary reached): a target, not a reversal; M continues")
+            seen = x.setdefault("classes", {})
+            for i, o in live.items():
+                tr = o["trade"]
+                if cur.get(tr) != i:
+                    c = "superseded"
+                elif tr == M["dir"]:
+                    c = "origin" if i == M["origin"] else "aligned"
+                else:
+                    c = classify(M, tr, o["entry_zone"]["low"], o["entry_zone"]["high"])
+                if seen.get(i) != c:
+                    seen[i] = c
+                    self._dirty = True
+                    self._mv_rec(now, "class", opportunity=i, trade=tr, cls=c, movement=M["origin"],
+                                 zone=[o["entry_zone"]["low"], o["entry_zone"]["high"]])
+        swept = x.setdefault("swept", [])
+        for i, o in live.items():
+            for h in o.get("history") or []:
+                if h.get("event") != "wick sweep":
+                    continue
+                k = f"{i}|{h.get('time_utc')}"
+                if k in swept:
+                    continue
+                swept.append(k)
+                self._dirty = True
+                f = sweep_fields(h)
+                end = _parse(f.get("candle_end_utc") or h.get("time_utc"))
+                start = _parse(f.get("candle_start_utc")) or end - timedelta(hours=1)
+                ev = {"opportunity": i, "trade": o["trade"], "candle_start_utc": _iso(start),
+                      "candle_end_utc": _iso(end), "extreme": f.get("extreme"), "close": f.get("close"),
+                      "edge": f.get("edge")}
+                M = self.mv
+                if M is None or x.get("pending"):
+                    self._mv_rec(now, "wick sweep", qualifies=False, why="no active movement", **ev)
+                    continue
+                zone = tuple(_d(z) for z in f["zone"]) if f.get("zone") else (self._zone_at(i, end) or
+                                                                               (_d(o["entry_zone"]["low"]),
+                                                                                _d(o["entry_zone"]["high"])))
+                ok, why = failed_passage(M, o["trade"], i, start, _parse(M["initiated_utc"]),
+                                         current_at(x["history"], end, _parse), zone, o.get("status"), AUTHORISING)
+                self._mv_rec(now, "wick sweep", qualifies=ok and self.fp, failed_passage_switch=self.fp, **ev, **why)
+                if ok and self.fp:
+                    self._mv_conclude(now, "failed passage", o, ev | why,
+                                      f"failed passage at {i} (candle {_iso(start)})")
+        x["swept"] = swept[-500:]
+
+    def _mv_hourly(self, now: datetime) -> None:
+        """Section 8: each finished hourly candle since the last checked, against M's frozen origin zone, by the
+        STP's own break rule (stp.movement.break_step). Run when a new STP file is read (STP's own hourly check runs on
+        the same stored candle before it writes the file)."""
+        from stp.movement import break_inputs, break_step
+        M = self.mv
+        if M is None or self.mvx.get("pending"):
+            return
+        through = _parse(self.mvx.get("h1_through")) or _parse(M["initiated_utc"])
+        if now - through < timedelta(hours=1) and now.replace(minute=0, second=0, microsecond=0) <= through:
+            return
+        for c in sorted(self.e.store.read_range("1h", through - timedelta(hours=1), now), key=lambda c: c.end):
+            if c.end <= through or c.end > now:
+                continue
+            close, beyond, window = break_inputs(self.s, c, self.ppp)
+            ev = break_step(M, close, beyond, window)
+            self.mvx["h1_through"] = _iso(c.end)
+            self._dirty = True
+            if ev:
+                self._mv_rec(now, ev, origin=M["origin"], direction=M["dir"], candle_end_utc=_iso(c.end),
+                             close=str(close), zone=M["zone"], closes_counted=M.get("bp"),
+                             note={"break pending": "an hourly close at or beyond the zone break against M; the origin "
+                                                    "authorises nothing until a close back inside (V1, V3)",
+                                   "break restored": "a close back inside the far edge within the window (OD-31)",
+                                   "invalidated": "the break held for the window: no movement (V1); open positions "
+                                                  "keep their own management, no new exit (V4)"}[ev])
+            if ev == "invalidated":
+                self.mv = None
+                self.mvx["classes"] = {}
+                return
+
+    def _mv_initiate(self, o: dict, cause: str, evidence: Any, now: datetime) -> None:
+        from stp.movement import frozen
+        prev = self.mv
+        self.mv = frozen(o, cause, _iso(now), evidence)
+        self.mvx["h1_through"] = _iso(now)
+        self.mvx["classes"] = {}
+        self._dirty = True
+        self._mv_rec(now, "initiated", movement=self.mv, cause=cause, previous=(prev or {}).get("origin"))
+
+    def _mv_conclude(self, now: datetime, by: str, x: dict, evidence: Any, why: str) -> None:
+        """M concluded by its successor X (terminal arrival or failed passage): the completion close comes first; the
+        successor is initiated once every scoped trade is closed (_mv_resolve)."""
+        M = self.mv
+        self._mv_rec(now, "concluded", origin=M["origin"], direction=M["dir"], by=by, at=x["id"], evidence=evidence)
+        self.mvx["pending"] = {"cause": by, "successor": json.loads(json.dumps(x, default=str)), "close_dir": M["dir"],
+                               "previous": M, "why": why, "evidence": evidence, "concluded_utc": _iso(now),
+                               "close_sent": [], "noted": False}
+        self.mv = None
+        self._dirty = True
+
+    def _mv_resolve(self, tick: Any, now: datetime) -> bool:
+        """The completion close (section 9.1): the trade manager's existing market close of every open STP structural
+        trade in the concluded movement's direction (other strategies never touched; closes are never subject to the
+        entry safety rules). True once none is open: the successor is then initiated."""
+        p = self.mvx["pending"]
+        d = p["close_dir"].lower()
+        m = self.e.manager
+        scoped = [(ref, mt) for ref, mt in m.trades.items()
+                  if mt.open and mt.strategy == STP_STRUCTURAL and mt.direction == d]
+        for ref, mt in scoped:
+            if ref in p["close_sent"]:
+                continue                                # the manager's own close retry handles an unconfirmed close
+            price = _d(tick.buy) if d == "sell" else _d(tick.sell)
+            done = m.close_now(ref, price, f"completion of movement {p['previous']['origin']}: {p['why']}", now)
+            p["close_sent"].append(ref)
+            self._dirty = True
+            self._mv_rec(now, "completion close", trade=ref, direction=d, price=str(price), done=done is not None,
+                         half_done=getattr(mt, "half_done", None), why=p["why"])
+        if any(mt.open for _, mt in scoped):
+            if not p.get("noted"):
+                p["noted"] = True
+                self._mv_rec(now, "completion close pending", trades=[r for r, mt in scoped if mt.open],
+                             note="the successor's order is withheld until every scoped trade is closed (C4)")
+            return False
+        self.mvx["pending"] = None
+        self._mv_initiate(p["successor"], p["cause"], p["evidence"], now)
+        return True
+
+    def _mv_filter(self, live: list, opps: dict, now: datetime, tick: Any, role: dict) -> list:
+        """Sections 3, 4 and 6: which recommendations may enter at all on this tick, and as what (role)."""
+        from stp.movement import BREAK_PENDING, classify
+        if self.mvx.get("pending") and not self._mv_resolve(tick, now):
+            for b in live:
+                self._note(b["id"], now, MOVEMENT, "completion close of the previous movement pending: no entry "
+                           "until every scoped trade is closed (C4)", None)
+            return []
+        M, cur, out = self.mv, self.mvx["current"], []
+        for b in live:
+            i, tr = b["id"], b["trade"]
+            if cur.get(tr) != i:
+                self._note(i, now, MOVEMENT, f"superseded: the current {tr} plan is {cur.get(tr) or 'none'} "
+                           f"(design section 1: superseded plans are never entered)", None)
+                continue
+            if M is None:
+                role[i] = "initial"
+            elif tr == M["dir"]:
+                if i != M["origin"]:
+                    self._note(i, now, MOVEMENT, f"aligned with movement {M['origin']}: not an independent "
+                               f"opportunity (SQ-4)", None)
+                    continue
+                if M["state"] == BREAK_PENDING:
+                    self._note(i, now, MOVEMENT, f"origin of movement {M['origin']} during BREAK PENDING: "
+                               f"authorises nothing (V3)", None)
+                    continue
+                role[i] = "origin"
+            else:
+                c = classify(M, tr, b["zone"][0], b["zone"][1])
+                if c != "terminal":
+                    self._note(i, now, MOVEMENT, f"{c} for movement {M['dir']} {M['origin']} (zone {M['zone'][0]}-"
+                               f"{M['zone'][1]}, primary {M['primary']}): not an entry (sections 3-5)", None)
+                    continue
+                role[i] = "terminal"
+            out.append(b)
+        return out
+
+    def _mv_select(self, inside_free: list, role: dict, tick: Any, now: datetime) -> list:
+        """With M: a terminal arrival, when one is eligible, is the only candidate on its tick. Without M: I1-I4 (the
+        candidates that pass every check and safety rule; the approach on finished 5-minute candles)."""
+        from prices.calendar import floor_5m
+        from stp.movement import approach, matches, select
+        if self.mv is not None:
+            term = [x for x in inside_free if role.get(x[0]["id"]) == "terminal"]
+            return term or inside_free
+        upto = floor_5m(tick.time)
+        q = []
+        for x in inside_free:
+            b, o, key, name, price, d = x
+            built = self._idea(b, o, key, d, name, price, tick, now)
+            if built is None:
+                continue
+            safety = self.e.sender.safety_reasons(built[0], paused=self.e._paused(), calendar=self.e.calendar,
+                                                  day=None)
+            if safety:
+                self._note(b["id"], now, REFUSED, "; ".join(safety), key)
+                continue
+            since = _parse(b.get("lineage_created_utc") or b.get("created_utc"))
+            ck = ("approach", b["id"], upto, tuple(b["zone"]))
+            how = self._test_cache.get(ck)
+            if how is None:
+                frm = floor_5m(since) if since is not None else upto - timedelta(days=2)
+                how = approach(self.s, self.e.store.read_range("5m", frm, upto), b["zone"][0], b["zone"][1], since,
+                               upto)
+                self._test_cache[ck] = how
+            q.append((x, how))
+        if not q:
+            return []
+        sel, why = select([(x[0]["id"], x[0]["trade"], how) for x, how in q])
+        sig = (_iso(upto), tuple(sorted((x[0]["id"], how) for x, how in q)))
+        if sig != self._last_sel:
+            self._last_sel = sig
+            self._mv_rec(now, "selection", result=why, candidates=[
+                {"opportunity": x[0]["id"], "trade": x[0]["trade"], "approach": how,
+                 "expected_movement": x[1].get("expected_movement"), "qualifies": matches(x[0]["trade"], how)}
+                for x, how in q])
+        if sel is None:
+            for x, how in q:
+                self._note(x[0]["id"], now, MOVEMENT, f"first direction (section 7): approach {how}; {why}", x[2])
+            return []
+        out = []
+        for x, how in q:
+            if x[0]["trade"] == sel and matches(sel, how):
+                role[x[0]["id"]] = ("initial", how)
+                out.append(x)
+        return out
+
+    def _mv_before_place(self, b: dict, o: dict, r: Any, tick: Any, now: datetime) -> Any:
+        """Called once every safety rule has passed, before the order: an initial selection initiates M (its entry
+        permitted); a terminal arrival concludes M, closes its trades and initiates the successor (False: the closes
+        are not all confirmed, the order is withheld)."""
+        if isinstance(r, tuple) and r[0] == "initial":
+            def initial() -> bool:
+                self._mv_initiate(o, "initial selection", {"approach": r[1], "tick_utc": _iso(tick.time),
+                                                           "bid": str(tick.sell), "ask": str(tick.buy)}, now)
+                return True
+            return initial
+        if r == "terminal":
+            def terminal() -> bool:
+                M = self.mv
+                self._mv_conclude(now, "terminal arrival", o, {"tick_utc": _iso(tick.time), "bid": str(tick.sell),
+                                                               "ask": str(tick.buy), "primary": M["primary"]},
+                                  f"terminal arrival at {o['id']}")
+                return self._mv_resolve(tick, now)
+            return terminal
+        return None
 
     # ---- the visit key (D-25) ------------------------------------------------------------------------------
 
@@ -480,7 +837,24 @@ class ZoneEntry:
     # ---- one attempt ---------------------------------------------------------------------------------------
 
     def _attempt(self, b: dict, o: dict, key: str, d: str, name: str, price: Decimal, tick: Any, now: datetime,
-                 state: dict, partial: Any) -> Any:
+                 state: dict, partial: Any, before_place: Any = None) -> Any:
+        """before_place (STP_SEQUENTIAL_MOVEMENT only): called once every safety rule has passed and before the order
+        is sent; False withholds the order on this tick (no submission, the visit unused)."""
+        built = self._idea(b, o, key, d, name, price, tick, now)
+        if built is None:
+            return None
+        idea, plan = built
+        paused = self.e._paused()
+        safety = self.e.sender.safety_reasons(idea, paused=paused, calendar=self.e.calendar, day=None)
+        if safety:
+            self._note(b["id"], now, REFUSED, "; ".join(safety), key)
+            return None
+        if before_place is not None and not before_place():
+            return None
+        return self._send(b, o, key, d, name, price, tick, now, idea, paused)
+
+    def _idea(self, b: dict, o: dict, key: str, d: str, name: str, price: Decimal, tick: Any, now: datetime) -> Any:
+        """The order idea with its frozen plan, or None (recorded) when STP's stop buffer cannot be measured."""
         from strategies.common import Idea
         from strategies.stp_structural.strategy import frozen_plan, stop_buffer
         buffer = stop_buffer(self.s, self.e.store, now)
@@ -508,11 +882,10 @@ class ZoneEntry:
                              "stp_zone_entry": {"opportunity": o["id"], "trade": o["trade"], "version": b["version"],
                                                 "key": key, "tick_utc": _iso(tick.time), "bid": str(tick.sell),
                                                 "ask": str(tick.buy)}})
-        paused = self.e._paused()
-        safety = self.e.sender.safety_reasons(idea, paused=paused, calendar=self.e.calendar, day=None)
-        if safety:
-            self._note(b["id"], now, REFUSED, "; ".join(safety), key)
-            return None
+        return idea, plan
+
+    def _send(self, b: dict, o: dict, key: str, d: str, name: str, price: Decimal, tick: Any, now: datetime,
+              idea: Any, paused: Any) -> Any:
         from trading.engine import recovery_of
         from trading.opportunity import fields as opportunity_fields
         self._note(b["id"], now, INSIDE, f"the {name} {price} inside the zone: order sent (visit {key}, version "
@@ -582,7 +955,7 @@ class ZoneEntry:
 
     def _note(self, oid: str, now: datetime, state: str, why: str, key: str | None, force: bool = False) -> None:
         b = self.book.get(oid) or {}
-        sig = (state, why if state in (REFUSED, SUSPENDED, PUBLISHED, ENDED) else "", key, b.get("version"))
+        sig = (state, why if state in (REFUSED, SUSPENDED, PUBLISHED, ENDED, MOVEMENT) else "", key, b.get("version"))
         if not force and self.noted.get(oid) == sig:
             return
         self.noted[oid] = sig
@@ -591,7 +964,9 @@ class ZoneEntry:
                              zone=b.get("zone"), visit=key, why=why)
 
     def status(self) -> dict:
-        return {"on": True, "stopped": self.disabled,
+        extra = {"movement": self.mv, "movement_pending": self.mvx.get("pending"),
+                 "current_plans": self.mvx.get("current")} if self.seq else {}
+        return extra | {"on": True, "stopped": self.disabled,
                 "recommendations": [{k: b.get(k) for k in ("id", "trade", "zone", "version", "state", "state_why",
                                                            "visit", "first_seen_utc", "ended")}
                                     for b in self.book.values() if not b.get("ended")]}

@@ -64,6 +64,18 @@ AUTHORISING = LIVE                      # WAITING and ACTIVE (Watch & Wait)
 WATCH_AND_WAIT = "Watch & Wait"         # the label shown for ACTIVE (OD-11)
 
 
+def beyond_edge(close: Decimal, edge: Decimal, bear: bool) -> Decimal:
+    """How far an hourly close lies beyond a zone's far edge (a SELL zone's top, a BUY zone's bottom): positive beyond,
+    zero or negative inside. The hourly break rule (D-20, OD-31) in one place, shared with the STP sequential movement's
+    break check on its frozen origin zone (stp/movement.py; design fa2786e section 8)."""
+    return (close - edge) if bear else (edge - close)
+
+
+def closed_back(close: Decimal, edge: Decimal, bear: bool) -> bool:
+    """After a confirmed break: the hourly close is back inside the far edge (the failed-breakout rule, OD-07/OD-31)."""
+    return close < edge if bear else close > edge
+
+
 def label(status: str) -> str:
     return WATCH_AND_WAIT if status == ACTIVE else status.capitalize() if status else status
 
@@ -84,6 +96,7 @@ class OpportunityKeeper(Keeper):
         self.intra_hour = bool(getattr(sw, "stp_intra_hour_planning", False))
         self.no_reissue = bool(getattr(sw, "stp_no_reissue_after_destination", False))
         self.wait_for_day = bool(getattr(sw, "stp_rollover_after_daily_candle", False))
+        self.sequential = bool(getattr(sw, "stp_sequential_movement", False))
 
     # ---- state ------------------------------------------------------------------------------------------------------
 
@@ -228,8 +241,7 @@ class OpportunityKeeper(Keeper):
             if rec["status"] == BROKEN:
                 b = rec["broken"]
                 b["candles"] += 1
-                back = close < edge if bear else close > edge
-                if back:
+                if closed_back(close, edge, bear):
                     rec["status"] = ACTIVE
                     rec.pop("broken", None)
                     self._note(rec, c.end, "failed breakout", f"after the zone break, the {uk_short(c.start)} hourly "
@@ -243,7 +255,7 @@ class OpportunityKeeper(Keeper):
             if rec["status"] not in AUTHORISING:
                 continue
             ext = hi(c, side) if bear else lo(c, side)
-            past = (close - edge) if bear else (edge - close)
+            past = beyond_edge(close, edge, bear)
             if past >= beyond:
                 rec["status"], rec["zone_broken_at"] = BROKEN, _iso(c.end)
                 rec["broken"] = {"broken_utc": _iso(c.end), "candles": 0}
@@ -262,8 +274,14 @@ class OpportunityKeeper(Keeper):
                 self._note(rec, c.end, "reclaim", f"the {uk_short(c.start)} hourly candle closed back inside the zone "
                            f"edge {plain(edge)} (recorded only)")
             elif (ext > edge) if bear else (ext < edge):
+                # STP_SEQUENTIAL_MOVEMENT (owner, 18 December 2026; design fa2786e 11.2 (b)): the same event gains
+                # structured fields for the failed-passage test; the rule and the text are unchanged.
+                more = {"candle_start_utc": _iso(c.start), "candle_end_utc": _iso(c.end), "extreme": plain(ext),
+                        "close": plain(close), "edge": plain(edge),
+                        "zone": [rec["entry_zone"]["low"], rec["entry_zone"]["high"]]} if self.sequential else {}
                 self._note(rec, c.end, "wick sweep", f"the {uk_short(c.start)} hourly candle went to {plain(ext)}, "
-                           f"beyond the zone edge {plain(edge)}, and closed back at {plain(close)} (recorded only)")
+                           f"beyond the zone edge {plain(edge)}, and closed back at {plain(close)} (recorded only)",
+                           **more)
 
     def _count_test(self, rec: dict, c: Any, low: Decimal, high: Decimal) -> None:
         """D-25 (planner/zones.py count_tests, the rule stp.authorise.which_test applies): this finished hourly candle,
@@ -435,6 +453,10 @@ class OpportunityKeeper(Keeper):
         for key, o in outcome.items():
             if key in self.state["last_plans"]:
                 self.state["last_plans"][key] = dict(self.state["last_plans"][key], outcome=o | {"time_utc": _iso(now)})
+        if self.sequential:                             # design fa2786e 11.2 (a): recorded only, from the outcomes above
+            from stp.movement import current_plans
+            ids, notes = current_plans(self.state, (self.state.get("current_ids") or {}).get("ids"))
+            self.state["current_ids"] = {"time_utc": _iso(now), "cadence": cadence, "ids": ids, "notes": notes}
         return plans
 
     # ---- the planning cadence (owner, 18 December 2026) --------------------------------------------------------------
