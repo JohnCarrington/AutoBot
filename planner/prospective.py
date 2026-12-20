@@ -82,6 +82,7 @@ class ProspectiveMovement:
     tdst_reward_to_risk: str | None = None      # planner/projection r2, when applied
     structure: tuple = ()                  # ((name, value), ...) the planner's own structure facts
     news: tuple = ()                       # NewsForecast; empty = unresolved
+    status: str | None = None              # the plan's own lifecycle status as published (WAITING, ACTIVE, ...)
     producer: str = PRODUCER
     schema: str = SCHEMA
 
@@ -122,7 +123,7 @@ def from_plan(plan: dict, news: tuple = ()) -> ProspectiveMovement:
                                              x.get("class")) for x in cands if _d(x.get("price"))),
         credibility=plan.get("reachability"), reward_to_invalidation=_d(obs.get("reward_to_invalidation")),
         tdst_reward_to_risk=_d(r2.get("reward_to_risk")) if r2.get("applied") else None,
-        structure=structure, news=tuple(news))
+        structure=structure, news=tuple(news), status=plan.get("status"))
 
 
 def news_forecasts(time_directions) -> tuple:
@@ -144,36 +145,129 @@ def reward_to_risk(entry, stop, target) -> str | None:
     return str((abs(Decimal(t) - Decimal(e)) / risk).quantize(Decimal("0.1")))
 
 
+# Why a strategy opportunity does or does not belong to an anticipated movement (owner, 20 December 2026, independent
+# review item 1: "associating a strategy opportunity with an anticipated movement solely on matching direction is
+# insufficient"). Pure ordering of the movement's own published levels at the idea's time: no distance, no tolerance.
+BELONGS = "belongs"
+NOT_YET_ACTIVE = "not yet active"
+MOVEMENT_INVALIDATED = "movement invalidated"
+DESTINATION_REACHED = "destination already reached"
+BEYOND_INVALIDATION = "beyond invalidation"
+BEYOND_DESTINATION = "entry beyond destination"
+DIRECTION_ONLY = "direction only"
+_INVALIDATED = ("INVALIDATED", "BROKEN")
+_COMPLETED = ("COMPLETED",)
+
+
 @dataclass(frozen=True)
 class Attachment:
-    """A strategy opportunity attached to the anticipated movement it belongs to (or to none). Recorded only."""
+    """A strategy opportunity set against the anticipated movement(s) in its direction. Recorded only."""
     strategy: str
     at: str
     direction: str
-    record: str                            # the record identity, or NO_ANTICIPATED_MOVEMENT
+    record: str                            # the movement examined (identity), or NO_ANTICIPATED_MOVEMENT
+    membership: str                        # BELONGS, or why not (the reasons above, or NO_ANTICIPATED_MOVEMENT)
     entry: str | None
     stop: str | None
     target: str | None
-    reward_to_risk: str | None             # the strategy's own levels, existing formula
+    reward_to_risk: str | None             # the strategy's own entry, stop and target, existing formula
     record_destination: str | None
     record_invalidation: str | None
-    record_reward_to_risk: str | None      # entry against the record's destination and invalidation
+    rr_planned: str | None                 # the planner's own reward to invalidation at the plan (unchanged)
+    rr_available: str | None               # forward: the idea's price to the destination against its price to the
+    rr_state: str | None                   # invalidation (existing formula); "available", or why there is none
+    stop_vs_invalidation: str | None       # where the strategy's own stop sits against the movement's invalidation
+    target_vs_destination: str | None      # and its own target against the movement's destination (recorded only)
     news: tuple = ()
-    # the PMA's reading (pma.evidence.PMA.assess, summarised) of the record's scenario and of the strategy's own
+    # the PMA's reading (pma.evidence.PMA.assess, summarised) of the movement's scenario and of the strategy's own
     # scenario at this moment: recorded only, never an authorisation (trading/prospective_recording.py)
     record_pma: dict | None = None
     strategy_pma: dict | None = None
 
 
-def attach(strategy: str, at: datetime, direction: str, entry, current: dict, stop=None, target=None) -> Attachment:
-    """`current`: the planner's current plan per direction at `at` ({"up": record or None, "down": ...}). A strategy's
-    opportunity belongs to the current record in its own direction; otherwise "no anticipated movement"."""
+def _dd(x: Any) -> Decimal | None:
+    v = _d(x)
+    return None if v is None else Decimal(v)
+
+
+def membership(r: "ProspectiveMovement | None", at: datetime, entry, progress: dict | None = None) -> str:
+    """Whether an opportunity at `entry`, at time `at`, belongs to movement `r`: known and active (known_at <= at,
+    not invalidated by its own lifecycle, destination not yet reached), and the entry on its path (from the entry zone's
+    approach side up to, not including, the destination) and not beyond its invalidation. `progress`: the PMA's facts
+    for this movement ({"destination_reached": bool}). Ordering of existing levels only."""
+    if r is None:
+        return NO_ANTICIPATED_MOVEMENT
+    if r.known_at > at:
+        return NOT_YET_ACTIVE
+    p = progress or {}
+    st = (r.status or "").upper()
+    if st in _INVALIDATED or p.get("invalidated"):
+        return MOVEMENT_INVALIDATED
+    if st in _COMPLETED or p.get("destination_reached"):
+        return DESTINATION_REACHED
+    e = _dd(entry)
+    if e is None:
+        return DIRECTION_ONLY
+    s = 1 if r.direction == "up" else -1
+    inv, dest = _dd(r.invalidation_close), _dd(r.destination)
+    lo, hi = _dd(r.entry_zone[0]) if r.entry_zone else None, _dd(r.entry_zone[1]) if r.entry_zone else None
+    start = (lo if s > 0 else hi) if (lo is not None and hi is not None) else _dd(r.origin_price)
+    if inv is not None and s * (e - inv) <= 0:
+        return BEYOND_INVALIDATION
+    if dest is not None and s * (e - dest) >= 0:
+        return BEYOND_DESTINATION
+    if start is None or s * (e - start) < 0:
+        return DIRECTION_ONLY
+    return BELONGS
+
+
+def _side(own, level, sign: int, inside: str, at: str, beyond: str) -> str | None:
+    a, b = _dd(own), _dd(level)
+    if a is None or b is None:
+        return None
+    x = sign * (a - b)
+    return at if x == 0 else inside if x > 0 else beyond
+
+
+def attach(strategy: str, at: datetime, direction: str, entry, current: dict, stop=None, target=None,
+           progress: dict | None = None) -> Attachment:
+    """`current`: the planner's live records per direction at `at` ({"up": record, list of records or None, ...}),
+    most recent first. The opportunity belongs to the first record in its own direction it is a member of; otherwise
+    the most recent one in that direction is named with the reason it does not belong. `progress`: {identity: PMA facts}.
+    R:R: planned = the planner's own; available = the existing formula from the idea's price forward, only while the
+    movement is active, its destination not reached or passed and the price not beyond its invalidation."""
     d = _DIR.get(direction, direction)
-    r = current.get(d)
-    return Attachment(strategy, at.isoformat(), d, r.identity if r else NO_ANTICIPATED_MOVEMENT, _d(entry), _d(stop),
-                      _d(target), reward_to_risk(entry, stop, target),
+    c = current.get(d)
+    cands = [x for x in (c if isinstance(c, (list, tuple)) else [c]) if x is not None]
+    r, why = None, NO_ANTICIPATED_MOVEMENT
+    for x in cands:
+        w = membership(x, at, entry, (progress or {}).get(x.identity))
+        if r is None or w == BELONGS:
+            r, why = x, w
+        if w == BELONGS:
+            break
+    sign = 1 if d == "up" else -1
+    if r is None:
+        state, avail = None, None
+    elif why == MOVEMENT_INVALIDATED:
+        state, avail = "invalidated", None
+    elif why in (DESTINATION_REACHED, BEYOND_DESTINATION):
+        state, avail = "destination reached", None
+    elif why == BEYOND_INVALIDATION:
+        state, avail = "beyond invalidation", None
+    elif why == NOT_YET_ACTIVE:
+        state, avail = "not yet active", None
+    else:
+        avail = reward_to_risk(entry, r.invalidation_close, r.destination)
+        state = "available" if avail is not None else "unknown"
+    return Attachment(strategy, at.isoformat(), d, r.identity if r else NO_ANTICIPATED_MOVEMENT, why, _d(entry),
+                      _d(stop), _d(target), reward_to_risk(entry, stop, target),
                       r.destination if r else None, r.invalidation_close if r else None,
-                      reward_to_risk(entry, r.invalidation_close, r.destination) if r else None,
+                      r.reward_to_invalidation if r else None, avail, state,
+                      _side(stop, r.invalidation_close, sign, "stop inside invalidation", "stop at invalidation",
+                            "stop beyond invalidation") if r else None,
+                      _side(target, r.destination, -sign, "target short of destination", "target at destination",
+                            "target beyond destination") if r else None,
                       r.news if r else ())
 
 
@@ -189,6 +283,18 @@ def current_from_state(state: Any, news: tuple = ()) -> dict:
         d = _DIR[o["trade"]]
         if out[d] is None or _t(o["created_utc"]) > out[d].known_at:
             out[d] = from_plan(o, news)
+    return out
+
+
+def live_from_state(state: Any, news: tuple = ()) -> dict:
+    """Every live record per direction from the planner's published file, most recently created first."""
+    out: dict = {"up": [], "down": []}
+    opps = state.get("opportunities") if isinstance(state, dict) else None
+    for o in opps if isinstance(opps, list) else []:
+        if isinstance(o, dict) and o.get("trade") in _DIR and o.get("id") and o.get("created_utc"):
+            out[_DIR[o["trade"]]].append(from_plan(o, news))
+    for k in out:
+        out[k].sort(key=lambda r: r.known_at, reverse=True)
     return out
 
 

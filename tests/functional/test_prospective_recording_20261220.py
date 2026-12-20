@@ -193,7 +193,11 @@ def test_d_on_only_the_field_is_added_and_it_holds_the_record_and_the_pma_readin
         cpi, jobs = p["news"][2], p["news"][3]
         assert (cpi["actual"], cpi["forecast"], cpi["absent"]) == ("3.5", "3.7", None)
         assert jobs["actual"] is None and jobs["absent"]                    # not yet released at the idea
-    assert ideas[0][FIELD]["record_reward_to_risk"] == "5.0"                  # (100-97)/(100.6-100), existing formula
+    assert ideas[0][FIELD]["rr_available"] == "5.0"                           # (100-97)/(100.6-100), existing formula
+    assert ideas[0][FIELD]["rr_state"] == "available" and ideas[0][FIELD]["rr_planned"] == "3.6"
+    # 100.0 lies above the SELL zone (99.6-99.9): the approach side, not yet on the path; the live idea at 99.0 is on it
+    assert ideas[0][FIELD]["membership"] == "direction only"
+    assert next(d for d in ideas if d.get("live"))[FIELD]["membership"] == "belongs"
     assert ideas[0][FIELD]["record_pma"]["scenario"] == "P:STP-GBPUSD-20261104-0900-7"
     opened = [t for t in trades if t["event"] == "opened"]
     closed = [t for t in trades if t["event"] == "closed"]

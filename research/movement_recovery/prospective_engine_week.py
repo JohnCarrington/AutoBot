@@ -135,12 +135,21 @@ def main(argv):
         p.write_text(json.dumps(keep, sort_keys=True) + "\n")
         print("fixture", p, len(keep), "snapshots", p.stat().st_size, "bytes")
         return
+    reuse_off = None
+    if "--off-records" in argv:                       # the switches-off run's records, already made (every switch
+        reuse_off = Path(argv[argv.index("--off-records") + 1])   # off builds nothing: its records do not change)
     point_news_at_copy()
     tmp = Path(tempfile.mkdtemp(prefix="prospective_week_"))
     on = run(tmp / "on", end, snaps, True)
-    off = run(tmp / "off", end, snaps, False)
+    if reuse_off is not None:
+        off = {"records": {str(q.relative_to(reuse_off)): q.read_text().splitlines()
+                           for q in sorted(reuse_off.rglob("*")) if q.is_file() and q.suffix in (".jsonl", ".json", ".txt")
+                           and q.relative_to(reuse_off).parts[0] in ("records", "orders", "trade_manager", "safety")}}
+    else:
+        off = run(tmp / "off", end, snaps, False)
     from trading.prospective_recording import FIELD
     diffs, ideas = [], []
+    compared = Counter()
     for name in sorted(set(on["records"]) | set(off["records"])):
         a = [load(x) for x in off["records"].get(name, [])]
         b = [load(x) for x in on["records"].get(name, [])]
@@ -151,7 +160,20 @@ def main(argv):
         def norm(rows):
             seen: dict = {}
             return json.loads(ref.sub(lambda m: f"REF{seen.setdefault(m.group(0), len(seen))}", json.dumps(rows)))
-        if norm(a) != norm(b0):
+        na, nb = norm(a), norm(b0)
+        compared["files"] += 1
+        compared["rows"] += max(len(na), len(nb))
+        for x, y in zip(na, nb):                      # field by field, every row of every record file
+            if isinstance(x, dict) and isinstance(y, dict):
+                for k in set(x) | set(y):
+                    compared["fields"] += 1
+                    if x.get(k) != y.get(k) or (k in x) != (k in y):
+                        compared["fields differing"] += 1
+            else:
+                compared["fields"] += 1
+                compared["fields differing"] += int(x != y)
+        compared["rows differing in count"] += abs(len(na) - len(nb))
+        if na != nb:
             diffs.append(name)
         if any(isinstance(x, dict) and FIELD in x for x in a):
             diffs.append(name + " (field present while off)")
@@ -160,6 +182,12 @@ def main(argv):
                 ideas.append(dict(file=name, kind=x.get("kind") or x.get("event"), time=x.get("time_utc") or
                                   x.get("opened_utc"), strategy=x.get("strategy"), direction=x.get("direction"),
                                   allowed=x.get("allowed"), reference=x.get("reference"), prospective=x[FIELD]))
+    from planner.prospective import from_plan
+    recs = {}
+    for x in snaps:
+        for o in x["opportunities"]:
+            recs.setdefault(o["id"], from_plan(o).to_dict())
+    (out / "records.json").write_text(json.dumps(recs, sort_keys=True, default=str) + "\n")
     (out / "recorded.jsonl").write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in ideas))
     by = Counter((x["kind"], x["strategy"], x["prospective"]["record"] if x["prospective"] else "null")
                  for x in ideas)
@@ -171,6 +199,11 @@ def main(argv):
                                                x["prospective"]["record"].startswith("no ")),
                    record_pma_status=Counter((x["prospective"].get("record_pma") or {}).get("movement_status", "none")
                                              for x in ideas if x["prospective"]),
+                   comparison=compared,
+                   membership=Counter(f"{x['strategy']} | {x['prospective'].get('membership')}" for x in ideas
+                                      if x["prospective"] and x["kind"] == "idea"),
+                   rr_state=Counter(f"{x['strategy']} | {x['prospective'].get('rr_state')}" for x in ideas
+                                    if x["prospective"] and x["kind"] == "idea"),
                    strategy_pma_at_close=Counter((x["prospective"].get("strategy_pma") or {}).get("movement_status", "none")
                                                  for x in ideas if x["prospective"] and x["kind"] == "closed"))
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, default=str) + "\n")

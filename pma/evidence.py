@@ -96,6 +96,7 @@ WATCHER_K = 1
 assert WATCHER_K in K
 
 SUPPORTING, CONTRADICTING, UNRESOLVED = "supporting", "contradicting", "unresolved"
+CONTEXT = "context"                        # context only: never defining, never a verdict or status
 
 # The owner's four movement categories (20 Dec 2026, roadmap 7.1 step 5: "whether the anticipated movement is
 # materialising, continuing, failing or reversing"). Each is a SEQUENCE of the evidence kinds below, no number:
@@ -186,7 +187,8 @@ class Scenario:
     structural_reference: Level | None = None   # the level/structure the premise relies on
     timeframe: str = "5m"                  # the scale of the premise (expectation.ExpectedMovement.timeframe)
     approach_first: bool = False           # premise expects price to come to the origin first (approach, then move)
-    premise: str = "directional"           # "directional", or "rotation" (range premise: range reading supports)
+    premise: str = "directional"           # "directional", or "rotation" (range premise, judged by price against its
+                                           # own range-edge levels; the hourly range reading is context only)
     note: str = ""
 
     def __post_init__(self):
@@ -477,8 +479,11 @@ class PMA:
                 self._emit(st, t, "m5_structure_mixed", UNRESOLVED, True, "m5_structure", V_FOUNDATION,
                            detail=e.get("detail", ""))
         elif tf == "1h" and kind == "structure_range":
-            rel = SUPPORTING if sc.premise == "rotation" else UNRESOLVED
-            self._emit(st, t, "consolidation", rel, True, "context", V_CONTEXT, detail=e.get("detail", ""))
+            # owner, 20 December 2026 (independent review item 2): "Market Intelligence provides structural context;
+            # PMA assesses actual price behaviour against the specific anticipated movement". The hourly range reading
+            # is CONTEXT: never defining, never a verdict or status, for every premise (a rotation is judged by price
+            # against its own range-edge levels)
+            self._emit(st, t, "consolidation", CONTEXT, False, "context", V_CONTEXT, detail=e.get("detail", ""))
 
     # ---- reading --------------------------------------------------------------------------------------------------
     def evidence(self, identity: str, until: datetime | None = None) -> list[Evidence]:

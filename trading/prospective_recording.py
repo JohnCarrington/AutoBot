@@ -155,12 +155,22 @@ class ProspectiveRecorder:
             return ()
 
     def current(self, t: datetime, news: tuple = ()) -> dict:
-        from planner.prospective import current_from_state
-        cur = current_from_state(self.state_at(t), news)
-        for r in cur.values():
-            if r is not None:
+        from planner.prospective import live_from_state
+        cur = live_from_state(self.state_at(t), news)
+        for rs in cur.values():
+            for r in rs:
                 self._add_record(r)
         return cur
+
+    def progress(self, cur: dict) -> dict:
+        """The PMA's price facts per live record (destination reached since it was added)."""
+        out = {}
+        for rs in cur.values():
+            for r in rs:
+                st = self.pma.states.get("P:" + r.identity)
+                if st is not None:
+                    out[r.identity] = {"destination_reached": bool(st.dest_hit)}
+        return out
 
     # ---- the PMA's scenarios ---------------------------------------------------------------------------------
 
@@ -272,7 +282,7 @@ class ProspectiveRecorder:
             cur = self.current(t, news)
             if reference is not None:
                 self._add_strategy(reference, strategy, t, direction, entry, stop, target)
-            att = attach(strategy, t, direction, entry, cur, stop=stop, target=target)
+            att = attach(strategy, t, direction, entry, cur, stop=stop, target=target, progress=self.progress(cur))
             rec = None if att.record.startswith("no ") else "P:" + att.record
             # no anticipated movement: the moment's news context all the same (the record's own, otherwise)
             att = dataclasses.replace(att, news=att.news if rec else news, record_pma=self._assess(rec),

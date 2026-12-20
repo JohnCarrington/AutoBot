@@ -97,9 +97,10 @@ def test_structure_events_and_status_sequence():
         p.on_m5_close(start, start + FIVE, D("100.4"), D("100.2"), D("100.3"), ev.get(i, ()))
         st.append(p.assess("U")["movement_status"])
     assert st[0] == "materialising" and st[2] == "continuing" and st[3] == "failing" and st[4] == "reversing"
-    assert st[5] == "unresolved"
+    assert st[5] == "reversing"            # the hourly range reading at 5 is context: the price evidence stands
     assert "emerging_opposite_move" in [e.kind for e in p.evidence("D")]
-    assert next(e for e in p.evidence("R") if e.kind == "consolidation").relation == "supporting"
+    cons = next(e for e in p.evidence("R") if e.kind == "consolidation")
+    assert (cons.relation, cons.defining) == ("context", False)          # context only, for a rotation premise too
 
 
 def test_approach_first_and_response_categories():
@@ -133,3 +134,23 @@ def test_point_in_time_deterministic_and_causal():
         full.on_tick(T0, D(100))
     with pytest.raises(ValueError):
         full.add(P.Scenario("t", "F", "up", full.clock + FIVE, P.Level(D(100), full.clock + FIVE, "x")))
+
+
+def test_hourly_ranging_never_overrides_the_price_evidence():
+    """Owner, 20 December 2026 (independent review item 2): with the hourly reading "ranging" at every close, the
+    status follows the M5/tick evidence against the scenario's own levels, progressing or failing, for a directional
+    and for a rotation premise."""
+    rng = [{"tf": "1h", "kind": "structure_range", "detail": "hourly ranging box"}]
+    for premise in ("directional", "rotation"):
+        for move, want in (((100.6, 101.2, 101.8, 102.4), "materialising"),
+                           ((99.0, 98.0, 96.5, 96.0), "failing")):          # through its invalidation 97
+            p = new(sc("S", "up", 100, dest=110, inv=97, premise=premise))
+            for i, x in enumerate(move):
+                start = T0 + i * FIVE
+                p.on_tick(start + timedelta(seconds=10), D(str(x)))
+                hi, lo = max(x, 100.0 if i == 0 else move[i - 1]), min(x, 100.0 if i == 0 else move[i - 1])
+                p.on_m5_close(start, start + FIVE, D(str(hi)), D(str(lo)), D(str(x)), rng)
+            a = p.assess("S")
+            assert a["movement_status"] == want, (premise, move, a)
+            assert a["defining_evidence"]["kind"] != "consolidation"
+            assert all(not e.defining for e in p.evidence("S") if e.kind == "consolidation")

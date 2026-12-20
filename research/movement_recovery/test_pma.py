@@ -255,7 +255,9 @@ class Events(unittest.TestCase):
                 extra={1: [rng]})
         d = next(e for e in f.pma.evidence("D") if e.kind == "consolidation")
         r = next(e for e in f.pma.evidence("R") if e.kind == "consolidation")
-        self.assertEqual((d.relation, r.relation), ("unresolved", "supporting"))
+        # owner, 20 December 2026 (independent review item 2): the hourly range reading is context only
+        self.assertEqual((d.relation, r.relation), ("context", "context"))
+        self.assertFalse(d.defining or r.defining)
         self.assertEqual(d.validation, P.V_CONTEXT)
 
     def test_bar_only_labelled(self):

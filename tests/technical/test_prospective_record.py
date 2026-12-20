@@ -123,7 +123,11 @@ def test_d_switch_on_admission_stop_and_tp_identical_only_recorded_fields_differ
     assert {k: out[k] for k in IDEA} == IDEA
     p = out["prospective"]
     assert p["record"] == PLAN["id"] and p["reward_to_risk"] == "3.3"
-    assert p["record_reward_to_risk"] == "3.8"            # |12776.2-12800| / |12800-12806.2| = 3.84
+    assert p["membership"] == R.BELONGS and p["rr_state"] == "available"
+    assert p["rr_available"] == "3.8"                     # |12776.2-12800| / |12800-12806.2| = 3.84
+    assert p["rr_planned"] == "1.1"                       # the planner's own, at the plan
+    assert (p["stop_vs_invalidation"], p["target_vs_destination"]) == ("stop inside invalidation",
+                                                                       "target short of destination")
     none = R.recorded_fields(IDEA, _att(None), switch_on=True)["prospective"]
     assert none["record"] == R.NO_ANTICIPATED_MOVEMENT and none["news"] == ()
 
@@ -144,3 +148,62 @@ def test_reward_to_risk_is_the_existing_formula():
     assert R.reward_to_risk("100", "90", "130") == "3.0"
     assert R.reward_to_risk("100", "100", "130") is None
     assert R.reward_to_risk("100", None, "130") is None
+
+
+# ---- membership and forward R:R (owner, 20 December 2026: independent review items 1 and 3) -----------------------
+
+AT = datetime(2026, 12, 18, 10, 30, tzinfo=UTC)
+
+
+def _member(entry, plan=PLAN, at=AT, progress=None, **kw):
+    rec = R.from_plan(dict(plan, **kw))
+    return R.attach("level reversal", at, "sell", entry, {"down": [rec], "up": []},
+                    progress={rec.identity: progress} if progress else None)
+
+
+@pytest.mark.parametrize("entry, why", [
+    ("12800.0", R.BELONGS),                    # inside the SELL zone, above the destination
+    ("12790.0", R.BELONGS),                    # below the zone on the way to the destination: on the path
+    ("12805.0", R.DIRECTION_ONLY),             # above the zone (approach side), below the invalidation
+    ("12806.2", R.BEYOND_INVALIDATION),        # at the invalidation
+    ("12810.0", R.BEYOND_INVALIDATION),
+    ("12776.2", R.BEYOND_DESTINATION),         # at the destination
+    ("12770.0", R.BEYOND_DESTINATION),
+])
+def test_membership_is_the_order_of_the_movement_own_levels(entry, why):
+    assert _member(entry).membership == why
+
+
+def test_membership_time_lifecycle_and_progress():
+    assert _member("12800.0", at=datetime(2026, 12, 18, 9, 0, tzinfo=UTC)).membership == R.NOT_YET_ACTIVE
+    assert _member("12800.0", status="INVALIDATED").membership == R.MOVEMENT_INVALIDATED
+    assert _member("12800.0", status="BROKEN").membership == R.MOVEMENT_INVALIDATED
+    assert _member("12800.0", status="COMPLETED").membership == R.DESTINATION_REACHED
+    assert _member("12800.0", progress={"destination_reached": True}).membership == R.DESTINATION_REACHED
+    none = R.attach("level reversal", AT, "buy", "12800.0", {"down": [R.from_plan(PLAN)], "up": []})
+    assert (none.record, none.membership, none.rr_state) == (R.NO_ANTICIPATED_MOVEMENT, R.NO_ANTICIPATED_MOVEMENT,
+                                                             None)
+
+
+def test_the_first_member_among_several_live_movements_is_chosen():
+    old = R.from_plan(dict(PLAN, id="OLD", created_utc="2026-12-18T08:00:00Z"))
+    new = R.from_plan(dict(PLAN, id="NEW", entry_zone={"low": "12750", "high": "12760", "class": "Minor"},
+                           destinations={"primary": {"price": "12700"}}, invalidation={"zone_break_close": "12765"}))
+    a = R.attach("level reversal", AT, "sell", "12800.0", {"down": [new, old]})
+    assert (a.record, a.membership) == ("OLD", R.BELONGS)
+    b = R.attach("level reversal", AT, "sell", "12900.0", {"down": [new, old]})
+    assert (b.record, b.membership) == ("NEW", R.BEYOND_INVALIDATION)     # none: the most recent, with its reason
+
+
+def test_forward_rr_three_states_never_negative_or_stale():
+    ok = _member("12800.0")
+    assert (ok.rr_state, ok.rr_available, ok.rr_planned) == ("available", "3.8", "1.1")
+    passed = _member("12770.0")
+    assert (passed.rr_state, passed.rr_available) == ("destination reached", None)
+    reached = _member("12800.0", progress={"destination_reached": True})
+    assert (reached.rr_state, reached.rr_available) == ("destination reached", None)
+    inv = _member("12800.0", status="INVALIDATED")
+    assert (inv.rr_state, inv.rr_available) == ("invalidated", None)
+    assert inv.rr_planned == "1.1"                        # the plan's own figure stays as it was
+    beyond = _member("12810.0")
+    assert (beyond.rr_state, beyond.rr_available) == ("beyond invalidation", None)
