@@ -5,8 +5,10 @@ trading/prospective_recording.py, planner/prospective.py, pma/evidence.py.
 Architecture tests on the REAL engine path (trading/engine.py), for each strategy's idea site:
   (c) every switch off: every record (decisions, trades, order journal, trade manager, safety) identical with and
       without a planner record to attach to; the field absent, not null; the recorder never consulted;
-  (d) a strategy's switch on: admission, stop and take profit identical, every record identical once FIELD is taken out;
-      only that strategy's records carry FIELD.
+  (d) a strategy's switch on: admission, stop and take profit identical, every record identical once FIELD and the
+      "prospective" rows are taken out; only that strategy's records carry FIELD. On the tick and live entry paths
+      the idea record is the switch-off record and FIELD is on a separate "prospective" decision row written after
+      the order (architecture assurance, 20 December 2026: building the record must never delay the order).
 Sites: the finished-candle idea, the live (forming-candle) idea, the EMA pullback's tick entry, the tick strategies
 (Momentum, LSR), the trade at open and at close; and the real engine on real candles (Sunday 13 December 22:00 to
 Monday 14 December 2026 15:00, the planner's file replayed from the approved sequential STP replay, tests/
@@ -42,6 +44,26 @@ def U(*a):
 
 def strip(row):
     return {k: v for k, v in row.items() if k != FIELD} if isinstance(row, dict) else row
+
+
+def is_after(row) -> bool:
+    """A "prospective" decision row: the tick and live entry paths' record, written after the order."""
+    return isinstance(row, dict) and row.get("kind") == "prospective"
+
+
+def bare(rows: list) -> list:
+    """A switch-on run's rows as the switch-off run writes them: the "prospective" rows dropped, FIELD taken out."""
+    return [strip(r) for r in rows if not is_after(r)]
+
+
+def after_order(decisions: list, idea: dict) -> dict:
+    """The idea's "prospective" row: after the idea and after its "order" row (when it had one) in the file."""
+    i = decisions.index(idea)
+    j = next(k for k in range(i + 1, len(decisions)) if is_after(decisions[k])
+             and (decisions[k]["strategy"], decisions[k]["direction"]) == (idea["strategy"], idea["direction"]))
+    orders = [k for k in range(i + 1, j) if decisions[k]["kind"] == "order"]
+    assert decisions[j]["time_utc"] == idea["time_utc"]                     # as at the idea's tick
+    return {"row": decisions[j], "orders_before": orders}
 
 
 REF = re.compile(r"[A-Z]{2}\d{12}-[0-9a-f]{8}")
@@ -177,11 +199,16 @@ def test_d_on_only_the_field_is_added_and_it_holds_the_record_and_the_pma_readin
         s, e = scenario(S, monkeypatch, tmp_path / str(on), switches=("BREAKOUT",) if on else ())
         runs[on] = records(e)
     for off_rows, on_rows in zip(runs[False], runs[True]):
-        assert same_run([strip(r) for r in on_rows]) == same_run(off_rows)   # admission, stop, TP: identical
+        assert same_run(bare(on_rows)) == same_run(off_rows)                 # admission, stop, TP: identical
     decisions, trades, orders = runs[True]
-    ideas = [d for d in decisions if d["kind"] == "idea"]
-    assert len(ideas) == 3 and all(FIELD in d for d in ideas)                # finished-candle, live, blocked
-    assert {d.get("live", False) for d in ideas} == {True, False}
+    all_ideas = [d for d in decisions if d["kind"] == "idea"]
+    assert len(all_ideas) == 3 and {d.get("live", False) for d in all_ideas} == {True, False}
+    [live] = [d for d in all_ideas if d.get("live")]
+    assert FIELD not in live                                                 # the live idea: as with the switch off
+    after = after_order(decisions, live)
+    assert after["orders_before"], "the live idea's record is written after its order"
+    ideas = [d for d in all_ideas if not d.get("live")] + [after["row"]]      # finished-candle, blocked; live's row
+    assert all(FIELD in d for d in ideas) and len([d for d in decisions if is_after(d)]) == 1
     for d in ideas:
         p = d[FIELD]
         assert p["record"] == "STP-GBPUSD-20261104-0900-7" and p["direction"] == "down"
@@ -197,7 +224,7 @@ def test_d_on_only_the_field_is_added_and_it_holds_the_record_and_the_pma_readin
     assert ideas[0][FIELD]["rr_state"] == "available" and ideas[0][FIELD]["rr_planned"] == "3.6"
     # 100.0 lies above the SELL zone (99.6-99.9): the approach side, not yet on the path; the live idea at 99.0 is on it
     assert ideas[0][FIELD]["membership"] == "direction only"
-    assert next(d for d in ideas if d.get("live"))[FIELD]["membership"] == "belongs"
+    assert after["row"][FIELD]["membership"] == "belongs"
     assert ideas[0][FIELD]["record_pma"]["scenario"] == "P:STP-GBPUSD-20261104-0900-7"
     opened = [t for t in trades if t["event"] == "opened"]
     closed = [t for t in trades if t["event"] == "closed"]
@@ -224,9 +251,9 @@ def test_d_only_the_strategy_whose_switch_is_on_carries_the_field(S, monkeypatch
 
 def test_no_anticipated_movement_when_the_planner_has_none_in_the_idea_direction(S, monkeypatch, tmp_path):
     s, e = scenario(S, monkeypatch, tmp_path, switches=("BREAKOUT",), planner_file=False)
-    ideas = [d for d in records(e)[0] if d["kind"] == "idea"]
-    assert ideas and all(d[FIELD]["record"] == "no anticipated movement" and d[FIELD]["record_pma"] is None
-                         for d in ideas)
+    ideas = [d for d in records(e)[0] if (d["kind"] == "idea" and not d.get("live")) or is_after(d)]
+    assert len(ideas) == 3 and all(d[FIELD]["record"] == "no anticipated movement" and d[FIELD]["record_pma"] is None
+                                   for d in ideas)
 
 
 def test_a_failing_recorder_is_null_and_the_trades_still_open(S, monkeypatch, tmp_path):
@@ -234,64 +261,119 @@ def test_a_failing_recorder_is_null_and_the_trades_still_open(S, monkeypatch, tm
     s, e = scenario(S, monkeypatch, tmp_path / "on", switches=("BREAKOUT",))
     s, off = scenario(S, monkeypatch, tmp_path / "off")
     on_rows, off_rows = sum(records(e), []), sum(records(off), [])
-    assert same_run([strip(r) for r in on_rows]) == same_run(off_rows)
-    assert all(d[FIELD] is None for d in on_rows if d.get("kind") == "idea")
+    assert same_run(bare(on_rows)) == same_run(off_rows)
+    nulls = [d for d in on_rows if (d.get("kind") == "idea" and not d.get("live")) or is_after(d)]
+    assert len(nulls) == 3 and all(d[FIELD] is None for d in nulls)
 
 
 # ---- the EMA pullback's tick entry (EMA_PULLBACK_INTRABAR) -----------------------------------------------------------
 
-def test_the_ema_pullback_tick_entry_site(pretend_switches, tmp_path, monkeypatch):
+def ema_pullback_tick(pretend_switches, tmp, monkeypatch, on):
+    """An EMA pullback idea reached on a tick (EMA_PULLBACK_INTRABAR) and sent at once; its records."""
     from strategies.common import BUY, EMA_PULLBACK, Idea
     from tests.technical import test_trading as tt
-    runs = {}
-    for on in (False, True):
-        s = tt.S.__wrapped__(pretend_switches, tmp_path / str(on))
-        s.switches = SimpleNamespace(**(vars(s.switches) | {"ema_pullback_intrabar": True}))
-        s, (e, ig, tracker, clock, quote) = engine_with(s, monkeypatch, tmp_path / str(on),
-                                                        ("EMA_PULLBACK",) if on else (), True,
-                                                        candles=tt.C, ideas={}, trading_on=True)
-        e.start(tt.WED)
-        tt.feed(e, clock, tt.C[:2])
-        t = tt.C[2].start + timedelta(seconds=30)
-        clock["t"] = t + timedelta(seconds=0.2)
-        idea = Idea("GBPUSD", EMA_PULLBACK, BUY, t, D("100.0"), "trend", "up", None, "buy side", ["made up"], True, "",
-                    {})
-        e.runner.pullback_tick = lambda tick, _i=idea: [(_i, tick)]
-        e.on_tick(tt.tick(t, "100.4"))
-        runs[on] = records(e)
+    s = tt.S.__wrapped__(pretend_switches, tmp)
+    s.switches = SimpleNamespace(**(vars(s.switches) | {"ema_pullback_intrabar": True}))
+    s, (e, ig, tracker, clock, quote) = engine_with(s, monkeypatch, tmp, ("EMA_PULLBACK",) if on else (), True,
+                                                    candles=tt.C, ideas={}, trading_on=True)
+    e.start(tt.WED)
+    tt.feed(e, clock, tt.C[:2])
+    t = tt.C[2].start + timedelta(seconds=30)
+    clock["t"] = t + timedelta(seconds=0.2)
+    idea = Idea("GBPUSD", EMA_PULLBACK, BUY, t, D("100.0"), "trend", "up", None, "buy side", ["made up"], True, "", {})
+    e.runner.pullback_tick = lambda tick, _i=idea: [(_i, tick)]
+    e.on_tick(tt.tick(t, "100.4"))
+    return records(e)
+
+
+def test_the_ema_pullback_tick_entry_site(pretend_switches, tmp_path, monkeypatch):
+    from strategies.common import BUY, EMA_PULLBACK
+    runs = {on: ema_pullback_tick(pretend_switches, tmp_path / str(on), monkeypatch, on) for on in (False, True)}
     for a, b in zip(runs[False], runs[True]):
-        assert same_run([strip(r) for r in b]) == same_run(a)
+        assert same_run(bare(b)) == same_run(a)
     [i] = [d for d in runs[True][0] if d["kind"] == "idea"]
-    assert i["tick"] is True and i[FIELD]["strategy"] == EMA_PULLBACK
-    assert i[FIELD]["record"] == "no anticipated movement"                    # the planner's only record is a SELL
+    assert i["tick"] is True and FIELD not in i                               # the idea: as with the switch off
+    after = after_order(runs[True][0], i)
+    assert after["orders_before"], "written after the order"
+    a = after["row"]
+    assert (a["time_utc"], a["strategy"], a["direction"], a["entry_price"]) == (i["time_utc"], EMA_PULLBACK, BUY,
+                                                                            i["entry_price"])
+    assert a[FIELD]["strategy"] == EMA_PULLBACK
+    assert a[FIELD]["record"] == "no anticipated movement"                    # the planner's only record is a SELL
     assert [t for t in runs[True][1] if t["event"] == "opened"][0][FIELD]["direction"] == "up"
 
 
 # ---- the tick strategies ------------------------------------------------------------------------------------------
 
+def tick_strategy(tmp, monkeypatch, which, on):
+    """A Momentum buy or an LSR sell on the tick (tests/functional/test_tick_strategies_live.py); its records."""
+    import tests.functional.test_tick_strategies_live as tl
+    base_settings = getattr(tl.settings, "base", tl.settings)
+
+    def settings(t, **kw):
+        s = base_settings(t, **kw)
+        s.switches.prospective_record_momentum = on
+        s.switches.prospective_record_lsr = on
+        return s
+    settings.base = base_settings
+    monkeypatch.setattr(tl, "settings", settings)
+    b = tl.momentum_buy(tmp, lsr=False) if which == "momentum" else tl.lsr_sell(tmp, momentum=False)
+    return {n: b.rows(n) for n in ("decisions", "trades", "orders")}
+
+
 @pytest.mark.parametrize("which", ["momentum", "lsr"])
 def test_the_tick_strategy_site(tmp_path, monkeypatch, which):
-    import tests.functional.test_tick_strategies_live as tl
-    base_settings = tl.settings
-    runs = {}
-    for on in (False, True):
-        def settings(tmp, _on=on, **kw):
-            s = base_settings(tmp, **kw)
-            s.switches.prospective_record_momentum = _on
-            s.switches.prospective_record_lsr = _on
-            return s
-        monkeypatch.setattr(tl, "settings", settings)
-        b = tl.momentum_buy(tmp_path / str(on), lsr=False) if which == "momentum" else \
-            tl.lsr_sell(tmp_path / str(on), momentum=False)
-        runs[on] = {n: b.rows(n) for n in ("decisions", "trades", "orders")}
+    runs = {on: tick_strategy(tmp_path / str(on), monkeypatch, which, on) for on in (False, True)}
     for n in ("decisions", "trades", "orders"):
-        assert same_run([strip(r) for r in runs[True][n]]) == same_run(runs[False][n]), n
-        assert not any(FIELD in r for r in runs[False][n])
+        assert same_run(bare(runs[True][n])) == same_run(runs[False][n]), n
+        assert not any(FIELD in r or is_after(r) for r in runs[False][n])
     [i] = [d for d in runs[True]["decisions"] if d["kind"] == "idea"]
-    assert i["tick"] is True and i[FIELD]["strategy"] == i["strategy"]
-    assert i[FIELD]["record"] == "no anticipated movement"                    # no planner file in this run
+    assert i["tick"] is True and FIELD not in i                               # the idea: as with the switch off
+    after = after_order(runs[True]["decisions"], i)
+    assert after["orders_before"], "written after the order"
+    a = after["row"]
+    assert (a["time_utc"], a["strategy"], a["direction"], a["entry_price"]) == (i["time_utc"], i["strategy"], i["direction"],
+                                                                            i["entry_price"])
+    assert a[FIELD]["strategy"] == i["strategy"]
+    assert a[FIELD]["record"] == "no anticipated movement"                    # no planner file in this run
     [t] = [t for t in runs[True]["trades"] if t["event"] == "opened"]
     assert t[FIELD]["entry"] == str(t["entry_price"])
+
+
+# ---- the order is sent before the record is built (architecture assurance, 20 December 2026) ------------------------
+
+@pytest.mark.parametrize("path", ["ema pullback tick", "momentum", "lsr", "live breakout"])
+def test_on_the_sending_paths_the_order_goes_before_the_record_is_built(S, pretend_switches, tmp_path, monkeypatch,
+                                                                         path):
+    """Times nothing: with the switch on, the order sender's place is called before the recorder's fields on each
+    tick and live entry path (only the trade record at open, written after the order, may follow it)."""
+    from orders.sender import OrderSender
+    log: list = []
+    place, fields = OrderSender.place, pr.ProspectiveRecorder.fields
+
+    def logged_place(self, idea, *a, **k):
+        log.append(("place", idea.strategy, idea.time))
+        return place(self, idea, *a, **k)
+
+    def logged_fields(self, strategy, t, direction, entry, stop=None, target=None, reference=None):
+        log.append(("fields" if reference is None else "fields at open", strategy, t))
+        return fields(self, strategy, t, direction, entry, stop, target, reference)
+    monkeypatch.setattr(OrderSender, "place", logged_place)
+    monkeypatch.setattr(pr.ProspectiveRecorder, "fields", logged_fields)
+    if path == "ema pullback tick":
+        decisions = ema_pullback_tick(pretend_switches, tmp_path, monkeypatch, True)[0]
+    elif path == "live breakout":
+        decisions = records(scenario(S, monkeypatch, tmp_path, switches=("BREAKOUT",))[1])[0]
+    else:
+        decisions = tick_strategy(tmp_path, monkeypatch, path, True)["decisions"]
+    # the idea on the sending path: its record's time is its tick's, the time of the idea it sent
+    rows = [d for d in decisions if is_after(d)]
+    assert len(rows) == 1, rows
+    t = datetime.fromisoformat(rows[0]["time_utc"].replace("Z", "+00:00"))
+    sends = [i for i, x in enumerate(log) if x[0] == "place" and x[2] == t]
+    built = [i for i, x in enumerate(log) if x[0] == "fields" and x[2] == t]
+    assert len(sends) == 1 and len(built) == 1, log
+    assert sends[0] < built[0], log                     # the idea's record built after its order was sent
 
 
 # ---- the real engine on real candles, the planner's file replayed ---------------------------------------------------
@@ -346,9 +428,12 @@ def test_c_and_d_through_the_real_engine_on_real_candles(tmp_path):
     for name in off:
         assert same_run(off_none[name]) == same_run(off[name]), name                       # (c)
         assert not any(isinstance(x, dict) and FIELD in x for x in off[name]), name
-        assert same_run([strip(x) for x in on[name]]) == same_run(off[name]), name          # (d)
+        assert same_run(bare(on[name])) == same_run(off[name]), name                       # (d)
         for x in on[name]:
-            if isinstance(x, dict) and x.get("kind") == "idea" and name.startswith("records"):
+            if isinstance(x, dict) and x.get("kind") == "idea" and (x.get("live") or x.get("tick")):
+                assert FIELD not in x, x                         # on a sending path: its "prospective" row instead
+                continue
+            if isinstance(x, dict) and x.get("kind") in ("idea", "prospective") and name.startswith("records"):
                 if x["strategy"] in pr.RECORDED:
                     ideas += 1
                     strategies.add(x["strategy"])
@@ -386,9 +471,37 @@ def test_only_the_engine_writes_it_and_nothing_deciding_imports_it():
     assert set(users) == {"trading/engine.py"}, users          # pma is imported by the recorder only
     src = (ROOT / "trading/engine.py").read_text()
     uses = re.findall(r"[^\n]*\bprospective\.[a-z_]+\(?[^\n]*", src)
-    allowed = ("**prospective.fields(", "rec |= prospective.fields(", "row |= prospective.closed(",
+    allowed = ("**prospective.fields(self, idea.strategy, idea.time, ",       # the finished-candle idea (no send)
+               "extra = prospective.fields(self, strategy, t, direction, entry)",   # _prospective_after
+               "rec |= prospective.fields(", "row |= prospective.closed(",
                "| prospective.closed(", "prospective.candle(self, c)", "prospective.price(self, tick)",
                "prospective.ProspectiveRecorder(self)")
     for u in uses:
         assert any(a in u for a in allowed), u
+    assert src.count("**prospective.fields(") == 1 and src.count("extra = prospective.fields(") == 1
     assert re.findall(r"self\.prospective\b(?!\s*=)", src) == [], "the engine reads its recorder"
+
+
+def test_on_the_sending_paths_no_record_is_built_before_the_order():
+    """trading/engine.py: in _tick_trade, _pullback_entry and the live loop (_live_entries) nothing of the recorder is
+    called before the order is placed; the record (_prospective_after) is called in a finally, after the place."""
+    tree = ast.parse((ROOT / "trading/engine.py").read_text())
+    funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+
+    def calls(node):
+        for n in ast.walk(node):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
+                yield n
+
+    for name in ("_tick_trade", "_pullback_entry", "_live_entries"):
+        f = funcs[name]
+        places = [c.lineno for c in calls(f) if c.func.attr in ("place", "_place")]
+        recorder = [c.lineno for c in calls(f) if (isinstance(c.func.value, ast.Name)
+                                                   and c.func.value.id == "prospective")
+                    or c.func.attr == "_prospective_after"]
+        assert places and recorder, name
+        assert min(recorder) > max(places), (name, places, recorder)
+        finals = [c for t in ast.walk(f) if isinstance(t, ast.Try) for b in t.finalbody for c in calls(b)]
+        assert {c.lineno for c in finals if c.func.attr == "_prospective_after"} == set(recorder), name
+    helper = funcs["_prospective_after"]
+    assert [c.func.attr for c in calls(helper)] == ["fields", "decision"]

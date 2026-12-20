@@ -1036,36 +1036,38 @@ class Trading:
                            entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
                            state=idea.state, live=True, tick=True, trigger_price=price,
                            quote_age_seconds=round(age, 3), slippage_pips=str(slip.quantize(Decimal("0.1"))),
-                           **opportunity_fields(self, tick.time),
-                           **prospective.fields(self, idea.strategy, tick.time, idea.direction, idea.entry_price))
-        if not idea.allowed:
-            return None
-        if key in self.fired:
-            self.book.decision("idea not sent again", tick.time, strategy=idea.strategy, direction=idea.direction,
-                               entry_price=idea.entry_price,
-                               why="this strategy already had a try in this direction on this candle")
-            return None
-        self.fired.add(key)
-        why = None
-        if age > float(e.intrabar_max_quote_age_seconds):
-            why = (f"the triggering tick was {age:.1f} s old at sending (more than "
-                   f"{e.intrabar_max_quote_age_seconds} s)")
-        elif slip > Decimal(e.intrabar_max_entry_slippage_pips):
-            why = (f"the triggering tick {price} was {plain(slip.quantize(Decimal('0.1')))} pips beyond the entry "
-                   f"{idea.entry_price} (more than {e.intrabar_max_entry_slippage_pips})")
-        if why is not None:
-            self.book.decision("EMA pullback refused", tick.time, strategy=idea.strategy, direction=idea.direction,
-                               entry_price=idea.entry_price, why=why + " (EMA_PULLBACK_INTRABAR safeguard)")
-            log.info("EMA pullback %s not sent: %s.", idea.direction, why)
-            return None
-        td = self._trend_day(idea.time)
-        r = self._place(idea, td)
-        if not r.ok:
+                           **opportunity_fields(self, tick.time))
+        try:
+            if not idea.allowed:
+                return None
+            if key in self.fired:
+                self.book.decision("idea not sent again", tick.time, strategy=idea.strategy, direction=idea.direction,
+                                   entry_price=idea.entry_price,
+                                   why="this strategy already had a try in this direction on this candle")
+                return None
+            self.fired.add(key)
+            why = None
+            if age > float(e.intrabar_max_quote_age_seconds):
+                why = (f"the triggering tick was {age:.1f} s old at sending (more than "
+                       f"{e.intrabar_max_quote_age_seconds} s)")
+            elif slip > Decimal(e.intrabar_max_entry_slippage_pips):
+                why = (f"the triggering tick {price} was {plain(slip.quantize(Decimal('0.1')))} pips beyond the entry "
+                       f"{idea.entry_price} (more than {e.intrabar_max_entry_slippage_pips})")
+            if why is not None:
+                self.book.decision("EMA pullback refused", tick.time, strategy=idea.strategy, direction=idea.direction,
+                                   entry_price=idea.entry_price, why=why + " (EMA_PULLBACK_INTRABAR safeguard)")
+                log.info("EMA pullback %s not sent: %s.", idea.direction, why)
+                return None
+            td = self._trend_day(idea.time)
+            r = self._place(idea, td)
+            if not r.ok:
+                return r
+            self._opened(idea, r, tick.time, td)
+            log.info("Tick entry: EMA pullback %s at %s (entry %s, tick %s).", idea.direction, r.level,
+                     idea.entry_price, price)
             return r
-        self._opened(idea, r, tick.time, td)
-        log.info("Tick entry: EMA pullback %s at %s (entry %s, tick %s).", idea.direction, r.level, idea.entry_price,
-                 price)
-        return r
+        finally:                                            # after the send, or after none (recording only)
+            self._prospective_after(tick.time, idea.strategy, idea.direction, idea.entry_price)
 
     def _tick_trade(self, strategy: str, direction: str, sig: Any, tick: Any) -> Any:
         """A tick strategy's signal: one market order through the order sender (the safety rules, never sent twice), at
@@ -1091,24 +1093,26 @@ class Trading:
                     st.state if st is not None else "unknown", st.direction if st is not None else "none",
                     st.trend_type if st is not None else None, "not applied (tick strategy)", steps, context=ctx)
         self.book.decision("idea", tick.time, strategy=strategy, direction=direction, entry_price=entry, allowed=True,
-                           blocked_by="", state=idea.state, tick=True, **opportunity_fields(self, tick.time),
-                           **prospective.fields(self, strategy, tick.time, direction, entry))
-        td = None
-        r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
-                              recovery=recovery_of(idea, td))
-        sent_after = (self.now() - tick.time).total_seconds()
-        self.book.decision("order", self.now(), strategy=strategy, direction=direction, result=r.what,
-                           reference=r.reference, reasons=r.reasons, level=r.level,
-                           signal_utc=ctx["tick"]["signal_utc"], seconds_after_signal=round(sent_after, 3),
-                           slippage_pips=None if r.level is None else
-                           str(((r.level - entry) if direction == "buy" else (entry - r.level)) / ppp))
-        if not r.ok:
-            log.info("%s %s not opened: %s", strategy, direction, "; ".join(r.reasons or [r.what]))
+                           blocked_by="", state=idea.state, tick=True, **opportunity_fields(self, tick.time))
+        try:
+            td = None
+            r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
+                                  recovery=recovery_of(idea, td))
+            sent_after = (self.now() - tick.time).total_seconds()
+            self.book.decision("order", self.now(), strategy=strategy, direction=direction, result=r.what,
+                               reference=r.reference, reasons=r.reasons, level=r.level,
+                               signal_utc=ctx["tick"]["signal_utc"], seconds_after_signal=round(sent_after, 3),
+                               slippage_pips=None if r.level is None else
+                               str(((r.level - entry) if direction == "buy" else (entry - r.level)) / ppp))
+            if not r.ok:
+                log.info("%s %s not opened: %s", strategy, direction, "; ".join(r.reasons or [r.what]))
+                return r
+            self._opened(idea, r, self.now(), td)
+            log.info("Tick entry: %s %s at %s (signal tick bid %s offer %s).", strategy, direction, r.level, tick.sell,
+                     tick.buy)
             return r
-        self._opened(idea, r, self.now(), td)
-        log.info("Tick entry: %s %s at %s (signal tick bid %s offer %s).", strategy, direction, r.level, tick.sell,
-                 tick.buy)
-        return r
+        finally:                                            # after the send (recording only)
+            self._prospective_after(tick.time, strategy, direction, entry)
 
     # ---- live entries ---------------------------------------------------------------------------------
 
@@ -1150,19 +1154,30 @@ class Trading:
                               f"(bid {tick.sell}, offer {tick.buy})")
             self.book.decision("idea", tick.time, strategy=idea.strategy, direction=idea.direction,
                                entry_price=idea.entry_price, allowed=True, blocked_by="", state=idea.state, live=True,
-                               **opportunity_fields(self, tick.time),
-                               **prospective.fields(self, idea.strategy, tick.time, idea.direction, idea.entry_price))
-            verdict = self._against_trend(idea, p.start)
-            if verdict is not None and not verdict.valid:
-                continue
-            td = self._trend_day(idea.time)
-            r = self._place(idea, td)
-            if not r.ok:
-                continue
-            self._opened(idea, r, tick.time, td)
-            if verdict is not None:
-                self._close_against(idea, r, tick.time, verdict)
-            log.info("Live entry: %s %s at %s (entry price %s).", idea.strategy, idea.direction, r.level, idea.entry_price)
+                               **opportunity_fields(self, tick.time))
+            try:
+                verdict = self._against_trend(idea, p.start)
+                if verdict is not None and not verdict.valid:
+                    continue
+                td = self._trend_day(idea.time)
+                r = self._place(idea, td)
+                if not r.ok:
+                    continue
+                self._opened(idea, r, tick.time, td)
+                if verdict is not None:
+                    self._close_against(idea, r, tick.time, verdict)
+                log.info("Live entry: %s %s at %s (entry price %s).", idea.strategy, idea.direction, r.level,
+                         idea.entry_price)
+            finally:                                        # after the send, or after none (recording only)
+                self._prospective_after(tick.time, idea.strategy, idea.direction, idea.entry_price)
+
+    def _prospective_after(self, t: datetime, strategy: str, direction: str, entry: Any) -> None:
+        """PROSPECTIVE_RECORD_<strategy> on a tick or live entry path: the idea's prospective record, as at the idea's
+        tick (t), written as its own "prospective" decision row once the order has been sent (or the path has ended
+        without one), so building it never delays the order. The strategy's switch off: nothing built or written."""
+        extra = prospective.fields(self, strategy, t, direction, entry)
+        if extra:
+            self.book.decision("prospective", t, strategy=strategy, direction=direction, entry_price=entry, **extra)
 
     # ---- the dashboard's status ----------------------------------------------------------------------
 

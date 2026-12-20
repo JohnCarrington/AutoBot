@@ -8,7 +8,11 @@ machinery and demonstrate its use across the active strategies"). One switch per
 
 All off (the default): nothing here is built, read or written, and every record is exactly as before (no field, not
 even null). A strategy's switch on: its `idea` decision records and its trade records (opened and closed) carry one
-more field, FIELD ("prospective"), built only through planner.prospective.recorded_fields:
+more field, FIELD ("prospective"), built only through planner.prospective.recorded_fields. On the tick and live entry
+paths (the EMA pullback's tick entry, Momentum and LSR, the live forming-candle ideas) the idea record is exactly as
+with the switch off, and the field is built and written only once the order has been sent (or the path has ended
+without one), as a separate "prospective" decision row with the idea's strategy, direction and entry price, as at the
+idea's tick (its time is the tick's). The finished-candle idea carries it on its own `idea` record. The field holds:
 
   * the strategy's opportunity attached to the planner's current record in its own direction (planner.prospective
     .attach: the record's identity or "no anticipated movement", the strategy's own entry, stop, target and their
@@ -26,7 +30,9 @@ the structure kinds of evidence are absent: recorded readings say only what the 
 
 Recording only: nothing in admission, execution, management or safety reads the field (tests/functional/
 test_prospective_recording_20261220.py). Every failure is caught, recorded as null and warned about once; it never
-delays or blocks an idea or an order. News (roadmap 7.7): the record's `news` holds the existing NewsForecast entries
+blocks an idea or an order, and on the tick and live entry paths it is built only after the order has been sent, so
+its time never delays the order (the finished-candle idea, not on a sending path, and the trade record at open, written
+after the order, carry it in line). News (roadmap 7.7): the record's `news` holds the existing NewsForecast entries
 (kind "forecast") and the news build's NewsActual entries (kind "actual", news/context.py, research/news-intel-20261220
 a629e9e) for the UK day of the moment recorded; only what was knowable then; empty = unresolved."""
 
