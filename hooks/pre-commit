@@ -1,9 +1,40 @@
 #!/usr/bin/env bash
-# Runs every test before each commit. The commit is blocked if any test fails.
+# Tests before each commit. The commit is blocked if any test fails.
+# Owner, 20 December 2026: "Do not run the entire regression suite after every individual development change ... Run the
+# full regression suite against that integrated release, and again following any subsequent material changes before
+# deployment ... without weakening the production release requirements."
+#  - main, master, release/*, rc/* and a detached HEAD (how production is checked out): every test, always.
+#  - A development branch: every test, unless AUTOBOT_TEST_SCOPE names the build's own tests (its acceptance tests and
+#    the tests of the components and dependencies it touches, space-separated pytest paths). Then the core boundary,
+#    execution and safety tests (hooks/core_tests.txt) plus those run instead. The full suite then runs on the
+#    integrated release candidate (rc/*) before any deployment.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-echo "pre-commit: running all tests..."
-if ! ./run_tests.sh -q; then
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+case "$branch" in
+  ""|main|master|release/*|rc/*) scoped="" ;;
+  *) scoped="${AUTOBOT_TEST_SCOPE:-}" ;;
+esac
+if [ -z "$scoped" ]; then
+  echo "pre-commit: running all tests..."
+  if ! ./run_tests.sh -q; then
+    echo "pre-commit: TESTS FAILED - commit blocked." >&2
+    exit 1
+  fi
+  echo "pre-commit: all tests passed."
+  exit 0
+fi
+mapfile -t core < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' hooks/core_tests.txt | grep -v '^$')
+read -r -a own <<< "$scoped"
+for t in "${core[@]}" "${own[@]}"; do
+  if [ ! -e "${t%%::*}" ]; then
+    echo "pre-commit: test path not found: $t - commit blocked." >&2
+    exit 1
+  fi
+done
+echo "pre-commit: development branch $branch: core boundary/execution/safety tests + the build's own tests" \
+     "(the full suite runs on the release candidate)..."
+if ! ./run_tests.sh -q "${core[@]}" "${own[@]}"; then
   echo "pre-commit: TESTS FAILED - commit blocked." >&2
   exit 1
 fi
-echo "pre-commit: all tests passed."
+echo "pre-commit: scoped tests passed: ${core[*]} ${own[*]}"
