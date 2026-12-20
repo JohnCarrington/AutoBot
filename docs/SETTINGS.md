@@ -453,7 +453,7 @@ The 1-hour, 4-hour, daily and weekly candles first built under that layout were 
 
 ## News table (`config/news_table.toml`)
 
-Which economic releases are big, medium or small news: **the owner's table from AutoBot 161**, copied as data from the public audit report `news_impact_table_161.csv` (override table version 2026-08-14.v1; snapshot 7 November 2026) and its README. 161's code was not copied. Five rows were added for AutoBot by the owner (marked below): GBP "Interest Rate" and GBP "Unemployment Rate" big; USD "Building Permits Prel", "Existing Home Sales" and "Housing Starts" placed as small. An override may say small: a release the owner has placed as small, so it is no longer logged as unmatched.
+Which economic releases are big, medium or small news: **the owner's table from AutoBot 161**, copied as data from the public audit report `news_impact_table_161.csv` (override table version 2026-08-14.v1; snapshot 7 November 2026) and its README. 161's code was not copied. Six rows were added for AutoBot by the owner (marked below): GBP "Interest Rate", USD "Interest Rate" (the Federal Reserve rate decision, as the calendar names it; owner, 20 December 2026) and GBP "Unemployment Rate" big; USD "Building Permits Prel", "Existing Home Sales" and "Housing Starts" placed as small. An override may say small: a release the owner has placed as small, so it is no longer logged as unmatched.
 
 **How a release is matched** (`news/table.py`):
 
@@ -468,87 +468,88 @@ Only **big** releases stop trading (design section 6). Medium and small news is 
 | # | Section | Rule | Tier | Currency | Keywords (all required) | Same day |
 |---|---|---|---|---|---|---|
 | 1 | override | gbp_interest_rate (added for AutoBot) | big | GBP | name is exactly "Interest Rate" |  |
-| 2 | override | gbp_unemployment_rate (added for AutoBot) | big | GBP | name is exactly "Unemployment Rate" |  |
-| 3 | override | usd_building_permits_prel (added for AutoBot) | small | USD | name is exactly "Building Permits Prel" |  |
-| 4 | override | usd_existing_home_sales (added for AutoBot) | small | USD | name is exactly "Existing Home Sales" |  |
-| 5 | override | usd_housing_starts (added for AutoBot) | small | USD | name is exactly "Housing Starts" |  |
-| 6 | override | usd_fed_press_conf_override | big | USD | fed + press conference |  |
-| 7 | override | usd_fed_press_conf_override | big | USD | fomc + press conference |  |
-| 8 | override | usd_gdp_adv_override | big | USD | gdp + adv |  |
-| 9 | override | gbp_gdp_mom_override | medium | GBP | gdp + mom |  |
-| 10 | override | uk_cpi_override | big | GBP | cpi |  |
-| 11 | override | uk_cpi_override | big | GBP | inflation + rate |  |
-| 12 | override | uk_cpi_override | big | GBP | core + inflation |  |
-| 13 | big | us_core_cpi | big | any | core + cpi |  |
-| 14 | big | us_core_cpi | big | any | core + inflation + rate |  |
-| 15 | big | us_cpi | big | any | cpi |  |
-| 16 | big | us_cpi | big | any | inflation + rate |  |
-| 17 | big | us_nfp | big | any | non farm payroll |  |
-| 18 | big | us_nfp | big | any | non-farm payroll |  |
-| 19 | big | us_nfp | big | any | nonfarm payroll |  |
-| 20 | big | us_nfp | big | any | nfp |  |
-| 21 | big | us_unemployment_with_nfp | big | any | unemployment rate | payrolls day |
-| 22 | big | us_fomc | big | any | fomc |  |
-| 23 | big | us_fomc | big | any | federal funds rate |  |
-| 24 | big | us_fomc | big | any | fed funds rate |  |
-| 25 | big | us_fomc | big | any | fed + interest rate decision |  |
-| 26 | big | us_fomc | big | any | fed + rate decision |  |
-| 27 | big | us_fed_chair_speech_at_rate_decision | big | any | fed chair + speech | rate-decision day |
-| 28 | big | us_fed_chair_speech_at_rate_decision | big | any | powell + speech | rate-decision day |
-| 29 | big | us_fed_chair_speech_at_rate_decision | big | any | warsh + speech | rate-decision day |
-| 30 | big | us_fed_chair_speech_at_rate_decision | big | any | fed chair | rate-decision day |
-| 31 | big | uk_boe_rate | big | any | boe + interest rate decision |  |
-| 32 | big | uk_boe_rate | big | any | boe + rate decision |  |
-| 33 | big | uk_boe_rate | big | any | bank of england + rate decision |  |
-| 34 | big | uk_boe_rate | big | any | bank rate |  |
-| 35 | big | uk_boe_rate | big | any | boe + press conference |  |
-| 36 | big | uk_boe_rate | big | any | boe + monetary policy |  |
-| 37 | big | ecb_rate | big | any | ecb + interest rate decision |  |
-| 38 | big | ecb_rate | big | any | ecb + rate decision |  |
-| 39 | big | ecb_rate | big | any | ecb + press conference |  |
-| 40 | big | ecb_rate | big | any | main refinancing |  |
-| 41 | big | ecb_rate | big | any | deposit facility |  |
-| 42 | big | ecb_rate | big | any | ecb + monetary policy |  |
-| 43 | big | uk_core_cpi | big | any | uk + core + cpi |  |
-| 44 | big | uk_core_cpi | big | any | uk + core + inflation |  |
-| 45 | big | uk_gdp | big | any | uk + gdp |  |
-| 46 | big | uk_gdp | big | any | gdp + prel |  |
-| 47 | big | uk_gdp | big | any | gdp + prelim |  |
-| 48 | big | uk_gdp | big | any | gdp + advance |  |
-| 49 | big | uk_gdp | big | any | gdp + flash |  |
-| 50 | big | us_gdp_advance_prelim | big | any | gdp + advance |  |
-| 51 | big | us_gdp_advance_prelim | big | any | gdp + prel |  |
-| 52 | big | us_gdp_advance_prelim | big | any | gdp + prelim |  |
-| 53 | big | central_bank_minutes | big | any | fomc + minutes |  |
-| 54 | big | central_bank_minutes | big | any | ecb + minutes |  |
-| 55 | big | central_bank_minutes | big | any | boe + minutes |  |
-| 56 | big | central_bank_minutes | big | any | mpc + minutes |  |
-| 57 | big | central_bank_minutes | big | any | monetary policy + minutes |  |
-| 58 | middle | ism_manufacturing_pmi | medium | any | ism + manufacturing |  |
-| 59 | middle | ism_services_pmi | medium | any | ism + services |  |
-| 60 | middle | ism_services_pmi | medium | any | ism + non-manufacturing |  |
-| 61 | middle | global_pmi_flash | medium | any | s&p global + pmi + flash |  |
-| 62 | middle | global_pmi_flash | medium | any | markit + pmi + flash |  |
-| 63 | middle | global_pmi_flash | medium | any | pmi + flash |  |
-| 64 | middle | global_pmi_flash | medium | any | composite pmi |  |
-| 65 | middle | retail_sales | medium | any | retail sales |  |
-| 66 | middle | retail_sales | medium | any | core retail sales |  |
-| 67 | middle | ppi | medium | any | ppi |  |
-| 68 | middle | ppi | medium | any | producer price |  |
-| 69 | middle | initial_jobless_claims | medium | any | initial jobless |  |
-| 70 | middle | initial_jobless_claims | medium | any | initial claims |  |
-| 71 | middle | continuing_claims | medium | any | continuing claims |  |
-| 72 | middle | continuing_claims | medium | any | continuing jobless |  |
-| 73 | middle | adp | medium | any | adp |  |
-| 74 | middle | jolts | medium | any | jolt |  |
-| 75 | middle | consumer_confidence | medium | any | consumer confidence |  |
-| 76 | middle | uom_sentiment | medium | any | michigan + sentiment |  |
-| 77 | middle | uom_sentiment | medium | any | uom + sentiment |  |
-| 78 | middle | uom_sentiment | medium | any | michigan consumer |  |
-| 79 | middle | durable_goods | medium | any | durable goods |  |
-| 80 | middle | core_pce | medium | any | core + pce |  |
-| 81 | middle | pce | medium | any | pce |  |
-| 82 | middle | industrial_production | medium | any | industrial production |  |
+| 2 | override | usd_interest_rate (added for AutoBot) | big | USD | name is exactly "Interest Rate" |  |
+| 3 | override | gbp_unemployment_rate (added for AutoBot) | big | GBP | name is exactly "Unemployment Rate" |  |
+| 4 | override | usd_building_permits_prel (added for AutoBot) | small | USD | name is exactly "Building Permits Prel" |  |
+| 5 | override | usd_existing_home_sales (added for AutoBot) | small | USD | name is exactly "Existing Home Sales" |  |
+| 6 | override | usd_housing_starts (added for AutoBot) | small | USD | name is exactly "Housing Starts" |  |
+| 7 | override | usd_fed_press_conf_override | big | USD | fed + press conference |  |
+| 8 | override | usd_fed_press_conf_override | big | USD | fomc + press conference |  |
+| 9 | override | usd_gdp_adv_override | big | USD | gdp + adv |  |
+| 10 | override | gbp_gdp_mom_override | medium | GBP | gdp + mom |  |
+| 11 | override | uk_cpi_override | big | GBP | cpi |  |
+| 12 | override | uk_cpi_override | big | GBP | inflation + rate |  |
+| 13 | override | uk_cpi_override | big | GBP | core + inflation |  |
+| 14 | big | us_core_cpi | big | any | core + cpi |  |
+| 15 | big | us_core_cpi | big | any | core + inflation + rate |  |
+| 16 | big | us_cpi | big | any | cpi |  |
+| 17 | big | us_cpi | big | any | inflation + rate |  |
+| 18 | big | us_nfp | big | any | non farm payroll |  |
+| 19 | big | us_nfp | big | any | non-farm payroll |  |
+| 20 | big | us_nfp | big | any | nonfarm payroll |  |
+| 21 | big | us_nfp | big | any | nfp |  |
+| 22 | big | us_unemployment_with_nfp | big | any | unemployment rate | payrolls day |
+| 23 | big | us_fomc | big | any | fomc |  |
+| 24 | big | us_fomc | big | any | federal funds rate |  |
+| 25 | big | us_fomc | big | any | fed funds rate |  |
+| 26 | big | us_fomc | big | any | fed + interest rate decision |  |
+| 27 | big | us_fomc | big | any | fed + rate decision |  |
+| 28 | big | us_fed_chair_speech_at_rate_decision | big | any | fed chair + speech | rate-decision day |
+| 29 | big | us_fed_chair_speech_at_rate_decision | big | any | powell + speech | rate-decision day |
+| 30 | big | us_fed_chair_speech_at_rate_decision | big | any | warsh + speech | rate-decision day |
+| 31 | big | us_fed_chair_speech_at_rate_decision | big | any | fed chair | rate-decision day |
+| 32 | big | uk_boe_rate | big | any | boe + interest rate decision |  |
+| 33 | big | uk_boe_rate | big | any | boe + rate decision |  |
+| 34 | big | uk_boe_rate | big | any | bank of england + rate decision |  |
+| 35 | big | uk_boe_rate | big | any | bank rate |  |
+| 36 | big | uk_boe_rate | big | any | boe + press conference |  |
+| 37 | big | uk_boe_rate | big | any | boe + monetary policy |  |
+| 38 | big | ecb_rate | big | any | ecb + interest rate decision |  |
+| 39 | big | ecb_rate | big | any | ecb + rate decision |  |
+| 40 | big | ecb_rate | big | any | ecb + press conference |  |
+| 41 | big | ecb_rate | big | any | main refinancing |  |
+| 42 | big | ecb_rate | big | any | deposit facility |  |
+| 43 | big | ecb_rate | big | any | ecb + monetary policy |  |
+| 44 | big | uk_core_cpi | big | any | uk + core + cpi |  |
+| 45 | big | uk_core_cpi | big | any | uk + core + inflation |  |
+| 46 | big | uk_gdp | big | any | uk + gdp |  |
+| 47 | big | uk_gdp | big | any | gdp + prel |  |
+| 48 | big | uk_gdp | big | any | gdp + prelim |  |
+| 49 | big | uk_gdp | big | any | gdp + advance |  |
+| 50 | big | uk_gdp | big | any | gdp + flash |  |
+| 51 | big | us_gdp_advance_prelim | big | any | gdp + advance |  |
+| 52 | big | us_gdp_advance_prelim | big | any | gdp + prel |  |
+| 53 | big | us_gdp_advance_prelim | big | any | gdp + prelim |  |
+| 54 | big | central_bank_minutes | big | any | fomc + minutes |  |
+| 55 | big | central_bank_minutes | big | any | ecb + minutes |  |
+| 56 | big | central_bank_minutes | big | any | boe + minutes |  |
+| 57 | big | central_bank_minutes | big | any | mpc + minutes |  |
+| 58 | big | central_bank_minutes | big | any | monetary policy + minutes |  |
+| 59 | middle | ism_manufacturing_pmi | medium | any | ism + manufacturing |  |
+| 60 | middle | ism_services_pmi | medium | any | ism + services |  |
+| 61 | middle | ism_services_pmi | medium | any | ism + non-manufacturing |  |
+| 62 | middle | global_pmi_flash | medium | any | s&p global + pmi + flash |  |
+| 63 | middle | global_pmi_flash | medium | any | markit + pmi + flash |  |
+| 64 | middle | global_pmi_flash | medium | any | pmi + flash |  |
+| 65 | middle | global_pmi_flash | medium | any | composite pmi |  |
+| 66 | middle | retail_sales | medium | any | retail sales |  |
+| 67 | middle | retail_sales | medium | any | core retail sales |  |
+| 68 | middle | ppi | medium | any | ppi |  |
+| 69 | middle | ppi | medium | any | producer price |  |
+| 70 | middle | initial_jobless_claims | medium | any | initial jobless |  |
+| 71 | middle | initial_jobless_claims | medium | any | initial claims |  |
+| 72 | middle | continuing_claims | medium | any | continuing claims |  |
+| 73 | middle | continuing_claims | medium | any | continuing jobless |  |
+| 74 | middle | adp | medium | any | adp |  |
+| 75 | middle | jolts | medium | any | jolt |  |
+| 76 | middle | consumer_confidence | medium | any | consumer confidence |  |
+| 77 | middle | uom_sentiment | medium | any | michigan + sentiment |  |
+| 78 | middle | uom_sentiment | medium | any | uom + sentiment |  |
+| 79 | middle | uom_sentiment | medium | any | michigan consumer |  |
+| 80 | middle | durable_goods | medium | any | durable goods |  |
+| 81 | middle | core_pce | medium | any | core + pce |  |
+| 82 | middle | pce | medium | any | pce |  |
+| 83 | middle | industrial_production | medium | any | industrial production |  |
 | | default | default_small | small | any | (no row matched) | |
 
 **Headline order** (`[[headline]]` in the same file; owner, 7 November 2026). When two or more big releases come out at the same time and their expected directions disagree, the first row below that one of them matches decides (design section 2.4). If it has no expected direction, there is none for that time; releases sharing the top row must agree. A release in no row ranks below them all.

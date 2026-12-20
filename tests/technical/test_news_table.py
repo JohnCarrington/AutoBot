@@ -26,13 +26,13 @@ def c(st, currency, name, same_day=(), impact="high", rows=ROWS):
 
 # ---- every row is valid -----------------------------------------------------------------------
 
-def test_the_table_is_161s_77_rows_plus_the_owners_five():
+def test_the_table_is_161s_77_rows_plus_the_owners_six():
     by = {s: [r for r in ROWS if r.section == s] for s in ("override", "big", "middle")}
-    assert (len(by["override"]), len(by["big"]), len(by["middle"])) == (12, 45, 25)
+    assert (len(by["override"]), len(by["big"]), len(by["middle"])) == (13, 45, 25)
     # rule names: ours + 161's 4 override, 12 big and 15 medium rule names (161's README says 13 and 13;
     # the CSV, which is what was copied, has 12 and 15)
     names = lambda s: {r.rule for r in ROWS if r.section == s}  # noqa: E731
-    assert (len(names("override")), len(names("big")), len(names("middle"))) == (9, 12, 15)
+    assert (len(names("override")), len(names("big")), len(names("middle"))) == (10, 12, 15)
     assert by["override"][0].rule == "gbp_interest_rate" and by["override"][0].name_is == "Interest Rate"
 
 
@@ -98,6 +98,7 @@ def test_within_a_section_the_first_matching_row_decides(st):
 @pytest.mark.parametrize("currency,name,tier,rule", [
     ("GBP", "BoE Interest Rate Decision", BIG, "uk_boe_rate"),
     ("GBP", "Interest Rate", BIG, "gbp_interest_rate"),                         # the added row
+    ("USD", "Interest Rate", BIG, "usd_interest_rate"),                         # added 20 December 2026
     ("USD", "Non Farm Payrolls", BIG, "us_nfp"),
     ("USD", "Fed Interest Rate Decision", BIG, "us_fomc"),
     ("USD", "Fed Press Conference", BIG, "usd_fed_press_conf_override"),
@@ -116,10 +117,32 @@ def test_real_names(st, currency, name, tier, rule):
     assert (m.tier, m.rule) == (tier, rule)
 
 
-def test_the_added_interest_rate_row_is_gbp_only_and_exact(st):
+def test_the_added_interest_rate_rows_are_gbp_and_usd_only_and_exact(st):
     assert c(st, "GBP", "interest rate").tier == BIG                            # case does not matter
-    assert c(st, "USD", "Interest Rate").tier == SMALL                          # GBP only
+    assert (c(st, "USD", "Interest Rate").tier, c(st, "USD", "Interest Rate").rule) == (BIG, "usd_interest_rate")
+    assert c(st, "USD", "interest rate").tier == BIG                            # case does not matter
+    assert c(st, "EUR", "Interest Rate").tier == SMALL                          # GBP and USD only
     assert c(st, "GBP", "Interest Rate Expectations").tier == SMALL             # the exact name only
+    # the Federal Reserve's other rows at the same time (9 December 2026, 19:00 UTC) are not the decision
+    for name in ("Interest Rate Projection - 1st Yr", "Interest Rate Projection - Current",
+                 "Interest Rate on Reserve Balances"):
+        assert c(st, "USD", name).tier == SMALL, name
+
+
+def test_the_fed_rate_decision_of_9_december_2026_now_has_its_window(st):
+    # the stored calendar's own rows for 9 December 2026, 19:00 UTC (data/news/calendar.json)
+    from datetime import datetime, timezone
+    from news.calendar import big_news_windows
+    cal = [{"time_utc": "2026-12-09T19:00:00Z", "country": "US", "event": "Interest Rate", "impact": "high",
+            "estimate": 4.25, "prev": 4, "unit": "%"},
+           {"time_utc": "2026-12-09T19:00:00Z", "country": "US", "event": "Interest Rate Projection - 1st Yr",
+            "impact": "low", "prev": 4.1, "unit": "%"},
+           {"time_utc": "2026-12-09T19:00:00Z", "country": "US", "event": "Interest Rate on Reserve Balances",
+            "impact": "medium", "prev": 3.9, "unit": "%"}]
+    ws = big_news_windows(st, "GBPUSD", datetime(2026, 12, 9, tzinfo=timezone.utc),
+                          datetime(2026, 12, 10, tzinfo=timezone.utc), cal)
+    assert [(w.currency, w.event) for w in ws] == [("USD", "Interest Rate")]
+    assert "USD|Interest Rate" not in UnmatchedLog(st).seen()                    # matched now: not logged
 
 
 def test_us_unemployment_rate_is_big_only_on_payrolls_day_but_the_uk_one_always(st):

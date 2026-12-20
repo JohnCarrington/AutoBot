@@ -4,8 +4,9 @@
 # GBPUSD moved around each release. Copied as DATA from the public audit report
 # JohnCarrington/autobot_reports: news_impact_table_161.csv (78 rows, override
 # table version 2026-08-14.v1, snapshot 2026-11-07) and its README. 161's code
-# was not copied. Added for AutoBot (marked below): "gbp_interest_rate" and
-# "gbp_unemployment_rate" (big), and three USD releases placed as small.
+# was not copied. Added for AutoBot (marked below): "gbp_interest_rate",
+# "usd_interest_rate" and "gbp_unemployment_rate" (big), and three USD releases
+# placed as small.
 #
 # HOW A RELEASE IS MATCHED (news/table.py; docs/SETTINGS.md "News table"):
 #   * Only releases Finnhub marks with an impact in news.table_impacts (high)
@@ -31,6 +32,19 @@
 # England rate decision just "Interest Rate" (it did on 5 November 2026).
 rule = "gbp_interest_rate"
 currency = "GBP"
+tier = "big"
+name_is = "Interest Rate"
+
+[[override]]
+# Added for AutoBot (owner, 20 December 2026: "Approve the isolated news-table
+# correction for USD 'Interest Rate', provided the existing calendar records
+# confirm this label represents the Federal Reserve's interest-rate decision").
+# The stored calendar names the Federal Reserve rate decision just "Interest
+# Rate" (USD, high impact, 9 December 2026 19:00 UTC, with the Fed's "Interest
+# Rate Projection" rows and "Interest Rate on Reserve Balances" at the same time);
+# no other row matched it, so it was small.
+rule = "usd_interest_rate"
+currency = "USD"
 tier = "big"
 name_is = "Interest Rate"
 
