@@ -1,0 +1,93 @@
+{
+ "used": [
+  "c3_combination/input/development_expected_bars.csv",
+  "c3_combination/input/development_expected_events.csv",
+  "c3_combination/input/development_h4.csv",
+  "c3_combination/input/development_reference.csv",
+  "c3_combination/input/later_expected_bars.csv",
+  "c3_combination/input/later_expected_events.csv",
+  "c3_combination/input/later_h4.csv",
+  "c3_combination/input/later_reference.csv",
+  "c3_combination/input/november_mid.csv"
+ ],
+ "checks": {
+  "c3_combination/SHA256SUMS": {
+   "c3_combination/input/development_expected_bars.csv": {
+    "listed_as": "./input/development_expected_bars.csv",
+    "matches": true
+   },
+   "c3_combination/input/development_expected_events.csv": {
+    "listed_as": "./input/development_expected_events.csv",
+    "matches": true
+   },
+   "c3_combination/input/development_h4.csv": {
+    "listed_as": "./input/development_h4.csv",
+    "matches": true
+   },
+   "c3_combination/input/development_reference.csv": {
+    "listed_as": "./input/development_reference.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_expected_bars.csv": {
+    "listed_as": "./input/later_expected_bars.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_expected_events.csv": {
+    "listed_as": "./input/later_expected_events.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_h4.csv": {
+    "listed_as": "./input/later_h4.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_reference.csv": {
+    "listed_as": "./input/later_reference.csv",
+    "matches": true
+   },
+   "c3_combination/input/november_mid.csv": {
+    "listed_as": "./input/november_mid.csv",
+    "matches": true
+   }
+  },
+  "c3_combination/frozen_inputs.sha256": {
+   "c3_combination/input/development_expected_bars.csv": {
+    "listed_as": "input/development_expected_bars.csv",
+    "matches": true
+   },
+   "c3_combination/input/development_expected_events.csv": {
+    "listed_as": "input/development_expected_events.csv",
+    "matches": true
+   },
+   "c3_combination/input/development_h4.csv": {
+    "listed_as": "input/development_h4.csv",
+    "matches": true
+   },
+   "c3_combination/input/development_reference.csv": {
+    "listed_as": "input/development_reference.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_expected_bars.csv": {
+    "listed_as": "input/later_expected_bars.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_expected_events.csv": {
+    "listed_as": "input/later_expected_events.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_h4.csv": {
+    "listed_as": "input/later_h4.csv",
+    "matches": true
+   },
+   "c3_combination/input/later_reference.csv": {
+    "listed_as": "input/later_reference.csv",
+    "matches": true
+   },
+   "c3_combination/input/november_mid.csv": {
+    "listed_as": "input/november_mid.csv",
+    "matches": true
+   }
+  }
+ },
+ "ok": true,
+ "used_not_listed_anywhere": []
+}

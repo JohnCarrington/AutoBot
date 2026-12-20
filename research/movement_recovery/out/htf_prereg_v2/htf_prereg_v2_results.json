@@ -1,0 +1,1429 @@
+{
+ "prereg_sha256": "a72e197eabfdc1ae27e874d0cada970140c12484cecec31416ae2d58addcc755",
+ "scorer_sha256": "ad7c1cc0d2e9e04678ec318d7275eaf684a3edd0fdcf42e5a0cda9f0b0e6ff8d",
+ "daily_warm_up_end": "2024-12-04T00:00:00+00:00",
+ "archive": "7bb4e2f6f359d1679ca0fa2dd7e35cc6df3c6a2684c16bc40f3015f3b4af1a90",
+ "blocks": {
+  "daily-primary": {
+   "P-found": {
+    "turns": 5,
+    "recognised": 3,
+    "missed": 2,
+    "carried_in": 0,
+    "censored": 1,
+    "median_delay_days": 27.46,
+    "median_delay_pips": 363.6,
+    "median_delay_market_min": 28260.0,
+    "false_changes": 1,
+    "early_changes": 0,
+    "with_changes": 3,
+    "to_unresolved": 3,
+    "share_with": 0.501,
+    "share_against": 0.316,
+    "share_unresolved": 0.182,
+    "per_turn": [
+     {
+      "turn": "2025-07-01T12:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 28260,
+      "delay_days": 27.46,
+      "delay_pips": 428.6,
+      "at": "2025-07-28T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T16:00:00+00:00",
+      "direction": "up",
+      "origin": "13141.0",
+      "window_end": "2025-09-17T20:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-17T20:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.1",
+      "window_end": "2025-11-05T00:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 17640,
+      "delay_days": 18.12,
+      "delay_pips": 291.5,
+      "at": "2025-10-05T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-11-05T00:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.8",
+      "window_end": "2026-01-27T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 45000,
+      "delay_days": 43.0,
+      "delay_pips": 363.6,
+      "at": "2025-12-18T00:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-27T16:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.25",
+      "window_end": "2026-02-19T12:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "P-alt": {
+    "turns": 5,
+    "recognised": 3,
+    "missed": 2,
+    "carried_in": 0,
+    "censored": 1,
+    "median_delay_days": 27.46,
+    "median_delay_pips": 363.6,
+    "median_delay_market_min": 28260.0,
+    "false_changes": 2,
+    "early_changes": 0,
+    "with_changes": 4,
+    "to_unresolved": 5,
+    "share_with": 0.461,
+    "share_against": 0.235,
+    "share_unresolved": 0.304,
+    "per_turn": [
+     {
+      "turn": "2025-07-01T12:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 28260,
+      "delay_days": 27.46,
+      "delay_pips": 428.6,
+      "at": "2025-07-28T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T16:00:00+00:00",
+      "direction": "up",
+      "origin": "13141.0",
+      "window_end": "2025-09-17T20:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-17T20:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.1",
+      "window_end": "2025-11-05T00:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 17640,
+      "delay_days": 18.12,
+      "delay_pips": 291.5,
+      "at": "2025-10-05T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-11-05T00:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.8",
+      "window_end": "2026-01-27T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 45000,
+      "delay_days": 43.0,
+      "delay_pips": 363.6,
+      "at": "2025-12-18T00:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-27T16:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.25",
+      "window_end": "2026-02-19T12:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "C1": {
+    "turns": 5,
+    "recognised": 2,
+    "missed": 3,
+    "carried_in": 2,
+    "censored": 1,
+    "median_delay_days": null,
+    "median_delay_pips": null,
+    "median_delay_market_min": null,
+    "false_changes": 0,
+    "early_changes": 0,
+    "with_changes": 0,
+    "to_unresolved": 0,
+    "share_with": 0.663,
+    "share_against": 0.337,
+    "share_unresolved": 0.0,
+    "per_turn": [
+     {
+      "turn": "2025-07-01T12:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T16:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-08-01T16:00:00+00:00",
+      "direction": "up",
+      "origin": "13141.0",
+      "window_end": "2025-09-17T20:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-09-17T20:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.1",
+      "window_end": "2025-11-05T00:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-11-05T00:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.8",
+      "window_end": "2026-01-27T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2026-01-27T16:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.25",
+      "window_end": "2026-02-19T12:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "pairwise": {
+    "P-found over P-alt": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    },
+    "P-found over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "P-alt over P-found": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "P-alt over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "C1 over P-found": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    },
+    "C1 over P-alt": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    }
+   },
+   "evidence_promotions": {
+    "2025-07-01T12:00:00+00:00": {
+     "W1": "2025-07-02T23:00:00+00:00",
+     "W2": "2025-07-15T23:00:00+00:00",
+     "W3": "2025-07-31T23:00:00+00:00"
+    },
+    "2025-08-01T16:00:00+00:00": {
+     "W1": "2025-08-04T23:00:00+00:00",
+     "W2": "2025-08-12T23:00:00+00:00"
+    },
+    "2025-09-17T20:00:00+00:00": {
+     "W1": "2025-09-18T23:00:00+00:00",
+     "W2": "2025-09-24T23:00:00+00:00",
+     "W3": "2026-01-01T00:00:00+00:00"
+    },
+    "2025-11-05T00:00:00+00:00": {
+     "W1": "2025-11-07T00:00:00+00:00",
+     "W2": "2025-11-14T00:00:00+00:00",
+     "W3": "2025-12-02T00:00:00+00:00"
+    },
+    "2026-01-27T16:00:00+00:00": {
+     "W1": "2026-02-02T00:00:00+00:00",
+     "W2": "2026-02-06T00:00:00+00:00",
+     "W3": "2026-03-29T23:00:00+00:00"
+    }
+   }
+  },
+  "daily-secondary(debug-exposed)": {
+   "P-found": {
+    "turns": 6,
+    "recognised": 4,
+    "missed": 2,
+    "carried_in": 0,
+    "censored": 1,
+    "median_delay_days": 25.895,
+    "median_delay_pips": 348.95000000000005,
+    "median_delay_market_min": 27420.0,
+    "false_changes": 2,
+    "early_changes": 0,
+    "with_changes": 6,
+    "to_unresolved": 8,
+    "share_with": 0.402,
+    "share_against": 0.292,
+    "share_unresolved": 0.306,
+    "per_turn": [
+     {
+      "turn": "2025-01-13T16:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.2",
+      "window_end": "2025-07-01T12:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 26580,
+      "delay_days": 24.33,
+      "delay_pips": 334.3,
+      "at": "2025-02-07T00:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-01T12:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 28260,
+      "delay_days": 27.46,
+      "delay_pips": 428.6,
+      "at": "2025-07-28T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T16:00:00+00:00",
+      "direction": "up",
+      "origin": "13141.0",
+      "window_end": "2025-09-17T20:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-17T20:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.1",
+      "window_end": "2025-11-05T00:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 17640,
+      "delay_days": 18.12,
+      "delay_pips": 291.5,
+      "at": "2025-10-05T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-11-05T00:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.8",
+      "window_end": "2026-01-27T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 45000,
+      "delay_days": 43.0,
+      "delay_pips": 363.6,
+      "at": "2025-12-18T00:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-27T16:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.25",
+      "window_end": "2026-02-19T12:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "P-alt": {
+    "turns": 6,
+    "recognised": 4,
+    "missed": 2,
+    "carried_in": 0,
+    "censored": 1,
+    "median_delay_days": 29.395,
+    "median_delay_pips": 396.1,
+    "median_delay_market_min": 31050.0,
+    "false_changes": 4,
+    "early_changes": 0,
+    "with_changes": 7,
+    "to_unresolved": 10,
+    "share_with": 0.352,
+    "share_against": 0.26,
+    "share_unresolved": 0.388,
+    "per_turn": [
+     {
+      "turn": "2025-01-13T16:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.2",
+      "window_end": "2025-07-01T12:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 33840,
+      "delay_days": 31.33,
+      "delay_pips": 464.7,
+      "at": "2025-02-14T00:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-01T12:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 28260,
+      "delay_days": 27.46,
+      "delay_pips": 428.6,
+      "at": "2025-07-28T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T16:00:00+00:00",
+      "direction": "up",
+      "origin": "13141.0",
+      "window_end": "2025-09-17T20:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-17T20:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.1",
+      "window_end": "2025-11-05T00:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 17640,
+      "delay_days": 18.12,
+      "delay_pips": 291.5,
+      "at": "2025-10-05T23:00:00+00:00"
+     },
+     {
+      "turn": "2025-11-05T00:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.8",
+      "window_end": "2026-01-27T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 45000,
+      "delay_days": 43.0,
+      "delay_pips": 363.6,
+      "at": "2025-12-18T00:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-27T16:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.25",
+      "window_end": "2026-02-19T12:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "C1": {
+    "turns": 6,
+    "recognised": 3,
+    "missed": 3,
+    "carried_in": 2,
+    "censored": 1,
+    "median_delay_days": 31.33,
+    "median_delay_pips": 464.7,
+    "median_delay_market_min": 33840.0,
+    "false_changes": 0,
+    "early_changes": 0,
+    "with_changes": 1,
+    "to_unresolved": 0,
+    "share_with": 0.647,
+    "share_against": 0.274,
+    "share_unresolved": 0.079,
+    "per_turn": [
+     {
+      "turn": "2025-01-13T16:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.2",
+      "window_end": "2025-07-01T12:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 33840,
+      "delay_days": 31.33,
+      "delay_pips": 464.7,
+      "at": "2025-02-14T00:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-01T12:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T16:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-08-01T16:00:00+00:00",
+      "direction": "up",
+      "origin": "13141.0",
+      "window_end": "2025-09-17T20:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-09-17T20:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.1",
+      "window_end": "2025-11-05T00:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-11-05T00:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.8",
+      "window_end": "2026-01-27T16:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2026-01-27T16:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.25",
+      "window_end": "2026-02-19T12:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "pairwise": {
+    "P-found over P-alt": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    },
+    "P-found over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": false,
+     "against_not_larger": false,
+     "unresolved_not_larger": false
+    },
+    "P-alt over P-found": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "P-alt over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "C1 over P-found": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": true,
+     "unresolved_not_larger": true
+    },
+    "C1 over P-alt": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    }
+   },
+   "evidence_promotions": {
+    "2025-01-13T16:00:00+00:00": {
+     "W1": "2025-01-16T00:00:00+00:00",
+     "W2": "2025-01-24T22:00:00+00:00",
+     "W3": "2025-02-13T00:00:00+00:00"
+    },
+    "2025-07-01T12:00:00+00:00": {
+     "W1": "2025-07-02T23:00:00+00:00",
+     "W2": "2025-07-15T23:00:00+00:00",
+     "W3": "2025-07-31T23:00:00+00:00"
+    },
+    "2025-08-01T16:00:00+00:00": {
+     "W1": "2025-08-04T23:00:00+00:00",
+     "W2": "2025-08-12T23:00:00+00:00"
+    },
+    "2025-09-17T20:00:00+00:00": {
+     "W1": "2025-09-18T23:00:00+00:00",
+     "W2": "2025-09-24T23:00:00+00:00",
+     "W3": "2026-01-01T00:00:00+00:00"
+    },
+    "2025-11-05T00:00:00+00:00": {
+     "W1": "2025-11-07T00:00:00+00:00",
+     "W2": "2025-11-14T00:00:00+00:00",
+     "W3": "2025-12-02T00:00:00+00:00"
+    },
+    "2026-01-27T16:00:00+00:00": {
+     "W1": "2026-02-02T00:00:00+00:00",
+     "W2": "2026-02-06T00:00:00+00:00",
+     "W3": "2026-03-29T23:00:00+00:00"
+    }
+   }
+  },
+  "weekly-primary(not independent)": {
+   "P-found": {
+    "turns": 6,
+    "recognised": 4,
+    "missed": 2,
+    "carried_in": 1,
+    "censored": 1,
+    "median_delay_days": 69.96,
+    "median_delay_pips": 514.0,
+    "median_delay_market_min": 72420.0,
+    "false_changes": 0,
+    "early_changes": 1,
+    "with_changes": 2,
+    "to_unresolved": 2,
+    "share_with": 0.397,
+    "share_against": 0.431,
+    "share_unresolved": 0.172,
+    "per_turn": [
+     {
+      "turn": "2025-01-17T22:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.0",
+      "window_end": "2025-07-04T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 72420,
+      "delay_days": 69.96,
+      "delay_pips": 836.5,
+      "at": "2025-03-28T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-04T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 29040,
+      "delay_days": 28.0,
+      "delay_pips": 514.0,
+      "at": "2025-08-01T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T21:00:00+00:00",
+      "direction": "up",
+      "origin": "13139.7",
+      "window_end": "2025-09-19T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-19T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.3",
+      "window_end": "2025-11-07T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-11-07T22:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.7",
+      "window_end": "2026-01-30T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 72600,
+      "delay_days": 70.0,
+      "delay_pips": 364.3,
+      "at": "2026-01-16T22:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-30T22:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.0",
+      "window_end": "2026-03-01T00:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "P-alt": {
+    "turns": 6,
+    "recognised": 4,
+    "missed": 2,
+    "carried_in": 1,
+    "censored": 1,
+    "median_delay_days": 70.0,
+    "median_delay_pips": 514.0,
+    "median_delay_market_min": 72600.0,
+    "false_changes": 0,
+    "early_changes": 1,
+    "with_changes": 2,
+    "to_unresolved": 2,
+    "share_with": 0.345,
+    "share_against": 0.431,
+    "share_unresolved": 0.224,
+    "per_turn": [
+     {
+      "turn": "2025-01-17T22:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.0",
+      "window_end": "2025-07-04T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 94200,
+      "delay_days": 90.96,
+      "delay_pips": 1195.3,
+      "at": "2025-04-18T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-04T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 29040,
+      "delay_days": 28.0,
+      "delay_pips": 514.0,
+      "at": "2025-08-01T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T21:00:00+00:00",
+      "direction": "up",
+      "origin": "13139.7",
+      "window_end": "2025-09-19T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-19T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.3",
+      "window_end": "2025-11-07T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-11-07T22:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.7",
+      "window_end": "2026-01-30T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 72600,
+      "delay_days": 70.0,
+      "delay_pips": 364.3,
+      "at": "2026-01-16T22:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-30T22:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.0",
+      "window_end": "2026-03-01T00:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "C1": {
+    "turns": 6,
+    "recognised": 3,
+    "missed": 3,
+    "carried_in": 3,
+    "censored": 1,
+    "median_delay_days": null,
+    "median_delay_pips": null,
+    "median_delay_market_min": null,
+    "false_changes": 0,
+    "early_changes": 0,
+    "with_changes": 0,
+    "to_unresolved": 0,
+    "share_with": 0.741,
+    "share_against": 0.259,
+    "share_unresolved": 0.0,
+    "per_turn": [
+     {
+      "turn": "2025-01-17T22:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.0",
+      "window_end": "2025-07-04T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-07-04T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-08-01T21:00:00+00:00",
+      "direction": "up",
+      "origin": "13139.7",
+      "window_end": "2025-09-19T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-09-19T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.3",
+      "window_end": "2025-11-07T22:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-11-07T22:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.7",
+      "window_end": "2026-01-30T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2026-01-30T22:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.0",
+      "window_end": "2026-03-01T00:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "pairwise": {
+    "P-found over P-alt": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": true,
+     "unresolved_not_larger": true
+    },
+    "P-found over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": false
+    },
+    "P-alt over P-found": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "P-alt over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": false
+    },
+    "C1 over P-found": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": true,
+     "unresolved_not_larger": true
+    },
+    "C1 over P-alt": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": true,
+     "unresolved_not_larger": true
+    }
+   },
+   "evidence_promotions": {
+    "2025-01-17T22:00:00+00:00": {
+     "W1": "2025-01-24T22:00:00+00:00",
+     "W2": "2025-02-14T22:00:00+00:00",
+     "W3": "2025-09-12T21:00:00+00:00"
+    },
+    "2025-07-04T21:00:00+00:00": {
+     "W1": "2025-07-11T21:00:00+00:00",
+     "W2": "2025-08-01T21:00:00+00:00",
+     "W3": "2025-11-21T22:00:00+00:00"
+    },
+    "2025-08-01T21:00:00+00:00": {
+     "W1": "2025-08-08T21:00:00+00:00",
+     "W2": "2025-09-12T21:00:00+00:00"
+    },
+    "2025-09-19T21:00:00+00:00": {
+     "W1": "2025-09-26T21:00:00+00:00",
+     "W2": "2025-11-21T22:00:00+00:00"
+    },
+    "2025-11-07T22:00:00+00:00": {
+     "W1": "2025-11-14T22:00:00+00:00",
+     "W2": "2025-11-28T22:00:00+00:00",
+     "W3": "2026-05-29T21:00:00+00:00"
+    },
+    "2026-01-30T22:00:00+00:00": {
+     "W1": "2026-02-06T22:00:00+00:00",
+     "W2": "2026-03-20T21:00:00+00:00",
+     "W3": "2026-06-05T21:00:00+00:00"
+    }
+   }
+  },
+  "weekly-secondary(not independent, debug-exposed)": {
+   "P-found": {
+    "turns": 9,
+    "recognised": 7,
+    "missed": 2,
+    "carried_in": 1,
+    "censored": 1,
+    "median_delay_days": 59.519999999999996,
+    "median_delay_pips": 518.65,
+    "median_delay_market_min": 61680.0,
+    "false_changes": 0,
+    "early_changes": 1,
+    "with_changes": 5,
+    "to_unresolved": 5,
+    "share_with": 0.437,
+    "share_against": 0.311,
+    "share_unresolved": 0.252,
+    "per_turn": [
+     {
+      "turn": "2024-03-08T22:00:00+00:00",
+      "direction": "down",
+      "origin": "12893.0",
+      "window_end": "2024-04-26T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 43380,
+      "delay_days": 41.96,
+      "delay_pips": 523.3,
+      "at": "2024-04-19T21:00:00+00:00"
+     },
+     {
+      "turn": "2024-04-26T21:00:00+00:00",
+      "direction": "up",
+      "origin": "12298.9",
+      "window_end": "2024-09-27T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 58080,
+      "delay_days": 56.0,
+      "delay_pips": 337.8,
+      "at": "2024-06-21T21:00:00+00:00"
+     },
+     {
+      "turn": "2024-09-27T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13433.9",
+      "window_end": "2025-01-17T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 65280,
+      "delay_days": 63.04,
+      "delay_pips": 705.4,
+      "at": "2024-11-29T22:00:00+00:00"
+     },
+     {
+      "turn": "2025-01-17T22:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.0",
+      "window_end": "2025-07-04T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 72420,
+      "delay_days": 69.96,
+      "delay_pips": 836.5,
+      "at": "2025-03-28T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-04T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 29040,
+      "delay_days": 28.0,
+      "delay_pips": 514.0,
+      "at": "2025-08-01T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T21:00:00+00:00",
+      "direction": "up",
+      "origin": "13139.7",
+      "window_end": "2025-09-19T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-19T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.3",
+      "window_end": "2025-11-07T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-11-07T22:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.7",
+      "window_end": "2026-01-30T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 72600,
+      "delay_days": 70.0,
+      "delay_pips": 364.3,
+      "at": "2026-01-16T22:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-30T22:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.0",
+      "window_end": "2026-03-01T00:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "P-alt": {
+    "turns": 9,
+    "recognised": 6,
+    "missed": 3,
+    "carried_in": 1,
+    "censored": 1,
+    "median_delay_days": 70.0,
+    "median_delay_pips": 514.0,
+    "median_delay_market_min": 72600.0,
+    "false_changes": 1,
+    "early_changes": 1,
+    "with_changes": 4,
+    "to_unresolved": 5,
+    "share_with": 0.379,
+    "share_against": 0.291,
+    "share_unresolved": 0.33,
+    "per_turn": [
+     {
+      "turn": "2024-03-08T22:00:00+00:00",
+      "direction": "down",
+      "origin": "12893.0",
+      "window_end": "2024-04-26T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2024-04-26T21:00:00+00:00",
+      "direction": "up",
+      "origin": "12298.9",
+      "window_end": "2024-09-27T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 58080,
+      "delay_days": 56.0,
+      "delay_pips": 337.8,
+      "at": "2024-06-21T21:00:00+00:00"
+     },
+     {
+      "turn": "2024-09-27T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13433.9",
+      "window_end": "2025-01-17T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 79800,
+      "delay_days": 77.04,
+      "delay_pips": 821.2,
+      "at": "2024-12-13T22:00:00+00:00"
+     },
+     {
+      "turn": "2025-01-17T22:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.0",
+      "window_end": "2025-07-04T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 94200,
+      "delay_days": 90.96,
+      "delay_pips": 1195.3,
+      "at": "2025-04-18T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-07-04T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 29040,
+      "delay_days": 28.0,
+      "delay_pips": 514.0,
+      "at": "2025-08-01T21:00:00+00:00"
+     },
+     {
+      "turn": "2025-08-01T21:00:00+00:00",
+      "direction": "up",
+      "origin": "13139.7",
+      "window_end": "2025-09-19T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-09-19T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.3",
+      "window_end": "2025-11-07T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-11-07T22:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.7",
+      "window_end": "2026-01-30T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "change",
+      "delay_market_min": 72600,
+      "delay_days": 70.0,
+      "delay_pips": 364.3,
+      "at": "2026-01-16T22:00:00+00:00"
+     },
+     {
+      "turn": "2026-01-30T22:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.0",
+      "window_end": "2026-03-01T00:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "C1": {
+    "turns": 9,
+    "recognised": 4,
+    "missed": 5,
+    "carried_in": 4,
+    "censored": 1,
+    "median_delay_days": null,
+    "median_delay_pips": null,
+    "median_delay_market_min": null,
+    "false_changes": 0,
+    "early_changes": 1,
+    "with_changes": 0,
+    "to_unresolved": 0,
+    "share_with": 0.631,
+    "share_against": 0.369,
+    "share_unresolved": 0.0,
+    "per_turn": [
+     {
+      "turn": "2024-03-08T22:00:00+00:00",
+      "direction": "down",
+      "origin": "12893.0",
+      "window_end": "2024-04-26T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2024-04-26T21:00:00+00:00",
+      "direction": "up",
+      "origin": "12298.9",
+      "window_end": "2024-09-27T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2024-09-27T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13433.9",
+      "window_end": "2025-01-17T22:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-01-17T22:00:00+00:00",
+      "direction": "up",
+      "origin": "12099.0",
+      "window_end": "2025-07-04T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-07-04T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13788.5",
+      "window_end": "2025-08-01T21:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-08-01T21:00:00+00:00",
+      "direction": "up",
+      "origin": "13139.7",
+      "window_end": "2025-09-19T21:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2025-09-19T21:00:00+00:00",
+      "direction": "down",
+      "origin": "13726.3",
+      "window_end": "2025-11-07T22:00:00+00:00",
+      "censored": false,
+      "recognised": false,
+      "how": null
+     },
+     {
+      "turn": "2025-11-07T22:00:00+00:00",
+      "direction": "up",
+      "origin": "13009.7",
+      "window_end": "2026-01-30T22:00:00+00:00",
+      "censored": false,
+      "recognised": true,
+      "how": "carried_in"
+     },
+     {
+      "turn": "2026-01-30T22:00:00+00:00",
+      "direction": "down",
+      "origin": "13869.0",
+      "window_end": "2026-03-01T00:00:00+00:00",
+      "censored": true,
+      "recognised": false,
+      "how": null
+     }
+    ]
+   },
+   "pairwise": {
+    "P-found over P-alt": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    },
+    "P-found over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": true,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "P-alt over P-found": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": true,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "P-alt over C1": {
+     "passes": false,
+     "misses_not_more": true,
+     "delay_days_lower": true,
+     "delay_pips_lower": true,
+     "false_not_more": false,
+     "against_not_larger": true,
+     "unresolved_not_larger": false
+    },
+    "C1 over P-found": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    },
+    "C1 over P-alt": {
+     "passes": false,
+     "misses_not_more": false,
+     "delay_days_lower": false,
+     "delay_pips_lower": false,
+     "false_not_more": true,
+     "against_not_larger": false,
+     "unresolved_not_larger": true
+    }
+   },
+   "evidence_promotions": {
+    "2024-03-08T22:00:00+00:00": {
+     "W1": "2024-03-22T21:00:00+00:00",
+     "W2": "2024-04-19T21:00:00+00:00"
+    },
+    "2024-04-26T21:00:00+00:00": {
+     "W1": "2024-05-03T21:00:00+00:00",
+     "W2": "2024-05-17T21:00:00+00:00"
+    },
+    "2024-09-27T21:00:00+00:00": {
+     "W1": "2024-10-04T21:00:00+00:00",
+     "W2": "2024-11-15T22:00:00+00:00"
+    },
+    "2025-01-17T22:00:00+00:00": {
+     "W1": "2025-01-24T22:00:00+00:00",
+     "W2": "2025-02-14T22:00:00+00:00",
+     "W3": "2025-09-12T21:00:00+00:00"
+    },
+    "2025-07-04T21:00:00+00:00": {
+     "W1": "2025-07-11T21:00:00+00:00",
+     "W2": "2025-08-01T21:00:00+00:00",
+     "W3": "2025-11-21T22:00:00+00:00"
+    },
+    "2025-08-01T21:00:00+00:00": {
+     "W1": "2025-08-08T21:00:00+00:00",
+     "W2": "2025-09-12T21:00:00+00:00"
+    },
+    "2025-09-19T21:00:00+00:00": {
+     "W1": "2025-09-26T21:00:00+00:00",
+     "W2": "2025-11-21T22:00:00+00:00"
+    },
+    "2025-11-07T22:00:00+00:00": {
+     "W1": "2025-11-14T22:00:00+00:00",
+     "W2": "2025-11-28T22:00:00+00:00",
+     "W3": "2026-05-29T21:00:00+00:00"
+    },
+    "2026-01-30T22:00:00+00:00": {
+     "W1": "2026-02-06T22:00:00+00:00",
+     "W2": "2026-03-20T21:00:00+00:00",
+     "W3": "2026-06-05T21:00:00+00:00"
+    }
+   }
+  }
+ },
+ "validated_readers_primary": [],
+ "weekly_dominant_primary_not_independent": []
+}
