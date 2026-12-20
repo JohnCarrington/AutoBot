@@ -207,6 +207,21 @@ def run():
         (wk if k == "all" else wa)[w] += v
     for w in sorted(wk):
         L(f"| {w} | {wk[w]} | {wa[w]} |")
+    L("\n## What is and is not point in time\n")
+    for x in (
+        "The calendar copy is not a single 20 Dec snapshot: it is a merge. Each successful fetch (every 6 hours) covers "
+        "7 days back and 14 ahead and overwrites the figures of every release in that range, so a release's stored "
+        "forecast, previous and actual are the values of the LAST fetch that covered it (about 7 days after the release "
+        "for releases before 13 Dec; the 20 Dec 10:51 fetch for 13 Dec onward). No per-release receipt time is stored.",
+        "Point in time (supported): the release schedule and tier as known (first covering fetch, from the price "
+        "service's fetch log from 7 Nov 17:53 UTC); the earliest time an actual COULD have reached AutoBot (first "
+        "fetch at or after the release: a lower bound); price facts (only prices before as_of).",
+        "NOT point in time: the forecast and previous figure (last fetched value; a pre-release change cannot be seen); "
+        "the actual value (last fetched value, up to ~7 days later; a revision inside that period cannot be seen); "
+        "whether the actual was already present in the first fetch after the release (only the bound is known); any "
+        "release or actual before 7 Nov 17:53 UTC (no fetch log).",
+    ):
+        L(f"- {x}")
     L("\n## What is unavailable (missing capabilities, reported not filled)\n")
     for x in (
         "Receipt time of an actual: not recorded by the calendar copy. Earliest knowable = first successful fetch at or "
@@ -318,11 +333,24 @@ def stp_and_strategies(s, store, fetches, prices, rows):
     full = [r for r in rows if r["tdir"] in ("up", "down") and r["tsur"] == r["tdir"] and r["first"] and r["later"]
             and r["first"].direction == r["tdir"] and r["later"].direction == r["tdir"]]
     for r in full:
-        A(f"- {uk(s, r['t'])} UK {r['cur']} {r['ev']}: forecast {r['tdir']}, surprise {r['tsur']}, first {fmt_leg(r['first'])}, "
-          f"later {fmt_leg(r['later'])} ({r['src']}; actual knowable "
-          + (f"{r['ek']:%d %b %H:%M} UTC" if r["pit"] else "time not recorded: before the fetch history") + ").")
+        A(f"- {uk(s, r['t'])} UK {r['cur']} {r['ev']}: forecast {r['est']} vs previous {r['prev']} -> {r['fdir']} "
+          f"(time decision {r['tdir']}); actual {r['act']}, surprise {r['sur']} (time {r['tsur']}); actual knowable "
+          + (f"{r['ek']:%d %b %H:%M} UTC" if r["pit"] else "time NOT recorded (before the fetch history): not point in time")
+          + f"; price source {r['src']} (bar resolution: extremes carry the candle's start time).")
+        for k in ("before", "first", "later"):
+            g = r[k]
+            if g:
+                A(f"  - PRICE {k}: {g.start:%d %b %H:%M}-{g.end:%H:%M} UTC, {g.open_price} -> {g.close_price} "
+                  f"({g.change_pips:+} pips, {g.direction}); high {g.high} (bar {g.high_utc:%H:%M}), low {g.low} (bar {g.low_utc:%H:%M}).")
     A("\nPoint in time: in every case above the actual reached AutoBot's calendar copy hours after the release "
       "(fetch every 6 hours); during the first reaction only the FORECAST was knowable.\n")
+    A("### The record's news entries at two moments on 17 Dec (planner/prospective.py `news`, kind \"actual\")\n")
+    from news.context import record_news_entries
+    d0, d1 = uk_day(s, T("2026-12-17T12:00:00"))
+    for when in (T("2026-12-17T13:00:00"), T("2026-12-17T17:00:00")):
+        for e in record_news_entries(news_context(s, store, when, d0, d1, fetches=fetches)):
+            A(f"- as of {when:%H:%M} UTC: {json.dumps(as_dict(e))}")
+    A("")
     # 18 Dec in full (every tier big/medium)
     A("## 18 Dec 2026 in full (big and medium GBP/USD releases; point in time at 23:59 UK)\n")
     d0, d1 = uk_day(s, T("2026-12-18T12:00:00"))

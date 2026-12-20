@@ -57,12 +57,29 @@ STP first (roadmap 7.7). The STP columns are the planner's own live records (cop
 
 ### Releases where forecast, surprise, first and later reaction all agree (no STP plan live)
 
-- Fri 06 Nov 13:30 UK USD Non Farm Payrolls: forecast down, surprise down, first down -28.7 to 14:00, later down -8.2 to 20:30 (M5 candles (no ticks); actual knowable time not recorded: before the fetch history).
-- Fri 06 Nov 13:30 UK USD Unemployment Rate: forecast down, surprise down, first down -28.7 to 14:00, later down -8.2 to 20:30 (M5 candles (no ticks); actual knowable time not recorded: before the fetch history).
-- Fri 04 Dec 13:30 UK USD Non Farm Payrolls: forecast up, surprise up, first up +41.5 to 14:00, later up +7.6 to 20:30 (M5 candles (no ticks); actual knowable 04 Dec 15:48 UTC).
-- Fri 04 Dec 13:30 UK USD Unemployment Rate: forecast up, surprise up, first up +41.5 to 14:00, later up +7.6 to 20:30 (M5 candles (no ticks); actual knowable 04 Dec 15:48 UTC).
+- Fri 06 Nov 13:30 UK USD Non Farm Payrolls: forecast 65 vs previous 60 -> down (time decision down); actual 165, surprise down (time down); actual knowable time NOT recorded (before the fetch history): not point in time; price source M5 candles (no ticks) (bar resolution: extremes carry the candle's start time).
+  - PRICE before: 06 Nov 13:15-13:30 UTC, 13385.8 -> 13386.7 (+0.9 pips, up); high 13395.8 (bar 13:20), low 13384.0 (bar 13:15).
+  - PRICE first: 06 Nov 13:30-14:00 UTC, 13386.7 -> 13358.0 (-28.7 pips, down); high 13385.7 (bar 13:30), low 13354.0 (bar 13:30).
+  - PRICE later: 06 Nov 14:00-20:30 UTC, 13358.0 -> 13349.8 (-8.2 pips, down); high 13377.2 (bar 15:25), low 13341.4 (bar 14:15).
+- Fri 06 Nov 13:30 UK USD Unemployment Rate: forecast 4.2 vs previous 4.2 -> in line (time decision down); actual 4.1, surprise down (time down); actual knowable time NOT recorded (before the fetch history): not point in time; price source M5 candles (no ticks) (bar resolution: extremes carry the candle's start time).
+  - PRICE before: 06 Nov 13:15-13:30 UTC, 13385.8 -> 13386.7 (+0.9 pips, up); high 13395.8 (bar 13:20), low 13384.0 (bar 13:15).
+  - PRICE first: 06 Nov 13:30-14:00 UTC, 13386.7 -> 13358.0 (-28.7 pips, down); high 13385.7 (bar 13:30), low 13354.0 (bar 13:30).
+  - PRICE later: 06 Nov 14:00-20:30 UTC, 13358.0 -> 13349.8 (-8.2 pips, down); high 13377.2 (bar 15:25), low 13341.4 (bar 14:15).
+- Fri 04 Dec 13:30 UK USD Non Farm Payrolls: forecast 90 vs previous 144 -> up (time decision up); actual -6, surprise up (time up); actual knowable 04 Dec 15:48 UTC; price source M5 candles (no ticks) (bar resolution: extremes carry the candle's start time).
+  - PRICE before: 04 Dec 13:15-13:30 UTC, 12949.6 -> 12942.7 (-6.9 pips, down); high 12955.4 (bar 13:25), low 12941.6 (bar 13:25).
+  - PRICE first: 04 Dec 13:30-14:00 UTC, 12942.7 -> 12984.2 (+41.5 pips, up); high 13012.7 (bar 13:35), low 12944.4 (bar 13:30).
+  - PRICE later: 04 Dec 14:00-20:30 UTC, 12984.2 -> 12991.8 (+7.6 pips, up); high 13010.5 (bar 17:10), low 12976.8 (bar 14:20).
+- Fri 04 Dec 13:30 UK USD Unemployment Rate: forecast 4.1 vs previous 4.1 -> in line (time decision up); actual 4, surprise down (time up); actual knowable 04 Dec 15:48 UTC; price source M5 candles (no ticks) (bar resolution: extremes carry the candle's start time).
+  - PRICE before: 04 Dec 13:15-13:30 UTC, 12949.6 -> 12942.7 (-6.9 pips, down); high 12955.4 (bar 13:25), low 12941.6 (bar 13:25).
+  - PRICE first: 04 Dec 13:30-14:00 UTC, 12942.7 -> 12984.2 (+41.5 pips, up); high 13012.7 (bar 13:35), low 12944.4 (bar 13:30).
+  - PRICE later: 04 Dec 14:00-20:30 UTC, 12984.2 -> 12991.8 (+7.6 pips, up); high 13010.5 (bar 17:10), low 12976.8 (bar 14:20).
 
 Point in time: in every case above the actual reached AutoBot's calendar copy hours after the release (fetch every 6 hours); during the first reaction only the FORECAST was knowable.
+
+### The record's news entries at two moments on 17 Dec (planner/prospective.py `news`, kind "actual")
+
+- as of 13:00 UTC: {"release_utc": "2026-12-17T12:00:00+00:00", "event": "Interest Rate", "currency": "GBP", "forecast": "4.25", "actual": null, "available_utc": null, "availability": "no successful fetch since the release at as_of", "surprise": "unresolved", "surprise_reason": "released; not yet received by AutoBot at as_of", "time_surprise": "unresolved", "revision": "unknown: no actual", "absent": "released; not yet received by AutoBot at as_of", "kind": "actual"}
+- as of 17:00 UTC: {"release_utc": "2026-12-17T12:00:00+00:00", "event": "Interest Rate", "currency": "GBP", "forecast": "4.25", "actual": "4", "available_utc": "2026-12-17T16:34:08Z", "availability": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)", "surprise": "down", "surprise_reason": "actual 4 below forecast 4.25 (higher is better): bad for GBP, so GBPUSD down", "time_surprise": "down", "revision": "unknown: no later release of this name in the calendar copy", "absent": null, "kind": "actual"}
 
 ## 18 Dec 2026 in full (big and medium GBP/USD releases; point in time at 23:59 UK)
 

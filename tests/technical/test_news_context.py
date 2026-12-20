@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from news.calendar import expected_direction, time_directions
-from news.context import (ACTUAL_FIGURE, AGREE, DISAGREE, FORECAST, NOT_RELEASED, PRICE_REACTION, RECEIPT_NOT_RECORDED,
+from news.context import (NewsActual, record_news_entries, ACTUAL_FIGURE, AGREE, DISAGREE, FORECAST, NOT_RELEASED, PRICE_REACTION, RECEIPT_NOT_RECORDED,
                           SCHEMA, UNRESOLVED, Prices, fetch_times, news_context)
 from prices.model import Candle, Tick
 from tests.technical.test_pairs import pretend
@@ -123,7 +123,7 @@ def test_no_actual_before_the_first_fetch_after_the_release(S):
     ctx = news_context(S, STORE, T(2026, 12, 16, 9, 0), fetches=FETCHES)           # released 07:00, next fetch 10:00
     a = rel(ctx, "Inflation Rate YoY").actual
     assert a.actual is None and a.status.startswith("released; not yet received")
-    assert a.earliest_knowable_utc == T(2026, 12, 16, 10, 0)
+    assert a.earliest_knowable_utc is None                                          # the 10:00 fetch is still future
     ctx = news_context(S, STORE, T(2026, 12, 16, 10, 0), fetches=FETCHES)
     a = rel(ctx, "Inflation Rate YoY").actual
     assert a.status == "available" and a.actual == 3.6
@@ -331,3 +331,21 @@ def test_the_module_imports_only_native_autobot_modules_and_nothing_decides_on_i
         if "news.context" in text or "from news import context" in text:
             users.append(str(p))
     assert users == []                                  # no strategy, safety rule, planner or trade manager reads it
+
+
+def test_record_entries_carry_the_actual_side_only_immutable_and_explicit_when_absent(S):
+    before = record_news_entries(news_context(S, STORE, T(2026, 12, 16, 9, 0), fetches=FETCHES))
+    after = record_news_entries(news_context(S, STORE, T(2026, 12, 16, 12, 0), fetches=FETCHES))
+    assert all(isinstance(e, NewsActual) and e.kind == "actual" for e in before + after)
+    assert {e.event for e in after} == {"Inflation Rate YoY", "Core Inflation Rate MoM"}       # big only
+    cpi0 = next(e for e in before if e.event == "Inflation Rate YoY")
+    assert cpi0.actual is None and cpi0.absent.startswith("released; not yet received") and cpi0.surprise == UNRESOLVED
+    cpi = next(e for e in after if e.event == "Inflation Rate YoY")
+    assert (cpi.actual, cpi.forecast, cpi.available_utc, cpi.surprise, cpi.absent) == ("3.6", "3.7", "2026-12-16T10:00:00Z", "down", None)
+    assert cpi.release_utc == "2026-12-16T07:00:00+00:00"                          # NewsForecast's form
+    fields = set(NewsActual.__dataclass_fields__)
+    assert not fields & {"first", "later", "reaction", "direction_observed"}        # the response is the PMA's
+    assert all(isinstance(getattr(cpi, k), (str, type(None))) for k in fields)
+    hash(cpi)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        cpi.actual = "1"                                                            # type: ignore[misc]

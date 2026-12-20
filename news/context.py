@@ -46,7 +46,10 @@ news direction for display. The record's producer (the planner) calls news_conte
 as_of=<the record's known_at>, start, end=<the record's horizon>) and attaches the field; the planner's own decisions
 never read it. The PMA keeps its own evidence trace: when a scenario's window contains a release (release_utc in the
 forecast part), the PMA's verdict on the scenario is the assessment of the response; news_observed_reaction stays raw
-facts so that nothing here duplicates or overrides the PMA.
+facts so that nothing here duplicates or overrides the PMA. For the record built by planner/prospective.py
+(schema "prospective-movement/1"), record_news_entries() gives immutable NewsActual entries (kind "actual": actual,
+availability time, surprise, revision, absent) to sit beside its NewsForecast entries (kind "forecast") in `news`;
+they carry no price reaction (the PMA's pma.evidence.response owns the observed response).
 
 Native AutoBot module: imports news.calendar, news.table and trade_manager.manager only (plus the standard library).
 """
@@ -191,6 +194,43 @@ class NewsContext:
                 "news_observed_reaction": [as_dict(r.reaction) for r in self.releases],
                 "news_agreement": [dict(as_dict(r.agreement), release_id=r.forecast.release_id) for r in self.releases],
                 "small_releases": self.small_releases, "notes": list(self.notes)}
+
+
+@dataclass(frozen=True)
+class NewsActual:
+    """One big release's ACTUAL side, for the prospective-movement record's `news` tuple (planner/prospective.py),
+    carried beside the planner's NewsForecast entries (kind "forecast"); this entry is kind "actual". Plain strings
+    only, so the record stays immutable and serialisable. The observed price response is NOT here: it is the PMA's
+    (pma.evidence.response). `absent` says why there is no actual at as_of (None when there is one)."""
+    release_utc: str                  # same form as NewsForecast.release_utc (isoformat, +00:00)
+    event: str
+    currency: str
+    forecast: str | None              # the forecast the surprise is measured against (last fetched value)
+    actual: str | None
+    available_utc: str | None         # earliest time AutoBot could have had it (first fetch at or after release)
+    availability: str                 # how available_utc was found, or why it is only a bound
+    surprise: str                     # actual vs forecast, existing rule; unresolved when absent
+    surprise_reason: str
+    time_surprise: str                # headline precedence over the surprises at that release time
+    revision: str
+    absent: str | None
+    kind: str = "actual"
+
+
+def record_news_entries(ctx: "NewsContext") -> tuple:
+    """NewsActual entries for the big releases in a NewsContext, to extend a record's `news` tuple:
+    record_news = news_forecasts(...) + record_news_entries(ctx). Reads the context; computes nothing new."""
+    out = []
+    for r in ctx.releases:
+        f, a = r.forecast, r.actual
+        if f.tier != BIG:
+            continue
+        out.append(NewsActual(f.release_utc.astimezone(UTC).isoformat(), f.event, f.currency,
+                              None if f.forecast is None else str(f.forecast),
+                              None if a.actual is None else str(a.actual), _iso(a.earliest_knowable_utc),
+                              a.knowable_basis, a.surprise, a.surprise_why, a.time_surprise, a.revision,
+                              None if a.actual is not None else a.status))
+    return tuple(out)
 
 
 # ---- helpers -------------------------------------------------------------------------------------------------------
@@ -474,6 +514,7 @@ def news_context(settings: Any, store: dict, as_of: datetime, start: datetime | 
                 status, a_val = "missing in the calendar copy (unavailable; not inferred from price)", None
             elif ek is None or ek > as_of:
                 status, a_val = "released; not yet received by AutoBot at as_of", None
+                ek, basis = None, "no successful fetch since the release at as_of"   # never reveal a later time
             else:
                 status, a_val = "available", act
         if a_val is not None and w is not None:
