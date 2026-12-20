@@ -3,10 +3,12 @@ gap/duplicate/equal-time and week/day rollover tests. Real-store tests read the 
 (/opt/autobot/data/candles, /opt/autobot/data/ticks); nothing is written there."""
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal as D
+from decimal import Decimal, Decimal as D
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -357,6 +359,54 @@ class Portability(unittest.TestCase):
         text = (HERE / "htf_context.py").read_text()
         self.assertNotIn("planner.projection", text.replace("planner/projection", ""))
         self.assertNotIn("prospective", text.lower().replace("prospective-movement record", ""))
+
+
+class BreakoutSetupParity(unittest.TestCase):
+    """Breakout's setups and boxes are identical when read from the shared hourly layer. Reference: the frozen
+    confirmation chain of the 20 Dec agreement check (fixtures/breakout_chain_20261220.jsonl, 105 setups from
+    Breakout's own engine at dade8a8, 25 Oct - 18 Dec). A setup is the candle whose close confirms the breakout
+    (chain 'setup' = that candle's start; last_break 'at' = its end)."""
+    CHAIN = HERE / "fixtures" / "breakout_chain_20261220.jsonl"
+    CHAIN_SHA = "e9f24195c126b12c7bc2ad82da3fff7b192073688ca9a7c1e06ccc2e8e7cecb2"
+    A, B = T(2026, 12, 14), T(2026, 12, 18, 22)
+
+    @classmethod
+    def reference(cls, a, b):
+        out = set()
+        for line in cls.CHAIN.read_text().splitlines():
+            r = json.loads(line)
+            t = datetime.strptime(r["setup"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc) + timedelta(minutes=5)
+            if a < t <= b:
+                out.add((t, {"buy": "up", "sell": "down"}[r["dir"]], Decimal(r["box"][0]), Decimal(r["box"][1])))
+        return out
+
+    def test_fixture_frozen(self):
+        self.assertEqual(hashlib.sha256(self.CHAIN.read_bytes()).hexdigest(), self.CHAIN_SHA)
+
+    def test_committed_parity_run_matches_chain(self):
+        """The committed 7-18 Dec parity run (shared layer vs Breakout's engine on every M5 close) against the chain."""
+        d = json.loads((HERE / "out" / "htf_integration" / "breakout_parity_07_18dec.json").read_text())
+        self.assertEqual(d["differences"], [])
+        got = {(datetime.fromisoformat(r["t"]), r["shared"][0], Decimal(r["shared"][2]), Decimal(r["shared"][1]))
+               for r in d["breakouts"]}
+        ref = self.reference(T(2026, 12, 7), T(2026, 12, 18, 22))
+        self.assertEqual(len(ref), 25)
+        self.assertEqual(got, ref)
+
+    def test_shared_layer_setups_and_boxes(self):
+        s = A.settings()
+        layer = H.H1Layer(s, H.open_store())
+        got = set()
+        for c in H.open_store().read_range("5m", self.A, self.B):
+            if c.end > self.B:
+                continue
+            layer.step(c)
+            lb = layer.last_break
+            if lb and lb["at"] == c.end:
+                got.add((c.end, lb["direction"], Decimal(str(lb["bottom"])), Decimal(str(lb["top"]))))
+        ref = self.reference(self.A, self.B)
+        self.assertTrue(ref)
+        self.assertEqual(got, ref)
 
 
 if __name__ == "__main__":

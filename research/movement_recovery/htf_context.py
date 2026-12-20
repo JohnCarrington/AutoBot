@@ -304,7 +304,16 @@ def hourly_movement(state, direction, trend):
 class H1Layer:
     """analyser.context.ContextEngine stepped one finished 5-minute candle at a time, hourly layer only (its journey,
     regime, higher layers and composition are not worked out: none feeds the hourly classifier) - the same subclass
-    the Breakout hourly-range setup uses. structure(t) maps the classifier exactly as Build 1's H1Provider did."""
+    the Breakout hourly-range setup uses. structure(t) maps the classifier exactly as Build 1's H1Provider did.
+
+    Retirement of Breakout's own engine (strategies/breakout/hourly_range.py HourlyRangeSource, branch
+    breakout-hourly-range-20261220 dade8a8): it steps this same ContextEngine subclass, and the 20 Dec agreement check
+    (research/breakout_agreement_20261220/out/agreement.md) found 0 disagreements over 11,524 candles (state,
+    direction, edges, anchor, 109 = 109 breakout events, 105 setup boxes). Breakout reads last_break here (persistence 2,
+    the approved two closes, unchanged); no behaviour change. Design note: the 9 Dec live run showed a one-candle
+    timing difference at an hour mark because two engines read the candle store at different moments; with one engine
+    stepped once per finished 5-minute candle there is one read and that difference cannot arise. Retiring the
+    second engine also removes about 46% of the published engine's CPU per candle."""
     SRC = "analyser.context.ContextEngine hourly layer (HourlyView/HourlyClassifier)"
     BREAK_DETAIL = "breakout confirmed"
 
