@@ -61,3 +61,47 @@ def test_rt1_keeps_its_place_in_ranging_with_both_on(S):
         for strategy in (RANGE_TRADE, LEVEL_REVERSAL):
             for d in ("buy", "sell"):
                 assert not any(TABLE in r for r in reasons(both(S), strategy, d, state, c, price="12990"))
+
+
+# ---- with the level reversal's recovery switches too (LEVEL_REVERSAL_HOURLY_STRUCTURE, _SIDE_CHECK, _OWN_LEVEL_IN_RANGE,
+# _OWN_LEVEL_REACH): each strategy's answer is the same as with only its own switch on --------------------------------
+
+LR = ("level_reversal_hourly_structure", "level_reversal_side_check", "level_reversal_own_level_in_range",
+      "level_reversal_own_level_reach")
+
+
+def every(S, breakout=True, slow_grind=True, lr=True):
+    s = both(S, breakout, slow_grind)
+    s.sections["switches"] = SimpleNamespace(**(vars(s.sections["switches"]) | {k: lr for k in LR}))
+    return s
+
+
+def contexts():
+    return (with_hourly(trend_up(), hourly(K.EST_UP, K.UP)), with_hourly(trend_up(), hourly(K.EST_DOWN, K.DOWN)),
+            with_hourly(in_range(), hourly(K.RANGING, K.NONE)))
+
+
+@pytest.mark.parametrize("strategy", [BREAKOUT, SLOW_GRIND, EMA_PULLBACK, RANGE_TRADE, BOLLINGER_BOUNCE])
+def test_the_level_reversal_switches_touch_no_other_strategy(S, strategy):
+    for c in contexts():
+        for state in STATES:
+            for d in ("buy", "sell"):
+                assert reasons(every(S), strategy, d, state, c) == reasons(every(S, lr=False), strategy, d, state, c)
+
+
+def test_the_level_reversal_reads_no_table_and_ignores_the_other_switches(S):
+    for c in contexts():
+        for state in STATES:
+            for d in ("buy", "sell"):
+                got = reasons(every(S), LEVEL_REVERSAL, d, state, c, price="12990")
+                assert not any(TABLE in r for r in got)
+                assert got == reasons(every(S, breakout=False, slow_grind=False), LEVEL_REVERSAL, d, state, c,
+                                      price="12990")
+
+
+def test_rt1_keeps_its_place_in_ranging_with_every_switch_on(S):
+    c = with_hourly(in_range(), hourly(K.RANGING, K.NONE))
+    for state in STATES:
+        for strategy in (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE):
+            for d in ("buy", "sell"):
+                assert not any(TABLE in r for r in reasons(every(S), strategy, d, state, c, price="12990"))

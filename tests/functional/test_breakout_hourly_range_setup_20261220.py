@@ -231,7 +231,7 @@ def test_on_the_regime_admission_below_the_table_still_runs(ON, monkeypatch):
     import strategies.common as common
     called = []
     monkeypatch.setattr(common, "range_admission",
-                        lambda s, strategy, d, p, ctx: (called.append(strategy) or ("refused by the regime", "read")))
+                        lambda s, strategy, d, p, ctx, level=None: (called.append(strategy) or ("refused by the regime", "read")))
     reasons, _ = allowed(ON, BREAKOUT, BUY, D(120), state(CONSOLIDATION), PIVOT, EMA100, MIDNIGHT, object())
     assert called == [BREAKOUT] and reasons == ["refused by the regime"]
 

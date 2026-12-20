@@ -175,13 +175,15 @@ def kept_regime_refusal(settings: Any, strategy: str, direction: str, price: Dec
     return why, (f"{read} ({switch}; otherwise {TREND_NOT_APPLIED})" if why else note)
 
 
-def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
+def regime_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any,
+                     level: Decimal | None = None) -> tuple[str | None, str]:
     """REGIME_ADMISSION (owner, 8 December 2026: Phase 4, P4-D1 to P4-D7; off if left out): the market regime's reason
     to refuse this idea (analyser/regime.py admission: in RANGING, continuation waits for a confirmed breakout and a
     rejection strategy enters only at its boundary, inside the band before the first inner zone; the same at a
     journey's destination; nothing in TREND, EMERGING, CORRECTION, UNKNOWN or without a context). (reason or None,
     what it read); (None, "") while the switch is off. Never for STP structural (P-STP-IND), nor, with
-    TREND_STRATEGIES_INDEPENDENT, for a trend-continuation strategy (P-TREND-IND)."""
+    TREND_STRATEGIES_INDEPENDENT, for a trend-continuation strategy (P-TREND-IND). `level`: the idea's own level (the
+    level reversal's candidate "level"), used only by LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE (own_level); None: as before."""
     if not switch_on(settings, "regime_admission"):
         return None, ""
     if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
@@ -193,7 +195,17 @@ def regime_admission(settings: Any, strategy: str, direction: str, price: Decima
     # REGIME_EXHAUSTION (owner, 8 December 2026: Phase 6, P6-D1): also the confirmed 4-hour journey (X-1)
     return admission(context, group, direction, price, settings.rejection.near_level_within_pips,
                      exhaustion=switch_on(settings, "regime_exhaustion"),
-                     arrived_refusal=switch_on(settings, "rejection_arrived_refusal"))   # owner, 18 December 2026 (B)
+                     arrived_refusal=switch_on(settings, "rejection_arrived_refusal"),   # owner, 18 December 2026 (B)
+                     level=own_level(settings, strategy, level))       # LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE (20 Dec)
+
+
+def own_level(settings: Any, strategy: str, level: Any) -> Decimal | None:
+    """LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE (owner, 20 December 2026; off if left out): the level reversal's own level
+    (S2, R2 or the 00 it rejected) for the regime's admission in RANGING (analyser/regime.py own_level_band), or None:
+    every other strategy, no level, or the switch off (A-2 and RT-3 exactly as before)."""
+    if level is None or strategy != LEVEL_REVERSAL or not switch_on(settings, "level_reversal_own_level_in_range"):
+        return None
+    return Decimal(level)
 
 
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
@@ -575,11 +587,12 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
 
 def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state: Any, pivot: Decimal | None,
             ema100: Decimal | None, t: datetime | None = None, context: Any = None,
-            regime_price: Decimal | None = None) -> tuple[list[str], Any]:
+            regime_price: Decimal | None = None, level: Decimal | None = None) -> tuple[list[str], Any]:
     """Every reason the switch, the state (2.2), the direction rule (2.3) or the market regime (REGIME_ADMISSION,
     Phase 4; `context`: the Market Context of the candles finished before the idea) does not allow this strategy in
     this direction at this price (empty: allowed), and the direction rule. `regime_price`: the price the regime's band
-    is checked at, when not `price` (the range trade's edge entry, EDGE_ENTRY: its executable price)."""
+    is checked at, when not `price` (the range trade's edge entry, EDGE_ENTRY: its executable price). `level`: the
+    level reversal's own level (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE; None: as before)."""
     rule = decide(price, "the price", pivot, ema100, "5m 100 EMA", ema100 is not None)
     reasons = []
     if not getattr(settings.switches, SWITCH[strategy]):
@@ -604,6 +617,10 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         why = slow_grind_hourly_refusal(direction, context.hourly)  # SLOW_GRIND_HOURLY_STRUCTURE: the hourly layer's
         if why:                                         # movement replaces the state table for the slow grind only;
             reasons.append(why)                         # everything below (direction rule, regime, A-1) still applies
+    elif level_reversal_hourly_on(settings, strategy):
+        pass                                            # LEVEL_REVERSAL_HOURLY_STRUCTURE (L1(a)): the analyser's table
+                                                        # is not applied to the level reversal in any regime; the
+                                                        # regime's admission (B, X-1, RT-3) below and C still decide
     elif state.state not in ok_in:
         reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
                        + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
@@ -619,7 +636,7 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
     reasons += bounce_reasons(settings, strategy, t)
     why, _ = range_admission(settings, strategy, direction, price if regime_price is None else regime_price,
-                             context)                   # every strategy but STP structural, with RT-3 (EDGE_REACH)
+                             context, level)            # every strategy but STP structural, with RT-3 (EDGE_REACH)
     if why:
         reasons.append(why)
     return reasons, rule
@@ -650,7 +667,7 @@ def range_regime_decides(settings: Any, strategy: str, context: Any) -> bool:
 
 # ---- SLOW_GRIND_HOURLY_STRUCTURE (off if left out; owner's programme: Market Intelligence structure replaces the
 # analyser as the slow grind's admission) -------------------------------------------------------------------------------
-# The hourly layer's states (structure_watch/classify.py; named here, as strategies read the context only through what
+# The hourly layer's states (the hourly classifier's own names; named here, as strategies read the context only through what
 # it is given): which direction the hourly structure is moving in.
 HOURLY_EST_UP, HOURLY_EST_DOWN = "established up trend", "established down trend"
 HOURLY_CORRECTION, HOURLY_EMERGING, HOURLY_REVERSAL = "temporary correction", "emerging trend", "developing reversal"
@@ -692,18 +709,64 @@ def slow_grind_hourly_refusal(direction: str, hourly: Any) -> str | None:
     return None
 
 
-def range_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
+# ---- LEVEL_REVERSAL_HOURLY_STRUCTURE (owner, 20 December 2026: L1(a) "Remove the Market Analyser state-table
+# restriction entirely for Level Reversal"; L2(a) "Use hourly structural direction for the counter-trend assessment.
+# During a correction, reference the established trend being corrected."; off if left out) ---------------------------
+# The hourly layer's states (the hourly classifier's own names; named here, as strategies read the context only through what
+# it is given). The same mapping as SLOW_GRIND_HOURLY_STRUCTURE's.
+LR_HOURLY_EST_UP, LR_HOURLY_EST_DOWN = "established up trend", "established down trend"
+LR_HOURLY_CORRECTION, LR_HOURLY_EMERGING, LR_HOURLY_REVERSAL = ("temporary correction", "emerging trend",
+                                                                "developing reversal")
+
+
+def level_reversal_hourly_on(settings: Any, strategy: str) -> bool:
+    """LEVEL_REVERSAL_HOURLY_STRUCTURE on, for the level reversal: no analyser state table (L1(a)) and rule 3 from
+    the hourly layer (L2(a)). False for every other strategy or with the switch off."""
+    return strategy == LEVEL_REVERSAL and switch_on(settings, "level_reversal_hourly_structure")
+
+
+def level_reversal_hourly_movement(hourly: Any) -> str | None:
+    """The direction the hourly structure is moving in (UP / DOWN), or None: an established trend's direction; a
+    temporary correction's corrected trend (its `trend`, not the correction's own `direction`); an emerging trend's and
+    a developing reversal's own direction; ranging, not enough structure or no hourly layer: none."""
+    st = getattr(hourly, "state", None)
+    if st == LR_HOURLY_EST_UP:
+        return UP
+    if st == LR_HOURLY_EST_DOWN:
+        return DOWN
+    d = getattr(hourly, "trend", None) if st == LR_HOURLY_CORRECTION else \
+        getattr(hourly, "direction", None) if st in (LR_HOURLY_EMERGING, LR_HOURLY_REVERSAL) else None
+    return d if d in (UP, DOWN) else None
+
+
+def level_reversal_hourly_record(context: Any) -> dict:
+    """What rule 3 reads for the level reversal (LEVEL_REVERSAL_HOURLY_STRUCTURE, L2(a)), recorded in the idea's
+    context as "hourly_movement": the hourly layer's state, direction, trend, since and the movement direction."""
+    h = getattr(context, "hourly", None) if context is not None else None
+    if h is None:
+        return {"state": None, "direction": None, "trend": None, "since_utc": None, "moving": None}
+    since = getattr(h, "since_utc", None)
+    return {"state": h.state, "direction": h.direction, "trend": h.trend,
+            "since_utc": since.strftime("%Y-%m-%dT%H:%M:%SZ") if since is not None else None,
+            "moving": level_reversal_hourly_movement(h)}
+
+
+def range_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any,
+                    level: Decimal | None = None) -> tuple[str | None, str]:
     """The market regime's reason to refuse this idea and what it read (regime_admission, Phase 4), with EDGE_REACH
     (RT-3, RT-D3; off if left out; RANGING only): when the first inner zone lies within the edge's own reach, the band
     ends at the rejection line instead (analyser/regime.py reach_override). Never for STP structural (owner, 8 December
-    2026, P-STP-IND)."""
-    why, read = regime_admission(settings, strategy, direction, price, context)
+    2026, P-STP-IND). `level`: the level reversal's own level (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE; with
+    LEVEL_REVERSAL_OWN_LEVEL_REACH also on, RT-3's reach applies to its zone as to an edge's; None: as before)."""
+    why, read = regime_admission(settings, strategy, direction, price, context, level)
     if strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:  # owner, 8 December 2026 (P-STP-IND): no RT intervention
         return why, read
     if switch_on(settings, "edge_reach") and switch_on(settings, "regime_admission"):
         from analyser.regime import CONTINUATION, REJECTION, exhaustion_admission, reach_override
         group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-        got = reach_override(context, group, direction, price, settings.rejection.near_level_within_pips)
+        got = reach_override(context, group, direction, price, settings.rejection.near_level_within_pips,
+                             level=own_level(settings, strategy, level)
+                             if switch_on(settings, "level_reversal_own_level_reach") else None)
         if got is not None:
             # RT-3 replaces only A-2's band reason: Phase 6's 4-hour destination check (X-1, REGIME_EXHAUSTION) still
             # applies to what it admits (owner, 8 December 2026: the consolidated release's merge approach)
@@ -763,12 +826,13 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     """Turn a candidate into an idea, or a blocked one with every reason. `context`: the Market Context of the
     candles finished before the idea (REGIME_ADMISSION; None: no regime, the existing checks decide)."""
     at = c.context.get("executable_price")             # the range trade's edge entry (EDGE_ENTRY): its band at it
+    level = c.context.get("level") if c.strategy == LEVEL_REVERSAL else None    # LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE
     reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context,
-                            regime_price=at)
+                            regime_price=at, level=level)
     idea = Idea(pair, c.strategy, c.direction, c.time, c.entry_price, state.state, state.direction,
                 state.trend_type, rule.side, list(c.steps), context=dict(c.context),
                 state_since=getattr(state, "since", None))
-    _, read = range_admission(settings, c.strategy, c.direction, c.entry_price if at is None else at, context)
+    _, read = range_admission(settings, c.strategy, c.direction, c.entry_price if at is None else at, context, level)
     if read:
         idea.steps.append(f"market regime at entry: {read}")
     if range_regime_decides(settings, c.strategy, context):
@@ -785,6 +849,13 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     elif c.strategy == SLOW_GRIND and switch_on(settings, "slow_grind_hourly_structure"):
         idea.steps.append("no Market Context hourly layer: the analyser's state table decides, as before "
                           "(SLOW_GRIND_HOURLY_STRUCTURE)")
+    if level_reversal_hourly_on(settings, c.strategy):
+        hm = level_reversal_hourly_record(context)
+        idea.context["hourly_movement"] = hm            # rule 3 reads it (strategies/entry_filters.py, L2(a))
+        what = ("no Market Context hourly layer" if hm["state"] is None else
+                f"hourly structure {hm['state']} {hm['direction']} (trend {hm['trend']}), moving {hm['moving'] or 'nowhere'}")
+        idea.steps.append(f"5-minute state {state.state} {state.direction}: the analyser's state table is not applied to "
+                          f"{c.strategy}; {what} (LEVEL_REVERSAL_HOURLY_STRUCTURE)")
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:

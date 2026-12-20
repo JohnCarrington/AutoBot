@@ -54,6 +54,14 @@ RULE 3. COUNTER-TREND TIRING (switch COUNTER_TREND_TIRING, on if left out; owner
     the histogram is on the trend's side (the owner's answer). Exactly zero is not on either side. If the state's start
     is not known, only the hourly candle before the last finished one is looked at. Everything else unchanged,
     including the 5-minute zero-cross. The slow-grind trend day is not used by rule 3 (the owner's answer: no link yet).
+  LEVEL_REVERSAL_HOURLY_STRUCTURE (owner, 20 December 2026, L2(a): "Use hourly structural direction for the
+  counter-trend assessment. During a correction, reference the established trend being corrected."; off if left out):
+  for the level reversal only, "against the trend" is read from the Market Context hourly layer (recorded with the idea,
+  "hourly_movement", strategies/common.py level_reversal_hourly_record), not the analyser's 5-minute state: an
+  established up or down trend, its direction; a temporary correction, the trend it corrects; an emerging trend or a
+  developing reversal, its direction; ranging, not enough structure or no context, no direction: rule 3 does not apply.
+  COUNTER_TREND_EMERGING does not apply to it (the hourly states above decide); COUNTER_TREND_HOURLY_CONFIRMED looks
+  back to when the hourly state began. The MACD tiring test is unchanged; every other strategy is unchanged.
 
 EMA PULLBACK R3/S3 (switch EMA_PULLBACK_NO_R3_S3, off if left out; owner, 25 November 2026). The EMA pullback only: no
   BUY when the entry price is at or above the day's R3, no SELL when it is at or below the day's S3, from the bot's
@@ -90,7 +98,8 @@ from levels.rules import PIVOT, R3, S3
 from prices.indicators import ema, macd, needs_macd, rsi
 from prices.model import plain
 from strategies.common import (ASIAN_RANGE_BREAKOUT, BOLLINGER_BOUNCE, BOLLINGER_BOUNCE_5M, BREAKOUT, EMA_PULLBACK,
-                               LEVEL_REVERSAL, NEW_YORK_OPEN_REVERSAL, SESSION_SWEEP, SLOW_GRIND)
+                               LEVEL_REVERSAL, NEW_YORK_OPEN_REVERSAL, SESSION_SWEEP, SLOW_GRIND,
+                               level_reversal_hourly_on)
 
 HOURLY_CONTEXT = "hourly context"
 HOURLY_EXEMPT = (BREAKOUT, ASIAN_RANGE_BREAKOUT)                                   # owner, 21 November 2026
@@ -340,9 +349,27 @@ def check(settings: Any, store: Any, idea: Any, trend: str | None = None, bypass
         kind = f", {idea.trend_type}" if getattr(idea, "trend_type", None) else ""
         states = (TREND, EMERGING) if getattr(sw, "counter_trend_emerging", False) else (TREND,)
         confirm = getattr(sw, "counter_trend_hourly_confirmed", False)
-        if not (state in states and ((sd == DOWN and buy) or (sd == UP and not buy))):
-            checked.append(f"counter-trend tiring: the analyser says {state} {sd}{kind}: this {idea.direction} is not "
-                           "against a trend")
+        since = getattr(idea, "state_since", None)
+        hourly = level_reversal_hourly_on(settings, idea.strategy)     # LEVEL_REVERSAL_HOURLY_STRUCTURE (L2(a))
+        if hourly:
+            hm = (getattr(idea, "context", None) or {}).get("hourly_movement") or {}
+            state = f"hourly {hm.get('state') or 'structure unknown (no context)'}"
+            kind = (f", correcting the {hm.get('trend')} trend" if hm.get("state") == "temporary correction" else "")
+            sd = hm.get("moving")
+            su = hm.get("since_utc")
+            since = datetime.fromisoformat(su.replace("Z", "+00:00")) if su else None
+            if sd not in (DOWN, UP):
+                checked.append(f"counter-trend tiring: the {state} {hm.get('direction')}: no movement direction, so "
+                               f"rule 3 does not apply (LEVEL_REVERSAL_HOURLY_STRUCTURE)")
+        if hourly and sd not in (DOWN, UP):
+            pass
+        elif not ((hourly or state in states) and ((sd == DOWN and buy) or (sd == UP and not buy))):
+            if hourly:
+                checked.append(f"counter-trend tiring: the {state} moving {sd}{kind}: this {idea.direction} is not "
+                               "against it (LEVEL_REVERSAL_HOURLY_STRUCTURE)")
+            else:
+                checked.append(f"counter-trend tiring: the analyser says {state} {sd}{kind}: this {idea.direction} is "
+                               "not against a trend")
         else:
             last, before, why_not = hourly_macd(settings, store, at)
             if last is None:
@@ -356,8 +383,7 @@ def check(settings: Any, store: Any, idea: Any, trend: str | None = None, bypass
                         f"the {last.candle_utc:%H:%M} candle, {hb:.2f} at the {before.candle_utc:%H:%M} candle before")
                 trend_side_now = h < 0 if down else h > 0
                 if confirm and crossed:
-                    seen, how = hourly_trend_side_since(settings, store, at, getattr(idea, "state_since", None), last,
-                                                        down)
+                    seen, how = hourly_trend_side_since(settings, store, at, since, last, down)
                     if not seen:
                         crossed = False
                         line += f"; on the bounce's side of zero but {how}: the hourly has not confirmed the trend"
@@ -391,6 +417,8 @@ def check(settings: Any, store: Any, idea: Any, trend: str | None = None, bypass
                             "macd_5m_signal": None if m5 is None else f"{m5.signal:.2f}",
                             "strategy": idea.strategy, "analyser_state": state, "analyser_direction": sd,
                             "trend_type": getattr(idea, "trend_type", None), "entry_price": str(price),
+                            **({"trend_from": "hourly structure (LEVEL_REVERSAL_HOURLY_STRUCTURE)",
+                                "hourly_movement": dict(idea.context.get("hourly_movement") or {})} if hourly else {}),
                             "macd_timeframe": "1h", "macd_candle": f"{last.candle_utc:%Y-%m-%dT%H:%MZ}",
                             "macd_histogram": f"{h:.2f}", "macd_line": f"{last.line:.2f}",
                             "macd_signal": f"{last.signal:.2f}",

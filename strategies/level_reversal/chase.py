@@ -67,7 +67,8 @@ class ChaseLimits:
         if level is None:
             return
         at = cand.context.get("executable_price")
-        why, _ = range_admission(self.s, cand.strategy, cand.direction, cand.entry_price if at is None else at, context)
+        why, _ = range_admission(self.s, cand.strategy, cand.direction, cand.entry_price if at is None else at, context,
+                                 level)         # LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE: the own level's band and its limit
         limit = getattr(why, "limit", None)
         if limit is None:
             return
