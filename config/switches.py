@@ -232,6 +232,21 @@
                               level reversal idea the regime refused as chasing keeps that limit for the same rejection
                               (same direction and level, set-up pierced by then) when the regime changes; a later set-up
                               is new (strategies/level_reversal/chase.py)
+  LEVEL_REVERSAL_HOURLY_STRUCTURE on or off (off if left out; owner, 20 December 2026: L1(a), L2(a)): the analyser's
+                              state table is not applied to the level reversal in any regime (the regime's admission,
+                              B and C still decide); rule 3's "against the trend" for it is the Market Context hourly
+                              layer's movement direction (a temporary correction: the trend it corrects), not the
+                              5-minute state
+  LEVEL_REVERSAL_SIDE_CHECK   on or off (off if left out; owner, 20 December 2026: "Restore the previously approved
+                              approach-direction check from commit 51e1960"): a level counts for a sell only if the
+                              piercing candle opened at or below it, for a buy only if at or above it
+  LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE on or off (off if left out; owner, 20 December 2026): in RANGING, when the range's
+                              latest edge event is not at the level reversal's boundary, its own level's zone is
+                              positioned by the existing A-2 band instead of being refused
+  LEVEL_REVERSAL_OWN_LEVEL_REACH on or off (off if left out; owner, 20 December 2026: "Not approving RT-3 parity yet.
+                              Put it on its own switch"): only with LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE: RT-3's reach rule
+                              applied to the own level's zone (the band ends at the rejection line when the first inner
+                              zone lies within the reach); off: the plain A-2 band
   PLANNER_OBSERVE             on or off (off if left out): the Structural Trade Planner (planner/), OBSERVE ONLY
   STP_OPPORTUNITIES           on or off (OFF if left out; owner, 24 November 2026, OD-01/OD-02/OD-29): STP's tracker
                               keeps several opportunities, each ended only by its own conditions (planner/opportunities.py);
@@ -390,6 +405,10 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "SLOW_GRIND_RANGING_REFUSAL": ("slow_grind_ranging_refusal", _on_off),
     "REJECTION_ARRIVED_REFUSAL": ("rejection_arrived_refusal", _on_off),
     "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": ("level_reversal_chase_limit_kept", _on_off),
+    "LEVEL_REVERSAL_HOURLY_STRUCTURE": ("level_reversal_hourly_structure", _on_off),
+    "LEVEL_REVERSAL_SIDE_CHECK": ("level_reversal_side_check", _on_off),
+    "LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE": ("level_reversal_own_level_in_range", _on_off),
+    "LEVEL_REVERSAL_OWN_LEVEL_REACH": ("level_reversal_own_level_reach", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
     "STP_BIDIRECTIONAL": ("stp_bidirectional", _on_off),
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
@@ -483,6 +502,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # admission corrections A, B, C (owner, 18 December 2026): each off if left out
                             "BREAKOUT_AT_BARRIER_REFUSAL": "off", "SLOW_GRIND_RANGING_REFUSAL": "off",
                             "REJECTION_ARRIVED_REFUSAL": "off", "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": "off",
+                            # the level reversal's recovery (owner, 20 December 2026): each off if left out
+                            "LEVEL_REVERSAL_HOURLY_STRUCTURE": "off", "LEVEL_REVERSAL_SIDE_CHECK": "off",
+                            "LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE": "off", "LEVEL_REVERSAL_OWN_LEVEL_REACH": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",

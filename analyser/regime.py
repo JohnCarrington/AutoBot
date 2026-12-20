@@ -362,11 +362,13 @@ def _prefixed(prefix: str, why: str) -> str:
 
 
 def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal,
-              exhaustion: bool = False, arrived_refusal: bool = False) -> tuple[str | None, str]:
+              exhaustion: bool = False, arrived_refusal: bool = False,
+              level: Decimal | None = None) -> tuple[str | None, str]:
     """The regime's reason to refuse (A-1 to A-4), then, with `exhaustion` (REGIME_EXHAUSTION, Phase 6 X-1), the
     4-hour journey's (exhaustion_admission) for an idea A-1 to A-4 admit outside RANGING. `arrived_refusal`:
-    REJECTION_ARRIVED_REFUSAL (see _admission, A-3)."""
-    why, read = _admission(ctx, group, direction, price, near_pips, arrived_refusal)
+    REJECTION_ARRIVED_REFUSAL (see _admission, A-3). `level`: LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE's own level (see
+    _admission, A-2; None: as before)."""
+    why, read = _admission(ctx, group, direction, price, near_pips, arrived_refusal, level)
     if why is not None or not exhaustion:
         return why, read
     x_why, x_read = exhaustion_admission(ctx, group, direction, price, near_pips)
@@ -374,7 +376,7 @@ def admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: D
 
 
 def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Decimal,
-               arrived_refusal: bool = False) -> tuple[str | None, str]:
+               arrived_refusal: bool = False, level: Decimal | None = None) -> tuple[str | None, str]:
     """The regime's reason to refuse an idea, or None, and what it read (for the idea's steps). `group`: CONTINUATION
     or REJECTION (strategies/common.py, P4-D1); `direction`: buy / sell; `near_pips`: the existing 3-pip distance
     ([rejection] near_level_within_pips). A-1 to A-4 of the design; it never admits what the other checks refuse."""
@@ -393,6 +395,11 @@ def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: 
         e = r.last_edge
         if e is None or e.edge != edge:
             last = f"the latest is {e.kind} at the {e.edge} ({e.time_utc:%a %H:%M})" if e else "there is none yet"
+            if level is not None and group == REJECTION:
+                # LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE (owner, 20 December 2026; off if left out): the level reversal's
+                # own level is positioned by the A-2 band instead of this refusal
+                why, desc = own_level_band(ctx, sell, price, level, near, last)
+                return (None if why is None else _prefixed(f"{where}: ", why)), f"{where}: {desc}"
             return (f"{where}: a {direction} needs the range's latest edge event at the {edge} (testing or "
                     f"rejected), and {last}"), where
         how = f"{e.kind} at the {edge} {e.zone.text()} ({e.time_utc:%a %H:%M}, test {e.test})"
@@ -440,23 +447,80 @@ def _admission(ctx: Any, group: str, direction: str, price: Decimal, near_pips: 
     return None, f"regime {name} (the existing checks decide)"                           # A-4
 
 
+# ---- LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE (owner, 20 December 2026: "Level Reversal must recognise valid rejections at
+# its own significant levels inside an hourly range, rather than being restricted to the range boundary"; design agreed
+# with the unified-architecture session; off if left out) -----------------------------------------------------------
+# In RANGING, for the level reversal only, when the range's latest edge event is NOT at its boundary (A-2's "needs the
+# range's latest edge event" refusal, the one outcome replaced), its own level's zone takes the edge zone's place in the
+# existing A-2 band: admitted between that zone and the first inner Major or Moderate zone short of the opposite edge
+# zone; without one, up to the opposite edge zone's near side. With LEVEL_REVERSAL_OWN_LEVEL_REACH (owner, 20 December
+# 2026: not yet approved, its own switch) RT-3's reach applies to that zone as to an edge's (reach_override). Every refusal is a "chasing after the rejection" Refusal with its limit (C keeps it). No new number.
+OWN_LEVEL = "LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE"
+
+
+def own_level_zone(ctx: Any, level: Decimal) -> ZoneRef:
+    """The Market Context barrier zone containing the level (Major before Moderate, then the narrowest), otherwise
+    the level itself as a point zone."""
+    holding = [b for b in ctx.barriers if b.low <= level <= b.high]
+    if holding:
+        return zone_of(sorted(holding, key=lambda b: (b.klass != "Major", b.klass != "Moderate", b.high - b.low))[0])
+    return ZoneRef(level, level, "own level", f"level {plain(level)}")
+
+
+def own_level_far(r: Any, sell: bool) -> ZoneRef | None:
+    """The opposite edge's zone (the bottom's for a sell, the top's for a buy); without one, the range's boundary as a
+    point, as premise() takes it; None without either."""
+    far = r.bottom_zone if sell else r.top_zone
+    if far is None:
+        lvl = r.range_low if sell else r.range_high
+        if lvl is not None:
+            far = ZoneRef(lvl, lvl, "boundary", f"hourly range boundary {plain(lvl)}")
+    return far
+
+
+def own_level_band(ctx: Any, sell: bool, price: Decimal, level: Decimal, near: Decimal,
+                   last: str) -> tuple[str | None, str]:
+    """A-2's band from the level reversal's own level (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE): (reason or None, what it
+    read). `last`: the latest edge event, in words (not at this trade's boundary). A level in or beyond the opposite
+    edge zone is refused at once, its limit that zone's near side."""
+    r = ctx.regime
+    z = own_level_zone(ctx, level)
+    far = own_level_far(r, sell)
+    how = (f"own level {plain(level)} in {z.text()}, the latest edge event not at the {'top' if sell else 'bottom'} "
+           f"({last}) ({OWN_LEVEL})")
+    if far is None:
+        return None, f"{how}; no opposite edge (the existing checks decide)"
+    fb = far.high if sell else far.low
+    edge = "bottom" if sell else "top"
+    if (level <= fb) if sell else (level >= fb):
+        return _chase(f"the {'sell' if sell else 'buy'} at its own level {plain(level)} is in or beyond the {edge} "
+                      f"edge zone {far.text()} ({how}): no room to the opposite edge: chasing after the rejection",
+                      fb), f"{how}; the level is in or beyond the {edge} edge zone {far.text()}"
+    return _band(ctx, z, sell, price, how, fb, f"the {edge} edge zone {far.text()}, its near side", far)
+
+
 # ---- Range trading correction RT-3 (owner, 8 December 2026: RT-D3, ranging markets only; design
 # range_trading_corrections_design_20261208.md section 5) -------------------------------------------------------------
 
 
-def reach_override(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Any) -> tuple[str | None, str] | None:
+def reach_override(ctx: Any, group: str, direction: str, price: Decimal, near_pips: Any,
+                   level: Decimal | None = None) -> tuple[str | None, str] | None:
     """RT-3: in RANGING, a rejection strategy's band never ends inside the edge's own reach. When the first inner
     Major or Moderate zone lies within it (the rejection line, the edge zone's near side less (a sell) or plus (a buy)
     the existing 3-pip distance, is at or inside the inner zone), the band ends at the rejection line instead of the
     inner zone: (reason or None, what it read). None when RT-3 does not apply (not RANGING, a continuation strategy,
     the latest edge event not at the strategy's boundary, no inner zone, or the inner zone beyond the reach): A-2's
-    own answer stands. Pure: it reads only the context passed in; never at a journey's destination (RT-D3)."""
+    own answer stands. Pure: it reads only the context passed in; never at a journey's destination (RT-D3).
+    `level` (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE; None: as before): when the latest edge event is not at the strategy's
+    boundary, the same reach rule for the own level's zone (own_level_band), with the opposite edge zone as there."""
     r = getattr(ctx, "regime", None) if ctx is not None else None
     if r is None or r.regime != RANGING or group != REJECTION:
         return None
     sell = direction == "sell"
     edge = "top" if sell else "bottom"
     e = r.last_edge
+    if (e is None or e.edge != edge) and level is not None:
+        return _own_level_reach(ctx, r, sell, price, Decimal(level), near_pips, e)
     if e is None or e.edge != edge:
         return None
     limit, text = _inner_limit(ctx, e.zone, sell, r.bottom_zone if sell else r.top_zone)
@@ -476,6 +540,35 @@ def reach_override(ctx: Any, group: str, direction: str, price: Decimal, near_pi
     return _chase(f"{where}: the entry {plain(price)} is past the band at the {edge} ({how}): "
                   f"{'below' if sell else 'above'} the rejection line {plain(line)} (the inner zone {text} lies within "
                   f"the edge's reach): chasing after the rejection", line), desc
+
+
+def _own_level_reach(ctx: Any, r: Any, sell: bool, price: Decimal, level: Decimal, near_pips: Any,
+                     e: Any) -> tuple[str | None, str] | None:
+    """RT-3's reach for the level reversal's own level's zone (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE): None when it does
+    not apply (no opposite edge, the level in or beyond it, no inner zone, or the inner zone beyond the reach)."""
+    far = own_level_far(r, sell)
+    if far is None or ((level <= far.high) if sell else (level >= far.low)):
+        return None
+    z = own_level_zone(ctx, level)
+    limit, text = _inner_limit(ctx, z, sell, far)
+    if limit is None:
+        return None
+    near = Decimal(near_pips) * ctx.points_per_pip
+    line = z.low - near if sell else z.high + near
+    if (line > limit) if sell else (line < limit):
+        return None                                     # the inner zone is beyond the reach: the own-level band stands
+    where = f"regime RANGING {plain(r.range_low)}-{plain(r.range_high)}"
+    last = f"the latest is {e.kind} at the {e.edge} ({e.time_utc:%a %H:%M})" if e else "there is none yet"
+    how = (f"own level {plain(level)} in {z.text()}, the latest edge event not at the {'top' if sell else 'bottom'} "
+           f"({last}) ({OWN_LEVEL})")
+    side = "above" if sell else "below"
+    desc = (f"{where}: {how}; the inner zone {text} lies within the level zone's reach: the band ends at the rejection "
+            f"line {plain(line)} (RT-3): an entry at or {side} {plain(line)}")
+    if (price >= line) if sell else (price <= line):
+        return None, desc
+    return _chase(f"{where}: the entry {plain(price)} is past the band at its own level ({how}): "
+                  f"{'below' if sell else 'above'} the rejection line {plain(line)} (the inner zone {text} lies within "
+                  f"the level zone's reach, RT-3): chasing after the rejection", line), desc
 
 
 # ---- Phase 5: trade management by structure (owner's approval, 8 December 2026: P5-D1 to P5-D6; design
