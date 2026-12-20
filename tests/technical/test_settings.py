@@ -135,7 +135,8 @@ EXPECTED = {
                 "moderate_min_families": 2, "min_entry_class": "Moderate", "ema_slope_candles": 6,
                 "macd_weakening_candles": 3, "no_new_extreme_hourly_candles": 3, "failed_breakout_within_candles": 3,
                 "panel_history": 5, "break_beyond_pips": Decimal("3"),
-                "min_executable_zone_pips": Decimal("3")},   # owner, 14 December 2026 (OD-Z3)
+                "min_executable_zone_pips": Decimal("3"),    # owner, 14 December 2026 (OD-Z3)
+                "intra_hour_every_minutes": 15, "rollover_warn_after_minutes": 30},   # owner, 18 December 2026
     "stp_projection": {"projected_intermediate_close_share": Decimal("0.3333"),       # owner, 16 December 2026
                        "primary_close_share": Decimal("0.3333"), "tdst_min_reward_to_risk": Decimal("1"),  # (082760d A, H)
                        "tdst_timeframes": ("15m", "1h"), "demark_recent_candles": 9,

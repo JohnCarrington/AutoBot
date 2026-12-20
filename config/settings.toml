@@ -836,6 +836,13 @@ break_beyond_pips = 3
 # than this is extended symmetrically about its centre to this width, its structural levels, targets and invalidation
 # unchanged; not when the extension would reach the zone break or the nearest destination (recorded instead).
 min_executable_zone_pips = 3
+# STP_INTRA_HOUR_PLANNING (switch, off if left out; owner, 18 December 2026: "Approve 15-minute planning evaluations
+# using completed higher-timeframe structural data"): the planning step inside the hour, in minutes. 15 only (the
+# approved cadence); another value needs a new approval.
+intra_hour_every_minutes = 15
+# STP_ROLLOVER_AFTER_DAILY_CANDLE (switch, off if left out; owner, 18 December 2026): while the 00:00 UK re-plan is still
+# waiting for the previous day's candle this long, a WARNING is recorded. Nothing is re-planned without the candle.
+rollover_warn_after_minutes = 30
 
 [stp_projection]
 # The STP projection techniques (owner, 16 December 2026: STP projection functional design 082760d, decisions A-I;

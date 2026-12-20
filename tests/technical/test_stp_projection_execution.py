@@ -414,9 +414,9 @@ def test_each_part_is_sent_once_by_step_and_journalled_as_a_part_close(S):
         (PI, "3.33", "6.67", "0.333"), ("primary", "3.33", "3.34", "0.333")]
     again = sender.close(ref, half=True, step=PI, share=D("0.3333"))   # asked again: booked, not sent
     assert again.ok and len(close_posts(ig)) == 2
-    # the rest keeps its stop and its take profit at the extended destination
+    # the rest keeps its stop and its take profit at the extended destination (sent as that level: owner, 17 Dec)
     rest = next(p["position"] for p in ig.positions if p["position"]["dealId"] == t.deal_id)
-    assert rest["limitLevel"] == 13360.5 and not [c for c in ig.calls if c[0] == "PUT"]
+    assert rest["limitLevel"] == 13360.0 and not [c for c in ig.calls if c[0] == "PUT"]
 
 
 def test_after_a_restart_the_parts_and_the_remaining_share_come_from_the_journal(S):

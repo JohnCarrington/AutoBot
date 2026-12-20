@@ -160,6 +160,7 @@ class Result:
     price_source: str = ""                  # a close: where its level came from (IG_ACTIVITY, IG_CONFIRMATION, BOT_PRICE)
     market: dict | None = None              # a stop move asked with room_wait: IG's prices and minimum stop distance
     part_share: Decimal | None = None       # an R1 part close: the share of the size it opened with actually closed
+    broker_order: str = ""                  # closed at IG's own "stop" or "take profit" found without the bot (17 Dec 2026)
 
 
 def _iso(t: datetime) -> str:
@@ -182,6 +183,21 @@ ACCEPTED_AT_IG = "accepted at IG"       # IG's own evidence that an unresolved o
 OWNER_CHANNELS = ("SYSTEM", "WEB")
 
 
+def at_broker_order(direction: str, info: dict) -> str | None:
+    """"stop" or "take profit" when IG's close level is at or beyond the position's own stop or limit level at IG
+    (a stop can fill worse; a limit fills at it or better), else None. `info` is _ig_close_of's answer (IG's own
+    stop and limit levels)."""
+    if info.get("ig_level") is None:
+        return None
+    level, stop, limit = info["ig_level"], info.get("ig_stop_level"), info.get("ig_limit_level")
+    buy = direction == "buy"
+    if stop is not None and (level <= stop if buy else level >= stop):
+        return "stop"
+    if limit is not None and (level >= limit if buy else level <= limit):
+        return "take profit"
+    return None
+
+
 def closed_by_owner(direction: str, info: dict) -> bool:
     """The owner's rule (11 November 2026; WEB added 23 November 2026): a close IG shows on channel SYSTEM or WEB
     that is not at the position's stop or take profit is one the owner made by hand. At the stop means at it or
@@ -189,11 +205,7 @@ def closed_by_owner(direction: str, info: dict) -> bool:
     (IG's own stop and limit levels)."""
     if info.get("ig_channel") not in OWNER_CHANNELS or info.get("ig_level") is None:
         return False
-    level, stop, limit = info["ig_level"], info.get("ig_stop_level"), info.get("ig_limit_level")
-    buy = direction == "buy"
-    at_stop = stop is not None and (level <= stop if buy else level >= stop)
-    at_limit = limit is not None and (level >= limit if buy else level <= limit)
-    return not (at_stop or at_limit)
+    return at_broker_order(direction, info) is None
 
 
 def _dec(x: Any) -> Decimal | None:
@@ -457,18 +469,26 @@ class OrderSender:
     def _gone_result(self, t: Trade, row: dict, what: str = "gone at IG") -> Result:
         when = row.get("ig_time_utc")
         return Result(True, what, t.reference, t.deal_id, _dec(row.get("ig_level")),
-                      [row.get("note", "")], datetime.fromisoformat(when.replace("Z", "+00:00")) if when else None)
+                      [row.get("note", "")], datetime.fromisoformat(when.replace("Z", "+00:00")) if when else None,
+                      broker_order=row.get("broker_order") or "")
 
     def _gone(self, t: Trade, why: str) -> Result:
         """IG says the position no longer exists although the bot did not close it: closed in the records with
         IG's own level and time (IG's activity), and an alert straight away."""
         info = self._ig_close_of(t) or {}
-        t.status = CLOSED
         owner = closed_by_owner(t.direction, info)
+        # IG's own stop or take profit, found before the bot's reading reached it (owner, 17 December 2026: "Correctly
+        # recognise normal broker stop-loss and take-profit closures"; 16:25 that day an STP buy closed at IG's limit
+        # 12775.4 two seconds before the bot's check, and was reported as a PROBLEM). Still "gone at IG" in the journal
+        # (every reader of it unchanged), marked with the order; the trade manager records it as IG's stop or take
+        # profit; no PROBLEM alert.
+        order = None if owner else at_broker_order(t.direction, info)
+        t.status = CLOSED
         what = CLOSED_BY_OWNER if owner else "gone at IG"
-        row = {"note": f"closed by the owner at IG (IG's channel {info.get('ig_channel')}, not at the stop or take profit)"
-               if owner
-               else why} | {k: v for k, v in info.items() if v is not None}
+        row = ({"note": f"closed by the owner at IG (IG's channel {info.get('ig_channel')}, not at the stop or take profit)"}
+               if owner else {"note": f"the {order} at IG ({info['ig_level']}), found by the order sender ({why})",
+                              "broker_order": order}
+               if order else {"note": why}) | {k: v for k, v in info.items() if v is not None}
         source = IG_ACTIVITY if info.get("ig_level") is not None else BOT_PRICE
         self._record(what, reference=t.reference, deal_id=t.deal_id, strategy=t.strategy, level_source=source, **row)
         r = self._gone_result(t, {k: (str(v) if isinstance(v, Decimal) else v) for k, v in row.items()}, what)
@@ -482,6 +502,8 @@ class OrderSender:
             self._read_funds("a trade closed at IG")
         if owner:
             self._tell_owner(t, info)
+            return r
+        if order:                                       # IG's own stop or take profit: a normal close, no alert
             return r
         how = (f"IG closed it at {info['ig_level']} at {info['ig_time_utc']} ({info.get('ig_channel')}: "
                f"{info.get('ig_description')})") if info.get("ig_level") is not None else "IG's activity does not show the close yet"
@@ -1188,8 +1210,11 @@ class OrderSender:
             if stop_points is None:
                 self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
                 return Result(False, "safety refused", reasons=[why])
+            tp_level = None
             if idea.strategy == STP_STRUCTURAL:
+                from strategies.stp_structural.strategy import take_profit_level
                 tp, why = self._stp_take_profit(idea, q)
+                tp_level = None if tp is None else take_profit_level(idea.context["stp_plan"])
                 if tp is None:
                     self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
                     return Result(False, "safety refused", reasons=[why])
@@ -1205,9 +1230,12 @@ class OrderSender:
                 "forceOpen": True,                                  # always
                 "guaranteedStop": False,
                 "level": None,
-                # no take profit for a strategy without one (the tick strategies: owner, 11 December 2026)
-                "limitDistance": None if tp is None else float(Decimal(tp) * self.ppp),
-                "limitLevel": None,
+                # no take profit for a strategy without one (the tick strategies: owner, 11 December 2026). STP
+                # structural: the planned structural destination itself as IG's limit LEVEL (owner, 17 December
+                # 2026: "Submit STP take-profit orders at the exact planned structural destination"); a distance
+                # from the checked quote put IG's limit off the destination by the fill's difference from the quote.
+                "limitDistance": None if tp is None or tp_level is not None else float(Decimal(tp) * self.ppp),
+                "limitLevel": None if tp_level is None else float(tp_level),
                 "orderType": "MARKET",
                 "quoteId": None,
                 "size": float(order.size_gbp_per_pip / self.ppp),

@@ -64,7 +64,7 @@
     const flags = el("div", "stp-flags");
     add(flags, el("div", "stp-structural", ""), el("div", "stp-observe", "OBSERVE ONLY — DOES NOT CONTROL TRADING"));
     add(fb, title, flags);
-    add(w, fb, el("div", "stp-meta"), el("div", "stp-tiles"), el("div", "stp-explainbox"));
+    add(w, fb, el("div", "stp-meta"), el("div", "stp-tiles"), el("div", "stp-explainbox"), el("div", "stp-plansbox"));
     const main = el("div", "stp-main");
     const cc = el("div", "stp-card stp-chartcard");
     const h = el("h3"); add(h, el("span", "", "Interactive chart"), el("span", "stp-chartsub stp-note", ""));
@@ -145,12 +145,39 @@
       if (o.explanation.planner_reason) b.appendChild(el("div", "why", "Planner's recorded reason: " + o.explanation.planner_reason));
       ex.appendChild(b);
     }
+    renderHourlyPlans();
     renderOpportunities();
     renderPlan();
     renderTech();
   }
 
   // STP_OPPORTUNITIES (owner, 24 November 2026): every opportunity STP is tracking, read only
+  // Both hourly plans (owner, 17 December 2026): which was published, and why the other was withheld.
+  function renderHourlyPlans() {
+    const box = $q(".stp-plansbox"); if (!box) return;
+    box.textContent = "";
+    const plans = S.ov && S.ov.hourly_plans;
+    if (!plans) return;
+    const card = el("div", "stp-card stp-hourlyplans");
+    const when = plans.find(p => p.analysis_utc);
+    card.appendChild(el("h3", "", "This hour's two plans" + (when ? " (analysis " + when.analysis_utc.slice(11, 16) + " UTC)" : "")));
+    const grid = el("div", "stp-plangrid");
+    plans.forEach(p => {
+      const c = el("div", "stp-hplan " + (p.published ? "pub" : "held"));
+      const head = el("div", "stp-hplanhead");
+      add(head, el("b", "", p.trade), el("span", "stp-badge " + (p.published ? "pub" : "held"), p.label));
+      c.appendChild(head);
+      if (p.opportunity) c.appendChild(el("div", "", p.opportunity + (p.condition ? " · " + p.condition : "")));
+      if (p.zone) c.appendChild(el("div", "", "Zone " + p.zone + (p.zone_class ? " (" + p.zone_class + ")" : "") + (p.primary ? " → primary " + p.primary : "")));
+      if (p.id) c.appendChild(el("div", "stp-note", (p.status === "withheld" ? "Repeats " : "") + p.id));
+      if (p.why) c.appendChild(el("div", "why", (p.published ? "Planner: " : "Why not published: ") + p.why));
+      grid.appendChild(c);
+    });
+    card.appendChild(grid);
+    card.appendChild(el("div", "stp-note", "The planner works out a SELL and a BUY plan at every hourly analysis; a plan that repeats an earlier one or has no valid entry is not published. Recorded only: nothing here changes what is traded."));
+    box.appendChild(card);
+  }
+
   function renderOpportunities() {
     let box = $q(".stp-oppbox");
     const list = S.ov.opportunities;

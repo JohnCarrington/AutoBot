@@ -1318,7 +1318,9 @@ class TradeManager:
         level = getattr(found, "level", None)
         pips = None if level is None else (((t.fill - level) if t.direction == SELL else (level - t.fill)) / ppp)
         why = "; ".join(getattr(found, "reasons", None) or []) or "closed at IG without the bot"
-        kind = CLOSED_BY_OWNER if getattr(found, "what", "") == CLOSED_BY_OWNER else CLOSED_AT_IG
+        order = getattr(found, "broker_order", None)    # IG's own stop or limit (owner, 17 December 2026)
+        kind = (CLOSED_BY_OWNER if getattr(found, "what", "") == CLOSED_BY_OWNER else
+                STOPPED_BY_IG if order == "stop" else TAKE_PROFIT_AT_IG if order == "take profit" else CLOSED_AT_IG)
         d = Decision(kind, level, pips, why, t.rest_share(), getattr(found, "closed_utc", None) or self.now())
         t.decisions.append(d)
         t.state = kind

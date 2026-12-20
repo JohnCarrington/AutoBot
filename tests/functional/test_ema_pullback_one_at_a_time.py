@@ -91,7 +91,7 @@ def test_on_a_new_one_opens_once_the_open_trade_has_closed(ON, monkeypatch):
     ig.system_close(e.sender.trades[first.reference].deal_id, 13412.5, "2026-11-04T10:26:00",
                     stop=float(first.fill) + 12)                                  # IG's stop: the trade closes
     feed(e, clock, CS[5:6])                                                       # found closed after the candle
-    assert not first.open and first.state == "closed at IG"
+    assert not first.open and first.state == "stopped by IG"                        # at its own stop (owner, 17 Dec, option B)
     feed(e, clock, CS[6:7])                                                       # a later setup reaches its entry
     assert len(ig.orders_sent()) == 2
     second = [t for t in ema_trades(e) if t.reference != first.reference]

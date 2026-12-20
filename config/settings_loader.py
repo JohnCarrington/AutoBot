@@ -403,6 +403,8 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "panel_history": _whole_number(1, 100),
         "break_beyond_pips": _decimal_number("0", "100"),
         "min_executable_zone_pips": _decimal_number("0", "100"),
+        "intra_hour_every_minutes": _whole_number(15, 15),
+        "rollover_warn_after_minutes": _whole_number(5, 240),
     },
     "structure_watch": {
         "folder": _absolute_folder,
