@@ -542,6 +542,11 @@ def test_no_trading_part_uses_the_planner_and_there_is_no_authorisation_switch_y
     # boundary tests"): trading/opportunity.py copies what is published onto records; it decides nothing.
     # tests/functional/test_opportunity_recording_20261215.py enforces that nothing that decides a trade consumes it.
     reads_as_context |= {"trading/opportunity.py"}
+    # F-14..F-17 (owner, 20 December 2026: approved as amended, context and recording only, P6-D3 level 1): the
+    # prospective-movement record planner/prospective.py is the one planner module other components may import
+    # (tests/technical/test_prospective_record.py, test (a)); trading/prospective_recording.py copies it onto records
+    # and decides nothing (tests/functional/test_prospective_recording_20261220.py).
+    reads_as_context |= {"trading/prospective_recording.py"}
     for folder in ("strategies", "trading", "orders", "trade_manager", "safety", "rejection", "analyser", "levels"):
         for f in (ROOT / folder).rglob("*.py"):
             src = f.read_text()

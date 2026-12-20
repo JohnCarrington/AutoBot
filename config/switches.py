@@ -504,6 +504,14 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
     "OPPORTUNITY_RECORDING": ("opportunity_recording", _on_off),
+    "PROSPECTIVE_RECORD_EMA_PULLBACK": ("prospective_record_ema_pullback", _on_off),
+    "PROSPECTIVE_RECORD_BREAKOUT": ("prospective_record_breakout", _on_off),
+    "PROSPECTIVE_RECORD_SLOW_GRIND": ("prospective_record_slow_grind", _on_off),
+    "PROSPECTIVE_RECORD_LEVEL_REVERSAL": ("prospective_record_level_reversal", _on_off),
+    "PROSPECTIVE_RECORD_RANGE_TRADE": ("prospective_record_range_trade", _on_off),
+    "PROSPECTIVE_RECORD_MOMENTUM": ("prospective_record_momentum", _on_off),
+    "PROSPECTIVE_RECORD_LSR": ("prospective_record_lsr", _on_off),
+    "PROSPECTIVE_RECORD_STP_STRUCTURAL": ("prospective_record_stp_structural", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -627,7 +635,17 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": "off",
                             # O-1, the opportunity recorded on ideas and trades, recording only (owner, 15 December
                             # 2026): OFF
-                            "OPPORTUNITY_RECORDING": "off"}
+                            "OPPORTUNITY_RECORDING": "off",
+                            # the prospective-movement record and the PMA's reading on each strategy's ideas and
+                            # trades, recording only (owner, 20 December 2026: F-14..F-17, P6-D3 level 1): all OFF
+                            "PROSPECTIVE_RECORD_EMA_PULLBACK": "off",
+                            "PROSPECTIVE_RECORD_BREAKOUT": "off",
+                            "PROSPECTIVE_RECORD_SLOW_GRIND": "off",
+                            "PROSPECTIVE_RECORD_LEVEL_REVERSAL": "off",
+                            "PROSPECTIVE_RECORD_RANGE_TRADE": "off",
+                            "PROSPECTIVE_RECORD_MOMENTUM": "off",
+                            "PROSPECTIVE_RECORD_LSR": "off",
+                            "PROSPECTIVE_RECORD_STP_STRUCTURAL": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

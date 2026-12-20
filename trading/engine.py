@@ -55,6 +55,7 @@ from analyser.trend_day import trend_day_at
 from orders.sender import OrderSender, Result
 from records.book import Book, daily_text
 from trading.opportunity import OpportunityRecorder, fields as opportunity_fields
+from trading import prospective_recording as prospective
 from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
@@ -202,6 +203,9 @@ class Trading:
         # idea record and on the trade record at open (trading/opportunity.py). Written, never read; off: {} (records
         # exactly as before)
         self.opportunity = OpportunityRecorder(self)
+        # PROSPECTIVE_RECORD_<strategy> (owner, 20 December 2026: F-14..F-17, recording only; off if left out): STP's
+        # prospective-movement record and the PMA's reading on that strategy's records. All off: nothing built
+        self.prospective = prospective.ProspectiveRecorder(self)
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -394,6 +398,7 @@ class Trading:
             self.manager.on_bar(Bar.of(c), band, rej, watching if k == len(new) - 1 else frozenset(), only=before,
                                 finished=True)
             self._after_bars()
+            prospective.candle(self, c)                     # the PMA's candle (recording only; all off: nothing)
             tried: set = set()          # one try per strategy, direction and candle, as the live prices give (owner,
             for idea in ideas_by_candle.get(c.start, []):          # 16 November 2026: no second EMA pullback)
                 key = (idea.strategy, idea.direction, c.start)
@@ -401,7 +406,9 @@ class Trading:
                 self.book.decision("idea", idea.time, strategy=idea.strategy, direction=idea.direction,
                                    entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
                                    state=idea.state, already_sent_live=sent_live,
-                                   **opportunity_fields(self, idea.time))
+                                   **opportunity_fields(self, idea.time),
+                                   **prospective.fields(self, idea.strategy, idea.time, idea.direction,
+                                                        idea.entry_price))
                 if idea.allowed and not sent_live and key in tried:
                     self.book.decision("idea not sent again", idea.time, strategy=idea.strategy,
                                        direction=idea.direction, entry_price=idea.entry_price,
@@ -803,6 +810,8 @@ class Trading:
             from strategies.common import premise_text
             rec["premise"] = premise_text(mt.premise)
         rec |= opportunity_fields(self, opened_at)          # O-1 (OPPORTUNITY_RECORDING): off, nothing added
+        rec |= prospective.fields(self, idea.strategy, opened_at, idea.direction, idea.entry_price,
+                                  rec["stop_price"], rec["take_profit_price"], reference=r.reference)
         self.meta[r.reference] = rec
         self.book.opened(rec)
         if self.trading_on:
@@ -838,7 +847,8 @@ class Trading:
                 rec |= {"closed": True}
                 self.book.closed({k: v for k, v in rec.items() if k not in ("closed", "steps")} | {
                     "closed_utc": last.at or self.now(), "close_price": None, "how_closed": last.kind,
-                    "close_reason": last.why, "pips": None, "gbp": None, "result": "unknown", "closed_by": by})
+                    "close_reason": last.why, "pips": None, "gbp": None, "result": "unknown", "closed_by": by}
+                    | prospective.closed(self, ref, last.at or self.now(), rec))
                 continue
             gbp = (pips * size).quantize(Decimal("0.01"))
             half = rest = None
@@ -871,6 +881,7 @@ class Trading:
                 row["parts"] = [vars(x) | {"step": p["step"], "share": p["share"]} for x, p in zip(ps, parts)]
                 row["rest"] = vars(rest) | {"share": str(mt.rest_share())}
             row["price_source"] = self.sender.close_source.get(ref, "")
+            row |= prospective.closed(self, ref, closed_at, rec)   # PROSPECTIVE_RECORD: off, nothing
             self.book.closed(row)
             if self.trading_on and by == "bot":            # the owner's close: the order sender's short message
                 today = self.book.today(closed_at)
@@ -966,6 +977,7 @@ class Trading:
             if not self.ready or tick is None or tick is self._last_tick:
                 return
             self._last_tick = tick
+            prospective.price(self, tick)                   # the PMA's price (recording only; all off: nothing)
             if self.ticks is not None:
                 self.ticks.flush()                          # the tick log on disk at least once a second
             self.daily_summary(tick.time)
@@ -1024,7 +1036,8 @@ class Trading:
                            entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
                            state=idea.state, live=True, tick=True, trigger_price=price,
                            quote_age_seconds=round(age, 3), slippage_pips=str(slip.quantize(Decimal("0.1"))),
-                           **opportunity_fields(self, tick.time))
+                           **opportunity_fields(self, tick.time),
+                           **prospective.fields(self, idea.strategy, tick.time, idea.direction, idea.entry_price))
         if not idea.allowed:
             return None
         if key in self.fired:
@@ -1078,7 +1091,8 @@ class Trading:
                     st.state if st is not None else "unknown", st.direction if st is not None else "none",
                     st.trend_type if st is not None else None, "not applied (tick strategy)", steps, context=ctx)
         self.book.decision("idea", tick.time, strategy=strategy, direction=direction, entry_price=entry, allowed=True,
-                           blocked_by="", state=idea.state, tick=True, **opportunity_fields(self, tick.time))
+                           blocked_by="", state=idea.state, tick=True, **opportunity_fields(self, tick.time),
+                           **prospective.fields(self, strategy, tick.time, direction, entry))
         td = None
         r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
                               recovery=recovery_of(idea, td))
@@ -1136,7 +1150,8 @@ class Trading:
                               f"(bid {tick.sell}, offer {tick.buy})")
             self.book.decision("idea", tick.time, strategy=idea.strategy, direction=idea.direction,
                                entry_price=idea.entry_price, allowed=True, blocked_by="", state=idea.state, live=True,
-                               **opportunity_fields(self, tick.time))
+                               **opportunity_fields(self, tick.time),
+                               **prospective.fields(self, idea.strategy, tick.time, idea.direction, idea.entry_price))
             verdict = self._against_trend(idea, p.start)
             if verdict is not None and not verdict.valid:
                 continue
