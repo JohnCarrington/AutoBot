@@ -19,6 +19,10 @@ Two things decide how early the watcher can react; each is varied separately and
     m5close      the M5 close beyond it (Build 1)
     hold_T       price stays beyond it continuously for T seconds of tick time (0 = the first crossing). T = 0, 60, 300
 
+    williams_r   the latest Williams swing against the leg known at rank >= r on the frame's own bars, after the leg's
+                 origin: the supplied research ledger (autobot_reports h4_research_review/comparison/swing_ledger.py,
+                 strict mother-bar W1 with W2 promotions), unchanged. r = 1, 2 (ranks, not tuned numbers)
+
   LOWER-FRAME FLIP (no number): the frame below establishes a leg opposite to this frame's leg (5m against 1h, 1h
   against 4h), from the same five-scale reading.
 
@@ -53,13 +57,42 @@ def med(xs):
     return round(stx.median(xs), 1) if xs else None
 
 
+LEDGER_DIR = Path.home() / "autobot_reports" / "h4_research_review" / "comparison"   # the supplied Williams ledger
+RANKS = (1, 2)
+
+
+def _ledger_module():
+    sys.path.insert(0, str(LEDGER_DIR))
+    import swing_ledger  # noqa: E402  (research-only extraction of C1's mother-bar hierarchy, 19 Dec 2026)
+    return swing_ledger
+
+
 class Bars:
-    """Each frame's own finished bars (chart side), as they become known at M5 closes."""
+    """Each frame's own finished bars (chart side), as they become known at M5 closes; each frame also feeds the
+    supplied Williams swing ledger (strict mother-bar W1, promoted to W2/W3), unchanged, with the bar's end as the time
+    it became known (it is added at the M5 close that completes it)."""
     def __init__(self, side):
         self.side, self.b = side, {tf: [] for tf in FRAMES3}
+        self.SL = _ledger_module()
+        self.ledger = {tf: self.SL.SwingLedger(tf) for tf in FRAMES3}
+        self.rank = {tf: {} for tf in FRAMES3}         # formation id -> (highest rank known, ref)
 
     def add(self, tf, c):
-        self.b[tf].append((c.start, c.end, getattr(c, f"{self.side}_high"), getattr(c, f"{self.side}_low")))
+        hi, lo = getattr(c, f"{self.side}_high"), getattr(c, f"{self.side}_low")
+        self.b[tf].append((c.start, c.end, hi, lo))
+        for pr in self.ledger[tf].update(self.SL.Bar(end=c.end, high=hi, low=lo, known_at=c.end)):
+            r = self.rank[tf].get(pr.ref.id)
+            if r is None or pr.rank > r[0]:
+                self.rank[tf][pr.ref.id] = (pr.rank, pr.ref)
+
+    def williams(self, tf, side, rank, since):
+        """The latest formation of this side, known now at rank >= rank, formed after `since`."""
+        best = None
+        for rk, ref in self.rank[tf].values():
+            if ref.side == side and rk >= rank and ref.formation > since and (best is None or ref.formation >
+                                                                                best.formation):
+                best = ref
+        return best
 
 
 def pivots(bars, k, kind):
@@ -98,6 +131,11 @@ class Tracker:
             return leg.extreme - self.p * span, ("r", id(leg)), d
         ck = (tf, id(leg), len(self.bars.b[tf]))
         got = self.cache.get(ck)
+        if got is None and self.ref_kind == "williams":
+            since = leg.origin.pivot or leg.origin.known
+            w = self.bars.williams(tf, "low" if d == "up" else "high", self.p, since)
+            got = (w.price, ("w", id(leg), w.formation), d) if w else (None, None, d)
+            self.cache = {ck: got}
         if got is None:
             kind = "low" if d == "up" else "high"
             since = leg.origin.pivot or leg.origin.known
@@ -235,6 +273,9 @@ def main(argv):
         for f in F:
             ts += [Tracker(ob, bars, "retrace", f, "m5close", None)] + [Tracker(ob, bars, "retrace", f, "hold", T)
                                                                         for T in HOLD]
+        for r in RANKS:
+            ts += [Tracker(ob, bars, "williams", r, "m5close", None)] + [Tracker(ob, bars, "williams", r, "hold", T)
+                                                                         for T in HOLD]
         ts.append(Flip(ob))
         holder["ts"], holder["bars"] = ts, bars
         q, f5 = ob.quote, ob.five_minute_close
@@ -265,7 +306,7 @@ def main(argv):
 
     H.attach_local = attach
     try:
-        ob, _ = H.run(a, b, warm=warm, ticks=True, local=True)
+        ob, _ = H.run(a, b, warm=warm, ticks="--bars" not in argv, local=True)
     finally:
         H.attach_local = orig_run_attach
     s, m5 = ob.s, ob.m5

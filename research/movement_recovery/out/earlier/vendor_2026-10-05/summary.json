@@ -1,0 +1,1725 @@
+{
+ "window": [
+  "2026-10-05T00:00:00+00:00",
+  "2026-10-09T22:00:00+00:00"
+ ],
+ "tick_bars": 0,
+ "m5_bars": 1402,
+ "reference_turns": {
+  "5m": 254,
+  "1h": 12,
+  "4h": 3
+ },
+ "candidates": {
+  "protected|m5close": {
+   "5m": {
+    "signals": 61,
+    "already_turned": 54,
+    "continued": 7,
+    "share_useful": 88.5,
+    "turns": 254,
+    "turns_signalled": 47,
+    "turns_missed": 207,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 9.4,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 177.5,
+    "first_signal_lag_pips_median": 33.8,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 9,
+    "already_turned": 9,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 70.7,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "protected|hold_0": {
+   "5m": {
+    "signals": 61,
+    "already_turned": 54,
+    "continued": 7,
+    "share_useful": 88.5,
+    "turns": 254,
+    "turns_signalled": 47,
+    "turns_missed": 207,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 9.4,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 177.5,
+    "first_signal_lag_pips_median": 33.8,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 9,
+    "already_turned": 9,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 70.7,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "protected|hold_60": {
+   "5m": {
+    "signals": 38,
+    "already_turned": 35,
+    "continued": 3,
+    "share_useful": 92.1,
+    "turns": 254,
+    "turns_signalled": 32,
+    "turns_missed": 222,
+    "first_signal_lag_min_median": 27.5,
+    "first_signal_lag_pips_median": 10.2,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 150,
+    "first_signal_lag_pips_median": 41.7,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 8,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1235,
+    "first_signal_lag_pips_median": 72.8,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "protected|hold_300": {
+   "5m": {
+    "signals": 38,
+    "already_turned": 35,
+    "continued": 3,
+    "share_useful": 92.1,
+    "turns": 254,
+    "turns_signalled": 32,
+    "turns_missed": 222,
+    "first_signal_lag_min_median": 27.5,
+    "first_signal_lag_pips_median": 10.2,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 150,
+    "first_signal_lag_pips_median": 41.7,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 8,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1235,
+    "first_signal_lag_pips_median": 72.8,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "pivot_1|m5close": {
+   "5m": {
+    "signals": 101,
+    "already_turned": 98,
+    "continued": 3,
+    "share_useful": 97.0,
+    "turns": 254,
+    "turns_signalled": 69,
+    "turns_missed": 185,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 7.2,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 110,
+    "first_signal_lag_pips_median": 23.8,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 10,
+    "already_turned": 10,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1160,
+    "first_signal_lag_pips_median": 64.8,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "pivot_1|hold_0": {
+   "5m": {
+    "signals": 101,
+    "already_turned": 98,
+    "continued": 3,
+    "share_useful": 97.0,
+    "turns": 254,
+    "turns_signalled": 69,
+    "turns_missed": 185,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 7.2,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 110,
+    "first_signal_lag_pips_median": 23.8,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 10,
+    "already_turned": 10,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1160,
+    "first_signal_lag_pips_median": 64.8,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "pivot_1|hold_60": {
+   "5m": {
+    "signals": 59,
+    "already_turned": 58,
+    "continued": 1,
+    "share_useful": 98.3,
+    "turns": 254,
+    "turns_signalled": 50,
+    "turns_missed": 204,
+    "first_signal_lag_min_median": 25.0,
+    "first_signal_lag_pips_median": 9.9,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 115,
+    "first_signal_lag_pips_median": 26.5,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 8,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1165,
+    "first_signal_lag_pips_median": 64.9,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "pivot_1|hold_300": {
+   "5m": {
+    "signals": 59,
+    "already_turned": 58,
+    "continued": 1,
+    "share_useful": 98.3,
+    "turns": 254,
+    "turns_signalled": 50,
+    "turns_missed": 204,
+    "first_signal_lag_min_median": 25.0,
+    "first_signal_lag_pips_median": 9.9,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 115,
+    "first_signal_lag_pips_median": 26.5,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 8,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1165,
+    "first_signal_lag_pips_median": 64.9,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "pivot_2|m5close": {
+   "5m": {
+    "signals": 66,
+    "already_turned": 63,
+    "continued": 3,
+    "share_useful": 95.5,
+    "turns": 254,
+    "turns_signalled": 51,
+    "turns_missed": 203,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 9.8,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 210,
+    "first_signal_lag_pips_median": 31.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 6,
+    "continued": 2,
+    "share_useful": 75.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 64.8,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "pivot_2|hold_0": {
+   "5m": {
+    "signals": 66,
+    "already_turned": 63,
+    "continued": 3,
+    "share_useful": 95.5,
+    "turns": 254,
+    "turns_signalled": 51,
+    "turns_missed": 203,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 9.8,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 210,
+    "first_signal_lag_pips_median": 31.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 6,
+    "continued": 2,
+    "share_useful": 75.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 64.8,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "pivot_2|hold_60": {
+   "5m": {
+    "signals": 44,
+    "already_turned": 40,
+    "continued": 4,
+    "share_useful": 90.9,
+    "turns": 254,
+    "turns_signalled": 35,
+    "turns_missed": 219,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 9.4,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 3,
+    "already_turned": 3,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 405.0,
+    "first_signal_lag_pips_median": 37.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 5,
+    "continued": 1,
+    "share_useful": 83.3,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1235,
+    "first_signal_lag_pips_median": 70.7,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "pivot_2|hold_300": {
+   "5m": {
+    "signals": 44,
+    "already_turned": 40,
+    "continued": 4,
+    "share_useful": 90.9,
+    "turns": 254,
+    "turns_signalled": 35,
+    "turns_missed": 219,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 9.4,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 3,
+    "already_turned": 3,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 405.0,
+    "first_signal_lag_pips_median": 37.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 5,
+    "continued": 1,
+    "share_useful": 83.3,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1235,
+    "first_signal_lag_pips_median": 70.7,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "pivot_3|m5close": {
+   "5m": {
+    "signals": 52,
+    "already_turned": 47,
+    "continued": 5,
+    "share_useful": 90.4,
+    "turns": 254,
+    "turns_signalled": 42,
+    "turns_missed": 212,
+    "first_signal_lag_min_median": 20.0,
+    "first_signal_lag_pips_median": 9.8,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 150.0,
+    "first_signal_lag_pips_median": 30.2,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 6,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 70.7,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "pivot_3|hold_0": {
+   "5m": {
+    "signals": 52,
+    "already_turned": 47,
+    "continued": 5,
+    "share_useful": 90.4,
+    "turns": 254,
+    "turns_signalled": 42,
+    "turns_missed": 212,
+    "first_signal_lag_min_median": 20.0,
+    "first_signal_lag_pips_median": 9.8,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 150.0,
+    "first_signal_lag_pips_median": 30.2,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 6,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 70.7,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "pivot_3|hold_60": {
+   "5m": {
+    "signals": 33,
+    "already_turned": 30,
+    "continued": 3,
+    "share_useful": 90.9,
+    "turns": 254,
+    "turns_signalled": 29,
+    "turns_missed": 225,
+    "first_signal_lag_min_median": 30,
+    "first_signal_lag_pips_median": 9.4,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 2,
+    "already_turned": 2,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 105,
+    "first_signal_lag_pips_median": 35.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1235,
+    "first_signal_lag_pips_median": 72.8,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "pivot_3|hold_300": {
+   "5m": {
+    "signals": 33,
+    "already_turned": 30,
+    "continued": 3,
+    "share_useful": 90.9,
+    "turns": 254,
+    "turns_signalled": 29,
+    "turns_missed": 225,
+    "first_signal_lag_min_median": 30,
+    "first_signal_lag_pips_median": 9.4,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 2,
+    "already_turned": 2,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 105,
+    "first_signal_lag_pips_median": 35.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1235,
+    "first_signal_lag_pips_median": 72.8,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "retrace_0.236|m5close": {
+   "5m": {
+    "signals": 91,
+    "already_turned": 72,
+    "continued": 19,
+    "share_useful": 79.1,
+    "turns": 254,
+    "turns_signalled": 60,
+    "turns_missed": 194,
+    "first_signal_lag_min_median": 12.5,
+    "first_signal_lag_pips_median": 7.1,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 10,
+    "already_turned": 8,
+    "continued": 2,
+    "share_useful": 80.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 15,
+    "first_signal_lag_pips_median": 13.2,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 18,
+    "already_turned": 15,
+    "continued": 3,
+    "share_useful": 83.3,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 965,
+    "first_signal_lag_pips_median": 48.8,
+    "first_signal_share_of_leg_median": 0.5
+   }
+  },
+  "retrace_0.236|hold_0": {
+   "5m": {
+    "signals": 91,
+    "already_turned": 72,
+    "continued": 19,
+    "share_useful": 79.1,
+    "turns": 254,
+    "turns_signalled": 60,
+    "turns_missed": 194,
+    "first_signal_lag_min_median": 12.5,
+    "first_signal_lag_pips_median": 7.1,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 10,
+    "already_turned": 8,
+    "continued": 2,
+    "share_useful": 80.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 15,
+    "first_signal_lag_pips_median": 13.2,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 18,
+    "already_turned": 15,
+    "continued": 3,
+    "share_useful": 83.3,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 965,
+    "first_signal_lag_pips_median": 48.8,
+    "first_signal_share_of_leg_median": 0.5
+   }
+  },
+  "retrace_0.236|hold_60": {
+   "5m": {
+    "signals": 57,
+    "already_turned": 50,
+    "continued": 7,
+    "share_useful": 87.7,
+    "turns": 254,
+    "turns_signalled": 49,
+    "turns_missed": 205,
+    "first_signal_lag_min_median": 15,
+    "first_signal_lag_pips_median": 9.3,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 6,
+    "already_turned": 5,
+    "continued": 1,
+    "share_useful": 83.3,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 15.5,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 15,
+    "already_turned": 13,
+    "continued": 2,
+    "share_useful": 86.7,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 970,
+    "first_signal_lag_pips_median": 48.0,
+    "first_signal_share_of_leg_median": 0.5
+   }
+  },
+  "retrace_0.236|hold_300": {
+   "5m": {
+    "signals": 57,
+    "already_turned": 50,
+    "continued": 7,
+    "share_useful": 87.7,
+    "turns": 254,
+    "turns_signalled": 49,
+    "turns_missed": 205,
+    "first_signal_lag_min_median": 15,
+    "first_signal_lag_pips_median": 9.3,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 6,
+    "already_turned": 5,
+    "continued": 1,
+    "share_useful": 83.3,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 15.5,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 15,
+    "already_turned": 13,
+    "continued": 2,
+    "share_useful": 86.7,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 970,
+    "first_signal_lag_pips_median": 48.0,
+    "first_signal_share_of_leg_median": 0.5
+   }
+  },
+  "retrace_0.382|m5close": {
+   "5m": {
+    "signals": 65,
+    "already_turned": 54,
+    "continued": 11,
+    "share_useful": 83.1,
+    "turns": 254,
+    "turns_signalled": 50,
+    "turns_missed": 204,
+    "first_signal_lag_min_median": 15.0,
+    "first_signal_lag_pips_median": 10.2,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 16,
+    "already_turned": 14,
+    "continued": 2,
+    "share_useful": 87.5,
+    "turns": 12,
+    "turns_signalled": 4,
+    "turns_missed": 8,
+    "first_signal_lag_min_median": 97.5,
+    "first_signal_lag_pips_median": 26.1,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 5,
+    "continued": 3,
+    "share_useful": 62.5,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1077.5,
+    "first_signal_lag_pips_median": 52.5,
+    "first_signal_share_of_leg_median": 0.5
+   }
+  },
+  "retrace_0.382|hold_0": {
+   "5m": {
+    "signals": 65,
+    "already_turned": 54,
+    "continued": 11,
+    "share_useful": 83.1,
+    "turns": 254,
+    "turns_signalled": 50,
+    "turns_missed": 204,
+    "first_signal_lag_min_median": 15.0,
+    "first_signal_lag_pips_median": 10.2,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 16,
+    "already_turned": 14,
+    "continued": 2,
+    "share_useful": 87.5,
+    "turns": 12,
+    "turns_signalled": 4,
+    "turns_missed": 8,
+    "first_signal_lag_min_median": 97.5,
+    "first_signal_lag_pips_median": 26.1,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 8,
+    "already_turned": 5,
+    "continued": 3,
+    "share_useful": 62.5,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1077.5,
+    "first_signal_lag_pips_median": 52.5,
+    "first_signal_share_of_leg_median": 0.5
+   }
+  },
+  "retrace_0.382|hold_60": {
+   "5m": {
+    "signals": 47,
+    "already_turned": 42,
+    "continued": 5,
+    "share_useful": 89.4,
+    "turns": 254,
+    "turns_signalled": 41,
+    "turns_missed": 213,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 10.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 11,
+    "already_turned": 10,
+    "continued": 1,
+    "share_useful": 90.9,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 70,
+    "first_signal_lag_pips_median": 23.2,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1102.5,
+    "first_signal_lag_pips_median": 54.7,
+    "first_signal_share_of_leg_median": 0.6
+   }
+  },
+  "retrace_0.382|hold_300": {
+   "5m": {
+    "signals": 47,
+    "already_turned": 42,
+    "continued": 5,
+    "share_useful": 89.4,
+    "turns": 254,
+    "turns_signalled": 41,
+    "turns_missed": 213,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 10.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 11,
+    "already_turned": 10,
+    "continued": 1,
+    "share_useful": 90.9,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 70,
+    "first_signal_lag_pips_median": 23.2,
+    "first_signal_share_of_leg_median": 0.5
+   },
+   "4h": {
+    "signals": 4,
+    "already_turned": 4,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1102.5,
+    "first_signal_lag_pips_median": 54.7,
+    "first_signal_share_of_leg_median": 0.6
+   }
+  },
+  "retrace_0.5|m5close": {
+   "5m": {
+    "signals": 56,
+    "already_turned": 44,
+    "continued": 12,
+    "share_useful": 78.6,
+    "turns": 254,
+    "turns_signalled": 41,
+    "turns_missed": 213,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 10.6,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 14,
+    "already_turned": 8,
+    "continued": 6,
+    "share_useful": 57.1,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 75,
+    "first_signal_lag_pips_median": 33.7,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 2,
+    "continued": 4,
+    "share_useful": 33.3,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1207.5,
+    "first_signal_lag_pips_median": 64.0,
+    "first_signal_share_of_leg_median": 0.7
+   }
+  },
+  "retrace_0.5|hold_0": {
+   "5m": {
+    "signals": 56,
+    "already_turned": 44,
+    "continued": 12,
+    "share_useful": 78.6,
+    "turns": 254,
+    "turns_signalled": 41,
+    "turns_missed": 213,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 10.6,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 14,
+    "already_turned": 8,
+    "continued": 6,
+    "share_useful": 57.1,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 75,
+    "first_signal_lag_pips_median": 33.7,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 2,
+    "continued": 4,
+    "share_useful": 33.3,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1207.5,
+    "first_signal_lag_pips_median": 64.0,
+    "first_signal_share_of_leg_median": 0.7
+   }
+  },
+  "retrace_0.5|hold_60": {
+   "5m": {
+    "signals": 38,
+    "already_turned": 35,
+    "continued": 3,
+    "share_useful": 92.1,
+    "turns": 254,
+    "turns_signalled": 35,
+    "turns_missed": 219,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 10.4,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 7,
+    "already_turned": 4,
+    "continued": 3,
+    "share_useful": 57.1,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 275,
+    "first_signal_lag_pips_median": 33.8,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 3,
+    "already_turned": 2,
+    "continued": 1,
+    "share_useful": 66.7,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1212.5,
+    "first_signal_lag_pips_median": 68.9,
+    "first_signal_share_of_leg_median": 0.7
+   }
+  },
+  "retrace_0.5|hold_300": {
+   "5m": {
+    "signals": 38,
+    "already_turned": 35,
+    "continued": 3,
+    "share_useful": 92.1,
+    "turns": 254,
+    "turns_signalled": 35,
+    "turns_missed": 219,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 10.4,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 7,
+    "already_turned": 4,
+    "continued": 3,
+    "share_useful": 57.1,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 275,
+    "first_signal_lag_pips_median": 33.8,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 3,
+    "already_turned": 2,
+    "continued": 1,
+    "share_useful": 66.7,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1212.5,
+    "first_signal_lag_pips_median": 68.9,
+    "first_signal_share_of_leg_median": 0.7
+   }
+  },
+  "retrace_0.618|m5close": {
+   "5m": {
+    "signals": 40,
+    "already_turned": 37,
+    "continued": 3,
+    "share_useful": 92.5,
+    "turns": 254,
+    "turns_signalled": 33,
+    "turns_missed": 221,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 10.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 7,
+    "already_turned": 5,
+    "continued": 2,
+    "share_useful": 71.4,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 210.0,
+    "first_signal_lag_pips_median": 39.6,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 16,
+    "already_turned": 13,
+    "continued": 3,
+    "share_useful": 81.2,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1235.0,
+    "first_signal_lag_pips_median": 73.2,
+    "first_signal_share_of_leg_median": 0.7
+   }
+  },
+  "retrace_0.618|hold_0": {
+   "5m": {
+    "signals": 40,
+    "already_turned": 37,
+    "continued": 3,
+    "share_useful": 92.5,
+    "turns": 254,
+    "turns_signalled": 33,
+    "turns_missed": 221,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 10.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 7,
+    "already_turned": 5,
+    "continued": 2,
+    "share_useful": 71.4,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 210.0,
+    "first_signal_lag_pips_median": 39.6,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "4h": {
+    "signals": 16,
+    "already_turned": 13,
+    "continued": 3,
+    "share_useful": 81.2,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1235.0,
+    "first_signal_lag_pips_median": 73.2,
+    "first_signal_share_of_leg_median": 0.7
+   }
+  },
+  "retrace_0.618|hold_60": {
+   "5m": {
+    "signals": 26,
+    "already_turned": 23,
+    "continued": 3,
+    "share_useful": 88.5,
+    "turns": 254,
+    "turns_signalled": 21,
+    "turns_missed": 233,
+    "first_signal_lag_min_median": 30,
+    "first_signal_lag_pips_median": 9.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 6,
+    "already_turned": 4,
+    "continued": 2,
+    "share_useful": 66.7,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 222.5,
+    "first_signal_lag_pips_median": 38.5,
+    "first_signal_share_of_leg_median": 0.6
+   },
+   "4h": {
+    "signals": 14,
+    "already_turned": 11,
+    "continued": 3,
+    "share_useful": 78.6,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1240.0,
+    "first_signal_lag_pips_median": 74.0,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "retrace_0.618|hold_300": {
+   "5m": {
+    "signals": 26,
+    "already_turned": 23,
+    "continued": 3,
+    "share_useful": 88.5,
+    "turns": 254,
+    "turns_signalled": 21,
+    "turns_missed": 233,
+    "first_signal_lag_min_median": 30,
+    "first_signal_lag_pips_median": 9.0,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 6,
+    "already_turned": 4,
+    "continued": 2,
+    "share_useful": 66.7,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 222.5,
+    "first_signal_lag_pips_median": 38.5,
+    "first_signal_share_of_leg_median": 0.6
+   },
+   "4h": {
+    "signals": 14,
+    "already_turned": 11,
+    "continued": 3,
+    "share_useful": 78.6,
+    "turns": 3,
+    "turns_signalled": 2,
+    "turns_missed": 1,
+    "first_signal_lag_min_median": 1240.0,
+    "first_signal_lag_pips_median": 74.0,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "retrace_0.786|m5close": {
+   "5m": {
+    "signals": 26,
+    "already_turned": 23,
+    "continued": 3,
+    "share_useful": 88.5,
+    "turns": 254,
+    "turns_signalled": 21,
+    "turns_missed": 233,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 8.9,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 12,
+    "turns_signalled": 0,
+    "turns_missed": 12,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 6,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 1,
+    "turns_missed": 2,
+    "first_signal_lag_min_median": 1225,
+    "first_signal_lag_pips_median": 82.5,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "retrace_0.786|hold_0": {
+   "5m": {
+    "signals": 26,
+    "already_turned": 23,
+    "continued": 3,
+    "share_useful": 88.5,
+    "turns": 254,
+    "turns_signalled": 21,
+    "turns_missed": 233,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 8.9,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 12,
+    "turns_signalled": 0,
+    "turns_missed": 12,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 6,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 1,
+    "turns_missed": 2,
+    "first_signal_lag_min_median": 1225,
+    "first_signal_lag_pips_median": 82.5,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "retrace_0.786|hold_60": {
+   "5m": {
+    "signals": 15,
+    "already_turned": 14,
+    "continued": 1,
+    "share_useful": 93.3,
+    "turns": 254,
+    "turns_signalled": 13,
+    "turns_missed": 241,
+    "first_signal_lag_min_median": 35,
+    "first_signal_lag_pips_median": 8.3,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 12,
+    "turns_signalled": 0,
+    "turns_missed": 12,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 6,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 1,
+    "turns_missed": 2,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 84.5,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "retrace_0.786|hold_300": {
+   "5m": {
+    "signals": 15,
+    "already_turned": 14,
+    "continued": 1,
+    "share_useful": 93.3,
+    "turns": 254,
+    "turns_signalled": 13,
+    "turns_missed": 241,
+    "first_signal_lag_min_median": 35,
+    "first_signal_lag_pips_median": 8.3,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 12,
+    "turns_signalled": 0,
+    "turns_missed": 12,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   },
+   "4h": {
+    "signals": 6,
+    "already_turned": 6,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 1,
+    "turns_missed": 2,
+    "first_signal_lag_min_median": 1230,
+    "first_signal_lag_pips_median": 84.5,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "williams_1|m5close": {
+   "5m": {
+    "signals": 72,
+    "already_turned": 69,
+    "continued": 3,
+    "share_useful": 95.8,
+    "turns": 254,
+    "turns_signalled": 57,
+    "turns_missed": 197,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 7.5,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 210,
+    "first_signal_lag_pips_median": 28.9,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 7,
+    "already_turned": 7,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1130,
+    "first_signal_lag_pips_median": 58.9,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "williams_1|hold_0": {
+   "5m": {
+    "signals": 72,
+    "already_turned": 69,
+    "continued": 3,
+    "share_useful": 95.8,
+    "turns": 254,
+    "turns_signalled": 57,
+    "turns_missed": 197,
+    "first_signal_lag_min_median": 20,
+    "first_signal_lag_pips_median": 7.5,
+    "first_signal_share_of_leg_median": 0.7
+   },
+   "1h": {
+    "signals": 5,
+    "already_turned": 5,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 3,
+    "turns_missed": 9,
+    "first_signal_lag_min_median": 210,
+    "first_signal_lag_pips_median": 28.9,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 7,
+    "already_turned": 7,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1130,
+    "first_signal_lag_pips_median": 58.9,
+    "first_signal_share_of_leg_median": 0.8
+   }
+  },
+  "williams_1|hold_60": {
+   "5m": {
+    "signals": 54,
+    "already_turned": 50,
+    "continued": 4,
+    "share_useful": 92.6,
+    "turns": 254,
+    "turns_signalled": 45,
+    "turns_missed": 209,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 10.0,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 2,
+    "already_turned": 2,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 392.5,
+    "first_signal_lag_pips_median": 33.0,
+    "first_signal_share_of_leg_median": 0.6
+   },
+   "4h": {
+    "signals": 7,
+    "already_turned": 7,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1135,
+    "first_signal_lag_pips_median": 57.5,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "williams_1|hold_300": {
+   "5m": {
+    "signals": 54,
+    "already_turned": 50,
+    "continued": 4,
+    "share_useful": 92.6,
+    "turns": 254,
+    "turns_signalled": 45,
+    "turns_missed": 209,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 10.0,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 2,
+    "already_turned": 2,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 2,
+    "turns_missed": 10,
+    "first_signal_lag_min_median": 392.5,
+    "first_signal_lag_pips_median": 33.0,
+    "first_signal_share_of_leg_median": 0.6
+   },
+   "4h": {
+    "signals": 7,
+    "already_turned": 7,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 3,
+    "turns_signalled": 3,
+    "turns_missed": 0,
+    "first_signal_lag_min_median": 1135,
+    "first_signal_lag_pips_median": 57.5,
+    "first_signal_share_of_leg_median": 0.9
+   }
+  },
+  "williams_2|m5close": {
+   "5m": {
+    "signals": 23,
+    "already_turned": 20,
+    "continued": 3,
+    "share_useful": 87.0,
+    "turns": 254,
+    "turns_signalled": 18,
+    "turns_missed": 236,
+    "first_signal_lag_min_median": 22.5,
+    "first_signal_lag_pips_median": 10.6,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 3,
+    "already_turned": 3,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 90,
+    "first_signal_lag_pips_median": 31.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 3,
+    "turns_signalled": 0,
+    "turns_missed": 3,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   }
+  },
+  "williams_2|hold_0": {
+   "5m": {
+    "signals": 23,
+    "already_turned": 20,
+    "continued": 3,
+    "share_useful": 87.0,
+    "turns": 254,
+    "turns_signalled": 18,
+    "turns_missed": 236,
+    "first_signal_lag_min_median": 22.5,
+    "first_signal_lag_pips_median": 10.6,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 3,
+    "already_turned": 3,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 90,
+    "first_signal_lag_pips_median": 31.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 3,
+    "turns_signalled": 0,
+    "turns_missed": 3,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   }
+  },
+  "williams_2|hold_60": {
+   "5m": {
+    "signals": 17,
+    "already_turned": 15,
+    "continued": 2,
+    "share_useful": 88.2,
+    "turns": 254,
+    "turns_signalled": 15,
+    "turns_missed": 239,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 11.8,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 2,
+    "already_turned": 2,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 105,
+    "first_signal_lag_pips_median": 35.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 3,
+    "turns_signalled": 0,
+    "turns_missed": 3,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   }
+  },
+  "williams_2|hold_300": {
+   "5m": {
+    "signals": 17,
+    "already_turned": 15,
+    "continued": 2,
+    "share_useful": 88.2,
+    "turns": 254,
+    "turns_signalled": 15,
+    "turns_missed": 239,
+    "first_signal_lag_min_median": 25,
+    "first_signal_lag_pips_median": 11.8,
+    "first_signal_share_of_leg_median": 0.8
+   },
+   "1h": {
+    "signals": 2,
+    "already_turned": 2,
+    "continued": 0,
+    "share_useful": 100.0,
+    "turns": 12,
+    "turns_signalled": 1,
+    "turns_missed": 11,
+    "first_signal_lag_min_median": 105,
+    "first_signal_lag_pips_median": 35.5,
+    "first_signal_share_of_leg_median": 0.4
+   },
+   "4h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 3,
+    "turns_signalled": 0,
+    "turns_missed": 3,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   }
+  },
+  "lower_frame_flip": {
+   "5m": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 254,
+    "turns_signalled": 0,
+    "turns_missed": 254,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   },
+   "1h": {
+    "signals": 7,
+    "already_turned": 5,
+    "continued": 2,
+    "share_useful": 71.4,
+    "turns": 12,
+    "turns_signalled": 4,
+    "turns_missed": 8,
+    "first_signal_lag_min_median": 92.5,
+    "first_signal_lag_pips_median": 20.0,
+    "first_signal_share_of_leg_median": 0.3
+   },
+   "4h": {
+    "signals": 0,
+    "already_turned": 0,
+    "continued": 0,
+    "share_useful": null,
+    "turns": 3,
+    "turns_signalled": 0,
+    "turns_missed": 3,
+    "first_signal_lag_min_median": null,
+    "first_signal_lag_pips_median": null,
+    "first_signal_share_of_leg_median": null
+   }
+  }
+ }
+}
