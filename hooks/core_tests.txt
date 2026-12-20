@@ -1,0 +1,17 @@
+# Always run before a development-branch commit with a scoped test set (hooks/pre-commit).
+# Architectural boundaries
+tests/technical/test_planner.py
+tests/technical/test_no_historical_prices.py
+tests/technical/test_history_door.py
+tests/functional/test_tick_strategies_isolation.py
+# Settings and switches (every switch off if left out)
+tests/technical/test_settings.py
+# Execution
+tests/technical/test_orders.py
+tests/technical/test_execution_integrity.py
+tests/technical/test_trade_manager.py
+# Safety
+tests/technical/test_safety.py
+tests/technical/test_rules_9_and_11.py
+tests/functional/test_opposite_position_engine.py
+tests/functional/test_safety_real_calendar.py
