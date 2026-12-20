@@ -124,6 +124,11 @@ def main(argv):
         i = argv.index("--fixture")
         fixture = (Path(argv[i + 1]), T(argv[i + 2]), T(argv[i + 3]))
         argv = argv[:i] + argv[i + 4:]
+    reuse_off = None
+    if "--off-records" in argv:                       # the switches-off run's records, already made (every switch
+        i = argv.index("--off-records")               # off builds nothing: its records do not change)
+        reuse_off = Path(argv[i + 1])
+        argv = argv[:i] + argv[i + 2:]
     out, end, days = Path(argv[0]), T(argv[1]), argv[2:]
     out.mkdir(parents=True, exist_ok=True)
     snaps = snapshots(days)
@@ -135,9 +140,6 @@ def main(argv):
         p.write_text(json.dumps(keep, sort_keys=True) + "\n")
         print("fixture", p, len(keep), "snapshots", p.stat().st_size, "bytes")
         return
-    reuse_off = None
-    if "--off-records" in argv:                       # the switches-off run's records, already made (every switch
-        reuse_off = Path(argv[argv.index("--off-records") + 1])   # off builds nothing: its records do not change)
     point_news_at_copy()
     tmp = Path(tempfile.mkdtemp(prefix="prospective_week_"))
     on = run(tmp / "on", end, snaps, True)
