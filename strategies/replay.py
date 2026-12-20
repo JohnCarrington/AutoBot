@@ -116,6 +116,11 @@ class StrategyRunner:
         self.pullback_live = False
         self.tick_source: Any = None
         self._pb_waiting: list = []
+        # BREAKOUT_HOURLY_RANGE_SETUP (off if left out): the breakout's setup from the Market Context's hourly layer,
+        # stepped by the strategies themselves on the stored candles, one finished candle at a time (live, a restart and
+        # a replay agree; strategies/breakout/hourly_range.py); None while it is off, and then nothing is read
+        from strategies.breakout.hourly_range import HourlyRangeSource, hourly_range_on
+        self.hourly_range = HourlyRangeSource(settings, store) if hourly_range_on(settings) else None
 
     def context_before(self, t: datetime) -> Any:
         return None if self.context is None else self.context(t)
@@ -309,7 +314,8 @@ class StrategyRunner:
         sessions = [fork(x) for x in self.sessions]
         stp_structural = self.stp_structural.fork() if self.stp_structural is not None else None
         events = watcher.on_candle(partial, band, levels if levels is not None else self.levels_at(partial.start))
-        cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start))
+        # (no analyser change and no hourly break on a forming candle: a breakout setup is made only at a candle's close)
+        cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start), None)
                  + grind.on_candle(partial, sg_ema.get(partial.start))
                  + ([] if switch_on(s, "ema_pullback_intrabar")    # EMA_PULLBACK_INTRABAR: its own every-tick path
                     else pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)))
@@ -371,7 +377,9 @@ class StrategyRunner:
             events = self.watcher.on_candle(c, band, self.levels_at(c.start))
             kc = change_at.get(c.start)
             since = changes[kc[0] - 1].time if kc and kc[0] > 0 else None
-            cands = (self.breakout.on_candle(c, kc[1] if kc else None, since, fast.get(c.start), slow.get(c.start))
+            hourly = self.hourly_range.at(c) if self.hourly_range is not None else None
+            cands = (self.breakout.on_candle(c, kc[1] if kc else None, since, fast.get(c.start), slow.get(c.start),
+                                             hourly)
                      + self.grind.on_candle(c, sg_ema.get(c.start))
                      + self.pullback.on_candle(c, fast.get(c.start), slow.get(c.start))
                      + self.bounce.on_candle(c) + bounce_5m_candidates(self.watcher, events, self.stp is not None)

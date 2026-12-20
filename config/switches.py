@@ -241,6 +241,11 @@
                               TREND_STRATEGIES_INDEPENDENT, the breakout gets the regime's existing continuation refusal
                               at a journey's destination again (A-3: AT BARRIER and REVERSAL RISK, in the journey's
                               direction); nothing else of the regime's admission, no 4-hour check, no premise
+  BREAKOUT_HOURLY_RANGE_SETUP on or off (off if left out; owner's programme: Market Intelligence structure replaces the
+                              analyser as the breakout's trigger): the breakout's setup is the Market Context hourly
+                              layer's confirmed breakout from its range (ranging -> emerging trend, "breakout
+                              confirmed", 2 closes), not the analyser's change; the analyser's state table is not
+                              applied to the breakout; everything after the setup unchanged
   SLOW_GRIND_RANGING_REFUSAL  on or off (off if left out; owner, 18 December 2026: admission corrections A): with
                               TREND_STRATEGIES_INDEPENDENT, the slow grind gets the regime's existing refusal in RANGING
                               again (A-1); nothing else of the regime's admission, no 4-hour check, no premise
@@ -407,6 +412,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "REGIME_EXHAUSTION": ("regime_exhaustion", _on_off),
     "TREND_STRATEGIES_INDEPENDENT": ("trend_strategies_independent", _on_off),
     "BREAKOUT_AT_BARRIER_REFUSAL": ("breakout_at_barrier_refusal", _on_off),
+    "BREAKOUT_HOURLY_RANGE_SETUP": ("breakout_hourly_range_setup", _on_off),
     "SLOW_GRIND_RANGING_REFUSAL": ("slow_grind_ranging_refusal", _on_off),
     "REJECTION_ARRIVED_REFUSAL": ("rejection_arrived_refusal", _on_off),
     "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": ("level_reversal_chase_limit_kept", _on_off),
@@ -509,6 +515,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # admission corrections A, B, C (owner, 18 December 2026): each off if left out
                             "BREAKOUT_AT_BARRIER_REFUSAL": "off", "SLOW_GRIND_RANGING_REFUSAL": "off",
                             "REJECTION_ARRIVED_REFUSAL": "off", "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": "off",
+                            # the breakout's setup from the hourly layer's range breakout: off if left out
+                            "BREAKOUT_HOURLY_RANGE_SETUP": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",
