@@ -1,0 +1,2560 @@
+[
+ {
+  "as_of_pre": "2026-11-05T11:59:00Z",
+  "as_of_post": "2026-11-05T23:59:59Z",
+  "pre_calendar": "available in the copy; fetch history starts 2026-11-07T17:53:04Z: availability at as_of not recorded",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-05T12:00:00Z|GB|BoE Interest Rate Decision",
+    "release_utc": "2026-11-05T12:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "BoE Interest Rate Decision",
+    "tier": "big",
+    "tier_rule": "uk_boe_rate",
+    "provider_impact": "high",
+    "previous": 3.75,
+    "forecast": 4,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 4 above previous 3.75 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     1,
+     "rate decision"
+    ],
+    "time_direction": "up",
+    "time_why": "all 2 big releases agree: up",
+    "time_deciding": [
+     "BoE Interest Rate Decision",
+     "Interest Rate"
+    ],
+    "no_new_trades_from": "2026-11-05T11:45:00Z",
+    "no_new_trades_until": "2026-11-05T12:30:00Z",
+    "close_open_trades_at": "2026-11-05T11:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-05T12:00:00Z|GB|BoE Interest Rate Decision",
+    "status": "missing in the calendar copy (unavailable; not inferred from price)",
+    "actual": null,
+    "earliest_knowable_utc": "2026-11-05T12:00:00Z",
+    "knowable_basis": "fetch history starts after this release (or has no fetch after it): receipt time not recorded: the release time is the earliest bound; point-in-time availability NOT supported",
+    "surprise": "unresolved",
+    "surprise_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "vs_previous": "unresolved",
+    "vs_previous_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown: no actual"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-05T12:00:00Z|GB|BoE Interest Rate Decision",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-05T11:45:00Z",
+     "end": "2026-11-05T12:00:00Z",
+     "complete": true,
+     "open_price": "13453.9",
+     "close_price": "13450.7",
+     "change_pips": "-3.2",
+     "direction": "down",
+     "high": "13454.6",
+     "high_utc": "2026-11-05T11:55:00Z",
+     "low": "13446.8",
+     "low_utc": "2026-11-05T11:50:00Z"
+    },
+    "first": {
+     "start": "2026-11-05T12:00:00Z",
+     "end": "2026-11-05T12:30:00Z",
+     "complete": true,
+     "open_price": "13450.7",
+     "close_price": "13470.7",
+     "change_pips": "20.0",
+     "direction": "up",
+     "high": "13482.5",
+     "high_utc": "2026-11-05T12:20:00Z",
+     "low": "13445.2",
+     "low_utc": "2026-11-05T12:00:00Z"
+    },
+    "later": {
+     "start": "2026-11-05T12:30:00Z",
+     "end": "2026-11-05T20:30:00Z",
+     "complete": true,
+     "open_price": "13470.7",
+     "close_price": "13453.4",
+     "change_pips": "-17.3",
+     "direction": "down",
+     "high": "13486.0",
+     "high_utc": "2026-11-05T17:50:00Z",
+     "low": "13447.8",
+     "low_utc": "2026-11-05T19:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-05T12:00:00Z); later window ends 2026-11-05T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (surprise: unresolved)",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-11-05T11:59:00Z",
+  "as_of_post": "2026-11-05T23:59:59Z",
+  "pre_calendar": "available in the copy; fetch history starts 2026-11-07T17:53:04Z: availability at as_of not recorded",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-05T12:00:00Z|GB|Interest Rate",
+    "release_utc": "2026-11-05T12:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Interest Rate",
+    "tier": "big",
+    "tier_rule": "gbp_interest_rate",
+    "provider_impact": "high",
+    "previous": 3.75,
+    "forecast": 4,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 4 above previous 3.75 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     1,
+     "rate decision"
+    ],
+    "time_direction": "up",
+    "time_why": "all 2 big releases agree: up",
+    "time_deciding": [
+     "BoE Interest Rate Decision",
+     "Interest Rate"
+    ],
+    "no_new_trades_from": "2026-11-05T11:45:00Z",
+    "no_new_trades_until": "2026-11-05T12:30:00Z",
+    "close_open_trades_at": "2026-11-05T11:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-05T12:00:00Z|GB|Interest Rate",
+    "status": "available",
+    "actual": 4,
+    "earliest_knowable_utc": "2026-11-05T12:00:00Z",
+    "knowable_basis": "fetch history starts after this release (or has no fetch after it): receipt time not recorded: the release time is the earliest bound; point-in-time availability NOT supported",
+    "surprise": "in line",
+    "surprise_why": "actual 4 the same as forecast 4",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 4 above previous 3.75 (higher is better): good for GBP, so GBPUSD up",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-05T12:00:00Z|GB|Interest Rate",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-05T11:45:00Z",
+     "end": "2026-11-05T12:00:00Z",
+     "complete": true,
+     "open_price": "13453.9",
+     "close_price": "13450.7",
+     "change_pips": "-3.2",
+     "direction": "down",
+     "high": "13454.6",
+     "high_utc": "2026-11-05T11:55:00Z",
+     "low": "13446.8",
+     "low_utc": "2026-11-05T11:50:00Z"
+    },
+    "first": {
+     "start": "2026-11-05T12:00:00Z",
+     "end": "2026-11-05T12:30:00Z",
+     "complete": true,
+     "open_price": "13450.7",
+     "close_price": "13470.7",
+     "change_pips": "20.0",
+     "direction": "up",
+     "high": "13482.5",
+     "high_utc": "2026-11-05T12:20:00Z",
+     "low": "13445.2",
+     "low_utc": "2026-11-05T12:00:00Z"
+    },
+    "later": {
+     "start": "2026-11-05T12:30:00Z",
+     "end": "2026-11-05T20:30:00Z",
+     "complete": true,
+     "open_price": "13470.7",
+     "close_price": "13453.4",
+     "change_pips": "-17.3",
+     "direction": "down",
+     "high": "13486.0",
+     "high_utc": "2026-11-05T17:50:00Z",
+     "low": "13447.8",
+     "low_utc": "2026-11-05T19:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-05T12:00:00Z); later window ends 2026-11-05T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (surprise: unresolved)",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-11-06T13:29:00Z",
+  "as_of_post": "2026-11-06T23:59:59Z",
+  "pre_calendar": "available in the copy; fetch history starts 2026-11-07T17:53:04Z: availability at as_of not recorded",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-06T13:30:00Z|US|Non Farm Payrolls",
+    "release_utc": "2026-11-06T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Non Farm Payrolls",
+    "tier": "big",
+    "tier_rule": "us_nfp",
+    "provider_impact": "high",
+    "previous": 60,
+    "forecast": 65,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "down",
+    "why": "forecast 65 above previous 60 (higher is better): good for USD, so GBPUSD down",
+    "headline_rank": [
+     2,
+     "main payrolls"
+    ],
+    "time_direction": "down",
+    "time_why": "the big releases disagree; the headline release decides (main payrolls: Non Farm Payrolls, down) over Unemployment Rate (in line)",
+    "time_deciding": [
+     "Non Farm Payrolls"
+    ],
+    "no_new_trades_from": "2026-11-06T13:15:00Z",
+    "no_new_trades_until": "2026-11-06T14:00:00Z",
+    "close_open_trades_at": "2026-11-06T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-06T13:30:00Z|US|Non Farm Payrolls",
+    "status": "available",
+    "actual": 165,
+    "earliest_knowable_utc": "2026-11-06T13:30:00Z",
+    "knowable_basis": "fetch history starts after this release (or has no fetch after it): receipt time not recorded: the release time is the earliest bound; point-in-time availability NOT supported",
+    "surprise": "down",
+    "surprise_why": "actual 165 above forecast 65 (higher is better): good for USD, so GBPUSD down",
+    "vs_previous": "down",
+    "vs_previous_why": "actual 165 above previous 60 (higher is better): good for USD, so GBPUSD down",
+    "time_surprise": "down",
+    "time_surprise_why": "all 2 big releases agree: down",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-06T13:30:00Z|US|Non Farm Payrolls",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-06T13:15:00Z",
+     "end": "2026-11-06T13:30:00Z",
+     "complete": true,
+     "open_price": "13385.8",
+     "close_price": "13386.7",
+     "change_pips": "0.9",
+     "direction": "up",
+     "high": "13395.8",
+     "high_utc": "2026-11-06T13:20:00Z",
+     "low": "13384.0",
+     "low_utc": "2026-11-06T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-11-06T13:30:00Z",
+     "end": "2026-11-06T14:00:00Z",
+     "complete": true,
+     "open_price": "13386.7",
+     "close_price": "13358.0",
+     "change_pips": "-28.7",
+     "direction": "down",
+     "high": "13385.7",
+     "high_utc": "2026-11-06T13:30:00Z",
+     "low": "13354.0",
+     "low_utc": "2026-11-06T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-11-06T14:00:00Z",
+     "end": "2026-11-06T20:30:00Z",
+     "complete": true,
+     "open_price": "13358.0",
+     "close_price": "13349.8",
+     "change_pips": "-8.2",
+     "direction": "down",
+     "high": "13377.2",
+     "high_utc": "2026-11-06T15:25:00Z",
+     "low": "13341.4",
+     "low_utc": "2026-11-06T14:15:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-06T13:30:00Z); later window ends 2026-11-06T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "agree",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "sell"
+ },
+ {
+  "as_of_pre": "2026-11-06T13:29:00Z",
+  "as_of_post": "2026-11-06T23:59:59Z",
+  "pre_calendar": "available in the copy; fetch history starts 2026-11-07T17:53:04Z: availability at as_of not recorded",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-06T13:30:00Z|US|Unemployment Rate",
+    "release_utc": "2026-11-06T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Unemployment Rate",
+    "tier": "big",
+    "tier_rule": "us_unemployment_with_nfp",
+    "provider_impact": "high",
+    "previous": 4.2,
+    "forecast": 4.2,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "in line",
+    "why": "forecast 4.2 the same as previous 4.2",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "down",
+    "time_why": "the big releases disagree; the headline release decides (main payrolls: Non Farm Payrolls, down) over Unemployment Rate (in line)",
+    "time_deciding": [
+     "Non Farm Payrolls"
+    ],
+    "no_new_trades_from": "2026-11-06T13:15:00Z",
+    "no_new_trades_until": "2026-11-06T14:00:00Z",
+    "close_open_trades_at": "2026-11-06T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-06T13:30:00Z|US|Unemployment Rate",
+    "status": "available",
+    "actual": 4.1,
+    "earliest_knowable_utc": "2026-11-06T13:30:00Z",
+    "knowable_basis": "fetch history starts after this release (or has no fetch after it): receipt time not recorded: the release time is the earliest bound; point-in-time availability NOT supported",
+    "surprise": "down",
+    "surprise_why": "actual 4.1 below forecast 4.2 (lower is better): good for USD, so GBPUSD down",
+    "vs_previous": "down",
+    "vs_previous_why": "actual 4.1 below previous 4.2 (lower is better): good for USD, so GBPUSD down",
+    "time_surprise": "down",
+    "time_surprise_why": "all 2 big releases agree: down",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-06T13:30:00Z|US|Unemployment Rate",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-06T13:15:00Z",
+     "end": "2026-11-06T13:30:00Z",
+     "complete": true,
+     "open_price": "13385.8",
+     "close_price": "13386.7",
+     "change_pips": "0.9",
+     "direction": "up",
+     "high": "13395.8",
+     "high_utc": "2026-11-06T13:20:00Z",
+     "low": "13384.0",
+     "low_utc": "2026-11-06T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-11-06T13:30:00Z",
+     "end": "2026-11-06T14:00:00Z",
+     "complete": true,
+     "open_price": "13386.7",
+     "close_price": "13358.0",
+     "change_pips": "-28.7",
+     "direction": "down",
+     "high": "13385.7",
+     "high_utc": "2026-11-06T13:30:00Z",
+     "low": "13354.0",
+     "low_utc": "2026-11-06T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-11-06T14:00:00Z",
+     "end": "2026-11-06T20:30:00Z",
+     "complete": true,
+     "open_price": "13358.0",
+     "close_price": "13349.8",
+     "change_pips": "-8.2",
+     "direction": "down",
+     "high": "13377.2",
+     "high_utc": "2026-11-06T15:25:00Z",
+     "low": "13341.4",
+     "low_utc": "2026-11-06T14:15:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-06T13:30:00Z); later window ends 2026-11-06T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "agree",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "sell"
+ },
+ {
+  "as_of_pre": "2026-11-10T13:29:00Z",
+  "as_of_post": "2026-11-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-10T13:30:00Z|US|Core Inflation Rate MoM",
+    "release_utc": "2026-11-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Core Inflation Rate MoM",
+    "tier": "big",
+    "tier_rule": "us_core_cpi",
+    "provider_impact": "high",
+    "previous": 0.3,
+    "forecast": 0.2,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 0.2 below previous 0.3 (higher is better): bad for USD, so GBPUSD up",
+    "headline_rank": [
+     5,
+     "core CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY down) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-11-10T13:15:00Z",
+    "no_new_trades_until": "2026-11-10T14:00:00Z",
+    "close_open_trades_at": "2026-11-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-10T13:30:00Z|US|Core Inflation Rate MoM",
+    "status": "available",
+    "actual": 0.3,
+    "earliest_knowable_utc": "2026-11-10T17:59:04Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual 0.3 above forecast 0.2 (higher is better): good for USD, so GBPUSD down",
+    "vs_previous": "in line",
+    "vs_previous_why": "actual 0.3 the same as previous 0.3",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-10T13:30:00Z|US|Core Inflation Rate MoM",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-10T13:15:00Z",
+     "end": "2026-11-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13417.6",
+     "close_price": "13421.5",
+     "change_pips": "3.9",
+     "direction": "up",
+     "high": "13424",
+     "high_utc": "2026-11-10T13:25:00Z",
+     "low": "13415.9",
+     "low_utc": "2026-11-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-11-10T13:30:00Z",
+     "end": "2026-11-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13421.5",
+     "close_price": "13390.7",
+     "change_pips": "-30.8",
+     "direction": "down",
+     "high": "13421.8",
+     "high_utc": "2026-11-10T13:30:00Z",
+     "low": "13389.1",
+     "low_utc": "2026-11-10T13:55:00Z"
+    },
+    "later": {
+     "start": "2026-11-10T14:00:00Z",
+     "end": "2026-11-10T20:30:00Z",
+     "complete": true,
+     "open_price": "13390.7",
+     "close_price": "13344.4",
+     "change_pips": "-46.3",
+     "direction": "down",
+     "high": "13397.9",
+     "high_utc": "2026-11-10T14:00:00Z",
+     "low": "13312.2",
+     "low_utc": "2026-11-10T16:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-10T13:30:00Z); later window ends 2026-11-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: unresolved)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-11-10T13:29:00Z",
+  "as_of_post": "2026-11-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-10T13:30:00Z|US|Core Inflation Rate YoY",
+    "release_utc": "2026-11-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Core Inflation Rate YoY",
+    "tier": "big",
+    "tier_rule": "us_core_cpi",
+    "provider_impact": "high",
+    "previous": 2.6,
+    "forecast": 2.8,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "down",
+    "why": "forecast 2.8 above previous 2.6 (higher is better): good for USD, so GBPUSD down",
+    "headline_rank": [
+     5,
+     "core CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY down) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-11-10T13:15:00Z",
+    "no_new_trades_until": "2026-11-10T14:00:00Z",
+    "close_open_trades_at": "2026-11-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-10T13:30:00Z|US|Core Inflation Rate YoY",
+    "status": "missing in the calendar copy (unavailable; not inferred from price)",
+    "actual": null,
+    "earliest_knowable_utc": "2026-11-10T17:59:04Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "unresolved",
+    "surprise_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "vs_previous": "unresolved",
+    "vs_previous_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown: no actual"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-10T13:30:00Z|US|Core Inflation Rate YoY",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-10T13:15:00Z",
+     "end": "2026-11-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13417.6",
+     "close_price": "13421.5",
+     "change_pips": "3.9",
+     "direction": "up",
+     "high": "13424",
+     "high_utc": "2026-11-10T13:25:00Z",
+     "low": "13415.9",
+     "low_utc": "2026-11-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-11-10T13:30:00Z",
+     "end": "2026-11-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13421.5",
+     "close_price": "13390.7",
+     "change_pips": "-30.8",
+     "direction": "down",
+     "high": "13421.8",
+     "high_utc": "2026-11-10T13:30:00Z",
+     "low": "13389.1",
+     "low_utc": "2026-11-10T13:55:00Z"
+    },
+    "later": {
+     "start": "2026-11-10T14:00:00Z",
+     "end": "2026-11-10T20:30:00Z",
+     "complete": true,
+     "open_price": "13390.7",
+     "close_price": "13344.4",
+     "change_pips": "-46.3",
+     "direction": "down",
+     "high": "13397.9",
+     "high_utc": "2026-11-10T14:00:00Z",
+     "low": "13312.2",
+     "low_utc": "2026-11-10T16:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-10T13:30:00Z); later window ends 2026-11-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: unresolved)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-11-10T13:29:00Z",
+  "as_of_post": "2026-11-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-10T13:30:00Z|US|Inflation Rate MoM",
+    "release_utc": "2026-11-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Inflation Rate MoM",
+    "tier": "big",
+    "tier_rule": "us_cpi",
+    "provider_impact": "high",
+    "previous": 0.6,
+    "forecast": 0.3,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 0.3 below previous 0.6 (higher is better): bad for USD, so GBPUSD up",
+    "headline_rank": [
+     4,
+     "headline CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY down) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-11-10T13:15:00Z",
+    "no_new_trades_until": "2026-11-10T14:00:00Z",
+    "close_open_trades_at": "2026-11-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-10T13:30:00Z|US|Inflation Rate MoM",
+    "status": "available",
+    "actual": 0.4,
+    "earliest_knowable_utc": "2026-11-10T17:59:04Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual 0.4 above forecast 0.3 (higher is better): good for USD, so GBPUSD down",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 0.4 below previous 0.6 (higher is better): bad for USD, so GBPUSD up",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-10T13:30:00Z|US|Inflation Rate MoM",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-10T13:15:00Z",
+     "end": "2026-11-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13417.6",
+     "close_price": "13421.5",
+     "change_pips": "3.9",
+     "direction": "up",
+     "high": "13424",
+     "high_utc": "2026-11-10T13:25:00Z",
+     "low": "13415.9",
+     "low_utc": "2026-11-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-11-10T13:30:00Z",
+     "end": "2026-11-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13421.5",
+     "close_price": "13390.7",
+     "change_pips": "-30.8",
+     "direction": "down",
+     "high": "13421.8",
+     "high_utc": "2026-11-10T13:30:00Z",
+     "low": "13389.1",
+     "low_utc": "2026-11-10T13:55:00Z"
+    },
+    "later": {
+     "start": "2026-11-10T14:00:00Z",
+     "end": "2026-11-10T20:30:00Z",
+     "complete": true,
+     "open_price": "13390.7",
+     "close_price": "13344.4",
+     "change_pips": "-46.3",
+     "direction": "down",
+     "high": "13397.9",
+     "high_utc": "2026-11-10T14:00:00Z",
+     "low": "13312.2",
+     "low_utc": "2026-11-10T16:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-10T13:30:00Z); later window ends 2026-11-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: unresolved)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-11-10T13:29:00Z",
+  "as_of_post": "2026-11-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-10T13:30:00Z|US|Inflation Rate YoY",
+    "release_utc": "2026-11-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Inflation Rate YoY",
+    "tier": "big",
+    "tier_rule": "us_cpi",
+    "provider_impact": "high",
+    "previous": 3.7,
+    "forecast": 3.9,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "down",
+    "why": "forecast 3.9 above previous 3.7 (higher is better): good for USD, so GBPUSD down",
+    "headline_rank": [
+     4,
+     "headline CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY down) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-11-10T13:15:00Z",
+    "no_new_trades_until": "2026-11-10T14:00:00Z",
+    "close_open_trades_at": "2026-11-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-10T13:30:00Z|US|Inflation Rate YoY",
+    "status": "missing in the calendar copy (unavailable; not inferred from price)",
+    "actual": null,
+    "earliest_knowable_utc": "2026-11-10T17:59:04Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "unresolved",
+    "surprise_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "vs_previous": "unresolved",
+    "vs_previous_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown: no actual"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-10T13:30:00Z|US|Inflation Rate YoY",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-10T13:15:00Z",
+     "end": "2026-11-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13417.6",
+     "close_price": "13421.5",
+     "change_pips": "3.9",
+     "direction": "up",
+     "high": "13424",
+     "high_utc": "2026-11-10T13:25:00Z",
+     "low": "13415.9",
+     "low_utc": "2026-11-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-11-10T13:30:00Z",
+     "end": "2026-11-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13421.5",
+     "close_price": "13390.7",
+     "change_pips": "-30.8",
+     "direction": "down",
+     "high": "13421.8",
+     "high_utc": "2026-11-10T13:30:00Z",
+     "low": "13389.1",
+     "low_utc": "2026-11-10T13:55:00Z"
+    },
+    "later": {
+     "start": "2026-11-10T14:00:00Z",
+     "end": "2026-11-10T20:30:00Z",
+     "complete": true,
+     "open_price": "13390.7",
+     "close_price": "13344.4",
+     "change_pips": "-46.3",
+     "direction": "down",
+     "high": "13397.9",
+     "high_utc": "2026-11-10T14:00:00Z",
+     "low": "13312.2",
+     "low_utc": "2026-11-10T16:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-10T13:30:00Z); later window ends 2026-11-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: unresolved)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-11-12T06:59:00Z",
+  "as_of_post": "2026-11-12T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-12T07:00:00Z|GB|GDP Growth Rate QoQ Prel",
+    "release_utc": "2026-11-12T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "GDP Growth Rate QoQ Prel",
+    "tier": "big",
+    "tier_rule": "uk_gdp",
+    "provider_impact": "high",
+    "previous": 0.4,
+    "forecast": 0.7,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 0.7 above previous 0.4 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "up",
+    "time_why": "all 2 big releases agree: up",
+    "time_deciding": [
+     "GDP Growth Rate QoQ Prel",
+     "GDP Growth Rate YoY Prel"
+    ],
+    "no_new_trades_from": "2026-11-12T06:45:00Z",
+    "no_new_trades_until": "2026-11-12T07:30:00Z",
+    "close_open_trades_at": "2026-11-12T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-12T07:00:00Z|GB|GDP Growth Rate QoQ Prel",
+    "status": "available",
+    "actual": 0.7,
+    "earliest_knowable_utc": "2026-11-12T12:09:07Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 0.7 the same as forecast 0.7",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 0.7 above previous 0.4 (higher is better): good for GBP, so GBPUSD up",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 2 big releases agree: in line",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-12T07:00:00Z|GB|GDP Growth Rate QoQ Prel",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-12T06:45:00Z",
+     "end": "2026-11-12T07:00:00Z",
+     "complete": true,
+     "open_price": "13253.6",
+     "close_price": "13252.9",
+     "change_pips": "-0.7",
+     "direction": "down",
+     "high": "13255.6",
+     "high_utc": "2026-11-12T06:50:00Z",
+     "low": "13251.3",
+     "low_utc": "2026-11-12T06:50:00Z"
+    },
+    "first": {
+     "start": "2026-11-12T07:00:00Z",
+     "end": "2026-11-12T07:30:00Z",
+     "complete": true,
+     "open_price": "13252.9",
+     "close_price": "13261",
+     "change_pips": "8.1",
+     "direction": "up",
+     "high": "13266.1",
+     "high_utc": "2026-11-12T07:00:00Z",
+     "low": "13251.1",
+     "low_utc": "2026-11-12T07:00:00Z"
+    },
+    "later": {
+     "start": "2026-11-12T07:30:00Z",
+     "end": "2026-11-12T20:30:00Z",
+     "complete": true,
+     "open_price": "13261",
+     "close_price": "13236.1",
+     "change_pips": "-24.9",
+     "direction": "down",
+     "high": "13279.1",
+     "high_utc": "2026-11-12T10:20:00Z",
+     "low": "13219.9",
+     "low_utc": "2026-11-12T15:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-12T07:00:00Z); later window ends 2026-11-12T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (surprise: in line)",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-11-12T06:59:00Z",
+  "as_of_post": "2026-11-12T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-12T07:00:00Z|GB|GDP Growth Rate YoY Prel",
+    "release_utc": "2026-11-12T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "GDP Growth Rate YoY Prel",
+    "tier": "big",
+    "tier_rule": "uk_gdp",
+    "provider_impact": "high",
+    "previous": 1.2,
+    "forecast": 1.9,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 1.9 above previous 1.2 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "up",
+    "time_why": "all 2 big releases agree: up",
+    "time_deciding": [
+     "GDP Growth Rate QoQ Prel",
+     "GDP Growth Rate YoY Prel"
+    ],
+    "no_new_trades_from": "2026-11-12T06:45:00Z",
+    "no_new_trades_until": "2026-11-12T07:30:00Z",
+    "close_open_trades_at": "2026-11-12T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-12T07:00:00Z|GB|GDP Growth Rate YoY Prel",
+    "status": "available",
+    "actual": 1.9,
+    "earliest_knowable_utc": "2026-11-12T12:09:07Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 1.9 the same as forecast 1.9",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 1.9 above previous 1.2 (higher is better): good for GBP, so GBPUSD up",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 2 big releases agree: in line",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-12T07:00:00Z|GB|GDP Growth Rate YoY Prel",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-12T06:45:00Z",
+     "end": "2026-11-12T07:00:00Z",
+     "complete": true,
+     "open_price": "13253.6",
+     "close_price": "13252.9",
+     "change_pips": "-0.7",
+     "direction": "down",
+     "high": "13255.6",
+     "high_utc": "2026-11-12T06:50:00Z",
+     "low": "13251.3",
+     "low_utc": "2026-11-12T06:50:00Z"
+    },
+    "first": {
+     "start": "2026-11-12T07:00:00Z",
+     "end": "2026-11-12T07:30:00Z",
+     "complete": true,
+     "open_price": "13252.9",
+     "close_price": "13261",
+     "change_pips": "8.1",
+     "direction": "up",
+     "high": "13266.1",
+     "high_utc": "2026-11-12T07:00:00Z",
+     "low": "13251.1",
+     "low_utc": "2026-11-12T07:00:00Z"
+    },
+    "later": {
+     "start": "2026-11-12T07:30:00Z",
+     "end": "2026-11-12T20:30:00Z",
+     "complete": true,
+     "open_price": "13261",
+     "close_price": "13236.1",
+     "change_pips": "-24.9",
+     "direction": "down",
+     "high": "13279.1",
+     "high_utc": "2026-11-12T10:20:00Z",
+     "low": "13219.9",
+     "low_utc": "2026-11-12T15:40:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-12T07:00:00Z); later window ends 2026-11-12T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (surprise: in line)",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-11-17T06:59:00Z",
+  "as_of_post": "2026-11-17T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-17T07:00:00Z|GB|Unemployment Rate",
+    "release_utc": "2026-11-17T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Unemployment Rate",
+    "tier": "big",
+    "tier_rule": "gbp_unemployment_rate",
+    "provider_impact": "high",
+    "previous": 4.7,
+    "forecast": 4.7,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "in line",
+    "why": "forecast 4.7 the same as previous 4.7",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "in line",
+    "time_why": "forecast 4.7 the same as previous 4.7",
+    "time_deciding": [
+     "Unemployment Rate"
+    ],
+    "no_new_trades_from": "2026-11-17T06:45:00Z",
+    "no_new_trades_until": "2026-11-17T07:30:00Z",
+    "close_open_trades_at": "2026-11-17T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-17T07:00:00Z|GB|Unemployment Rate",
+    "status": "available",
+    "actual": 4.6,
+    "earliest_knowable_utc": "2026-11-17T12:33:08Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "up",
+    "surprise_why": "actual 4.6 below forecast 4.7 (lower is better): good for GBP, so GBPUSD up",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 4.6 below previous 4.7 (lower is better): good for GBP, so GBPUSD up",
+    "time_surprise": "up",
+    "time_surprise_why": "actual 4.6 below forecast 4.7 (lower is better): good for GBP, so GBPUSD up",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-17T07:00:00Z|GB|Unemployment Rate",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-17T06:45:00Z",
+     "end": "2026-11-17T07:00:00Z",
+     "complete": true,
+     "open_price": "13194.1",
+     "close_price": "13187.5",
+     "change_pips": "-6.6",
+     "direction": "down",
+     "high": "13194.2",
+     "high_utc": "2026-11-17T06:45:00Z",
+     "low": "13187.5",
+     "low_utc": "2026-11-17T06:55:00Z"
+    },
+    "first": {
+     "start": "2026-11-17T07:00:00Z",
+     "end": "2026-11-17T07:30:00Z",
+     "complete": true,
+     "open_price": "13187.5",
+     "close_price": "13193.5",
+     "change_pips": "6.0",
+     "direction": "up",
+     "high": "13199.9",
+     "high_utc": "2026-11-17T07:00:00Z",
+     "low": "13181.3",
+     "low_utc": "2026-11-17T07:00:00Z"
+    },
+    "later": {
+     "start": "2026-11-17T07:30:00Z",
+     "end": "2026-11-17T20:30:00Z",
+     "complete": true,
+     "open_price": "13193.5",
+     "close_price": "13209.5",
+     "change_pips": "16.0",
+     "direction": "up",
+     "high": "13227.9",
+     "high_utc": "2026-11-17T18:00:00Z",
+     "low": "13172.8",
+     "low_utc": "2026-11-17T13:35:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-17T07:00:00Z); later window ends 2026-11-17T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: in line)",
+    "forecast_vs_first": "unresolved (forecast: in line)",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-11-18T06:59:00Z",
+  "as_of_post": "2026-11-18T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-18T07:00:00Z|GB|Core Inflation Rate MoM",
+    "release_utc": "2026-11-18T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Core Inflation Rate MoM",
+    "tier": "big",
+    "tier_rule": "uk_cpi_override",
+    "provider_impact": "high",
+    "previous": 0.2,
+    "forecast": 0.3,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 0.3 above previous 0.2 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     5,
+     "core CPI"
+    ],
+    "time_direction": "up",
+    "time_why": "all 2 big releases agree: up",
+    "time_deciding": [
+     "Core Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-11-18T06:45:00Z",
+    "no_new_trades_until": "2026-11-18T07:30:00Z",
+    "close_open_trades_at": "2026-11-18T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-18T07:00:00Z|GB|Core Inflation Rate MoM",
+    "status": "available",
+    "actual": 0.3,
+    "earliest_knowable_utc": "2026-11-18T12:38:06Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 0.3 the same as forecast 0.3",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 0.3 above previous 0.2 (higher is better): good for GBP, so GBPUSD up",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 2 big releases agree: in line",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-18T07:00:00Z|GB|Core Inflation Rate MoM",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-18T06:45:00Z",
+     "end": "2026-11-18T07:00:00Z",
+     "complete": true,
+     "open_price": "13190.5",
+     "close_price": "13190.4",
+     "change_pips": "-0.1",
+     "direction": "down",
+     "high": "13193.1",
+     "high_utc": "2026-11-18T06:55:00Z",
+     "low": "13189.3",
+     "low_utc": "2026-11-18T06:50:00Z"
+    },
+    "first": {
+     "start": "2026-11-18T07:00:00Z",
+     "end": "2026-11-18T07:30:00Z",
+     "complete": true,
+     "open_price": "13190.4",
+     "close_price": "13179.2",
+     "change_pips": "-11.2",
+     "direction": "down",
+     "high": "13192.7",
+     "high_utc": "2026-11-18T07:00:00Z",
+     "low": "13171.9",
+     "low_utc": "2026-11-18T07:10:00Z"
+    },
+    "later": {
+     "start": "2026-11-18T07:30:00Z",
+     "end": "2026-11-18T18:45:00Z",
+     "complete": true,
+     "open_price": "13179.2",
+     "close_price": "13157.2",
+     "change_pips": "-22.0",
+     "direction": "down",
+     "high": "13181.6",
+     "high_utc": "2026-11-18T07:30:00Z",
+     "low": "13135.5",
+     "low_utc": "2026-11-18T16:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-18T07:00:00Z); later window ends 2026-11-18T18:45:00Z (next big release window)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (surprise: in line)",
+    "forecast_vs_first": "disagree",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-11-18T06:59:00Z",
+  "as_of_post": "2026-11-18T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-18T07:00:00Z|GB|Inflation Rate YoY",
+    "release_utc": "2026-11-18T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Inflation Rate YoY",
+    "tier": "big",
+    "tier_rule": "uk_cpi_override",
+    "provider_impact": "high",
+    "previous": 3.5,
+    "forecast": 3.6,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "up",
+    "why": "forecast 3.6 above previous 3.5 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     4,
+     "headline CPI"
+    ],
+    "time_direction": "up",
+    "time_why": "all 2 big releases agree: up",
+    "time_deciding": [
+     "Core Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-11-18T06:45:00Z",
+    "no_new_trades_until": "2026-11-18T07:30:00Z",
+    "close_open_trades_at": "2026-11-18T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-18T07:00:00Z|GB|Inflation Rate YoY",
+    "status": "available",
+    "actual": 3.6,
+    "earliest_knowable_utc": "2026-11-18T12:38:06Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 3.6 the same as forecast 3.6",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 3.6 above previous 3.5 (higher is better): good for GBP, so GBPUSD up",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 2 big releases agree: in line",
+    "revision": "unknown at as_of: the next release of this name was not yet fetched"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-18T07:00:00Z|GB|Inflation Rate YoY",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-18T06:45:00Z",
+     "end": "2026-11-18T07:00:00Z",
+     "complete": true,
+     "open_price": "13190.5",
+     "close_price": "13190.4",
+     "change_pips": "-0.1",
+     "direction": "down",
+     "high": "13193.1",
+     "high_utc": "2026-11-18T06:55:00Z",
+     "low": "13189.3",
+     "low_utc": "2026-11-18T06:50:00Z"
+    },
+    "first": {
+     "start": "2026-11-18T07:00:00Z",
+     "end": "2026-11-18T07:30:00Z",
+     "complete": true,
+     "open_price": "13190.4",
+     "close_price": "13179.2",
+     "change_pips": "-11.2",
+     "direction": "down",
+     "high": "13192.7",
+     "high_utc": "2026-11-18T07:00:00Z",
+     "low": "13171.9",
+     "low_utc": "2026-11-18T07:10:00Z"
+    },
+    "later": {
+     "start": "2026-11-18T07:30:00Z",
+     "end": "2026-11-18T18:45:00Z",
+     "complete": true,
+     "open_price": "13179.2",
+     "close_price": "13157.2",
+     "change_pips": "-22.0",
+     "direction": "down",
+     "high": "13181.6",
+     "high_utc": "2026-11-18T07:30:00Z",
+     "low": "13135.5",
+     "low_utc": "2026-11-18T16:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-18T07:00:00Z); later window ends 2026-11-18T18:45:00Z (next big release window)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (surprise: in line)",
+    "forecast_vs_first": "disagree",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-11-18T18:59:00Z",
+  "as_of_post": "2026-11-18T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-11-18T19:00:00Z|US|FOMC Minutes",
+    "release_utc": "2026-11-18T19:00:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "FOMC Minutes",
+    "tier": "big",
+    "tier_rule": "us_fomc",
+    "provider_impact": "high",
+    "previous": null,
+    "forecast": null,
+    "figures": "unavailable: no forecast and no previous figure (speech, minutes or not provided)",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": null,
+    "direction": "no direction",
+    "why": "no forecast and previous figures to compare",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "no direction",
+    "time_why": "no forecast and previous figures to compare",
+    "time_deciding": [
+     "FOMC Minutes"
+    ],
+    "no_new_trades_from": "2026-11-18T18:45:00Z",
+    "no_new_trades_until": "2026-11-18T19:30:00Z",
+    "close_open_trades_at": "2026-11-18T18:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-11-18T19:00:00Z|US|FOMC Minutes",
+    "status": "missing in the calendar copy (unavailable; not inferred from price)",
+    "actual": null,
+    "earliest_knowable_utc": "2026-11-19T00:42:04Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "unresolved",
+    "surprise_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "vs_previous": "unresolved",
+    "vs_previous_why": "missing in the calendar copy (unavailable; not inferred from price)",
+    "time_surprise": "unresolved",
+    "time_surprise_why": "not every big release at this time has a received actual",
+    "revision": "unknown: no actual"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-11-18T19:00:00Z|US|FOMC Minutes",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-11-18T18:45:00Z",
+     "end": "2026-11-18T19:00:00Z",
+     "complete": true,
+     "open_price": "13157.3",
+     "close_price": "13151.9",
+     "change_pips": "-5.4",
+     "direction": "down",
+     "high": "13157.3",
+     "high_utc": "2026-11-18T18:45:00Z",
+     "low": "13151.9",
+     "low_utc": "2026-11-18T18:55:00Z"
+    },
+    "first": {
+     "start": "2026-11-18T19:00:00Z",
+     "end": "2026-11-18T19:30:00Z",
+     "complete": true,
+     "open_price": "13151.9",
+     "close_price": "13139.8",
+     "change_pips": "-12.1",
+     "direction": "down",
+     "high": "13151.9",
+     "high_utc": "2026-11-18T19:00:00Z",
+     "low": "13138.9",
+     "low_utc": "2026-11-18T19:25:00Z"
+    },
+    "later": {
+     "start": "2026-11-18T19:30:00Z",
+     "end": "2026-11-18T20:30:00Z",
+     "complete": true,
+     "open_price": "13139.8",
+     "close_price": "13148.3",
+     "change_pips": "8.5",
+     "direction": "up",
+     "high": "13148.4",
+     "high_utc": "2026-11-18T20:25:00Z",
+     "low": "13135.6",
+     "low_utc": "2026-11-18T19:50:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-11-18T19:00:00Z); later window ends 2026-11-18T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: unresolved)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: unresolved)",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-12-04T13:29:00Z",
+  "as_of_post": "2026-12-04T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-04T13:30:00Z|US|Non Farm Payrolls",
+    "release_utc": "2026-12-04T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Non Farm Payrolls",
+    "tier": "big",
+    "tier_rule": "us_nfp",
+    "provider_impact": "high",
+    "previous": 144,
+    "forecast": 90,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-11-20T00:50:10Z",
+    "direction": "up",
+    "why": "forecast 90 below previous 144 (higher is better): bad for USD, so GBPUSD up",
+    "headline_rank": [
+     2,
+     "main payrolls"
+    ],
+    "time_direction": "up",
+    "time_why": "the big releases disagree; the headline release decides (main payrolls: Non Farm Payrolls, up) over Unemployment Rate (in line)",
+    "time_deciding": [
+     "Non Farm Payrolls"
+    ],
+    "no_new_trades_from": "2026-12-04T13:15:00Z",
+    "no_new_trades_until": "2026-12-04T14:00:00Z",
+    "close_open_trades_at": "2026-12-04T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-04T13:30:00Z|US|Non Farm Payrolls",
+    "status": "available",
+    "actual": -6,
+    "earliest_knowable_utc": "2026-12-04T15:48:53Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "up",
+    "surprise_why": "actual -6 below forecast 90 (higher is better): bad for USD, so GBPUSD up",
+    "vs_previous": "up",
+    "vs_previous_why": "actual -6 below previous 144 (higher is better): bad for USD, so GBPUSD up",
+    "time_surprise": "up",
+    "time_surprise_why": "the big releases disagree; the headline release decides (main payrolls: Non Farm Payrolls, up) over Unemployment Rate (down)",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-04T13:30:00Z|US|Non Farm Payrolls",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-12-04T13:15:00Z",
+     "end": "2026-12-04T13:30:00Z",
+     "complete": true,
+     "open_price": "12949.6",
+     "close_price": "12942.7",
+     "change_pips": "-6.9",
+     "direction": "down",
+     "high": "12955.4",
+     "high_utc": "2026-12-04T13:25:00Z",
+     "low": "12941.6",
+     "low_utc": "2026-12-04T13:25:00Z"
+    },
+    "first": {
+     "start": "2026-12-04T13:30:00Z",
+     "end": "2026-12-04T14:00:00Z",
+     "complete": true,
+     "open_price": "12942.7",
+     "close_price": "12984.2",
+     "change_pips": "41.5",
+     "direction": "up",
+     "high": "13012.7",
+     "high_utc": "2026-12-04T13:35:00Z",
+     "low": "12944.4",
+     "low_utc": "2026-12-04T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-12-04T14:00:00Z",
+     "end": "2026-12-04T20:30:00Z",
+     "complete": true,
+     "open_price": "12984.2",
+     "close_price": "12991.8",
+     "change_pips": "7.6",
+     "direction": "up",
+     "high": "13010.5",
+     "high_utc": "2026-12-04T17:10:00Z",
+     "low": "12976.8",
+     "low_utc": "2026-12-04T14:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-12-04T13:30:00Z); later window ends 2026-12-04T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "agree",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-12-04T13:29:00Z",
+  "as_of_post": "2026-12-04T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-04T13:30:00Z|US|Unemployment Rate",
+    "release_utc": "2026-12-04T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Unemployment Rate",
+    "tier": "big",
+    "tier_rule": "us_unemployment_with_nfp",
+    "provider_impact": "high",
+    "previous": 4.1,
+    "forecast": 4.1,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-11-20T00:50:10Z",
+    "direction": "in line",
+    "why": "forecast 4.1 the same as previous 4.1",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "up",
+    "time_why": "the big releases disagree; the headline release decides (main payrolls: Non Farm Payrolls, up) over Unemployment Rate (in line)",
+    "time_deciding": [
+     "Non Farm Payrolls"
+    ],
+    "no_new_trades_from": "2026-12-04T13:15:00Z",
+    "no_new_trades_until": "2026-12-04T14:00:00Z",
+    "close_open_trades_at": "2026-12-04T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-04T13:30:00Z|US|Unemployment Rate",
+    "status": "available",
+    "actual": 4,
+    "earliest_knowable_utc": "2026-12-04T15:48:53Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual 4 below forecast 4.1 (lower is better): good for USD, so GBPUSD down",
+    "vs_previous": "down",
+    "vs_previous_why": "actual 4 below previous 4.1 (lower is better): good for USD, so GBPUSD down",
+    "time_surprise": "up",
+    "time_surprise_why": "the big releases disagree; the headline release decides (main payrolls: Non Farm Payrolls, up) over Unemployment Rate (down)",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-04T13:30:00Z|US|Unemployment Rate",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-12-04T13:15:00Z",
+     "end": "2026-12-04T13:30:00Z",
+     "complete": true,
+     "open_price": "12949.6",
+     "close_price": "12942.7",
+     "change_pips": "-6.9",
+     "direction": "down",
+     "high": "12955.4",
+     "high_utc": "2026-12-04T13:25:00Z",
+     "low": "12941.6",
+     "low_utc": "2026-12-04T13:25:00Z"
+    },
+    "first": {
+     "start": "2026-12-04T13:30:00Z",
+     "end": "2026-12-04T14:00:00Z",
+     "complete": true,
+     "open_price": "12942.7",
+     "close_price": "12984.2",
+     "change_pips": "41.5",
+     "direction": "up",
+     "high": "13012.7",
+     "high_utc": "2026-12-04T13:35:00Z",
+     "low": "12944.4",
+     "low_utc": "2026-12-04T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-12-04T14:00:00Z",
+     "end": "2026-12-04T20:30:00Z",
+     "complete": true,
+     "open_price": "12984.2",
+     "close_price": "12991.8",
+     "change_pips": "7.6",
+     "direction": "up",
+     "high": "13010.5",
+     "high_utc": "2026-12-04T17:10:00Z",
+     "low": "12976.8",
+     "low_utc": "2026-12-04T14:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-12-04T13:30:00Z); later window ends 2026-12-04T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "agree",
+    "forecast_vs_first": "agree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-12-10T13:29:00Z",
+  "as_of_post": "2026-12-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-10T13:30:00Z|US|Core Inflation Rate MoM",
+    "release_utc": "2026-12-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Core Inflation Rate MoM",
+    "tier": "big",
+    "tier_rule": "us_core_cpi",
+    "provider_impact": "high",
+    "previous": 0.3,
+    "forecast": 0.2,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-11-26T01:12:03Z",
+    "direction": "up",
+    "why": "forecast 0.2 below previous 0.3 (higher is better): bad for USD, so GBPUSD up",
+    "headline_rank": [
+     5,
+     "core CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY in line) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-12-10T13:15:00Z",
+    "no_new_trades_until": "2026-12-10T14:00:00Z",
+    "close_open_trades_at": "2026-12-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-10T13:30:00Z|US|Core Inflation Rate MoM",
+    "status": "available",
+    "actual": 0.2,
+    "earliest_knowable_utc": "2026-12-10T16:12:10Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 0.2 the same as forecast 0.2",
+    "vs_previous": "up",
+    "vs_previous_why": "actual 0.2 below previous 0.3 (higher is better): bad for USD, so GBPUSD up",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 4 big releases agree: in line",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-10T13:30:00Z|US|Core Inflation Rate MoM",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-12-10T13:15:00Z",
+     "end": "2026-12-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13011.9",
+     "close_price": "13021.9",
+     "change_pips": "10.0",
+     "direction": "up",
+     "high": "13026.3",
+     "high_utc": "2026-12-10T13:25:00Z",
+     "low": "13011.4",
+     "low_utc": "2026-12-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-12-10T13:30:00Z",
+     "end": "2026-12-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13021.9",
+     "close_price": "12998.6",
+     "change_pips": "-23.3",
+     "direction": "down",
+     "high": "13036.6",
+     "high_utc": "2026-12-10T13:30:00Z",
+     "low": "12996.6",
+     "low_utc": "2026-12-10T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-12-10T14:00:00Z",
+     "end": "2026-12-10T20:30:00Z",
+     "complete": true,
+     "open_price": "12998.6",
+     "close_price": "12911.9",
+     "change_pips": "-86.7",
+     "direction": "down",
+     "high": "12999",
+     "high_utc": "2026-12-10T14:00:00Z",
+     "low": "12906",
+     "low_utc": "2026-12-10T20:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-12-10T13:30:00Z); later window ends 2026-12-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: in line)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-12-10T13:29:00Z",
+  "as_of_post": "2026-12-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-10T13:30:00Z|US|Core Inflation Rate YoY",
+    "release_utc": "2026-12-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Core Inflation Rate YoY",
+    "tier": "big",
+    "tier_rule": "us_core_cpi",
+    "provider_impact": "high",
+    "previous": 2.6,
+    "forecast": 2.9,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-11-26T01:12:03Z",
+    "direction": "down",
+    "why": "forecast 2.9 above previous 2.6 (higher is better): good for USD, so GBPUSD down",
+    "headline_rank": [
+     5,
+     "core CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY in line) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-12-10T13:15:00Z",
+    "no_new_trades_until": "2026-12-10T14:00:00Z",
+    "close_open_trades_at": "2026-12-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-10T13:30:00Z|US|Core Inflation Rate YoY",
+    "status": "available",
+    "actual": 2.9,
+    "earliest_knowable_utc": "2026-12-10T16:12:10Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 2.9 the same as forecast 2.9",
+    "vs_previous": "down",
+    "vs_previous_why": "actual 2.9 above previous 2.6 (higher is better): good for USD, so GBPUSD down",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 4 big releases agree: in line",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-10T13:30:00Z|US|Core Inflation Rate YoY",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-12-10T13:15:00Z",
+     "end": "2026-12-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13011.9",
+     "close_price": "13021.9",
+     "change_pips": "10.0",
+     "direction": "up",
+     "high": "13026.3",
+     "high_utc": "2026-12-10T13:25:00Z",
+     "low": "13011.4",
+     "low_utc": "2026-12-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-12-10T13:30:00Z",
+     "end": "2026-12-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13021.9",
+     "close_price": "12998.6",
+     "change_pips": "-23.3",
+     "direction": "down",
+     "high": "13036.6",
+     "high_utc": "2026-12-10T13:30:00Z",
+     "low": "12996.6",
+     "low_utc": "2026-12-10T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-12-10T14:00:00Z",
+     "end": "2026-12-10T20:30:00Z",
+     "complete": true,
+     "open_price": "12998.6",
+     "close_price": "12911.9",
+     "change_pips": "-86.7",
+     "direction": "down",
+     "high": "12999",
+     "high_utc": "2026-12-10T14:00:00Z",
+     "low": "12906",
+     "low_utc": "2026-12-10T20:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-12-10T13:30:00Z); later window ends 2026-12-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: in line)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-12-10T13:29:00Z",
+  "as_of_post": "2026-12-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-10T13:30:00Z|US|Inflation Rate MoM",
+    "release_utc": "2026-12-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Inflation Rate MoM",
+    "tier": "big",
+    "tier_rule": "us_cpi",
+    "provider_impact": "high",
+    "previous": 0.4,
+    "forecast": -0.1,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-11-26T01:12:03Z",
+    "direction": "up",
+    "why": "forecast -0.1 below previous 0.4 (higher is better): bad for USD, so GBPUSD up",
+    "headline_rank": [
+     4,
+     "headline CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY in line) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-12-10T13:15:00Z",
+    "no_new_trades_until": "2026-12-10T14:00:00Z",
+    "close_open_trades_at": "2026-12-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-10T13:30:00Z|US|Inflation Rate MoM",
+    "status": "available",
+    "actual": -0.1,
+    "earliest_knowable_utc": "2026-12-10T16:12:10Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual -0.1 the same as forecast -0.1",
+    "vs_previous": "up",
+    "vs_previous_why": "actual -0.1 below previous 0.4 (higher is better): bad for USD, so GBPUSD up",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 4 big releases agree: in line",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-10T13:30:00Z|US|Inflation Rate MoM",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-12-10T13:15:00Z",
+     "end": "2026-12-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13011.9",
+     "close_price": "13021.9",
+     "change_pips": "10.0",
+     "direction": "up",
+     "high": "13026.3",
+     "high_utc": "2026-12-10T13:25:00Z",
+     "low": "13011.4",
+     "low_utc": "2026-12-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-12-10T13:30:00Z",
+     "end": "2026-12-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13021.9",
+     "close_price": "12998.6",
+     "change_pips": "-23.3",
+     "direction": "down",
+     "high": "13036.6",
+     "high_utc": "2026-12-10T13:30:00Z",
+     "low": "12996.6",
+     "low_utc": "2026-12-10T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-12-10T14:00:00Z",
+     "end": "2026-12-10T20:30:00Z",
+     "complete": true,
+     "open_price": "12998.6",
+     "close_price": "12911.9",
+     "change_pips": "-86.7",
+     "direction": "down",
+     "high": "12999",
+     "high_utc": "2026-12-10T14:00:00Z",
+     "low": "12906",
+     "low_utc": "2026-12-10T20:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-12-10T13:30:00Z); later window ends 2026-12-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: in line)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-12-10T13:29:00Z",
+  "as_of_post": "2026-12-10T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-10T13:30:00Z|US|Inflation Rate YoY",
+    "release_utc": "2026-12-10T13:30:00Z",
+    "country": "US",
+    "currency": "USD",
+    "event": "Inflation Rate YoY",
+    "tier": "big",
+    "tier_rule": "us_cpi",
+    "provider_impact": "high",
+    "previous": 3.7,
+    "forecast": 3.7,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-11-26T01:12:03Z",
+    "direction": "in line",
+    "why": "forecast 3.7 the same as previous 3.7",
+    "headline_rank": [
+     4,
+     "headline CPI"
+    ],
+    "time_direction": "no direction",
+    "time_why": "the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY in line) do not agree",
+    "time_deciding": [
+     "Inflation Rate MoM",
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-12-10T13:15:00Z",
+    "no_new_trades_until": "2026-12-10T14:00:00Z",
+    "close_open_trades_at": "2026-12-10T13:15:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-10T13:30:00Z|US|Inflation Rate YoY",
+    "status": "available",
+    "actual": 3.7,
+    "earliest_knowable_utc": "2026-12-10T16:12:10Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "in line",
+    "surprise_why": "actual 3.7 the same as forecast 3.7",
+    "vs_previous": "in line",
+    "vs_previous_why": "actual 3.7 the same as previous 3.7",
+    "time_surprise": "in line",
+    "time_surprise_why": "all 4 big releases agree: in line",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-10T13:30:00Z|US|Inflation Rate YoY",
+    "source": "M5 candles (no ticks)",
+    "before": {
+     "start": "2026-12-10T13:15:00Z",
+     "end": "2026-12-10T13:30:00Z",
+     "complete": true,
+     "open_price": "13011.9",
+     "close_price": "13021.9",
+     "change_pips": "10.0",
+     "direction": "up",
+     "high": "13026.3",
+     "high_utc": "2026-12-10T13:25:00Z",
+     "low": "13011.4",
+     "low_utc": "2026-12-10T13:15:00Z"
+    },
+    "first": {
+     "start": "2026-12-10T13:30:00Z",
+     "end": "2026-12-10T14:00:00Z",
+     "complete": true,
+     "open_price": "13021.9",
+     "close_price": "12998.6",
+     "change_pips": "-23.3",
+     "direction": "down",
+     "high": "13036.6",
+     "high_utc": "2026-12-10T13:30:00Z",
+     "low": "12996.6",
+     "low_utc": "2026-12-10T13:30:00Z"
+    },
+    "later": {
+     "start": "2026-12-10T14:00:00Z",
+     "end": "2026-12-10T20:30:00Z",
+     "complete": true,
+     "open_price": "12998.6",
+     "close_price": "12911.9",
+     "change_pips": "-86.7",
+     "direction": "down",
+     "high": "12999",
+     "high_utc": "2026-12-10T14:00:00Z",
+     "low": "12906",
+     "low_utc": "2026-12-10T20:20:00Z"
+    },
+    "note": "reference: last price before the release (candle close at 2026-12-10T13:30:00Z); later window ends 2026-12-10T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: no direction; surprise: in line)",
+    "forecast_vs_first": "unresolved (forecast: no direction)",
+    "surprise_vs_first": "unresolved (surprise: in line)",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-12-15T06:59:00Z",
+  "as_of_post": "2026-12-15T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-15T07:00:00Z|GB|Unemployment Rate",
+    "release_utc": "2026-12-15T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Unemployment Rate",
+    "tier": "big",
+    "tier_rule": "gbp_unemployment_rate",
+    "provider_impact": "high",
+    "previous": 4.6,
+    "forecast": 4.6,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-12-01T02:33:58Z",
+    "direction": "in line",
+    "why": "forecast 4.6 the same as previous 4.6",
+    "headline_rank": [
+     6,
+     "not in the headline order"
+    ],
+    "time_direction": "in line",
+    "time_why": "forecast 4.6 the same as previous 4.6",
+    "time_deciding": [
+     "Unemployment Rate"
+    ],
+    "no_new_trades_from": "2026-12-15T06:45:00Z",
+    "no_new_trades_until": "2026-12-15T07:30:00Z",
+    "close_open_trades_at": "2026-12-15T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-15T07:00:00Z|GB|Unemployment Rate",
+    "status": "available",
+    "actual": 4.7,
+    "earliest_knowable_utc": "2026-12-15T10:26:21Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual 4.7 above forecast 4.6 (lower is better): bad for GBP, so GBPUSD down",
+    "vs_previous": "down",
+    "vs_previous_why": "actual 4.7 above previous 4.6 (lower is better): bad for GBP, so GBPUSD down",
+    "time_surprise": "down",
+    "time_surprise_why": "actual 4.7 above forecast 4.6 (lower is better): bad for GBP, so GBPUSD down",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-15T07:00:00Z|GB|Unemployment Rate",
+    "source": "ticks",
+    "before": {
+     "start": "2026-12-15T06:45:00Z",
+     "end": "2026-12-15T07:00:00Z",
+     "complete": true,
+     "open_price": "12837.6",
+     "close_price": "12831.6",
+     "change_pips": "-6.0",
+     "direction": "down",
+     "high": "12837.6",
+     "high_utc": "2026-12-15T06:45:00Z",
+     "low": "12831.1",
+     "low_utc": "2026-12-15T06:56:29Z"
+    },
+    "first": {
+     "start": "2026-12-15T07:00:00Z",
+     "end": "2026-12-15T07:30:00Z",
+     "complete": true,
+     "open_price": "12831.6",
+     "close_price": "12826.7",
+     "change_pips": "-4.9",
+     "direction": "down",
+     "high": "12831.6",
+     "high_utc": "2026-12-15T07:00:02Z",
+     "low": "12813.6",
+     "low_utc": "2026-12-15T07:00:15Z"
+    },
+    "later": {
+     "start": "2026-12-15T07:30:00Z",
+     "end": "2026-12-15T20:30:00Z",
+     "complete": true,
+     "open_price": "12826.7",
+     "close_price": "12848.8",
+     "change_pips": "22.1",
+     "direction": "up",
+     "high": "12863.3",
+     "high_utc": "2026-12-15T18:11:47Z",
+     "low": "12812",
+     "low_utc": "2026-12-15T12:05:21Z"
+    },
+    "note": "reference: last price before the release (tick at 2026-12-15T06:59:59Z); later window ends 2026-12-15T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "unresolved (forecast: in line)",
+    "forecast_vs_first": "unresolved (forecast: in line)",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": null
+ },
+ {
+  "as_of_pre": "2026-12-16T06:59:00Z",
+  "as_of_post": "2026-12-16T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-16T07:00:00Z|GB|Core Inflation Rate MoM",
+    "release_utc": "2026-12-16T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Core Inflation Rate MoM",
+    "tier": "big",
+    "tier_rule": "uk_cpi_override",
+    "provider_impact": "high",
+    "previous": 0.3,
+    "forecast": -0.1,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-12-02T03:37:59Z",
+    "direction": "down",
+    "why": "forecast -0.1 below previous 0.3 (higher is better): bad for GBP, so GBPUSD down",
+    "headline_rank": [
+     5,
+     "core CPI"
+    ],
+    "time_direction": "up",
+    "time_why": "the big releases disagree; the headline release decides (headline CPI: Inflation Rate YoY, up) over Core Inflation Rate MoM (down)",
+    "time_deciding": [
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-12-16T06:45:00Z",
+    "no_new_trades_until": "2026-12-16T07:30:00Z",
+    "close_open_trades_at": "2026-12-16T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-16T07:00:00Z|GB|Core Inflation Rate MoM",
+    "status": "available",
+    "actual": -0.2,
+    "earliest_knowable_utc": "2026-12-16T10:28:25Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual -0.2 below forecast -0.1 (higher is better): bad for GBP, so GBPUSD down",
+    "vs_previous": "down",
+    "vs_previous_why": "actual -0.2 below previous 0.3 (higher is better): bad for GBP, so GBPUSD down",
+    "time_surprise": "down",
+    "time_surprise_why": "all 2 big releases agree: down",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-16T07:00:00Z|GB|Core Inflation Rate MoM",
+    "source": "ticks",
+    "before": {
+     "start": "2026-12-16T06:45:00Z",
+     "end": "2026-12-16T07:00:00Z",
+     "complete": true,
+     "open_price": "12813.5",
+     "close_price": "12807.2",
+     "change_pips": "-6.3",
+     "direction": "down",
+     "high": "12814.6",
+     "high_utc": "2026-12-16T06:56:09Z",
+     "low": "12807.2",
+     "low_utc": "2026-12-16T06:59:59Z"
+    },
+    "first": {
+     "start": "2026-12-16T07:00:00Z",
+     "end": "2026-12-16T07:30:00Z",
+     "complete": true,
+     "open_price": "12807.2",
+     "close_price": "12786.9",
+     "change_pips": "-20.3",
+     "direction": "down",
+     "high": "12811.3",
+     "high_utc": "2026-12-16T07:02:13Z",
+     "low": "12779.8",
+     "low_utc": "2026-12-16T07:00:10Z"
+    },
+    "later": {
+     "start": "2026-12-16T07:30:00Z",
+     "end": "2026-12-16T20:30:00Z",
+     "complete": true,
+     "open_price": "12786.9",
+     "close_price": "12754.3",
+     "change_pips": "-32.6",
+     "direction": "down",
+     "high": "12793.2",
+     "high_utc": "2026-12-16T07:40:11Z",
+     "low": "12726.7",
+     "low_utc": "2026-12-16T16:25:08Z"
+    },
+    "note": "reference: last price before the release (tick at 2026-12-16T06:59:59Z); later window ends 2026-12-16T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "disagree",
+    "forecast_vs_first": "disagree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-12-16T06:59:00Z",
+  "as_of_post": "2026-12-16T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-16T07:00:00Z|GB|Inflation Rate YoY",
+    "release_utc": "2026-12-16T07:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Inflation Rate YoY",
+    "tier": "big",
+    "tier_rule": "uk_cpi_override",
+    "provider_impact": "high",
+    "previous": 3.6,
+    "forecast": 3.7,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-12-02T03:37:59Z",
+    "direction": "up",
+    "why": "forecast 3.7 above previous 3.6 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     4,
+     "headline CPI"
+    ],
+    "time_direction": "up",
+    "time_why": "the big releases disagree; the headline release decides (headline CPI: Inflation Rate YoY, up) over Core Inflation Rate MoM (down)",
+    "time_deciding": [
+     "Inflation Rate YoY"
+    ],
+    "no_new_trades_from": "2026-12-16T06:45:00Z",
+    "no_new_trades_until": "2026-12-16T07:30:00Z",
+    "close_open_trades_at": "2026-12-16T06:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-16T07:00:00Z|GB|Inflation Rate YoY",
+    "status": "available",
+    "actual": 3.6,
+    "earliest_knowable_utc": "2026-12-16T10:28:25Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual 3.6 below forecast 3.7 (higher is better): bad for GBP, so GBPUSD down",
+    "vs_previous": "in line",
+    "vs_previous_why": "actual 3.6 the same as previous 3.6",
+    "time_surprise": "down",
+    "time_surprise_why": "all 2 big releases agree: down",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-16T07:00:00Z|GB|Inflation Rate YoY",
+    "source": "ticks",
+    "before": {
+     "start": "2026-12-16T06:45:00Z",
+     "end": "2026-12-16T07:00:00Z",
+     "complete": true,
+     "open_price": "12813.5",
+     "close_price": "12807.2",
+     "change_pips": "-6.3",
+     "direction": "down",
+     "high": "12814.6",
+     "high_utc": "2026-12-16T06:56:09Z",
+     "low": "12807.2",
+     "low_utc": "2026-12-16T06:59:59Z"
+    },
+    "first": {
+     "start": "2026-12-16T07:00:00Z",
+     "end": "2026-12-16T07:30:00Z",
+     "complete": true,
+     "open_price": "12807.2",
+     "close_price": "12786.9",
+     "change_pips": "-20.3",
+     "direction": "down",
+     "high": "12811.3",
+     "high_utc": "2026-12-16T07:02:13Z",
+     "low": "12779.8",
+     "low_utc": "2026-12-16T07:00:10Z"
+    },
+    "later": {
+     "start": "2026-12-16T07:30:00Z",
+     "end": "2026-12-16T20:30:00Z",
+     "complete": true,
+     "open_price": "12786.9",
+     "close_price": "12754.3",
+     "change_pips": "-32.6",
+     "direction": "down",
+     "high": "12793.2",
+     "high_utc": "2026-12-16T07:40:11Z",
+     "low": "12726.7",
+     "low_utc": "2026-12-16T16:25:08Z"
+    },
+    "note": "reference: last price before the release (tick at 2026-12-16T06:59:59Z); later window ends 2026-12-16T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "disagree",
+    "forecast_vs_first": "disagree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "agree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ },
+ {
+  "as_of_pre": "2026-12-17T11:59:00Z",
+  "as_of_post": "2026-12-17T23:59:59Z",
+  "pre_calendar": "available",
+  "record": {
+   "forecast": {
+    "label": "FORECAST",
+    "release_id": "2026-12-17T12:00:00Z|GB|Interest Rate",
+    "release_utc": "2026-12-17T12:00:00Z",
+    "country": "GB",
+    "currency": "GBP",
+    "event": "Interest Rate",
+    "tier": "big",
+    "tier_rule": "gbp_interest_rate",
+    "provider_impact": "high",
+    "previous": 4,
+    "forecast": 4.25,
+    "figures": "forecast and previous",
+    "forecast_point_in_time": "not verified: the calendar copy keeps only the last fetched forecast and previous",
+    "known_from_utc": "2026-12-03T03:43:14Z",
+    "direction": "up",
+    "why": "forecast 4.25 above previous 4 (higher is better): good for GBP, so GBPUSD up",
+    "headline_rank": [
+     1,
+     "rate decision"
+    ],
+    "time_direction": "up",
+    "time_why": "forecast 4.25 above previous 4 (higher is better): good for GBP, so GBPUSD up",
+    "time_deciding": [
+     "Interest Rate"
+    ],
+    "no_new_trades_from": "2026-12-17T11:45:00Z",
+    "no_new_trades_until": "2026-12-17T12:30:00Z",
+    "close_open_trades_at": "2026-12-17T11:45:00Z"
+   },
+   "actual": {
+    "label": "ACTUAL FIGURE",
+    "release_id": "2026-12-17T12:00:00Z|GB|Interest Rate",
+    "status": "available",
+    "actual": 4,
+    "earliest_knowable_utc": "2026-12-17T16:34:08Z",
+    "knowable_basis": "first successful fetch at or after the release (earliest bound; the provider may have added the figure later)",
+    "surprise": "down",
+    "surprise_why": "actual 4 below forecast 4.25 (higher is better): bad for GBP, so GBPUSD down",
+    "vs_previous": "in line",
+    "vs_previous_why": "actual 4 the same as previous 4",
+    "time_surprise": "down",
+    "time_surprise_why": "actual 4 below forecast 4.25 (higher is better): bad for GBP, so GBPUSD down",
+    "revision": "unknown: no later release of this name in the calendar copy"
+   },
+   "reaction": {
+    "label": "PRICE REACTION",
+    "release_id": "2026-12-17T12:00:00Z|GB|Interest Rate",
+    "source": "ticks",
+    "before": {
+     "start": "2026-12-17T11:45:00Z",
+     "end": "2026-12-17T12:00:00Z",
+     "complete": true,
+     "open_price": "12785",
+     "close_price": "12781.3",
+     "change_pips": "-3.7",
+     "direction": "down",
+     "high": "12788",
+     "high_utc": "2026-12-17T11:47:04Z",
+     "low": "12781.2",
+     "low_utc": "2026-12-17T11:59:56Z"
+    },
+    "first": {
+     "start": "2026-12-17T12:00:00Z",
+     "end": "2026-12-17T12:30:00Z",
+     "complete": true,
+     "open_price": "12781.3",
+     "close_price": "12747.6",
+     "change_pips": "-33.7",
+     "direction": "down",
+     "high": "12776.6",
+     "high_utc": "2026-12-17T12:00:00Z",
+     "low": "12711.6",
+     "low_utc": "2026-12-17T12:01:08Z"
+    },
+    "later": {
+     "start": "2026-12-17T12:30:00Z",
+     "end": "2026-12-17T20:30:00Z",
+     "complete": true,
+     "open_price": "12747.6",
+     "close_price": "12796.2",
+     "change_pips": "48.6",
+     "direction": "up",
+     "high": "12800.6",
+     "high_utc": "2026-12-17T20:11:35Z",
+     "low": "12720.2",
+     "low_utc": "2026-12-17T14:46:52Z"
+    },
+    "note": "reference: last price before the release (tick at 2026-12-17T11:59:59Z); later window ends 2026-12-17T20:30:00Z (hours.close_all_trades_at UK)"
+   },
+   "agreement": {
+    "label": "AGREEMENT",
+    "forecast_vs_surprise": "disagree",
+    "forecast_vs_first": "disagree",
+    "surprise_vs_first": "agree",
+    "first_vs_later": "disagree"
+   }
+  },
+  "pre_actual_status": "not yet released",
+  "day_news_direction_live": "buy"
+ }
+]
