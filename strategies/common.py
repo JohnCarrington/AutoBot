@@ -596,6 +596,10 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
     elif range_regime_decides(settings, strategy, context):
         pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
+    elif slow_grind_hourly_decides(settings, strategy, context):
+        why = slow_grind_hourly_refusal(direction, context.hourly)  # SLOW_GRIND_HOURLY_STRUCTURE: the hourly layer's
+        if why:                                         # movement replaces the state table for the slow grind only;
+            reasons.append(why)                         # everything below (direction rule, regime, A-1) still applies
     elif state.state not in ok_in:
         reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
                        + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
@@ -638,6 +642,50 @@ def range_regime_decides(settings: Any, strategy: str, context: Any) -> bool:
         return False
     return (switch_on(settings, "range_regime_timing") and switch_on(settings, "regime_admission")
             and strategy in REJECTION_STRATEGIES and _regime_name(context) == RANGING_REGIME)
+
+
+# ---- SLOW_GRIND_HOURLY_STRUCTURE (off if left out; owner's programme: Market Intelligence structure replaces the
+# analyser as the slow grind's admission) -------------------------------------------------------------------------------
+# The hourly layer's states (structure_watch/classify.py; named here, as strategies read the context only through what
+# it is given): which direction the hourly structure is moving in.
+HOURLY_EST_UP, HOURLY_EST_DOWN = "established up trend", "established down trend"
+HOURLY_CORRECTION, HOURLY_EMERGING, HOURLY_REVERSAL = "temporary correction", "emerging trend", "developing reversal"
+
+
+def slow_grind_hourly_decides(settings: Any, strategy: str, context: Any) -> bool:
+    """SLOW_GRIND_HOURLY_STRUCTURE on, the slow grind, and a context with an hourly layer: the hourly layer's movement
+    direction replaces the analyser's state table (ALLOWED_IN) for it. False for every other strategy, with the switch
+    off, or with no context or no hourly layer (the state table decides, as before)."""
+    return (strategy == SLOW_GRIND and switch_on(settings, "slow_grind_hourly_structure")
+            and getattr(context, "hourly", None) is not None)
+
+
+def hourly_movement(hourly: Any) -> str | None:
+    """The direction the hourly structure is moving in (UP / DOWN), or None: an established trend's direction; a
+    temporary correction's corrected trend (its `trend`, not the correction's own `direction`); an emerging trend's and
+    a developing reversal's own direction; ranging and not enough structure: none."""
+    st = getattr(hourly, "state", None)
+    if st == HOURLY_EST_UP:
+        return UP
+    if st == HOURLY_EST_DOWN:
+        return DOWN
+    d = getattr(hourly, "trend", None) if st == HOURLY_CORRECTION else \
+        getattr(hourly, "direction", None) if st in (HOURLY_EMERGING, HOURLY_REVERSAL) else None
+    return d if d in (UP, DOWN) else None
+
+
+def slow_grind_hourly_refusal(direction: str, hourly: Any) -> str | None:
+    """SLOW_GRIND_HOURLY_STRUCTURE's reason to refuse a slow grind idea in `direction`, or None (admitted by it)."""
+    moving = hourly_movement(hourly)
+    st, d = getattr(hourly, "state", None), getattr(hourly, "direction", None)
+    if moving is None:
+        return (f"the hourly structure is {st} {d}: no movement direction, which does not allow {SLOW_GRIND} "
+                "(SLOW_GRIND_HOURLY_STRUCTURE)")
+    if direction != (BUY if moving == UP else SELL):
+        how = f" (correcting the {moving} trend)" if st == HOURLY_CORRECTION else ""
+        return (f"the hourly structure is {st} {d}{how}: {SLOW_GRIND} only in the hourly movement's direction "
+                f"{moving} (SLOW_GRIND_HOURLY_STRUCTURE)")
+    return None
 
 
 def range_admission(settings: Any, strategy: str, direction: str, price: Decimal, context: Any) -> tuple[str | None, str]:
@@ -722,6 +770,14 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     if range_regime_decides(settings, c.strategy, context):
         idea.steps.append(f"5-minute state {state.state} {state.direction}: timing only; in the RANGING regime the "
                           f"regime's edge rule permits {c.strategy} (RT-1, RANGE_REGIME_TIMING)")
+    if slow_grind_hourly_decides(settings, c.strategy, context):
+        h = context.hourly
+        idea.steps.append(f"5-minute state {state.state} {state.direction}: the analyser's state table is not applied; "
+                          f"hourly structure {h.state} {h.direction} (trend {h.trend}), moving "
+                          f"{hourly_movement(h) or 'nowhere'} (SLOW_GRIND_HOURLY_STRUCTURE)")
+    elif c.strategy == SLOW_GRIND and switch_on(settings, "slow_grind_hourly_structure"):
+        idea.steps.append("no Market Context hourly layer: the analyser's state table decides, as before "
+                          "(SLOW_GRIND_HOURLY_STRUCTURE)")
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:

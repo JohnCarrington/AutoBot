@@ -224,6 +224,12 @@
   SLOW_GRIND_RANGING_REFUSAL  on or off (off if left out; owner, 18 December 2026: admission corrections A): with
                               TREND_STRATEGIES_INDEPENDENT, the slow grind gets the regime's existing refusal in RANGING
                               again (A-1); nothing else of the regime's admission, no 4-hour check, no premise
+  SLOW_GRIND_HOURLY_STRUCTURE on or off (off if left out; owner's programme: Market Intelligence structure replaces the
+                              analyser as the slow grind's admission): the analyser's state table (trend, in the trend's
+                              direction) is replaced for the slow grind by the Market Context hourly layer's movement
+                              direction (established trend: its direction; temporary correction: the corrected trend's;
+                              emerging trend and developing reversal: theirs; ranging and not enough structure: none,
+                              refused); no context: the state table as before; every other check unchanged
   REJECTION_ARRIVED_REFUSAL   on or off (off if left out; owner, 18 December 2026: admission corrections B): in AT
                               BARRIER (the journey arrived at its destination) a rejection strategy's idea in the
                               journey's direction is refused as continuation is; against the journey, REVERSAL RISK and
@@ -388,6 +394,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "TREND_STRATEGIES_INDEPENDENT": ("trend_strategies_independent", _on_off),
     "BREAKOUT_AT_BARRIER_REFUSAL": ("breakout_at_barrier_refusal", _on_off),
     "SLOW_GRIND_RANGING_REFUSAL": ("slow_grind_ranging_refusal", _on_off),
+    "SLOW_GRIND_HOURLY_STRUCTURE": ("slow_grind_hourly_structure", _on_off),
     "REJECTION_ARRIVED_REFUSAL": ("rejection_arrived_refusal", _on_off),
     "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": ("level_reversal_chase_limit_kept", _on_off),
     "STP_OPPORTUNITIES": ("stp_opportunities", _on_off),
@@ -483,6 +490,8 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # admission corrections A, B, C (owner, 18 December 2026): each off if left out
                             "BREAKOUT_AT_BARRIER_REFUSAL": "off", "SLOW_GRIND_RANGING_REFUSAL": "off",
                             "REJECTION_ARRIVED_REFUSAL": "off", "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": "off",
+                            # the slow grind's admission by the hourly layer's movement direction: off if left out
+                            "SLOW_GRIND_HOURLY_STRUCTURE": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
                             "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",
