@@ -664,11 +664,13 @@ def range_regime_decides(settings: Any, strategy: str, context: Any) -> bool:
 # ---- LEVEL_REVERSAL_HOURLY_STRUCTURE (owner, 20 December 2026: L1(a) "Remove the Market Analyser state-table
 # restriction entirely for Level Reversal"; L2(a) "Use hourly structural direction for the counter-trend assessment.
 # During a correction, reference the established trend being corrected."; off if left out) ---------------------------
-# The hourly layer's states (the hourly classifier's own names; named here, as strategies read the context only through what
-# it is given).
-LR_HOURLY_EST_UP, LR_HOURLY_EST_DOWN = "established up trend", "established down trend"
-LR_HOURLY_CORRECTION, LR_HOURLY_EMERGING, LR_HOURLY_REVERSAL = ("temporary correction", "emerging trend",
-                                                                "developing reversal")
+# The hourly layer's states and its movement mapping are read from the SHARED market structure
+# (market_structure/hourly.py; owner, 20 December 2026: "Do not create additional independent copies of market
+# structure or directional assessment"): the names are kept for the level reversal's readers.
+from market_structure.hourly import (HOURLY_CORRECTION as LR_HOURLY_CORRECTION,  # noqa: E402
+                                     HOURLY_EMERGING as LR_HOURLY_EMERGING, HOURLY_EST_DOWN as LR_HOURLY_EST_DOWN,
+                                     HOURLY_EST_UP as LR_HOURLY_EST_UP, HOURLY_REVERSAL as LR_HOURLY_REVERSAL,
+                                     movement_of as _shared_hourly_movement)
 
 
 def level_reversal_hourly_on(settings: Any, strategy: str) -> bool:
@@ -678,17 +680,11 @@ def level_reversal_hourly_on(settings: Any, strategy: str) -> bool:
 
 
 def level_reversal_hourly_movement(hourly: Any) -> str | None:
-    """The direction the hourly structure is moving in (UP / DOWN), or None: an established trend's direction; a
-    temporary correction's corrected trend (its `trend`, not the correction's own `direction`); an emerging trend's and
-    a developing reversal's own direction; ranging, not enough structure or no hourly layer: none."""
-    st = getattr(hourly, "state", None)
-    if st == LR_HOURLY_EST_UP:
-        return UP
-    if st == LR_HOURLY_EST_DOWN:
-        return DOWN
-    d = getattr(hourly, "trend", None) if st == LR_HOURLY_CORRECTION else \
-        getattr(hourly, "direction", None) if st in (LR_HOURLY_EMERGING, LR_HOURLY_REVERSAL) else None
-    return d if d in (UP, DOWN) else None
+    """The direction the hourly structure is moving in (UP / DOWN), or None, from the shared mapping
+    (market_structure.hourly.hourly_movement): an established trend's direction; a temporary correction's corrected
+    trend (its `trend`, not the correction's own `direction`); an emerging trend's and a developing reversal's own
+    direction; ranging, not enough structure or no hourly layer: none."""
+    return _shared_hourly_movement(hourly)
 
 
 def level_reversal_hourly_record(context: Any) -> dict:

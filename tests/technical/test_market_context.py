@@ -223,7 +223,7 @@ def test_the_price_service_runs_it_after_the_market_states_and_before_the_tradin
     assert "_after_candle(LevelsUpdater(ps, store), states, *context, *extra, *planner)" in src
 
 
-TRADING = ("trading", "strategies", "safety", "orders", "trade_manager", "stp", "planner")
+TRADING = ("trading", "strategies", "safety", "orders", "trade_manager", "stp", "planner", "market_structure")
 
 
 def test_only_strategy_admission_reads_the_context():
@@ -233,9 +233,11 @@ def test_only_strategy_admission_reads_the_context():
     # O-1 (OPPORTUNITY_RECORDING; owner, 16 December 2026: "permit the approved recording-only dependency within the
     # boundary tests"): trading/opportunity.py copies what is published onto records; it decides nothing.
     # tests/functional/test_opportunity_recording_20261215.py enforces that nothing that decides a trade consumes it.
-    # BREAKOUT_HOURLY_RANGE_SETUP (owner's programme: Market Intelligence structure replaces the analyser as the
-    # breakout's trigger): the breakout's setup source steps the context's own engine (its hourly layer only).
-    readers = {"strategies/replay.py", "trading/engine.py", "trading/opportunity.py", "strategies/breakout/hourly_range.py"}
+    # BREAKOUT_HOURLY_RANGE_SETUP: the breakout's setup is the SHARED hourly layer (market_structure/hourly.py; owner,
+    # 20 December 2026: no independent copies of market structure), which steps the context's own engine (its hourly
+    # layer only); the shared five-scale assessment (market_structure/htf.py) reads the higher layers as context only.
+    readers = {"strategies/replay.py", "trading/engine.py", "trading/opportunity.py", "market_structure/hourly.py",
+               "market_structure/htf.py"}
     for pkg in TRADING:
         for p in (ROOT / pkg).rglob("*.py"):
             tree = ast.parse(p.read_text())

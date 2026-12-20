@@ -216,7 +216,7 @@ def imports(p):
     return out
 
 
-TRADING = ("trading", "strategies", "safety", "orders", "trade_manager", "stp", "planner")
+TRADING = ("trading", "strategies", "safety", "orders", "trade_manager", "stp", "planner", "market_structure")
 
 
 def test_only_the_admission_path_reads_the_regime_and_the_context():
@@ -233,10 +233,13 @@ def test_only_the_admission_path_reads_the_regime_and_the_context():
                      # O-1 (OPPORTUNITY_RECORDING; owner, 16 December 2026): the recording-only reader; nothing that
                      # decides a trade consumes what it records (tests/functional/test_opportunity_recording_20261215.py)
                      "trading/opportunity.py": {"analyser.context.ContextBefore", "analyser.context.published_before"},
-                     # BREAKOUT_HOURLY_RANGE_SETUP (owner's programme: Market Intelligence structure replaces the
-                     # analyser as the breakout's trigger): the breakout's setup source steps the context's own engine
-                     # (its hourly layer only); tests/functional/test_breakout_hourly_range_setup_20261220.py
-                     "strategies/breakout/hourly_range.py": {"analyser.context.ContextEngine"}}
+                     # BREAKOUT_HOURLY_RANGE_SETUP: the breakout's setup is the SHARED hourly layer (owner, 20 December
+                     # 2026: no independent copies of market structure), which steps the context's own engine (its
+                     # hourly layer only); tests/functional/test_market_structure_shared_20261220.py
+                     "market_structure/hourly.py": {"analyser.context.ContextEngine"},
+                     # the shared five-scale assessment: context and recording only (P6-D3 level 1), producer only;
+                     # it reads the Market Intelligence higher layers as context
+                     "market_structure/htf.py": {"analyser.context.higher_layers", "analyser.context.hour_mark"}}
     for pkg in TRADING:
         for p in (ROOT / pkg).rglob("*.py"):
             rel = str(p.relative_to(ROOT))
