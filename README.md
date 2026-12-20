@@ -52,7 +52,15 @@ One command runs every test:
 ./run_tests.sh
 ```
 
-Every commit runs all the tests first (`hooks/pre-commit`). If any test fails, the commit is blocked.
+Every commit runs tests first (`hooks/pre-commit`). If any test fails, the commit is blocked.
+
+- On `main`, `release/*`, `rc/*` and a detached HEAD (how production is checked out) every test runs, always.
+- On a development branch every test runs unless `AUTOBOT_TEST_SCOPE` names the build's own tests: its acceptance tests
+  and the tests of the components and dependencies it touches. Then the core boundary, execution and safety tests
+  (`hooks/core_tests.txt`) plus those run instead. Example:
+  `AUTOBOT_TEST_SCOPE="tests/functional/test_x.py tests/technical/test_y.py" git commit ...`
+- Completed builds are combined on an integrated release-candidate branch (`rc/<name>`), where the full suite runs. It
+  runs again after any later material change, before any deployment (owner, 20 December 2026).
 
 ## Checking the settings file
 
