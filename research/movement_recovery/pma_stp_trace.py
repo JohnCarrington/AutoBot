@@ -39,7 +39,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import htf_context as H  # noqa: E402
-import pma as P  # noqa: E402
+from news import calendar as NC  # noqa: E402
+from planner import prospective as PROS  # noqa: E402  (the one record module; the planner is its only producer)
+
+STRATS = ("breakout", "slow grind", "level reversal", "range trade", "Momentum", "LSR", "EMA pullback")
+from pma import evidence as P  # noqa: E402
 from movement import Reference  # noqa: E402
 
 OUT = HERE / "out" / "pma"
@@ -54,6 +58,49 @@ def D(x):
     return Decimal(str(x))
 
 
+def record_of(r: dict) -> dict:
+    """Roadmap 7.3 prospective-movement record of one STP plan: read-only EXTRACTION of fields the planner already
+    published (planner/assess.py, planner/projection); nothing is computed here."""
+    o, p, inv, z = r.get("observations") or {}, r.get("projection") or {}, r.get("invalidation") or {}, r["entry_zone"]
+    d = r.get("destinations") or {}
+    td = {}
+    for tf, sides in (p.get("td") or {}).items():
+        for side, v in (sides or {}).items():
+            if isinstance(v, dict) and v.get("tdst"):
+                td[f"{tf} {side}"] = dict(tdst=v.get("tdst"), risk=v.get("risk"), risk_intact=v.get("risk_intact"))
+    rx = {tf: {q: v.get(q) for q in ("q10", "q25", "q50", "q75", "q90")} for tf, v in
+          (p.get("reversal_extent") or {}).items() if isinstance(v, dict)}
+    r2 = p.get("r2") or {}
+    return dict(
+        step1_structure=dict(dominant_direction=r.get("dominant_direction"), condition=r.get("condition"),
+                             h4_direction=(r.get("six_factors") or {}).get("2_higher_timeframe_direction"),
+                             daily_structure=o.get("daily_structure"), h4_last_swing=r.get("h4_last_swing"),
+                             structure_reference=inv.get("structure_reference"),
+                             source="planner/assess.py (STP's own structure, P-STP-IND)"),
+        step2_anticipated=dict(direction=r["trade"], opportunity=r.get("opportunity"),
+                               expected_movement=r.get("expected_movement"), origin=r.get("reference_entry"),
+                               entry_zone=[z["low"], z["high"], z.get("class")], reachability=r.get("reachability"),
+                               destinations={k: (d[k] or {}).get("price") for k in ("intermediate", "primary", "extended")
+                                             if k in d and d[k]},
+                               turning_locations=[dict(price=x.get("price"), provenance=x.get("source"),
+                                                       rank=x.get("rank")) for x in d.get("ranked", [])],
+                               projection_candidates=((p.get("uses") or {}).get("R1") or {}).get("pi_candidates"),
+                               projection_switches={k: v.get("applied") for k, v in (p.get("uses") or {}).items()
+                                                    if isinstance(v, dict) and v.get("on")},
+                               td=td, reversal_extent=rx, fib_ahead=p.get("fib_ahead"),
+                               source="planner destinations + planner/projection (STP_PROJECTION_* as recorded)"),
+        step4_entry_invalidation_rr=dict(entry_zone=[z["low"], z["high"]], zone_break_close=inv.get("zone_break_close"),
+                                         structure_break_close=inv.get("structure_break_close"),
+                                         destination_primary=(d.get("primary") or {}).get("price"),
+                                         reward_to_invalidation=o.get("reward_to_invalidation"),
+                                         tdst_stop=dict(applied=r2.get("applied"), tdst=r2.get("tdst"),
+                                                        trade_zone_break_close=r2.get("trade_zone_break_close"),
+                                                        reward_to_risk=r2.get("reward_to_risk"),
+                                                        reason=r2.get("reason")),
+                                         source="planner/assess.py reward_to_invalidation; planner/projection r2 "
+                                                "reward_to_risk (existing calculations; no threshold added here)"))
+
+
 def load_day(d: Path):
     """Scenarios (adds/ends) and decisions of one STP day window, from the approved build's replay records."""
     trades = json.loads((d / "trades.json").read_text())
@@ -63,6 +110,8 @@ def load_day(d: Path):
         r = json.loads(line)
         issued.setdefault(r["id"], r)
     scen, ends, decs = [], [], []
+    records = {pid: record_of(r) for pid, r in issued.items()}
+    cur_tl = []
 
     for pid, r in issued.items():
         at = T(r["created_utc"])
@@ -89,6 +138,7 @@ def load_day(d: Path):
         e = json.loads(line)
         ev, t = e["event"], e["time_utc"]
         if ev == "current plans":
+            cur_tl.append((T(t), {"up": e.get("BUY"), "down": e.get("SELL")}))
             for side in ("SELL", "BUY"):
                 pid = e.get(side)
                 if pid:
@@ -180,14 +230,25 @@ def load_day(d: Path):
                 dd["t"] = r["created_utc"]
     ends = [(t, movement(sid[2:], t) if sid.startswith("M?") else sid, why) for t, sid, why in ends]
     ends = [x for x in ends if x[1]]
-    return scen, ends, decs, dict(window=[trades["start"], trades["end"]], ticks=trades.get("ticks"))
+    return scen, ends, decs, dict(window=[trades["start"], trades["end"]], ticks=trades.get("ticks")), records, \
+        dict(issued=issued, current=cur_tl, w_end=w_end)
 
 
 def main(argv):
     name, a, b = argv[0], T(argv[1]), T(argv[2])
-    scen, ends, decs, windows = [], [], [], []
+    scen, ends, decs, windows, records = [], [], [], [], {}
+    opts = {}
+    if "--ideas" in argv:
+        i = argv.index("--ideas")
+        opts["ideas"], opts["trades"] = argv[i + 1], argv[i + 2]
+        argv = argv[:i] + argv[i + 3:]
+    issued_all, cur_tl, w_end_of = {}, [], {}
     for d in argv[3:]:
-        s, e, dd, w = load_day(Path(d))
+        s, e, dd, w, rec, extra = load_day(Path(d))
+        issued_all.update(extra["issued"])
+        w_end_of.update({pid: extra["w_end"] for pid in extra["issued"]})
+        cur_tl += extra["current"]
+        records.update(rec)
         scen += s
         ends += e
         decs += dd
@@ -197,6 +258,60 @@ def main(argv):
     q = [(s.known_at, 0, "add", s) for s in scen if a <= s.known_at <= b]
     q += [(T(x["t"]), 1, "snap", i) for i, x in enumerate(decs)]
     q += [(t, 2, "end", (sid, why)) for t, sid, why in ends if a <= t <= b]
+    ns = news_settings()
+    after = timedelta(minutes=ns.news.big_news_no_new_trades_after_minutes)
+    releases = NC.time_directions(ns, "GBPUSD", a, b)
+    q += [(td.release_utc, 3, "news", (i, "before")) for i, td in enumerate(releases)]
+    q += [(td.release_utc + after, 3, "news", (i, "after")) for i, td in enumerate(releases)]
+    news_snaps = {}
+    # the shared prospective-movement records (planner/prospective.py: the planner is the only producer), each with
+    # the existing news forecasts for the releases between its creation and the end of its day window
+    PR = {}
+    for pid, r in issued_all.items():
+        k0 = T(r["created_utc"])
+        fc = [td for td in releases if k0 <= td.release_utc < w_end_of[pid]]
+        PR[pid] = PROS.from_plan(r, PROS.news_forecasts(fc))
+    cur_tl.sort(key=lambda x: x[0])
+    cur_t = [x[0] for x in cur_tl]
+
+    def current_at(t):
+        i = bisect_right(cur_t, t) - 1
+        ids = cur_tl[i][1] if i >= 0 else {}
+        return {d: PR.get(ids.get(d)) if ids.get(d) else None for d in ("up", "down")}
+
+    ideas, idea_trades = [], {}
+    if opts:
+        tr = json.load(open(opts["trades"])) if opts["trades"].endswith(".json") else \
+            [json.loads(x) for x in open(opts["trades"])]
+        for x in tr:
+            if x.get("event") == "closed" and x.get("strategy") in STRATS:
+                idea_trades.setdefault((x["strategy"], x["direction"], x["opened_utc"][:16]), x)
+        for line in open(opts["ideas"]):
+            x = json.loads(line)
+            if x.get("strategy") in STRATS and a <= T(x["time_utc"]) <= b:
+                ideas.append(x)
+        for i, x in enumerate(ideas):
+            t = T(x["time_utc"])
+            trd = idea_trades.get((x["strategy"], x["direction"], x["time_utc"][:16])) if x.get("allowed") else None
+            x["_trade"] = trd
+            q.append((t, 1, "idea", i))
+            if trd:
+                sid = f"I:{x['strategy']}:{x['time_utc']}"
+                try:
+                    sc_ = P.Scenario(x["strategy"], sid, P.direction_of(x["direction"]), t,
+                                     Reference(D(trd["entry_price"]), t, f"{x['strategy']} entry"),
+                                     destination=Reference(D(trd["take_profit_price"]), t, f"{x['strategy']} take profit")
+                                     if trd.get("take_profit_price") else None,
+                                     invalidation=Reference(D(trd["stop_price"]), t, f"{x['strategy']} stop"),
+                                     stop=Reference(D(trd["stop_price"]), t, f"{x['strategy']} stop"))
+                    q.append((t, 0, "add", sc_))
+                    if trd.get("closed_utc") and T(trd["closed_utc"]) <= b:
+                        q.append((T(trd["closed_utc"]), 1, "ideaclose", i))
+                        q.append((T(trd["closed_utc"]), 2, "end", (sid, "the strategy's trade closed")))
+                    x["_sid"] = sid
+                except (ValueError, KeyError, TypeError, ArithmeticError) as err:
+                    x["_skip"] = str(err)
+    idea_snaps = {}
     q.sort(key=lambda x: (x[0], x[1]))
     qt = [x[0] for x in q]
     holder, snaps, state = {}, {}, {"i": 0}
@@ -212,6 +327,26 @@ def main(argv):
             if act == "add":
                 if x.identity not in pm.states:
                     pm.add(x)
+            elif act in ("idea", "ideaclose"):
+                x_ = ideas[x]
+                if act == "idea":
+                    cur = current_at(at)
+                    trd = x_.get("_trade")
+                    att = PROS.attach(x_["strategy"], at, x_["direction"], x_["entry_price"], cur,
+                                      stop=trd and trd.get("stop_price"), target=trd and trd.get("take_profit_price"))
+                    rid = "P:" + att.record
+                    idea_snaps[(x, "idea")] = dict(attachment=PROS.asdict(att),
+                                                   record_pma=pm.assess(rid) if rid in pm.states else None)
+                else:
+                    sid = x_.get("_sid")
+                    idea_snaps[(x, "close")] = pm.assess(sid) if sid in pm.states else None
+            elif act == "news":
+                news_snaps[x] = dict(price=None if pm.last_price is None else str(pm.last_price),
+                                     price_t=None if pm.last_price_t is None else pm.last_price_t.isoformat(),
+                                     plans={sid: {k: a_[k] for k in ("movement_status", "verdict", "evidence_count")}
+                                            | {"defining": (a_["defining_evidence"] or {}).get("kind")}
+                                            for sid in pm.states if pm.states[sid].ended is None
+                                            for a_ in [pm.assess(sid)]})
             elif act == "end":
                 if x[0] in pm.states:
                     pm.end(x[0], max(at, pm.clock), x[1])
@@ -253,21 +388,74 @@ def main(argv):
     rows = []
     for i, dd in enumerate(decs):
         rows.append(dict(dd, **snaps.get(i, {})))
+    news = []
+    for i, td in enumerate(releases):
+        bf, af = news_snaps.get((i, "before"), {}), news_snaps.get((i, "after"), {})
+        moved = None
+        if bf.get("price") and af.get("price"):
+            dp = Decimal(af["price"]) - Decimal(bf["price"])
+            moved = "up" if dp > 0 else "down" if dp < 0 else "unchanged"
+        rows_ = []
+        for sid, v in (bf.get("plans") or {}).items():
+            sc_ = pm.states[sid].sc
+            fc = ("no direction" if td.direction in (NC.NO_DIRECTION, NC.IN_LINE) else
+                  "forecast with the anticipated movement" if NC_DIR[td.direction] == sc_.direction else
+                  "forecast against the anticipated movement")
+            evs = [e.as_dict() for e in pm.evidence(sid) if td.release_utc <= e.t <= td.release_utc + after
+                   and e.defining]
+            rows_.append(dict(scenario=sid, direction=sc_.direction, forecast_relation=fc, before=v,
+                              after=(af.get("plans") or {}).get(sid),
+                              reaction_evidence=[(e["t"][11:19], e["kind"], e["relation"]) for e in evs]))
+        news.append(dict(release_utc=td.release_utc.isoformat(), forecast_direction=td.direction,
+                         forecast_reason=td.reason, releases=[dict(event=w.event, currency=w.currency,
+                                                                   direction=w.direction, estimate=w.estimate,
+                                                                   prev=w.prev) for w in td.releases],
+                         reaction_window_minutes=int(after.total_seconds() // 60),
+                         price_before=bf.get("price"), price_before_t=bf.get("price_t"), price_after=af.get("price"),
+                         price_after_t=af.get("price_t"), actual_move=moved,
+                         forecast_vs_actual=None if moved is None or td.direction not in NC_DIR else
+                         ("same direction" if td.direction == moved else "different"),
+                         plans=rows_))
     (out / "trace.json").write_text(json.dumps(dict(
         schema=P.SCHEMA, window=[a.isoformat(), b.isoformat()], stp_windows=windows, tick_bars=ob.tick_bars,
-        frozen_watcher_sha256=P.frozen_watcher_sha(), watcher_k=pm.k,
+        frozen_watcher_sha256=P.FROZEN_WATCHER_SHA256, watcher_k=pm.k,
         scenarios={sid: dict(strategy=st.sc.strategy, direction=st.sc.direction, known_at=st.sc.known_at,
                              origin=st.sc.origin.price, destination=None if st.sc.destination is None else
                              st.sc.destination.price, invalidation=None if st.sc.invalidation is None else
                              st.sc.invalidation.price, approach_first=st.sc.approach_first, note=st.sc.note)
                    for sid, st in pm.states.items()},
-        decisions=rows), indent=1, default=str))
+        records=records, prospective={k: v.to_dict() for k, v in PR.items()}, news=news, decisions=rows,
+        strategy_ideas=[dict(t=x["time_utc"], strategy=x["strategy"], direction=x["direction"],
+                             entry=x["entry_price"], allowed=x.get("allowed"), blocked_by=(x.get("blocked_by") or "")[:160],
+                             traded=bool(x.get("_trade")), skip=x.get("_skip"),
+                             **(idea_snaps.get((i, "idea")) or {}), at_close=idea_snaps.get((i, "close")))
+                        for i, x in enumerate(ideas)]), indent=1, default=str))
     with open(out / "evidence.jsonl", "w") as f:
         for sid, st in pm.states.items():
             for e in st.events:
                 f.write(json.dumps(e.as_dict()) + "\n")
     print(json.dumps(dict(decisions=len(rows), scenarios=len(pm.states), tick_bars=ob.tick_bars,
                           evidence=sum(len(s.events) for s in pm.states.values()))))
+
+
+NC_DIR = {"up": "up", "down": "down"}
+
+
+def news_settings():
+    """The pair settings with the news folder pointed at this worktree's read-only copy of the calendar
+    (data/news), so news.table.UnmatchedLog can never write into the production data folder."""
+    from config.settings_loader import _Section
+    import adapters as A
+    s = A.settings()
+    items = {k: v for k, v in vars(s.news).items() if k != "_name"}
+    items["folder"] = str(HERE.parents[1] / "data" / "news")
+
+    class _S:
+        news = _Section("news", items)
+
+        def __getattr__(self, k):
+            return getattr(s, k)
+    return _S()
 
 
 def _bisect_left(xs, t):

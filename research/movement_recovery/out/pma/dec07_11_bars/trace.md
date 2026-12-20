@@ -324,6 +324,119 @@ Keeps (15-minute and hourly evaluations that kept a plan current), PMA verdict o
 | P:0830-10 | 6 | 2 | 5 |
 | P:1500-12 | 4 | 1 | 0 |
 
+## The decision sequence per acted plan (roadmap 7.1 steps 1-6)
+
+Step 1-2 and 4 are the planner's own published fields copied into the shared record (planner/prospective.py, producer C3); step 3 is the existing news/calendar.py expected direction, a forecast only; step 5 is the PMA movement status of the plan's own scenario at each STP decision; step 6 is STP's own execution and management (approved Build 2 rules, unchanged).
+
+### STP-GBPUSD-20261207-1000-10
+
+1. Structure: dominant BEARISH, condition CORRECTION_ACTIVE, 4h BEARISH; daily: lower highs and lower lows: swing highs 13503.1 then 13134.7, swing lows 13272.5 then 13010.1.
+2. Anticipated: up (countertrend reversal: DOWN into support, then UP); origin 13000.5 (weekly pivot); zone 12989.3-13000.5 Major; destinations intermediate 13007.6, primary 13027.1, extended 13083.8; turning locations 13027.1 (structural), 13007.6 (structural), 13083.8 (structural), 13095.7 (structural), 13268.1 (structural), 13044.4 (structural); credibility NEAR.
+3. News (forecast only): no big release in the window: unresolved.
+4. Entry zone 12989.3-13000.5, invalidation (hourly close) 12986.3, structure break 12914.3, destination 13027.1; reward to invalidation 1.9, TDST reward to risk 1.33 (existing calculations, no threshold).
+5-6. PMA status at each STP decision:
+
+   - 12-07T11:57:30 STP entry: **continuing** (protection_held 11:55:00)
+   - 12-07T11:57:30 movement initiated (initial selection): **continuing** (protection_held 11:55:00)
+   - 12-07T13:00:00 break pending: **failing** (invalidation_held_at_m5_close 13:00:00)
+   - 12-07T14:00:00 break restored: **reversing** (failed_extension 14:00:00)
+   - 12-07T20:30:00 STP exit: forced close: **continuing** (resumption 20:00:00)
+
+### STP-GBPUSD-20261209-1245-15
+
+1. Structure: dominant NEUTRAL, condition CONTINUATION, 4h NEUTRAL; daily: lower highs and lower lows: swing highs 13503.1 then 13134.7, swing lows 13272.5 then 13010.1.
+2. Anticipated: up (None: DOWN into support, then UP); origin 13044.2 (daily R2); zone 13035.6-13045.1 Major; destinations intermediate 13046.1, primary 13070.0, extended 13083.8; turning locations 13070.0 (structural), 13083.8 (structural), 13095.7 (structural), 13268.1 (structural), 13046.1 (structural), 13128.6 (structural); projection candidates 13045.4 (projection: fibonacci), 13057.8 (projection: fibonacci); credibility NEAR.
+3. News (forecast only): no big release in the window: unresolved.
+4. Entry zone 13035.6-13045.1, invalidation (hourly close) 13032.6, structure break 12975.4, destination 13070.0; reward to invalidation 2.2, TDST reward to risk None (existing calculations, no threshold).
+5-6. PMA status at each STP decision:
+
+   - 12-09T15:51:15 STP entry: **failing** (deterioration_held_at_m5_close 15:45:00)
+   - 12-09T15:51:15 movement initiated (initial selection): **failing** (deterioration_held_at_m5_close 15:45:00)
+   - 12-09T16:17:30 STP exit: stopped by IG: **reversing** (emerging_opposite_move 16:15:00)
+   - 12-09T16:20:00 STP entry: **reversing** (emerging_opposite_move 16:15:00)
+   - 12-09T16:25:00 STP exit: stopped by IG: **reversing** (emerging_opposite_move 16:15:00)
+   - 12-09T20:01:15 STP entry: **continuing** (reclaim 20:00:00)
+   - 12-09T20:07:30 STP exit: stopped by IG: **continuing** (reclaim 20:00:00)
+   - 12-09T20:27:30 STP entry: **failing** (invalidation_held_at_m5_close 20:20:00)
+   - 12-09T20:30:00 STP exit: forced close: **continuing** (reclaim 20:30:00)
+
+### STP-GBPUSD-20261210-0930-16
+
+1. Structure: dominant NEUTRAL, condition CORRECTION_ACTIVE, 4h NEUTRAL; daily: lower highs and lower lows: swing highs 13503.1 then 13134.7, swing lows 13010.1 then 12917.3.
+2. Anticipated: down (None: UP into resistance, then DOWN); origin 13037.3 (historical daily swing low); zone 13035.6-13044.4 Major; destinations intermediate 13027.6, primary 13012.7, extended 13000.5; turning locations 13012.7 (structural), 13000.5 (structural), 13027.6 (structural), 13020.5 (structural), 12917.3 (structural), 12978.6 (structural); credibility PLAUSIBLE.
+3. News (forecast only): 12-10T13:30 no direction (the headline releases (headline CPI: Inflation Rate MoM up, Inflation Rate YoY i).
+4. Entry zone 13035.6-13044.4, invalidation (hourly close) 13047.4, structure break 13065.8, destination 13012.7; reward to invalidation 2.4, TDST reward to risk None (existing calculations, no threshold).
+5-6. PMA status at each STP decision:
+
+   - 12-10T10:15:00 STP entry: **materialising** (progress 10:10:00)
+   - 12-10T10:15:00 movement initiated (initial selection): **materialising** (progress 10:10:00)
+   - 12-10T12:57:30 STP exit: half close: **continuing** (protection_held 12:45:00)
+   - 12-10T13:00:00 at destination: **continuing** (progress 13:00:00)
+   - 12-10T13:15:00 STP exit: forced close: **continuing** (progress 13:05:00)
+
+### STP-GBPUSD-20261210-1500-23
+
+1. Structure: dominant NEUTRAL, condition CORRECTION_ACTIVE, 4h NEUTRAL; daily: lower highs and lower lows: swing highs 13503.1 then 13134.7, swing lows 13010.1 then 12917.3.
+2. Anticipated: up (None: DOWN into support, then UP); origin 12950 (round number); zone 12950-12956.7 Moderate; destinations intermediate 12960.3, primary 12990.5, extended 13002.5; turning locations 12990.5 (structural), 13002.5 (structural), 13013.9 (structural), 13023.6 (structural), 13035.6 (structural), 13083.1 (structural); credibility NEAR.
+3. News (forecast only): no big release in the window: unresolved.
+4. Entry zone 12950-12956.7, invalidation (hourly close) 12947, structure break 12948.5, destination 12990.5; reward to invalidation 13.5, TDST reward to risk None (existing calculations, no threshold).
+5-6. PMA status at each STP decision:
+
+   - 12-10T15:04:55 STP entry: **awaiting arrival** (None )
+   - 12-10T15:04:55 movement concluded by terminal arrival at 1500-23: **awaiting arrival** (None )
+   - 12-10T15:04:55 movement initiated (terminal arrival): **awaiting arrival** (None )
+   - 12-10T15:05:00 STP exit: stopped by IG: **materialising** (resumption 15:05:00)
+   - 12-10T16:00:00 break pending: **failing** (invalidation_held_at_m5_close 15:50:00)
+   - 12-10T17:00:00 break restored: **continuing** (m5_structure_aligned 17:00:00)
+   - 12-10T18:00:00 break pending: **failing** (deterioration_held_at_m5_close 17:30:00)
+   - 12-10T21:00:00 invalidated: **reversing** (deterioration_held_at_m5_close 20:55:00)
+
+### STP-GBPUSD-20261211-0730-9
+
+1. Structure: dominant NEUTRAL, condition CORRECTION_ACTIVE, 4h NEUTRAL; daily: lower highs and lower lows: swing highs 13503.1 then 13134.7, swing lows 13010.1 then 12917.3.
+2. Anticipated: down (None: UP into resistance, then DOWN); origin 12951.1 (daily pivot); zone 12950-12960.3 Major; destinations intermediate 12928.3, primary 12918.1, extended 12907.1; turning locations 12918.1 (structural), 12907.1 (structural), 12852.6 (structural), 12816.2 (structural), 12800 (structural), 12715.5 (structural); credibility PLAUSIBLE.
+3. News (forecast only): no big release in the window: unresolved.
+4. Entry zone 12950-12960.3, invalidation (hourly close) 12963.3, structure break 13065.8, destination 12918.1; reward to invalidation 2.7, TDST reward to risk None (existing calculations, no threshold).
+5-6. PMA status at each STP decision:
+
+   - 12-11T07:47:30 STP entry: **awaiting arrival** (None )
+   - 12-11T07:47:30 movement initiated (initial selection): **awaiting arrival** (None )
+   - 12-11T08:57:30 STP exit: stopped by IG: **failing** (deterioration_swing 08:55:00)
+   - 12-11T09:00:00 break pending: **failing** (invalidation_held_at_m5_close 09:00:00)
+   - 12-11T11:00:00 STP entry: **unresolved** (m5_structure_mixed 10:55:00)
+   - 12-11T11:00:00 break restored: **unresolved** (m5_structure_mixed 10:55:00)
+   - 12-11T13:00:00 STP exit: close: **failing** (invalidation_held_at_m5_close 13:00:00)
+   - 12-11T13:00:00 break pending: **failing** (invalidation_held_at_m5_close 13:00:00)
+   - 12-11T14:00:00 break restored: **unresolved** (consolidation 14:00:00)
+   - 12-11T15:05:00 at destination: **continuing** (progress 15:05:00)
+
+## Releases: forecast (news/calendar.py) beside the PMA-observed response
+
+Forecast = the existing expected direction (forecast vs previous, headline precedence). Price before = last chart-side price before the release; after = at the end of the existing big-news no-new-trades window. The stored calendar is a later snapshot: forecast revisions and the actual's availability time are not recorded there, so point-in-time availability of the forecast is not proven (actual and surprise: news build).
+
+| release | forecast | price before | after | actual move | forecast vs move | plan | plan dir | forecast vs plan | PMA before | PMA after | response evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:2205-1 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:2205-2 | up | no direction | continuing | unresolved | 13:35:00 invalidation_breach, 13:35:00 invalidation_held_at_m5_close, 13:50:00 resumption, 13:50:00 deterioration_swing |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:2230-3 | up | no direction | failing | unresolved | 13:50:00 resumption, 13:50:00 deterioration_swing, 13:50:00 m5_structure_mixed |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:2330-4 | down | no direction | awaiting arrival | awaiting arrival |  |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:2345-5 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0000-6 | up | no direction | failing | unresolved | 13:50:00 resumption, 13:50:00 deterioration_swing, 13:50:00 m5_structure_mixed |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0030-7 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0045-8 | up | no direction | continuing | unresolved | 13:35:00 invalidation_breach, 13:35:00 invalidation_held_at_m5_close, 13:50:00 resumption, 13:50:00 deterioration_swing |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0215-9 | down | no direction | failing | unresolved | 13:35:00 invalidation_breach, 13:35:00 reclaim, 13:35:00 reclaim, 13:35:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0715-10 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0730-11 | down | no direction | failing | unresolved | 13:35:00 invalidation_breach, 13:35:00 reclaim, 13:35:00 reclaim, 13:35:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0745-12 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0815-13 | down | no direction | continuing | unresolved | 13:30:00 invalidation_breach, 13:30:00 reclaim, 13:35:00 invalidation_breach, 13:35:00 reclaim |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0815-14 | up | no direction | failing | unresolved | 13:35:00 invalidation_breach, 13:35:00 invalidation_held_at_m5_close, 13:50:00 resumption, 13:50:00 deterioration_swing |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0845-15 | down | no direction | failing | unresolved | 13:35:00 destination_reached, 13:35:00 reclaim, 13:35:00 reclaim, 13:35:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:0930-16 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | M:0930-16@101500 | down | no direction | failing | unresolved | 13:35:00 reclaim, 13:35:00 resumption, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:1100-17 | down | no direction | awaiting arrival | unresolved | 13:35:00 destination_reached, 13:35:00 progress, 13:50:00 deterioration_swing, 13:50:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:1130-18 | down | no direction | failing | unresolved | 13:35:00 invalidation_breach, 13:35:00 reclaim, 13:35:00 reclaim, 13:35:00 resumption |
+| 12-10T13:30 | no direction | 13021.9 | 12998.6 | down | – | P:1300-19 | down | no direction | continuing | unresolved | 13:35:00 destination_reached, 13:35:00 reclaim, 13:35:00 progress, 13:50:00 deterioration_swing |
+
 ## Evidence produced (all scenarios)
 
 | kind | relation | tag | count |

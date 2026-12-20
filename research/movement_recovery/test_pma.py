@@ -10,8 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import pma as P  # noqa: E402
-import htf_context as H  # noqa: E402
+import htf_context as H  # noqa: E402  (adds the worktree root to the path)
+from pma import evidence as P  # noqa: E402
 from movement import Bar, HistoricM5Structure, MovementContext, Reference  # noqa: E402
 
 UTC = timezone.utc
@@ -85,9 +85,8 @@ def dump(f, ident):
 
 
 class Contract(unittest.TestCase):
-    def test_frozen_watcher_unchanged_and_k_preregistered(self):
-        self.assertEqual(P.frozen_watcher_sha(), P.FROZEN_WATCHER_SHA256)
-        self.assertIn(P.WATCHER_K, P.EW.K)
+    def test_k_preregistered(self):
+        self.assertIn(P.WATCHER_K, P.K)
         with self.assertRaises(ValueError):
             P.PMA(1, k=4)
 
@@ -181,6 +180,30 @@ class Events(unittest.TestCase):
         kinds = [e.kind for e in f.pma.evidence("S1")]
         self.assertIn("deterioration", kinds)
         self.assertIn("deterioration_held_at_m5_close", kinds)
+
+    def test_movement_status_sequence(self):
+        """Owner's categories (roadmap 7.1 step 5): materialising -> continuing -> failing / reversing, from the
+        evidence sequence only."""
+        s = sc(origin=100, dest=110, inv=97, approach_first=True)
+        f = run([[106, 105, 104, 103]], {0: [s]})
+        self.assertEqual(f.pma.assess("S1")["movement_status"], "awaiting arrival")
+        f.bar(1, [101, 100.2, 99.8, 101])
+        f.bar(2, [101, 103, 104, 103.5])
+        self.assertEqual(f.pma.assess("S1")["movement_status"], "materialising")
+        f.pma.on_m5_close(T0 + 3 * FIVE, T0 + 4 * FIVE, 104, 103, 103.8,
+                          [{"tf": "5m", "kind": "structure_established", "detail": "historic NMS HH/HL"}],
+                          has_ticks=False)
+        self.assertEqual(f.pma.assess("S1")["movement_status"], "continuing")
+        f.pma.on_m5_close(T0 + 4 * FIVE, T0 + 5 * FIVE, 104, 103, 103.2,
+                          [{"tf": "5m", "kind": "lower_high", "price": "103.9"}], has_ticks=False)
+        self.assertEqual(f.pma.assess("S1")["movement_status"], "failing")
+        f.pma.on_m5_close(T0 + 5 * FIVE, T0 + 6 * FIVE, 103.2, 102, 102.1,
+                          [{"tf": "5m", "kind": "structure_established", "detail": "historic NMS LH/LL"}],
+                          has_ticks=False)
+        self.assertEqual(f.pma.assess("S1")["movement_status"], "reversing")
+        f.pma.end("S1", f.pma.clock, "done")
+        self.assertEqual(f.pma.assess("S1")["movement_status"], "ended")
+        self.assertTrue(set(P.MOVEMENT_STATUS) >= {"materialising", "continuing", "failing", "reversing"})
 
     def test_resumption_after_contradiction(self):
         f = run([[100, 101, 102, 101], [101, 94, 93, 93.5], [93.5, 96, 97, 96], [96, 101, 103, 102.5]],

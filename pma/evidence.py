@@ -6,7 +6,8 @@ additional gates, filters, thresholds, restrictions or management changes withou
 actual price behaviour supports the particular trading opportunity." "Do not create additional independent copies of
 market structure or directional assessment."
 
-Research only. Nothing here sends an order, authorises, vetoes, delays or manages a trade.
+Nothing here sends an order, authorises, vetoes, delays or manages a trade, and nothing here feeds back into any
+strategy's recommendation logic (roadmap 7.7). Native AutoBot module: standard library and pma.watcher only.
 
 INPUT
   * a Scenario: one proposed trade's expected movement, taken from the strategy's OWN premise (strategy, identity,
@@ -17,9 +18,11 @@ INPUT
   * the M5 structure EVENTS of the existing foundation (movement.Frame.update over HistoricM5Structure, the strict
     3-left/3-right swing shape) and the hourly provider's range reading, as published by the shared five-scale observer
     (htf_context.FiveScaleObserver). The PMA reads those events; it computes no structure or direction of its own.
-  * tick-level reference: the FROZEN research price watcher (earlier_watch.py, sha256 8b7f9292...), imported and run
-    unchanged (earlier_watch.Tracker with its own pivots(), "latest swing" reference, K from its preregistered set,
-    "m5close" resolution).
+  * tick-level reference: pma.watcher.LatestSwingWatch, a line-for-line port of the FROZEN research price watcher
+    (research/movement_recovery/earlier_watch.py, sha256 8b7f9292..., not modified): its pivots(), "latest swing"
+    reference, K from its preregistered set, "m5close" resolution; parity with the frozen file is tested
+    (research/movement_recovery/test_pma_parity.py).
+  * levels: any object with price / known / source (pma.evidence.Level, or the foundation's movement.Reference).
 
 OUTPUT, continuously: Evidence records (time known, kind, supporting / contradicting / unresolved for THIS scenario,
 price, reference, basis, definition source, validation status) and assess(): the scenario's current verdict
@@ -47,23 +50,42 @@ validated" until validation B (pending, ~26 Dec).
 """
 from __future__ import annotations
 
-import hashlib
-import sys
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
-from types import SimpleNamespace
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
-from movement import Reference, dt, px  # noqa: E402  (the foundation's own types)
-import earlier_watch as EW  # noqa: E402  (FROZEN, imported unchanged)
+from pma.watcher import FROZEN_WATCHER_SHA256, K, LatestSwingWatch
+
+
+def dt(t):
+    if t.tzinfo is None or t.utcoffset() is None:
+        raise ValueError("timestamp must be timezone-aware")
+    return t
+
+
+def px(p):
+    p = Decimal(str(p))
+    if not p.is_finite() or p <= 0:
+        raise ValueError("invalid price")
+    return p
+
+
+@dataclass(frozen=True)
+class Level:
+    """A strategy's own level, as it was known (same fields as the foundation's movement.Reference)."""
+    price: Decimal
+    known: datetime
+    source: str
+    pivot: datetime | None = None
+
+    def __post_init__(self):
+        object.__setattr__(self, "price", px(self.price))
+        dt(self.known)
+        if not self.source:
+            raise ValueError("level source required")
+
 
 SCHEMA = "pma-scenario-evidence/1"
-FROZEN_WATCHER = HERE / "earlier_watch.py"
-FROZEN_WATCHER_SHA256 = "8b7f9292eeae445721bacd89aed90ad22c0a06dd0c57cdc905114482825d8cd5"
 
 # The frozen watcher's preregistered swing-pivot widths are K = (1, 2, 3) (earlier_watch.K). Validation C (20 Dec,
 # 21 vendor weeks): K = 1 at the M5 close holds up pooled and in 20 of 21 weeks on the 5m frame. The report leaves the
@@ -71,9 +93,27 @@ FROZEN_WATCHER_SHA256 = "8b7f9292eeae445721bacd89aed90ad22c0a06dd0c57cdc90511448
 # recorded in every evidence record. Hold-time variants (T = 0/60/300 s) are NOT selected: the PMA reports the first
 # tick crossing (a raw price fact) and the M5-close resolution, and the observed time beyond, never a T.
 WATCHER_K = 1
-assert WATCHER_K in EW.K
+assert WATCHER_K in K
 
 SUPPORTING, CONTRADICTING, UNRESOLVED = "supporting", "contradicting", "unresolved"
+
+# The owner's four movement categories (20 Dec 2026, roadmap 7.1 step 5: "whether the anticipated movement is
+# materialising, continuing, failing or reversing"). Each is a SEQUENCE of the evidence kinds below, no number:
+MOVEMENT_STATUS = {
+    "materialising": "latest defining evidence supports the scenario and the movement has not yet shown confirmed "
+                     "continuation (no M5 structure in its direction, no confirmed extension swing, destination "
+                     "not reached)",
+    "continuing": "latest defining evidence supports the scenario after confirmed continuation (an M5 structure "
+                  "established in its direction, a confirmed extension swing, or the destination reached)",
+    "failing": "latest defining evidence contradicts the scenario (deterioration, failed extension, breach of its "
+               "own invalidation or stop) without an opposite M5 structure",
+    "reversing": "an M5 structure has been established opposite the scenario and no supporting evidence has "
+                 "followed (foundation structure, never a tick breach alone)",
+    "unresolved": "latest defining evidence is unresolved (mixed M5 swing shape, hourly range reading)",
+    "not yet observed": "active, no defining evidence yet",
+    "awaiting arrival": "the premise expects price to come to the origin first and it has not yet",
+    "ended": "the strategy ended the scenario",
+}
 VERDICT = {SUPPORTING: "supported", CONTRADICTING: "contradicted", UNRESOLVED: "unresolved", None: "unresolved"}
 
 V_TICK = "tick-derived: not independently validated (validation B pending)"
@@ -124,10 +164,6 @@ _MIRROR = {"higher_high": "lower_low", "lower_low": "higher_high", "higher_low":
            "lower_high": "higher_low", "equal_high": "equal_low", "equal_low": "equal_high"}
 
 
-def frozen_watcher_sha() -> str:
-    return hashlib.sha256(FROZEN_WATCHER.read_bytes()).hexdigest()
-
-
 def direction_of(side: str) -> str:
     """'BUY'/'buy'/'up' -> 'up'; 'SELL'/'sell'/'down' -> 'down'."""
     d = {"buy": "up", "up": "up", "sell": "down", "down": "down"}.get(str(side).lower())
@@ -143,11 +179,11 @@ class Scenario:
     identity: str
     direction: str                         # "up" / "down"
     known_at: datetime                     # when the strategy actually had this scenario
-    origin: Reference                      # entry / trigger: where the expected movement starts
-    destination: Reference | None = None   # the strategy's own target / destination
-    invalidation: Reference | None = None  # the strategy's own invalidation level (price fact only here)
-    stop: Reference | None = None          # the strategy's own stop
-    structural_reference: Reference | None = None   # the level/structure the premise relies on
+    origin: Level                      # entry / trigger: where the expected movement starts
+    destination: Level | None = None   # the strategy's own target / destination
+    invalidation: Level | None = None  # the strategy's own invalidation level (price fact only here)
+    stop: Level | None = None          # the strategy's own stop
+    structural_reference: Level | None = None   # the level/structure the premise relies on
     timeframe: str = "5m"                  # the scale of the premise (expectation.ExpectedMovement.timeframe)
     approach_first: bool = False           # premise expects price to come to the origin first (approach, then move)
     premise: str = "directional"           # "directional", or "rotation" (range premise: range reading supports)
@@ -206,21 +242,10 @@ class Evidence:
                     definition=DEFINITIONS.get(self.kind, ""))
 
 
-class _WatcherBars:
-    """What earlier_watch.Tracker reads for the 'pivot' reference: each frame's own finished bars (start, end, high,
-    low). Only 5m is fed; the 1h/4h shim legs are None so the frozen Tracker skips them."""
-
-    def __init__(self):
-        self.b = {"5m": [], "1h": [], "4h": []}
-
-
-def _watcher(direction: str, since: datetime, bars: _WatcherBars, k: int):
-    """The frozen Tracker, unchanged, given the SCENARIO's direction in place of a frame leg's: it watches the latest
-    k-bar swing against that direction formed after `since` (the scenario's activation), resolved at the M5 close."""
-    leg = SimpleNamespace(direction=direction, invalidated=False, protected=None, extreme=None,
-                          origin=SimpleNamespace(pivot=None, known=since, price=None))
-    frames = {"5m": SimpleNamespace(leg=leg), "1h": SimpleNamespace(leg=None), "4h": SimpleNamespace(leg=None)}
-    return EW.Tracker(SimpleNamespace(ctx=SimpleNamespace(frames=frames)), bars, "pivot", k, "m5close", None)
+def _watcher(direction: str, since: datetime, bars: list, k: int) -> LatestSwingWatch:
+    """The frozen watcher's latest-swing reference against the SCENARIO's direction, formed after `since` (the
+    scenario's activation), resolved at the M5 close."""
+    return LatestSwingWatch(direction, since, bars, k)
 
 
 class _State:
@@ -241,6 +266,8 @@ class _State:
         self.last_price_t = None
         self.last_rel = None              # relation of the latest DEFINING evidence
         self.after_contra = False         # contradicting evidence since the last progress-type support
+        self.confirmed = False            # the movement has shown confirmed continuation (see MOVEMENT_STATUS)
+        self.opposite = False             # an opposite M5 structure since the last supporting evidence
 
 
 class PMA:
@@ -248,13 +275,15 @@ class PMA:
     structure events (on_m5_close) in time order; add scenarios when the strategy has them (add)."""
 
     def __init__(self, points_per_pip, k: int = WATCHER_K):
-        if k not in EW.K:
+        if k not in K:
             raise ValueError("K must be one of the frozen watcher's preregistered values")
         self.ppp, self.k = px(points_per_pip), k
-        self.bars = _WatcherBars()
+        self.bars: list = []                        # completed 5m bars (start, end, high, low)
         self.states: dict[str, _State] = {}
         self.clock: datetime | None = None
         self.bar_has_ticks = False
+        self.last_price: Decimal | None = None      # the latest chart-side price observed (tick, or bar close)
+        self.last_price_t: datetime | None = None
 
     # ---- time -----------------------------------------------------------------------------------------------------
     def at(self, t: datetime) -> None:
@@ -293,6 +322,7 @@ class PMA:
             defining, rel = False, UNRESOLVED
             detail = ("before arrival at the scenario origin (the premise expects this approach); " + detail).strip()
         resumable = kind in ("progress", "progress_swing", "m5_structure_aligned", "protection_held")
+        underlying = kind
         if defining and rel == SUPPORTING and resumable and st.after_contra:
             detail = f"{kind} after contradicting evidence; {detail}".strip("; ")
             kind = "resumption"
@@ -301,9 +331,15 @@ class PMA:
                                   src, detail))
         if defining:
             st.last_rel = rel
+            if rel == SUPPORTING:
+                st.opposite = False
+                if underlying in ("m5_structure_aligned", "progress_swing", "destination_reached"):
+                    st.confirmed = True
+            elif kind == "emerging_opposite_move":
+                st.opposite = True
             if rel == CONTRADICTING:
                 st.after_contra = True
-            elif rel == SUPPORTING and (resumable or kind == "resumption"):
+            elif rel == SUPPORTING and resumable:
                 st.after_contra = False
 
     def _live(self):
@@ -338,7 +374,7 @@ class PMA:
         tr = st.tracker
         if tr is None:
             return
-        ep = tr.open.get("5m")
+        ep = tr.open
         if ep is not None and id(ep) not in st.seen_open:
             st.seen_open.add(id(ep))
             self._emit(st, ep["opened"], "deterioration", CONTRADICTING, True, "tick" if self.bar_has_ticks else
@@ -357,6 +393,7 @@ class PMA:
         self._advance(t)
         price = px(price)
         self.bar_has_ticks = True
+        self.last_price, self.last_price_t = price, t
         for st in self._live():
             st.last_price, st.last_price_t = price, t
             self._price_checks(st, t, price, price, "tick", V_TICK)
@@ -372,10 +409,11 @@ class PMA:
         high, low, close = px(high), px(low), px(close)
         ticks = self.bar_has_ticks if has_ticks is None else has_ticks
         if not ticks:
+            self.last_price, self.last_price_t = close, end
             for st in self._live():
                 st.last_price, st.last_price_t = close, end
                 self._price_checks(st, end, high, low, "bar", V_BAR)
-        self.bars.b["5m"].append((start, end, high, low))          # frozen watcher order: bar, then resolution
+        self.bars.append((start, end, high, low))          # frozen watcher order: bar, then resolution
         # never trimmed: the frozen Tracker caches its reference by the bar COUNT (len), so a trimmed list would freeze
         # the reference; the Tracker itself reads only the last 400 bars (~290 bars a trading day kept in memory)
         val = V_TICK if ticks else V_BAR
@@ -385,7 +423,7 @@ class PMA:
                     st.tracker.observe(end, close)
                     self._watch_diff(st, V_BAR)
                 st.tracker.m5_close(end, close)
-                ep = st.tracker.open.get("5m")
+                ep = st.tracker.open
                 if ep is not None and ep.get("held_at") == end and not ep.get("_pma_held"):
                     ep["_pma_held"] = True
                     self._emit(st, end, "deterioration_held_at_m5_close", CONTRADICTING, True, "m5_close", V_WATCH_C,
@@ -447,6 +485,20 @@ class PMA:
         ev = self.states[identity].events
         return ev if until is None else [e for e in ev if e.t <= until]
 
+    @staticmethod
+    def _status(st, last) -> str:
+        if st.ended:
+            return "ended"
+        if not st.active:
+            return "awaiting arrival"
+        if last is None:
+            return "not yet observed"
+        if last.relation == SUPPORTING:
+            return "continuing" if st.confirmed else "materialising"
+        if last.relation == CONTRADICTING:
+            return "reversing" if st.opposite else "failing"
+        return "unresolved"
+
     def assess(self, identity: str) -> dict:
         """The scenario's evidence now. A verdict for the strategy's own validation step; never an authorisation."""
         st = self.states[identity]
@@ -464,6 +516,7 @@ class PMA:
                     asof=self.clock.isoformat(), state="ended" if st.ended else "active" if st.active else
                     "awaiting arrival at origin",
                     verdict=VERDICT[None if last is None else last.relation],
+                    movement_status=self._status(st, last),
                     defining_evidence=None if last is None else last.as_dict(),
                     last_supporting=lastof(SUPPORTING), last_contradicting=lastof(CONTRADICTING),
                     validation=None if last is None else last.validation,
@@ -474,6 +527,39 @@ class PMA:
                     observed_beyond_invalidation=None if dist(sc.invalidation) is None else dist(sc.invalidation) < 0,
                     best_price=None if st.best is None else str(st.best),
                     destination_reached=st.dest_hit, evidence_count=len(st.events))
+
+
+# Roadmap 7.7: the observed price response to a release, kept separate from the economic expectation. Each evidence
+# kind above belongs to one response category; every item keeps its own structural reference.
+RESPONSE_CATEGORY = {
+    "progress": "progression", "progress_swing": "progression", "m5_structure_aligned": "progression",
+    "protection_held": "progression", "destination_reached": "progression",
+    "failed_extension": "failed extension", "reclaim": "reclaim", "emerging_opposite_move": "reversal",
+    "consolidation": "consolidation", "m5_structure_mixed": "consolidation", "resumption": "resumption",
+    "deterioration": "deterioration", "deterioration_held_at_m5_close": "deterioration",
+    "deterioration_swing": "deterioration", "invalidation_breach": "deterioration",
+    "invalidation_held_at_m5_close": "deterioration", "stop_level_reached": "deterioration",
+}
+
+
+def response(pma: PMA, identity: str, start: datetime, end: datetime) -> dict:
+    """The PMA's observed price response for one scenario between start and end (e.g. a release and the end of the
+    existing big-news window): the defining evidence grouped by RESPONSE_CATEGORY, each with its structural reference
+    and validation label, and the latest category. The economic side (forecast, actual, surprise) is NOT read: a
+    consumer shows it beside this, and neither proves the anticipated direction. No evidence -> 'unresolved'."""
+    if pma.clock is None or end > pma.clock:
+        raise ValueError("response window not yet observed")
+    evs = [e for e in pma.evidence(identity) if start <= e.t <= end and e.defining]
+    cats: dict = {}
+    for e in evs:
+        cats.setdefault(RESPONSE_CATEGORY.get(e.kind, "other"), []).append(dict(
+            t=e.t.isoformat(), kind=e.kind, relation=e.relation, price=None if e.price is None else str(e.price),
+            reference=None if e.reference is None else str(e.reference), reference_source=e.reference_source,
+            validation=e.validation))
+    last = evs[-1] if evs else None
+    return dict(scenario=identity, start=start.isoformat(), end=end.isoformat(), categories=cats,
+                latest=None if last is None else RESPONSE_CATEGORY.get(last.kind, "other"),
+                latest_relation=UNRESOLVED if last is None else last.relation)
 
 
 def attach(pma: PMA, observer, before_tick=None):
