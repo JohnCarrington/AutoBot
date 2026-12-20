@@ -1,0 +1,45 @@
+{
+ "by_kind_strategy": {
+  "closed | EMA pullback": 10,
+  "closed | breakout": 2,
+  "closed | level reversal": 4,
+  "closed | slow grind": 8,
+  "idea | EMA pullback": 45,
+  "idea | breakout": 14,
+  "idea | level reversal": 27,
+  "idea | range trade": 94,
+  "idea | slow grind": 105,
+  "opened | EMA pullback": 10,
+  "opened | breakout": 2,
+  "opened | level reversal": 4,
+  "opened | slow grind": 8
+ },
+ "day_dirs": [
+  "/home/autobot/research/stp_seq_build2_20261219/amend/out/FP_w14",
+  "/home/autobot/research/stp_seq_build2_20261219/amend/out/FP_w15",
+  "/home/autobot/research/stp_seq_build2_20261219/amend/out/FP_w16",
+  "/home/autobot/research/stp_seq_build2_20261219/amend/out/FP_w17",
+  "/home/autobot/research/stp_seq_build2_20261219/amend/out/FP_w18"
+ ],
+ "differing": [],
+ "end": "2026-12-18T22:00:00+00:00",
+ "no_anticipated_movement": 148,
+ "record_pma_status": {
+  "awaiting arrival": 54,
+  "continuing": 4,
+  "failing": 31,
+  "materialising": 83,
+  "none": 148,
+  "not yet observed": 13
+ },
+ "recorded": 333,
+ "records_identical_but_field": true,
+ "snapshots": 261,
+ "strategy_pma_at_close": {
+  "continuing": 1,
+  "failing": 6,
+  "materialising": 13,
+  "not yet observed": 4
+ },
+ "with_record": 185
+}

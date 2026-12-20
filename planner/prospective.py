@@ -159,6 +159,10 @@ class Attachment:
     record_invalidation: str | None
     record_reward_to_risk: str | None      # entry against the record's destination and invalidation
     news: tuple = ()
+    # the PMA's reading (pma.evidence.PMA.assess, summarised) of the record's scenario and of the strategy's own
+    # scenario at this moment: recorded only, never an authorisation (trading/prospective_recording.py)
+    record_pma: dict | None = None
+    strategy_pma: dict | None = None
 
 
 def attach(strategy: str, at: datetime, direction: str, entry, current: dict, stop=None, target=None) -> Attachment:
@@ -171,6 +175,21 @@ def attach(strategy: str, at: datetime, direction: str, entry, current: dict, st
                       r.destination if r else None, r.invalidation_close if r else None,
                       reward_to_risk(entry, r.invalidation_close, r.destination) if r else None,
                       r.news if r else ())
+
+
+def current_from_state(state: Any, news: tuple = ()) -> dict:
+    """The planner's current record per direction ({"up": ProspectiveMovement or None, "down": ...}) from its published
+    file (current.json, as the planner wrote it: `opportunities` holds only its live recommendations). Several live
+    recommendations in one direction: the most recently created. Nothing published: both None. Read only."""
+    out: dict = {"up": None, "down": None}
+    opps = state.get("opportunities") if isinstance(state, dict) else None
+    for o in opps if isinstance(opps, list) else []:
+        if not isinstance(o, dict) or o.get("trade") not in _DIR or not o.get("id") or not o.get("created_utc"):
+            continue
+        d = _DIR[o["trade"]]
+        if out[d] is None or _t(o["created_utc"]) > out[d].known_at:
+            out[d] = from_plan(o, news)
+    return out
 
 
 def recorded_fields(idea: dict, attachment: Attachment | None, switch_on: bool) -> dict:
