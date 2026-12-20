@@ -382,7 +382,9 @@ Example: on 5 November 2026 the fall from 07:00 stopped at about 1.3446 to 1.345
 - Every number lives in the settings file, or in the switches in `.env`, and is documented in `docs/SETTINGS.md` (a test enforces this for both).
 - Every part works on one pair, given to it, and never assumes GBPUSD. A part given another pair's candle store stops at once.
 - Technical tests check each part works. Functional tests check the analyser and strategies do what Johnny intends, using real past days where he knows from his chart what should have happened.
-- All tests must pass before any commit (pre-commit hook).
+- Tests must pass before any commit (pre-commit hook): all of them on main, release/*, rc/* and a detached HEAD; on a
+  development branch the core boundary, execution and safety tests plus the build's own tests (AUTOBOT_TEST_SCOPE).
+  The full suite runs on the integrated release candidate before any deployment (owner, 20 December 2026).
 - Documentation always matches the code.
 - Commits as the autobot user, on main, pushed to the private repository JohnCarrington/AutoBot at the end of each stage once all tests pass. Never force push.
 - Claude Code's reports are checked against the raw evidence before a stage is accepted.
