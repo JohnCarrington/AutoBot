@@ -15,6 +15,13 @@ UTC = timezone.utc
 T = lambda *a: datetime(*a, tzinfo=UTC)  # noqa: E731
 ENV = Path("/opt/autobot/.env")
 FOUNDATION_ZIP = Path("/home/autobot/research/movement_foundation_20261218/extracted/autobot_movement_foundation/movement.py")
+WEEKLY_DAILY_PATCH = HERE / "weekly_daily_movement.patch"   # autobot_reports weekly_daily_increment/movement.patch
+
+
+def env_stat():
+    import os
+    st = os.stat(ENV)
+    return st.st_size, st.st_mtime_ns
 
 
 def sha(p):
@@ -28,7 +35,7 @@ def changes(r, m, until=None):
 class TestAdapters(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.env_before = sha(ENV)
+        cls.env_before = env_stat()     # metadata only: the production .env is never opened (20 Dec)
         cls.r1 = A.run(T(2026, 12, 15, 6), T(2026, 12, 15, 18), warm=timedelta(days=2))
 
     def test_foundation_module_unchanged(self):
@@ -37,12 +44,19 @@ class TestAdapters(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy(FOUNDATION_ZIP, Path(d) / "movement.py")
             subprocess.run(["patch", "-s", "-p1", "-d", d, "-i", str(HERE / "five_timeframe_foundation.patch")], check=True)
+            # integrated 20 Dec: plus the weekly_daily_increment movement.patch (confirmed_at), applied unchanged
+            subprocess.run(["patch", "-s", "-p1", "-d", d, "-i", str(WEEKLY_DAILY_PATCH)], check=True)
             self.assertEqual(sha(HERE / "movement.py"), sha(Path(d) / "movement.py"))
 
     def test_isolated_paths(self):
-        for p in (A.STORE, A.TICKS, A.SWITCHES):
-            self.assertTrue(str(p).startswith(str(A.ROOT)), p)
-        self.assertNotIn("/opt/autobot", str(A.STORE))
+        """20 Dec: the server's stores, read only (the shared assessment opens them through a store that refuses every
+        write); switches stay the worktree's copy; nothing under /opt/autobot is a write target."""
+        import htf_context as H
+        self.assertEqual(A.STORE, Path("/opt/autobot/data/candles/GBPUSD"))
+        self.assertEqual(A.TICKS, Path("/opt/autobot/data/ticks/GBPUSD"))
+        self.assertTrue(str(A.SWITCHES).startswith(str(A.ROOT)), A.SWITCHES)
+        with self.assertRaises(PermissionError):
+            H.open_store().add(None)
 
     def test_4h_parity_with_planner(self):
         s, h4 = self.r1["settings"], self.r1["h4"]
@@ -111,7 +125,7 @@ class TestAdapters(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        assert sha(ENV) == cls.env_before, "production .env changed during the tests"
+        assert env_stat() == cls.env_before, "production .env changed during the tests"
 
 
 if __name__ == "__main__":

@@ -35,8 +35,8 @@ from structure_watch.classify import EMERGING, EST_DOWN, EST_UP, RANGING, REVERS
 
 UTC = timezone.utc
 SWITCHES = HERE / "prod_switches.env"
-STORE = ROOT / "data" / "candles" / "GBPUSD"
-TICKS = ROOT / "data" / "ticks" / "GBPUSD"
+STORE = Path("/opt/autobot/data/candles/GBPUSD")   # the server store, read only (20 Dec; was a worktree copy)
+TICKS = Path("/opt/autobot/data/ticks/GBPUSD")     # broker ticks, read only
 LOOKBACK_4H_WEEKS = None   # taken from settings.planner.h4_swing_lookback_weeks
 
 
@@ -78,46 +78,9 @@ def load(s, st, start: datetime, end: datetime):
 
 # ---- 4H provider: planner/structure.dominant_structure at each 4-hour close ----------------------------------------
 
-def h4_facts(s, h4, start, end):
-    """[(known_utc, planner Structure, B reading)] at every 4H candle end in [start, end]."""
-    weeks = s.planner.h4_swing_lookback_weeks
-    out = []
-    for i, c in enumerate(h4):
-        if c.end < start or c.end > end:
-            continue
-        cs = [x for x in h4[:i + 1] if x.start >= c.end - timedelta(weeks=weeks)]
-        ds = dominant_structure(s, cs, "4h")
-        d, _ = h4_direction(s, ds)
-        b = {"BULLISH": "up", "BEARISH": "down"}.get(d, "none")
-        out.append((c.end, ds, b, d))
-    return out
+# 20 Dec: one copy only, in the shared assessment (htf_context); re-exported here for the earlier study code.
+from htf_context import h4_facts, h4_structure, _h4_break_event, _H4_LAST_BREAK  # noqa: E402,F401
 
-
-def _ref(sw, src):
-    return Reference(sw.price, sw.known_utc, src, sw.candle_utc)
-
-
-_H4_LAST_BREAK = {}
-
-
-def h4_structure(t, ds, key="main") -> Structure:
-    src = "planner.structure.dominant_structure 4h"
-    hs, ls = ds.highs, ds.lows
-    kw = dict(swing_high=_ref(hs[-1], "4h swing high") if hs else None,
-              swing_low=_ref(ls[-1], "4h swing low") if ls else None)
-    if ds.sequence in ("up", "down") and len(hs) >= 2 and len(ls) >= 2:
-        origin, prot = ((ls[0], ls[-1]) if ds.sequence == "up" else (hs[0], hs[-1]))
-        return Structure("4h", t, ds.sequence, src, _ref(origin, "4h origin swing"), _ref(prot, "4h protecting swing"),
-                         invalidates_previous=_h4_break_event(key, ds), **kw)
-    return Structure("4h", t, "mixed" if len(hs) >= 2 and len(ls) >= 2 else "unknown", src, **kw)
-
-
-def _h4_break_event(key, ds) -> bool:
-    """True only on the 4H close where the planner's confirmed break first appears (an event, not a state)."""
-    b = None if ds.broken is None else (ds.broken[0], ds.broken[2].candle_utc, ds.broken[2].kind)
-    first = b is not None and _H4_LAST_BREAK.get(key) != b
-    _H4_LAST_BREAK[key] = b
-    return first
 
 
 # ---- 1H provider: the Market Context's hourly layer (HourlyView + HourlyClassifier) on every 5-minute close -----------

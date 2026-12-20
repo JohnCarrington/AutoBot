@@ -1,5 +1,6 @@
-"""Build 1 tests: five-scale context + price observation on the REAL copied store (worktree data/), plus synthetic
-contract fixtures for the episode layer. Research only; nothing here touches /opt/autobot or the broker."""
+"""Build 1 tests: five-scale context + price observation, now on the integrated shared assessment (20 Dec) and the
+server's store read only, plus synthetic contract fixtures for the episode layer. Nothing is written under
+/opt/autobot; the broker is never contacted."""
 from __future__ import annotations
 
 import sys
@@ -58,7 +59,9 @@ class RealStore(unittest.TestCase):
     def test_daily_read_when_the_builder_stores_it(self):
         """17 Dec daily has 285 of 288 parts: prices/builder stores it when the 00:00-00:05 candle arrives (00:05)."""
         d = {e["t"] for e in self.ob2.trace if e["via"] == "1d close"}
-        self.assertEqual(d, {"2026-12-18T00:05:00+00:00"})
+        # integrated (20 Dec): the 16 Dec daily (starts before the warm-up start, ends inside it) is read at 00:05 too;
+        # Build 1 dropped it
+        self.assertEqual(d, {"2026-12-17T00:05:00+00:00", "2026-12-18T00:05:00+00:00"})
         # Friday 18 Dec's daily and the week's weekly candle are not in the store before the Sunday open
         # (prices/builder.build_due waits for a later 5-minute candle): never read here.
         self.assertFalse([e for e in self.ob2.trace if e["via"] == "1w close"])
@@ -94,7 +97,9 @@ class RealStore(unittest.TestCase):
             legs.append({tf: (v[tf]["structure"], v[tf]["leg"], v[tf]["origin"], v[tf]["protected"])
                          for tf in ("1w", "1d", "4h")})
         self.assertEqual(legs[0], legs[1])
-        self.assertEqual(legs[0]["1w"][0], "mixed")
+        # integrated (20 Dec): the weekly OBSERVED sequence is mixed; the selected weekly reading
+        # (protected_context) retains its established leg through it until a confirmed break
+        self.assertEqual(ob.assessment()["1w"]["provider_decision"]["observed"], "mixed")
         self.assertIsNotNone(legs[0]["1w"][1])
 
 

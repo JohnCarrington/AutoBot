@@ -1,0 +1,29 @@
+{
+ "window": [
+  "2026-10-26T00:00:00+00:00",
+  "2026-10-30T22:00:00+00:00"
+ ],
+ "warm_days": 1,
+ "ticks": false,
+ "tick_bars": 0,
+ "m5_bars": 1404,
+ "feed_rejected": [],
+ "imported_whole": 2546,
+ "late_candles": [],
+ "partial_candles_read": 0,
+ "gaps": [],
+ "hourly_definition_comparison": {
+  "m5_closes": 1405,
+  "same_direction_reading": 1405,
+  "pairs": {
+   "build1 down / shared down": 169,
+   "build1 range / shared range": 996,
+   "build1 up / shared up": 240
+  }
+ },
+ "daily_definition_comparison": {
+  "planner/MI daily down broken up | shared observed down | shared selected unresolved": 48,
+  "planner/MI daily mixed broken None | shared observed mixed | shared selected unresolved": 70
+ },
+ "decisions": []
+}

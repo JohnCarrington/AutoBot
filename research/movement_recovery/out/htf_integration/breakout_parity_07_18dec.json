@@ -1,0 +1,437 @@
+{
+ "window": [
+  "2026-12-07T00:00:00+00:00",
+  "2026-12-18T22:00:00+00:00"
+ ],
+ "m5": 2846,
+ "identical": 2846,
+ "differences": [],
+ "breakouts": [
+  {
+   "t": "2026-12-07T08:45:00+00:00",
+   "shared": [
+    "up",
+    "13012.7",
+    "12917.3",
+    "2026-12-04T15:35:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13012.7 (last 13019.5)"
+   ],
+   "breakout": [
+    "up",
+    "13012.7",
+    "12917.3",
+    "2026-12-04T15:35:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13012.7 (last 13019.5)"
+   ]
+  },
+  {
+   "t": "2026-12-08T11:05:00+00:00",
+   "shared": [
+    "up",
+    "13007",
+    "12977.1",
+    "2026-12-07T09:20:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13007.0 (last 13008.5)"
+   ],
+   "breakout": [
+    "up",
+    "13007",
+    "12977.1",
+    "2026-12-07T09:20:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13007.0 (last 13008.5)"
+   ]
+  },
+  {
+   "t": "2026-12-08T17:35:00+00:00",
+   "shared": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-08T11:25:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13013.1)"
+   ],
+   "breakout": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-08T11:25:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13013.1)"
+   ]
+  },
+  {
+   "t": "2026-12-08T18:55:00+00:00",
+   "shared": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-08T17:40:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13011.9)"
+   ],
+   "breakout": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-08T17:40:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13011.9)"
+   ]
+  },
+  {
+   "t": "2026-12-08T23:10:00+00:00",
+   "shared": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-08T22:10:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13012.8)"
+   ],
+   "breakout": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-08T22:10:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13012.8)"
+   ]
+  },
+  {
+   "t": "2026-12-09T01:00:00+00:00",
+   "shared": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-09T00:25:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13017.3)"
+   ],
+   "breakout": [
+    "up",
+    "13010.9",
+    "12978.4",
+    "2026-12-09T00:25:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13010.9 (last 13017.3)"
+   ]
+  },
+  {
+   "t": "2026-12-09T10:10:00+00:00",
+   "shared": [
+    "up",
+    "13024.2",
+    "12998.5",
+    "2026-12-09T09:55:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13024.2 (last 13024.9)"
+   ],
+   "breakout": [
+    "up",
+    "13024.2",
+    "12998.5",
+    "2026-12-09T09:55:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13024.2 (last 13024.9)"
+   ]
+  },
+  {
+   "t": "2026-12-09T10:40:00+00:00",
+   "shared": [
+    "up",
+    "13024.2",
+    "12998.5",
+    "2026-12-09T10:15:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13024.2 (last 13024.7)"
+   ],
+   "breakout": [
+    "up",
+    "13024.2",
+    "12998.5",
+    "2026-12-09T10:15:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13024.2 (last 13024.7)"
+   ]
+  },
+  {
+   "t": "2026-12-09T11:55:00+00:00",
+   "shared": [
+    "up",
+    "13024.2",
+    "12998.5",
+    "2026-12-09T11:15:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13024.2 (last 13034.1)"
+   ],
+   "breakout": [
+    "up",
+    "13024.2",
+    "12998.5",
+    "2026-12-09T11:15:00+00:00",
+    "breakout confirmed: 2 closes above the range top 13024.2 (last 13034.1)"
+   ]
+  },
+  {
+   "t": "2026-12-14T07:55:00+00:00",
+   "shared": [
+    "down",
+    "12972.4",
+    "12897.3",
+    "2026-12-11T12:05:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12897.3 (last 12895.6)"
+   ],
+   "breakout": [
+    "down",
+    "12972.4",
+    "12897.3",
+    "2026-12-11T12:05:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12897.3 (last 12895.6)"
+   ]
+  },
+  {
+   "t": "2026-12-14T14:55:00+00:00",
+   "shared": [
+    "down",
+    "12897.3",
+    "12867.7",
+    "2026-12-14T14:15:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12867.7 (last 12862.6)"
+   ],
+   "breakout": [
+    "down",
+    "12897.3",
+    "12867.7",
+    "2026-12-14T14:15:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12867.7 (last 12862.6)"
+   ]
+  },
+  {
+   "t": "2026-12-14T16:30:00+00:00",
+   "shared": [
+    "down",
+    "12897.3",
+    "12867.7",
+    "2026-12-14T16:15:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12867.7 (last 12865.0)"
+   ],
+   "breakout": [
+    "down",
+    "12897.3",
+    "12867.7",
+    "2026-12-14T16:15:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12867.7 (last 12865.0)"
+   ]
+  },
+  {
+   "t": "2026-12-15T01:10:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-14T20:00:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12839.0)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-14T20:00:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12839.0)"
+   ]
+  },
+  {
+   "t": "2026-12-15T03:00:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T01:25:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12836.5)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T01:25:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12836.5)"
+   ]
+  },
+  {
+   "t": "2026-12-15T03:45:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T03:10:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12838.0)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T03:10:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12838.0)"
+   ]
+  },
+  {
+   "t": "2026-12-15T05:40:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T03:55:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12839.5)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T03:55:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12839.5)"
+   ]
+  },
+  {
+   "t": "2026-12-15T06:15:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T05:45:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12838.3)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T05:45:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12838.3)"
+   ]
+  },
+  {
+   "t": "2026-12-15T09:05:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T08:25:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12834.2)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T08:25:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12834.2)"
+   ]
+  },
+  {
+   "t": "2026-12-15T10:40:00+00:00",
+   "shared": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T10:00:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12836.8)"
+   ],
+   "breakout": [
+    "down",
+    "12867.7",
+    "12839.6",
+    "2026-12-15T10:00:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12839.6 (last 12836.8)"
+   ]
+  },
+  {
+   "t": "2026-12-16T07:05:00+00:00",
+   "shared": [
+    "down",
+    "12863.3",
+    "12812",
+    "2026-12-15T14:05:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12812.0 (last 12804.0)"
+   ],
+   "breakout": [
+    "down",
+    "12863.3",
+    "12812",
+    "2026-12-15T14:05:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12812.0 (last 12804.0)"
+   ]
+  },
+  {
+   "t": "2026-12-16T16:30:00+00:00",
+   "shared": [
+    "down",
+    "12863.3",
+    "12734.8",
+    "2026-12-16T14:20:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12734.8 (last 12728.2)"
+   ],
+   "breakout": [
+    "down",
+    "12863.3",
+    "12734.8",
+    "2026-12-16T14:20:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12734.8 (last 12728.2)"
+   ]
+  },
+  {
+   "t": "2026-12-17T08:45:00+00:00",
+   "shared": [
+    "up",
+    "12776.2",
+    "12726.7",
+    "2026-12-16T19:55:00+00:00",
+    "breakout confirmed: 2 closes above the range top 12776.2 (last 12781.3)"
+   ],
+   "breakout": [
+    "up",
+    "12776.2",
+    "12726.7",
+    "2026-12-16T19:55:00+00:00",
+    "breakout confirmed: 2 closes above the range top 12776.2 (last 12781.3)"
+   ]
+  },
+  {
+   "t": "2026-12-17T13:25:00+00:00",
+   "shared": [
+    "up",
+    "12776.2",
+    "12740.7",
+    "2026-12-17T12:05:00+00:00",
+    "breakout confirmed: 2 closes above the range top 12776.2 (last 12781.5)"
+   ],
+   "breakout": [
+    "up",
+    "12776.2",
+    "12740.7",
+    "2026-12-17T12:05:00+00:00",
+    "breakout confirmed: 2 closes above the range top 12776.2 (last 12781.5)"
+   ]
+  },
+  {
+   "t": "2026-12-17T14:30:00+00:00",
+   "shared": [
+    "down",
+    "12794.2",
+    "12740.7",
+    "2026-12-17T13:40:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12740.7 (last 12733.7)"
+   ],
+   "breakout": [
+    "down",
+    "12794.2",
+    "12740.7",
+    "2026-12-17T13:40:00+00:00",
+    "breakout confirmed: 2 closes below the range bottom 12740.7 (last 12733.7)"
+   ]
+  },
+  {
+   "t": "2026-12-17T20:10:00+00:00",
+   "shared": [
+    "up",
+    "12794.2",
+    "12711.6",
+    "2026-12-17T15:55:00+00:00",
+    "breakout confirmed: 2 closes above the range top 12794.2 (last 12798.2)"
+   ],
+   "breakout": [
+    "up",
+    "12794.2",
+    "12711.6",
+    "2026-12-17T15:55:00+00:00",
+    "breakout confirmed: 2 closes above the range top 12794.2 (last 12798.2)"
+   ]
+  }
+ ],
+ "source": "/tmp/claude-1000/s/702707454227/scratchpad/breakout_hourly_range.py"
+}
