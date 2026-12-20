@@ -596,6 +596,10 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
     elif range_regime_decides(settings, strategy, context):
         pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
+    elif strategy == BREAKOUT and switch_on(settings, "breakout_hourly_range_setup"):
+        pass                                            # BREAKOUT_HOURLY_RANGE_SETUP: its setup is the hourly layer's
+                                                        # confirmed breakout; the analyser's table (and its "in the
+                                                        # trend's direction") is not applied; everything below is
     elif state.state not in ok_in:
         reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
                        + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
@@ -722,6 +726,9 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     if range_regime_decides(settings, c.strategy, context):
         idea.steps.append(f"5-minute state {state.state} {state.direction}: timing only; in the RANGING regime the "
                           f"regime's edge rule permits {c.strategy} (RT-1, RANGE_REGIME_TIMING)")
+    if c.strategy == BREAKOUT and switch_on(settings, "breakout_hourly_range_setup"):
+        idea.steps.append(f"5-minute state {state.state} {state.direction}: the analyser's state table is not applied "
+                          "to the breakout (BREAKOUT_HOURLY_RANGE_SETUP: its setup is the hourly layer's breakout)")
     if reasons:
         idea.allowed, idea.blocked_by = False, "; ".join(reasons)
     else:
