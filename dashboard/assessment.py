@@ -106,8 +106,11 @@ def _section(available: bool, data: Any = None, why: str | None = None, source: 
 # ---- the engine's snapshot (shared structure, weekly/daily context, PMA) ----------------------------------------
 
 def snapshot_path(settings: Any) -> Path:
-    folder = getattr(getattr(settings, "market_assessment", None), "folder", None) or "data/market_assessment"
-    return Path(folder) / settings.market.pair / SNAPSHOT
+    """<parent of dashboard.status_folder>/market_assessment/<PAIR>/current.json: the folder the engine writes
+    (trading/prospective_recording.py assessment_folder; live /opt/autobot/data/market_assessment/GBPUSD)."""
+    folder = getattr(getattr(settings, "market_assessment", None), "folder", None)      # tests only
+    base = Path(folder) if folder else Path(settings.dashboard.status_folder).parent / "market_assessment"
+    return base / settings.market.pair / SNAPSHOT
 
 
 def read_snapshot(settings: Any, now: datetime) -> tuple[dict | None, dict]:

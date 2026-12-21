@@ -298,3 +298,8 @@ def test_page_has_the_tab_and_keeps_the_stp_tab():
     assert "/api/stp/lib/stp.js" in html and "/api/assessment/lib/assessment.js" in html
     js = (ROOT / "dashboard" / "static" / "assessment" / "assessment.js").read_text()
     assert "innerHTML" not in js and "method: \"POST\"" not in js and "/api/pause" not in js
+
+
+def test_the_folder_is_the_one_the_engine_writes(tmp_path):
+    s = Over(PS, dashboard=section(PS.dashboard, status_folder=tmp_path / "data" / "trading"))
+    assert assessment.snapshot_path(s) == tmp_path / "data" / "market_assessment" / "GBPUSD" / "current.json"
