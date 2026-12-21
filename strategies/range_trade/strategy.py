@@ -22,9 +22,11 @@ from prices.model import plain
 from strategies.common import BUY, RANGE_TRADE, SELL, Candidate
 
 
-def from_rejection(watcher: Any, events: list, version: str, strategy: str) -> list[Candidate]:
+def from_rejection(watcher: Any, events: list, version: str, strategy: str, setup_time: bool = False) -> list[Candidate]:
     """A candidate for each trigger of this version of the strategies' rejection watcher, with every step of its
-    setup as the reason (the reversal/piercing size recorded, never a filter)."""
+    setup as the reason (the reversal/piercing size recorded, never a filter). `setup_time` (PMA_VALIDATION_RANGE_TRADE
+    on): the context carries "setup_known_utc", the end of the setup's piercing candle (when the setup became known),
+    for the PMA validation's own-movement scenario; off: the context exactly as before ({})."""
     out = []
     for e in events:
         if e.version != version or e.kind != "trigger":
@@ -34,12 +36,13 @@ def from_rejection(watcher: Any, events: list, version: str, strategy: str) -> l
         if st.size and st.size.get("body_ratio") is not None:
             steps.append(f"recorded, not used: reversal/piercing candle body {st.size['body_ratio']:.2f}x, "
                          f"high-low {st.size.get('range_ratio') or 0:.2f}x")
-        out.append(Candidate(strategy, SELL if e.direction == "sell" else BUY, e.time, e.price, steps, {}))
+        ctx = {"setup_known_utc": st.pierce.end} if setup_time and getattr(st, "pierce", None) is not None else {}
+        out.append(Candidate(strategy, SELL if e.direction == "sell" else BUY, e.time, e.price, steps, ctx))
     return out
 
 
-def candidates(watcher: Any, events: list) -> list[Candidate]:
-    return from_rejection(watcher, events, "range", RANGE_TRADE)
+def candidates(watcher: Any, events: list, setup_time: bool = False) -> list[Candidate]:
+    return from_rejection(watcher, events, "range", RANGE_TRADE, setup_time)
 
 
 # ---- The edge entry: range trading correction RT-2 (owner, 8 December 2026: RT-D2, RT-D4; design

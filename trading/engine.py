@@ -127,6 +127,13 @@ def analyser_watching(watcher: Any) -> set[str]:
             and any("Bollinger" not in p["what"] for p in st.pierced)}
 
 
+def _pma_validation_field(idea) -> dict:
+    """PMA_VALIDATION_<STRATEGY>: the verdict on the idea's decision row, only when the strategy's switch is on and
+    the step was applied; {} otherwise (the row exactly as before)."""
+    v = getattr(idea, "pma_validation", None)
+    return {} if v is None else {"pma_validation": v}
+
+
 class Trading:
     def __init__(self, settings: Any, store: Any, client: Any, alerts: Any, *, trading_on: bool,
                  now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -211,6 +218,10 @@ class Trading:
         # (no record built) and recorded only once the event's orders have all been sent (_recording_after)
         self._prospective_queue: list = []
         self._prospective_depth = 0
+        # PMA_VALIDATION_<STRATEGY> (owner, 21 December 2026; off if left out): the strategies' PMA validation step
+        # reads the recorder's PMA through this one narrow callable (LEVEL_2_DECISION_USE); all off: never set
+        if prospective.validation_on(settings):
+            self.runner.pma_validation = self.prospective.validation
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -411,7 +422,7 @@ class Trading:
                 self.book.decision("idea", idea.time, strategy=idea.strategy, direction=idea.direction,
                                    entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
                                    state=idea.state, already_sent_live=sent_live,
-                                   **opportunity_fields(self, idea.time))
+                                   **opportunity_fields(self, idea.time), **_pma_validation_field(idea))
                 self._prospective_later("idea", idea.time, idea.strategy, idea.direction, idea.entry_price)
                 if idea.allowed and not sent_live and key in tried:
                     self.book.decision("idea not sent again", idea.time, strategy=idea.strategy,
@@ -1160,7 +1171,7 @@ class Trading:
                               f"(bid {tick.sell}, offer {tick.buy})")
             self.book.decision("idea", tick.time, strategy=idea.strategy, direction=idea.direction,
                                entry_price=idea.entry_price, allowed=True, blocked_by="", state=idea.state, live=True,
-                               **opportunity_fields(self, tick.time))
+                               **opportunity_fields(self, tick.time), **_pma_validation_field(idea))
             try:
                 verdict = self._against_trend(idea, p.start)
                 if verdict is not None and not verdict.valid:

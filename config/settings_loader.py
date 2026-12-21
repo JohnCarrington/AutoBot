@@ -568,6 +568,9 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "tight_trail_pips": _decimal_number("1", "1000"),
         "tighten_at_pips": _decimal_number("0", "1000"),
     },
+    "pma_validation": {
+        "unresolved": _one_of("refuse", "admit"),
+    },
     "tick_strategies": {
         "log_folder": _absolute_folder,
         "log_keep_days": _whole_number(1, 3650),

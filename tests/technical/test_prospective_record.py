@@ -81,6 +81,39 @@ def test_a_the_record_module_is_the_only_planner_import_outside_c3():
     assert not bad, bad
 
 
+# LEVEL_2_DECISION_USE (owner, 21 December 2026: PMA_VALIDATION_<STRATEGY>, "Move beyond recording-only integration"):
+# the ONE decision read of the recorder's PMA and the planner's record. The engine hands the strategy runner the
+# recorder's validation method, and only while a PMA_VALIDATION switch is on; strategies/ reach it only through that
+# callable (StrategyRunner.pma_validation -> strategies.common.check/allowed `validate`), never by import.
+LEVEL_2_DECISION_USE = {"trading/engine.py": ("if prospective.validation_on(settings):",
+                                              "self.runner.pma_validation = self.prospective.validation")}
+
+
+def test_level_2_decision_use_is_the_one_named_read_path():
+    src = (ROOT / "trading/engine.py").read_text()
+    guard, wire = LEVEL_2_DECISION_USE["trading/engine.py"]
+    assert src.count(wire) == 1 and src.count(guard) == 1
+    assert src.index(guard) < src.index(wire) < src.index(guard) + len(guard) + 60   # the assignment is under the guard
+    for rel, tree in _sources():
+        if rel.startswith("strategies/"):
+            bad = [m for m in _imports(tree) if m.startswith(("trading", "pma", "planner.prospective"))]
+            assert not bad, (rel, bad)
+    rp = (ROOT / "strategies/replay.py").read_text()
+    assert "self.pma_validation: Any = None" in rp             # None until the engine sets it
+
+
+def test_level_2_decision_use_is_unreachable_while_every_switch_is_off(pretend_switches, monkeypatch):
+    from types import SimpleNamespace
+    from config.settings_loader import load_settings
+    from strategies.common import PMA_VALIDATED, pma_validation_on
+    from trading import prospective_recording as pr
+    s = load_settings(switches_from=pretend_switches).for_pair("GBPUSD")
+    assert not pma_validation_on(s) and not pr.validation_on(s)
+    assert not any(pma_validation_on(s, x) for x in PMA_VALIDATED)
+    rec = pr.ProspectiveRecorder(SimpleNamespace(s=s, replay=False))
+    assert rec.on is False and rec.pma is None
+
+
 def test_a_the_pma_reads_no_planner_internals():
     for rel, tree in _sources():
         if rel.startswith("pma/"):

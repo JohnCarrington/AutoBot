@@ -270,6 +270,9 @@ class Idea:
     # when the analyser's current state began (the 5-minute candle it was decided on); None when not known. Rule 3's
     # hourly confirmation looks back to it (owner, 24 November 2026).
     state_since: datetime | None = None
+    # PMA_VALIDATION_<STRATEGY> on and applied: the PMA validation step's verdict ({outcome, why, membership,
+    # movement_status}), written on the idea's decision row; None otherwise (the records exactly as before)
+    pma_validation: dict | None = None
 
     def as_dict(self) -> dict:
         return {"pair": self.pair, "strategy": self.strategy, "direction": self.direction,
@@ -591,14 +594,106 @@ def stop_price(settings: Any, idea: Any) -> Decimal | None:
     return idea.context["stop_price"]
 
 
+# ---- PMA_VALIDATION_<STRATEGY> (owner, 21 December 2026: "Restore the active strategies to their original intended
+# functionality, removing the inappropriate Market Analyser dependencies ... Do not replace them with Market
+# Intelligence admission gates"; roadmap 6.4/7.1/7.8: "PMA must validate that actual price behaviour supports the
+# particular trading opportunity"; each off if left out) ------------------------------------------------------------
+# On for the slow grind or the range trade (outside RT-1's RANGING permission), the Market Analyser's 5-minute state
+# table (and its trend/against direction check) is REPLACED by the PMA validation step: the PMA's reading of the actual
+# price behaviour of the movement the idea trades (STP's anticipated movement when the idea belongs to it; otherwise
+# the strategy's own intended movement, own_movement(); never a refusal because STP has no matching movement).
+# Breakout and level reversal: an additional validation step inside their existing hourly branches
+# (BREAKOUT_HOURLY_RANGE_SETUP, LEVEL_REVERSAL_HOURLY_STRUCTURE); with those off, nothing. The verdict is read through
+# the narrow callable the engine gives the runner (trading/prospective_recording.ProspectiveRecorder.validation): this
+# module imports nothing from trading/ or pma/. Supported: the remaining existing layers decide, unchanged.
+# Contradicted: refused with the why. Unresolved: pma_validation.unresolved (the OWNER's choice, "refuse" or "admit").
+PMA_VALIDATED = (SLOW_GRIND, RANGE_TRADE, BREAKOUT, LEVEL_REVERSAL)
+PMA_SUPPORTED, PMA_CONTRADICTED, PMA_UNRESOLVED = "supported", "contradicted", "unresolved"
+
+
+def pma_validation_switch(strategy: str) -> str | None:
+    """The switch's settings name (pma_validation_<name>), or None for a strategy without one."""
+    return "pma_validation_" + SWITCH[strategy] if strategy in PMA_VALIDATED else None
+
+
+def pma_validation_on(settings: Any, strategy: str | None = None) -> bool:
+    """PMA_VALIDATION_<STRATEGY> on for `strategy` (None: for any strategy)."""
+    names = [pma_validation_switch(x) for x in (PMA_VALIDATED if strategy is None else (strategy,))]
+    return any(switch_on(settings, n) for n in names if n)
+
+
+def _pma_validation_reasons(settings: Any, strategy: str, direction: str, price: Decimal, t: datetime | None,
+                            validate: Any) -> list[str]:
+    """The PMA validation step's refusal (empty: passes on to the remaining layers). `validate(strategy, t, direction,
+    entry) -> {basis, outcome, why, membership, movement_status}`; none given, or no reading: unresolved. An STP
+    movement is used only when the idea belongs to it; otherwise the strategy's own movement is judged, so the absence
+    or non-membership of an STP movement is never a refusal by itself (owner, 21 December 2026)."""
+    v = None
+    if validate is not None and t is not None:
+        v = validate(strategy, t, direction, price)
+    if not v:
+        v = {"basis": None, "outcome": PMA_UNRESOLVED, "why": "no PMA reading available", "membership": None,
+             "movement_status": None}
+        if validate is not None and hasattr(validate, "last"):
+            validate.last = v
+    if v["outcome"] == PMA_SUPPORTED:
+        return []
+    if v["outcome"] == PMA_CONTRADICTED:
+        return [f"PMA_VALIDATION: the {v['basis']} is contradicted by price ({v['why']})"]
+    pv = getattr(settings, "pma_validation", None)
+    if getattr(pv, "unresolved", "refuse") == "admit":
+        return []
+    return [f"PMA_VALIDATION: unresolved ({v['why']}); pma_validation.unresolved is refuse"]
+
+
+def _utc(x: Any) -> datetime | None:
+    if isinstance(x, datetime):
+        return x
+    if isinstance(x, str):
+        return datetime.fromisoformat(x.replace("Z", "+00:00"))
+    return None
+
+
+def own_movement(settings: Any, c: Candidate) -> dict:
+    """The strategy's own intended movement for the PMA (PMA_VALIDATION), from what the idea already carries; no new
+    level or number: origin = its entry; invalidation = its own stop (stop_price(), else stop_loss_pips() from the
+    entry); destination = its own take profit (take_profit_pips(), the normal one); known_at = when its setup became
+    known, where the idea carries it (slow grind: its pause complete; range trade: its piercing candle's end, or its
+    rejection candle's for the edge entry; level reversal: its piercing candle's; breakout: its breakout candle's),
+    otherwise the idea's own candle's start (then no price is known yet at the idea: unresolved). Premise:
+    rotation for the range trade (it fades an edge back into the range), directional otherwise."""
+    from datetime import timedelta
+    five = timedelta(minutes=5)
+    ctx = c.context or {}
+    setup = None
+    if ctx.get("setup_known_utc") is not None:         # slow grind (pause complete), range trade (piercing candle)
+        setup = (_utc(ctx["setup_known_utc"]), "setup known")
+    for k in () if setup else ("pierce_utc", "rejection_candle", "breakout_candle"):
+        if ctx.get(k) is not None:
+            setup = (_utc(ctx[k]) + five, k)
+            break
+    known = setup[0] if setup is not None and setup[0] <= c.time + five else c.time
+    sign = 1 if c.direction == BUY else -1
+    pip = Decimal(settings.market.points_per_pip)
+    sp = ctx.get("stop_price") if c.strategy in (LEVEL_REVERSAL, SESSION_SWEEP, STP_STRUCTURAL, MOMENTUM) else None
+    stop = Decimal(sp) if sp is not None else c.entry_price - sign * pip * stop_loss_pips(settings, c.strategy)
+    tp = take_profit_pips(settings, c.strategy)
+    return {"known_at": known, "setup": setup[1] if setup is not None and known != c.time else "the idea's candle",
+            "origin": c.entry_price, "stop": stop,
+            "target": None if not tp else c.entry_price + sign * pip * tp,
+            "premise": "rotation" if c.strategy == RANGE_TRADE else "directional"}
+
+
 def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state: Any, pivot: Decimal | None,
             ema100: Decimal | None, t: datetime | None = None, context: Any = None,
-            regime_price: Decimal | None = None, level: Decimal | None = None) -> tuple[list[str], Any]:
+            regime_price: Decimal | None = None, level: Decimal | None = None,
+            validate: Any = None) -> tuple[list[str], Any]:
     """Every reason the switch, the state (2.2), the direction rule (2.3) or the market regime (REGIME_ADMISSION,
     Phase 4; `context`: the Market Context of the candles finished before the idea) does not allow this strategy in
     this direction at this price (empty: allowed), and the direction rule. `regime_price`: the price the regime's band
     is checked at, when not `price` (the range trade's edge entry, EDGE_ENTRY: its executable price). `level`: the
-    level reversal's own level (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE; None: as before)."""
+    level reversal's own level (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE; None: as before). `validate`: the PMA validation
+    step's callable (PMA_VALIDATION_<STRATEGY>; read only while the strategy's switch is on)."""
     rule = decide(price, "the price", pivot, ema100, "5m 100 EMA", ema100 is not None)
     reasons = []
     if not getattr(settings.switches, SWITCH[strategy]):
@@ -616,13 +711,19 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     elif range_regime_decides(settings, strategy, context):
         pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
     elif strategy == BREAKOUT and switch_on(settings, "breakout_hourly_range_setup"):
-        pass                                            # BREAKOUT_HOURLY_RANGE_SETUP: its setup is the hourly layer's
-                                                        # confirmed breakout; the analyser's table (and its "in the
-                                                        # trend's direction") is not applied; everything below is
+        # BREAKOUT_HOURLY_RANGE_SETUP: its setup is the hourly layer's confirmed breakout; the analyser's table (and its
+        # "in the trend's direction") is not applied; everything below is. PMA_VALIDATION_BREAKOUT: one more step here
+        if pma_validation_on(settings, strategy):
+            reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
     elif level_reversal_hourly_on(settings, strategy):
-        pass                                            # LEVEL_REVERSAL_HOURLY_STRUCTURE (L1(a)): the analyser's table
-                                                        # is not applied to the level reversal in any regime; the
-                                                        # regime's admission (B, X-1, RT-3) below and C still decide
+        # LEVEL_REVERSAL_HOURLY_STRUCTURE (L1(a)): the analyser's table is not applied to the level reversal in any
+        # regime; the regime's admission (B, X-1, RT-3) below and C still decide. PMA_VALIDATION_LEVEL_REVERSAL: one
+        # more step here
+        if pma_validation_on(settings, strategy):
+            reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
+    elif strategy in (SLOW_GRIND, RANGE_TRADE) and pma_validation_on(settings, strategy):
+        # PMA_VALIDATION_SLOW_GRIND / _RANGE_TRADE: the analyser's state table is REPLACED by the PMA validation step
+        reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
     elif state.state not in ok_in:
         reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
                        + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
@@ -775,17 +876,35 @@ def signal_context(direction: str, rejection_start: datetime, furthest: Decimal 
             "signal": f"{direction} {rejection_start.strftime('%Y-%m-%dT%H:%M:%SZ')}"}
 
 
+class _Kept:
+    """The PMA validation callable, keeping its last verdict for the idea's record."""
+
+    def __init__(self, f: Any):
+        self.f, self.last, self.own = f, None, None
+
+    def __call__(self, *a: Any) -> Any:
+        self.last = None if self.f is None else self.f(*a, self.own)
+        return self.last
+
+
 def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | None,
-          ema100: Decimal | None, context: Any = None) -> Idea:
+          ema100: Decimal | None, context: Any = None, validate: Any = None) -> Idea:
     """Turn a candidate into an idea, or a blocked one with every reason. `context`: the Market Context of the
     candles finished before the idea (REGIME_ADMISSION; None: no regime, the existing checks decide)."""
     at = c.context.get("executable_price")             # the range trade's edge entry (EDGE_ENTRY): its band at it
     level = c.context.get("level") if c.strategy == LEVEL_REVERSAL else None    # LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE
+    kept = None                                         # PMA_VALIDATION: off, never read
+    if pma_validation_on(settings, c.strategy):
+        kept = _Kept(validate)
+        kept.own = own_movement(settings, c)
     reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context,
-                            regime_price=at, level=level)
+                            regime_price=at, level=level, validate=kept)
     idea = Idea(pair, c.strategy, c.direction, c.time, c.entry_price, state.state, state.direction,
                 state.trend_type, rule.side, list(c.steps), context=dict(c.context),
                 state_since=getattr(state, "since", None))
+    if kept is not None and kept.last is not None:
+        idea.pma_validation = dict(kept.last)
+        idea.steps.append(f"PMA validation ({kept.last['basis']}): {kept.last['outcome']} ({kept.last['why']})")
     _, read = range_admission(settings, c.strategy, c.direction, c.entry_price if at is None else at, context, level)
     if read:
         idea.steps.append(f"market regime at entry: {read}")

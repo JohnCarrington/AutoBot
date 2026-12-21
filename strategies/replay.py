@@ -40,7 +40,7 @@ from prices.store import CandleStore
 from rejection.watch import RejectionWatcher
 from strategies.bollinger_bounce.strategy import BollingerBounce
 from strategies.bollinger_bounce_5m.strategy import candidates as bounce_5m_candidates
-from strategies.common import Idea, check
+from strategies.common import RANGE_TRADE, Idea, check, pma_validation_on
 from strategies.ema_pullback.strategy import EmaPullback, HourlyTrendReader
 from strategies.range_trade.strategy import candidates as range_candidates, edge_entry
 from strategies.slow_grind.strategy import SlowGrind
@@ -110,6 +110,10 @@ class StrategyRunner:
         # candles finished before t (analyser.context.ContextBefore), set by whoever runs the strategies; None: no
         # regime, the existing checks decide
         self.context: Any = None
+        # PMA_VALIDATION_<STRATEGY> (owner, 21 December 2026; off if left out): the PMA validation step's callable,
+        # (strategy, t, direction, entry, own movement) -> verdict, set by the engine (ProspectiveRecorder.validation);
+        # None: never read
+        self.pma_validation: Any = None
         # EMA_PULLBACK_INTRABAR (owner, 17 December 2026): the EMA pullback driven by every live tick once the engine
         # has started (pullback_live), the tick log for the replay and the start-up rebuild (tick_source: a stored
         # candle -> its ticks, or None), and the ticks that arrive before the candle before them is taken
@@ -284,7 +288,7 @@ class StrategyRunner:
                 start = tick.time - timedelta(minutes=tick.time.minute % 5, seconds=tick.time.second,
                                               microseconds=tick.time.microsecond)
                 idea = check(s, s.market.pair, cand, st, self.pivot_at(start, keep=False), e100,
-                             self.context_before(start))
+                             self.context_before(start), validate=self.pma_validation)
                 out.append((idea, tick))
         return out
 
@@ -320,7 +324,7 @@ class StrategyRunner:
                  + ([] if switch_on(s, "ema_pullback_intrabar")    # EMA_PULLBACK_INTRABAR: its own every-tick path
                     else pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)))
                  + bounce.on_candle(partial) + bounce_5m_candidates(watcher, events, self.stp is not None)
-                 + range_candidates(watcher, events)
+                 + range_candidates(watcher, events, pma_validation_on(s, RANGE_TRADE))
                  + reversal.on_candle(partial, watcher, events)
                  + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
                  + (stp_structural.on_candle(partial) if stp_structural is not None else [])
@@ -329,7 +333,7 @@ class StrategyRunner:
         e100 = ema100.get(self.week[-1].start)
         ctx = self.context_before(partial.start) if cands else None
         return [self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False),
-                                             e100, ctx))
+                                             e100, ctx, validate=self.pma_validation))
                 for cand in cands]
 
     def _edge_entries(self, c: Any) -> list:
@@ -383,7 +387,7 @@ class StrategyRunner:
                      + self.grind.on_candle(c, sg_ema.get(c.start))
                      + self.pullback.on_candle(c, fast.get(c.start), slow.get(c.start))
                      + self.bounce.on_candle(c) + bounce_5m_candidates(self.watcher, events, self.stp is not None)
-                     + range_candidates(self.watcher, events)
+                     + range_candidates(self.watcher, events, pma_validation_on(s, RANGE_TRADE))
                      + self.reversal.on_candle(c, self.watcher, events)
                      + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
                      + (self.stp_structural.on_candle(c) if self.stp_structural is not None else [])
@@ -393,7 +397,8 @@ class StrategyRunner:
                 e100 = ema100.get(self.week[i - 1].start) if i > 0 else None
                 ctx = self.context_before(c.start)
                 for cand in cands:
-                    idea = self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx))
+                    idea = self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx,
+                                                             validate=self.pma_validation))
                     self.chase.note(cand, idea, ctx)    # LEVEL_REVERSAL_CHASE_LIMIT_KEPT: kept from finished candles
                     out.append((c, idea))
         self.done = len(hist)

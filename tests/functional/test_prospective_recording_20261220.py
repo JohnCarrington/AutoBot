@@ -191,11 +191,12 @@ def scenario(S, monkeypatch, tmp_path, switches=(), planner_file=True):
 def test_c_off_records_identical_with_and_without_a_record_and_never_consulted(S, monkeypatch, tmp_path):
     monkeypatch.setattr(pr.ProspectiveRecorder, "fields", lambda *a, **k: pytest.fail("consulted while off"))
     monkeypatch.setattr(pr.ProspectiveRecorder, "on_candle", lambda *a, **k: pytest.fail("fed while off"))
+    monkeypatch.setattr(pr.ProspectiveRecorder, "validation", lambda *a, **k: pytest.fail("validation read while off"))
     runs = {}
     for with_record in (True, False):
         s, e = scenario(S, monkeypatch, tmp_path / str(with_record), planner_file=with_record)
         runs[with_record] = records(e)
-        assert e.prospective.pma is None
+        assert e.prospective.pma is None and getattr(e.runner, "pma_validation", None) is None   # LEVEL_2 unreachable
     assert same_run(sum(runs[True], [])) == same_run(sum(runs[False], []))
     decisions, trades, _ = runs[True]
     assert [d for d in decisions if d["kind"] == "idea"] and [t for t in trades if t["event"] == "closed"]
@@ -732,7 +733,10 @@ def test_only_the_engine_writes_it_and_nothing_deciding_imports_it():
             if rel.parts[0] != "pma" and any(m == "pma" or m.startswith("pma.") for m in mods):
                 users.setdefault("pma user: " + rel.as_posix(), True)
     assert set(users) == {"trading/engine.py"}, users          # pma is imported by the recorder only
+    from tests.technical.test_prospective_record import LEVEL_2_DECISION_USE
     src = (ROOT / "trading/engine.py").read_text()
+    for named in LEVEL_2_DECISION_USE["trading/engine.py"]:  # the one decision read (PMA_VALIDATION), named
+        src = src.replace(named, "")
     assert re.findall(r"self\.prospective\b(?!\s*=)", src) == [], "the engine reads its recorder"
 
 
@@ -758,7 +762,7 @@ def test_no_record_is_built_before_any_order_of_the_event():
         elif name == "_prospective_later":
             assert used == {"on", "snapshot"}, used
         elif name == "__init__":
-            assert used <= {"ProspectiveRecorder"}, used
+            assert used <= {"ProspectiveRecorder", "validation_on"}, used   # LEVEL_2_DECISION_USE (PMA_VALIDATION)
         else:
             assert used <= {"closed"}, (name, used)
     for name in ("on_candle", "on_price", "on_tick"):

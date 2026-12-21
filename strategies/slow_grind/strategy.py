@@ -41,7 +41,7 @@ from decimal import Decimal
 from typing import Any
 
 from prices.model import Candle, plain, uk_short
-from strategies.common import BUY, SELL, SLOW_GRIND, Candidate
+from strategies.common import BUY, SELL, SLOW_GRIND, Candidate, pma_validation_on
 
 
 @dataclass
@@ -97,8 +97,11 @@ class SlowGrind:
                          f"{uk_short(c.start)}: price broke {word} it"
                          + (f" (the candle opened past it, at {plain(price)})" if opened else " (during this candle)")]
                 self.notes.append((c.start, w.direction, f"broke {word} the pause's {plain(edge)}: entry {plain(price)}"))
+                # PMA_VALIDATION_SLOW_GRIND on: when the setup became known (the pause complete: the end of its
+                # min_pause_candles-th candle), for the PMA validation's own-movement scenario; off: as before
+                ctx = {"setup_known_utc": w.row[self.need - 1].end} if pma_validation_on(self.s, SLOW_GRIND) else {}
                 w.ref, w.row = c, []
-                return Candidate(SLOW_GRIND, w.direction, c.start, price, steps)
+                return Candidate(SLOW_GRIND, w.direction, c.start, price, steps, ctx)
         if past(x(c), x(w.ref)):                               # a new low: the next reference, the row starts again
             w.ref, w.row = c, []
             return None
