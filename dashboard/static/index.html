@@ -356,6 +356,7 @@
   <nav class="tabs" aria-label="Dashboard sections">
     <a class="tab on" id="tab-ops" href="#operations">Operations</a>
     <a class="tab" id="tab-stp" href="#stp" hidden>Structural Trade Planner</a>
+    <a class="tab" id="tab-ma" href="#assessment">Market assessment</a>
   </nav>
 
   <main id="view-ops">
@@ -444,6 +445,7 @@
     <div class="empty" id="nohistory" hidden>No trades closed in this period.</div>
   </main>
   <div id="view-stp" hidden></div>
+  <div id="view-ma" hidden></div>
   <div class="stamp" id="updated"></div>
 </div>
 
@@ -586,10 +588,28 @@ function loadStp() {
   stpLoading = add("/api/stp/lib/lightweight-charts.js").catch(() => null).then(() => add("/api/stp/lib/stp.js"));
   return stpLoading;
 }
+// The Market assessment tab (owner's brief, 21 December 2026): its own script too, loaded on first use; display only.
+let maLoading = null;
+function loadMa() {
+  if (window.MA) return Promise.resolve();
+  if (maLoading) return maLoading;
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/api/assessment/lib/assessment.css"; document.head.appendChild(css);
+  maLoading = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "/api/assessment/lib/assessment.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  return maLoading;
+}
 function showView() {
-  const stp = location.hash === "#stp" && !$("tab-stp").hidden;
-  $("view-ops").hidden = stp; $("view-stp").hidden = !stp; $("updated").hidden = stp;
-  $("tab-ops").classList.toggle("on", !stp); $("tab-stp").classList.toggle("on", stp);
+  const ma = location.hash === "#assessment";
+  const stp = !ma && location.hash === "#stp" && !$("tab-stp").hidden;
+  $("view-ops").hidden = stp || ma; $("view-stp").hidden = !stp; $("view-ma").hidden = !ma; $("updated").hidden = stp || ma;
+  $("tab-ops").classList.toggle("on", !stp && !ma); $("tab-stp").classList.toggle("on", stp); $("tab-ma").classList.toggle("on", ma);
+  if (ma) {
+    window.scrollTo(0, 0);
+    if (window.STP) window.STP.pause();
+    loadMa().then(() => window.MA && window.MA.mount($("view-ma")))
+            .catch(() => { $("view-ma").textContent = "The Market assessment could not be loaded. The rest of the dashboard is unaffected."; });
+    return;
+  }
+  if (window.MA) window.MA.pause();
   if (stp) {
     window.scrollTo(0, 0);
     loadStp().then(() => window.STP && window.STP.mount($("view-stp")))
