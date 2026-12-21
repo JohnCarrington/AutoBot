@@ -7,11 +7,14 @@ IG, never imports order, trade-management or safety code, and never runs a struc
 Every direction, status, level, verdict and destination shown is the one its producer published:
 
   * shared H4 / H1 / M5 market structure, and the weekly and daily context (labelled NOT VALIDATED: prereg 02cac122,
-    20 Dec 2026; context only), and the PMA's readings: the engine's market-assessment snapshot
-    (data/market_assessment/<PAIR>/current.json, SNAPSHOT below), written by the engine's recorder after each finished
-    5-minute candle from the ONE shared observer (market_structure/htf.py) and the recorder's ONE PMA. While no
-    snapshot is published, those sections say "not published by the engine": nothing is worked out here instead
-    (a second, bar-only PMA or observer would be a second reading);
+    20 Dec 2026; context only): the engine's market-assessment snapshot (data/market_assessment/<PAIR>/current.json,
+    SNAPSHOT below), written by the engine's recorder when the relevant candles finish, from the ONE shared observer
+    (market_structure/htf.py);
+  * the PMA's latest tick-level assessment: its own file (pma.json, PMA_SCHEMA below), written by the recorder from its
+    ONE PMA, in memory, after each price event's orders, at most once every dashboard.status_every_seconds (the
+    dashboard's existing refresh cadence), independently of candle completion (owner, 21 December 2026);
+  * while either is not published, its sections say "not published by the engine": nothing is worked out here
+    instead (a second, bar-only PMA or observer would be a second reading);
   * anticipated movements and destinations: the planner's published file (planner.folder/<PAIR>/current.json) read
     through planner.prospective.live_from_state, the record's one producer function (read only);
   * STP's active sequential movement: the zone-entry state file's "movement" (trading/stp_zone_entry.py, saved there
@@ -27,6 +30,7 @@ The production Market Intelligence context (market_context.folder/<PAIR>/current
 as such: it is not the shared assessment.
 
     GET /api/assessment/overview      everything above, as at now
+    GET /api/assessment/pma           the PMA alone (the tab polls it every dashboard.status_every_seconds)
     GET /api/assessment/lib/<name>    the tab's own script and style (static/assessment/); a fixed list
 """
 
@@ -46,6 +50,8 @@ UNVALIDATED = "NOT VALIDATED — CONTEXT ONLY (weekly/daily recognition did not 
 NOT_PUBLISHED = "not published by the engine"
 SNAPSHOT_SCHEMA = "market_assessment/1"
 SNAPSHOT = "current.json"
+PMA_SCHEMA = "market_assessment_pma/1"
+PMA_FILE = "pma.json"
 SHARED = ("4h", "1h", "5m")
 CONTEXT = ("1w", "1d")
 TF_NAME = {"1w": "Weekly", "1d": "Daily", "4h": "H4", "1h": "H1", "5m": "M5"}
@@ -147,15 +153,36 @@ def structure(snap: dict | None, fresh: dict) -> dict:
             "unvalidated_label": UNVALIDATED}
 
 
-def pma(snap: dict | None, fresh: dict) -> dict:
-    p = (snap or {}).get("pma")
-    if not isinstance(p, dict):
-        why = fresh.get("why") if snap is None else ((snap or {}).get("pma_unavailable") or NOT_PUBLISHED
-                                                     + " (the snapshot carries no PMA reading)")
-        return _section(False, why=why)
-    return _section(True, {"clock_utc": p.get("clock_utc"), "mode": p.get("mode"),
-                           "records": p.get("records") or {}, "trades": p.get("trades") or {}},
-                    source="engine snapshot: the recorder's PMA (pma/evidence.py PMA.assess, as recorded)")
+def read_pma(settings: Any, now: datetime) -> tuple[dict | None, dict]:
+    """The PMA's latest tick-level assessment (pma.json): stale when older than dashboard.status_stale_seconds (the
+    status file's own rule; outside market hours no price arrives, so it goes stale and says so)."""
+    p = snapshot_path(settings).with_name(PMA_FILE)
+    d = _json(p)
+    if not isinstance(d, dict) or d.get("pair") != settings.market.pair or d.get("schema") != PMA_SCHEMA:
+        return None, {"published": False, "why": NOT_PUBLISHED + (f" (no {p.name} in {p.parent})" if d is None
+                                                                  else f" (not a {PMA_SCHEMA} file for this pair)")}
+    w = _parse(d.get("written_utc"))
+    age = None if w is None else int((now - w).total_seconds())
+    stale_after = int(getattr(getattr(settings, "dashboard", None), "status_stale_seconds", 30))
+    return d, {"published": True, "written_utc": d.get("written_utc"), "age_seconds": age,
+               "stale": age is None or age > stale_after, "stale_after_seconds": stale_after}
+
+
+def pma(d: dict | None, fresh: dict) -> dict:
+    if d is None:
+        return _section(False, {"freshness": fresh}, why=fresh.get("why"))
+    if not isinstance(d.get("records"), dict):
+        return _section(False, {"freshness": fresh}, why=d.get("pma_unavailable") or NOT_PUBLISHED)
+    return _section(True, {"freshness": fresh, "clock_utc": d.get("clock_utc"), "last_price_utc": d.get("last_price_utc"),
+                           "records": d.get("records") or {}, "trades": d.get("trades") or {}},
+                    source="engine pma.json: the recorder's PMA (pma/evidence.py PMA.assess) after each price event's "
+                           "orders, every dashboard.status_every_seconds")
+
+
+def pma_only(settings: Any, now: datetime) -> dict:
+    """GET /api/assessment/pma: the PMA alone, polled at the status cadence (no other file is read)."""
+    d, fresh = read_pma(settings, now)
+    return {"ok": True, "as_of_utc": _iso(now), "pma": pma(d, fresh)}
 
 
 # ---- anticipated movements (the planner's published file) --------------------------------------------------------
@@ -167,7 +194,7 @@ def planner_state(settings: Any) -> dict | None:
 
 def anticipated(st: dict | None, readings: dict) -> dict:
     """Every live anticipated movement per direction (planner.prospective.live_from_state, read only), each with the
-    PMA's reading of it when the snapshot holds one."""
+    PMA's reading of it when pma.json holds one."""
     if st is None:
         return _section(False, why="the planner's file (current.json) is not available")
     from planner.prospective import live_from_state
@@ -298,14 +325,14 @@ def _guard(name: str, f, *a) -> dict:
 
 def overview(settings: Any, now: datetime, store: Any = None) -> dict:
     snap, fresh = read_snapshot(settings, now)
+    pd, pfresh = read_pma(settings, now)
     st = planner_state(settings)
-    readings = {}
-    if snap and isinstance(snap.get("pma"), dict):
-        readings = dict(snap["pma"].get("records") or {})
+    readings = dict(pd["records"]) if pd is not None and isinstance(pd.get("records"), dict) else {}
     return {"ok": True, "label": LABEL, "pair": settings.market.pair, "as_of_utc": _iso(now), "snapshot": fresh,
             "price_scale": str(settings.market.price_scale), "unvalidated_label": UNVALIDATED,
+            "pma_refresh_seconds": int(getattr(getattr(settings, "dashboard", None), "status_every_seconds", 5)),
             "structure": _guard("the structure", structure, snap, fresh),
-            "pma": _guard("the PMA", pma, snap, fresh),
+            "pma": _guard("the PMA", pma, pd, pfresh),
             "anticipated": _guard("the anticipated movements", anticipated, st, readings),
             "stp": _guard("STP's movement", sequential, settings, st, zone_entry_state(settings)),
             "news": _guard("the news", news, settings, now, snap, store),

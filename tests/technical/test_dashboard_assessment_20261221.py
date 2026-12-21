@@ -13,7 +13,7 @@ import email.message
 import io
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -79,10 +79,12 @@ SNAP = {"schema": assessment.SNAPSHOT_SCHEMA, "pair": "GBPUSD", "as_of_utc": "20
         "written_utc": "2026-12-18T09:55:01Z", "producer": "trading.prospective_recording",
         "structure": {tf: {"timeframe": tf, "direction": "down", "status": "continuation", "status_rule": "rule " + tf,
                            "selected_source": "src " + tf, "origin": {"price": "13300", "known": "x", "pivot": None, "source": "s"},
-                           "relative_to_parents": {}} for tf in ("1w", "1d", "4h", "1h", "5m")},
-        "pma": {"clock_utc": "2026-12-18T09:55:00Z", "mode": "ticks",
-                "records": {"P:STP-GBPUSD-20261218-0900-2": {"verdict": "materialising", "movement_status": "progressing"}},
-                "trades": {}}}
+                           "relative_to_parents": {}} for tf in ("1w", "1d", "4h", "1h", "5m")}}
+PMA = {"schema": assessment.PMA_SCHEMA, "pair": "GBPUSD", "written_utc": "2026-12-18T09:59:57Z",
+       "clock_utc": "2026-12-18T09:59:56Z", "last_price_utc": "2026-12-18T09:59:56Z",
+       "records": {"P:STP-GBPUSD-20261218-0900-2": {"verdict": "materialising", "movement_status": "progressing",
+                                                    "price": "13205.1", "price_known_at": "2026-12-18T09:59:56Z"}},
+       "trades": {}}
 
 
 class App:
@@ -145,12 +147,41 @@ def test_snapshot_structure_is_shown_as_published_and_context_is_labelled_unvali
     ctx = d["structure"]["context"]["data"]
     assert set(ctx) == {"1w", "1d"}
     assert all(v["validated"] is False and v["label"] == assessment.UNVALIDATED for v in ctx.values())
-    assert d["pma"]["available"] and d["pma"]["data"]["mode"] == "ticks"
+    assert d["pma"]["available"] is False                                    # the PMA has its own file
+
+
+def test_pma_comes_from_its_own_file_at_the_status_cadence_independently_of_the_candle_snapshot(tmp_path):
+    s = world(tmp_path)
+    write(tmp_path / "market_assessment" / "GBPUSD" / "pma.json", PMA)        # no current.json at all
+    d = assessment.overview(s, NOW)
+    assert d["snapshot"]["published"] is False and d["structure"]["shared"]["available"] is False
+    p = d["pma"]["data"]
+    assert d["pma"]["available"] and p["last_price_utc"] == "2026-12-18T09:59:56Z"
+    assert p["freshness"]["age_seconds"] == 3 and p["freshness"]["stale"] is False
+    assert d["pma_refresh_seconds"] == PS.dashboard.status_every_seconds
+
+
+def test_pma_file_goes_stale_after_the_status_stale_seconds(tmp_path):
+    s = world(tmp_path)
+    write(tmp_path / "market_assessment" / "GBPUSD" / "pma.json", PMA)
+    late = datetime(2026, 12, 18, 9, 59, 57, tzinfo=UTC) + timedelta(seconds=PS.dashboard.status_stale_seconds + 1)
+    f = assessment.overview(s, late)["pma"]["data"]["freshness"]
+    assert f["stale"] is True and f["stale_after_seconds"] == PS.dashboard.status_stale_seconds
+
+
+def test_pma_endpoint_reads_only_the_pma_file(tmp_path, monkeypatch):
+    s = world(tmp_path)
+    write(tmp_path / "market_assessment" / "GBPUSD" / "pma.json", PMA)
+    for name in ("planner_state", "read_snapshot", "news", "zone_entry_state", "market_intelligence"):
+        monkeypatch.setattr(assessment, name, lambda *a, **k: 1 / 0)
+    code, data, _ = App(s).get("/api/assessment/pma")
+    assert code == 200 and data["pma"]["available"]
+    assert data["pma"]["data"]["records"]["P:STP-GBPUSD-20261218-0900-2"]["verdict"] == "materialising"
 
 
 def test_pma_reading_is_attached_to_its_anticipated_movement_by_identity(tmp_path):
     s = world(tmp_path)
-    write(tmp_path / "market_assessment" / "GBPUSD" / "current.json", SNAP)
+    write(tmp_path / "market_assessment" / "GBPUSD" / "pma.json", PMA)
     a = assessment.overview(s, NOW)["anticipated"]["data"]
     by = {r["identity"]: r for r in a["up"] + a["down"]}
     assert by["STP-GBPUSD-20261218-0900-2"]["pma"]["verdict"] == "materialising"

@@ -5,13 +5,15 @@
 (function () {
   "use strict";
   const API = "/api/assessment/";
-  const S = {root: null, timer: null, data: null, scale: 10000};
+  const S = {root: null, timer: null, ptimer: null, data: null, scale: 10000, cards: {}};
 
   // ---- helpers -------------------------------------------------------------------------------------------------
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(parent, ...kids) { kids.forEach(k => k && parent.appendChild(k)); return parent; }
   const ukFmt = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"});
   const when = (iso) => { if (!iso) return "–"; const d = new Date(iso); return isNaN(d) ? String(iso) : ukFmt.format(d) + " UK"; };
+  const ukSec = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit"});
+  const whenS = (iso) => { if (!iso) return "–"; const d = new Date(iso); return isNaN(d) ? String(iso) : ukSec.format(d) + " UK"; };
   const nice = (x) => (x === null || x === undefined || x === "") ? "–" : String(x).replace(/_/g, " ");
   // IG points (12776.6) to GBP/USD notation (1.27766): presentation only
   function px(x) {
@@ -91,14 +93,22 @@
   function pmaText(p) {
     if (!p) return "no PMA reading";
     if (p.not_representable) return "not representable: " + p.not_representable;
-    return nice(p.verdict) + " · " + nice(p.movement_status) + (p.progress_pips ? " · progress " + p.progress_pips + " pips" : "") +
+    return nice(p.verdict) + " · " + nice(p.movement_status) + (p.price ? " · price " + px(p.price) + (p.price_known_at ? " at " + whenS(p.price_known_at) : "") : "") + (p.progress_pips ? " · progress " + p.progress_pips + " pips" : "") +
       (p.remaining_pips ? " · remaining " + p.remaining_pips + " pips" : "") + (p.destination_reached ? " · destination reached" : "") +
       (p.observed_beyond_invalidation ? " · beyond invalidation" : "");
   }
   function pmaCard(d) {
     const sec = d.pma || {}, c = card("PMA — current price-behaviour assessment", sec.source);
+    const f = (sec.data || {}).freshness || {};
+    if (f.published) {
+      const age = el("div", "ma-meta" + (f.stale ? " ma-warn" : ""), "Published " + whenS(f.written_utc) +
+        (f.age_seconds !== null && f.age_seconds !== undefined ? " · " + f.age_seconds + " s old" : "") +
+        (f.stale ? " · STALE (older than " + f.stale_after_seconds + " s: no recent price, or the engine is not publishing)" : "") +
+        " · refreshed every " + (S.data.pma_refresh_seconds || 5) + " s, independently of candle completion");
+      c.appendChild(age);
+    }
     if (!sec.available) return unavailable(c, sec);
-    c.appendChild(kv([["PMA clock", when(sec.data.clock_utc)], ["Price input", nice(sec.data.mode)]]));
+    c.appendChild(kv([["Last price given to the PMA", whenS(sec.data.last_price_utc)], ["PMA clock", whenS(sec.data.clock_utc)]]));
     const rows = [];
     Object.entries(sec.data.records || {}).forEach(([id, p]) => rows.push(["anticipated movement", id, {text: nice((p || {}).verdict), cls: "ma-verdict"}, pmaText(p), (p && p.defining) ? nice(p.defining.kind) + " " + nice(p.defining.relation) + " · " + when(p.defining.t) : "–"]));
     Object.entries(sec.data.trades || {}).forEach(([id, p]) => rows.push(["open trade", id, {text: nice((p || {}).verdict), cls: "ma-verdict"}, pmaText(p), (p && p.defining) ? nice(p.defining.kind) + " " + nice(p.defining.relation) + " · " + when(p.defining.t) : "–"]));
@@ -196,9 +206,25 @@
     add(wrap, bar, meta, el("div", "ma-meta", "Page read " + when(d.as_of_utc) + " · refreshes every minute"));
     const grid = el("div", "ma-grid");
     structureCards(d).forEach(c => grid.appendChild(c));
-    add(grid, pmaCard(d), anticipatedCard(d), stpCard(d), newsCard(d), miCard(d));
+    S.cards = {pma: pmaCard(d), anticipated: anticipatedCard(d)};
+    add(grid, S.cards.pma, S.cards.anticipated, stpCard(d), newsCard(d), miCard(d));
     wrap.appendChild(grid);
     root.appendChild(wrap);
+  }
+  // The PMA alone, at the status cadence (owner, 21 December 2026): its card and the anticipated movements' PMA column
+  // are replaced in place; the structure and everything else keep the one-minute refresh.
+  async function refreshPma() {
+    if (!S.data || !S.cards.pma) return;
+    try {
+      const p = await get("pma");
+      S.data.pma = p.pma;
+      const recs = ((p.pma || {}).data || {}).records || {};
+      const a = (S.data.anticipated || {}).data || {};
+      ["up", "down"].forEach(dir => (a[dir] || []).forEach(r => { r.pma = recs[r.identity] || recs["P:" + r.identity] || null; }));
+      const np = pmaCard(S.data), na = anticipatedCard(S.data);
+      S.cards.pma.replaceWith(np); S.cards.anticipated.replaceWith(na);
+      S.cards = {pma: np, anticipated: na};
+    } catch (e) { /* the next poll tries again; the one-minute refresh is unaffected */ }
   }
   async function refresh() {
     try {
@@ -211,9 +237,14 @@
   }
 
   window.MA = {
-    mount(root) { S.root = root; refresh(); this.resume(); },
-    resume() { clearInterval(S.timer); S.timer = setInterval(() => { if (!document.hidden) refresh(); }, 60000); },
-    pause() { clearInterval(S.timer); S.timer = null; },
+    mount(root) { S.root = root; refresh().then(() => this.resume()); },
+    resume() {
+      clearInterval(S.timer); clearInterval(S.ptimer);
+      S.timer = setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+      const every = Math.max(1, Number((S.data || {}).pma_refresh_seconds) || 5) * 1000;
+      S.ptimer = setInterval(() => { if (!document.hidden) refreshPma(); }, every);
+    },
+    pause() { clearInterval(S.timer); clearInterval(S.ptimer); S.timer = S.ptimer = null; },
     _state: S,
   };
 })();

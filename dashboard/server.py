@@ -257,6 +257,8 @@ class Dashboard:
                                              else "application/javascript; charset=utf-8")
             if name == "overview":
                 return 200, assessment.overview(self.s, self.now()), "application/json"
+            if name == "pma":
+                return 200, assessment.pma_only(self.s, self.now()), "application/json"
             return 404, {"ok": False}, "application/json"
         except Exception as e:                          # noqa: BLE001  the tab never breaks the dashboard
             log.warning("Dashboard assessment %s failed: %s", name, type(e).__name__)
