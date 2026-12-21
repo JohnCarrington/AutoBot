@@ -473,9 +473,15 @@ def closed_before_big_news(strategy: str) -> bool:
     return strategy not in NEWS_ALLOWED
 
 
-def closed_on_level_rejection(strategy: str) -> bool:
-    """Section 4's close on a confirmed rejection at a level: the range trade only (not the EMA pullback, the
-    breakout, the slow grind, the level reversal, nor the Bollinger bounce: owner, 15 November 2026)."""
+def closed_on_level_rejection(strategy: str, settings: Any = None) -> bool:
+    """Section 4's close on a confirmed rejection at a level: the range trade and the first build's Bollinger bounce
+    5m (matrix MG-13; that strategy is off); not the EMA pullback, the breakout, the slow grind, the level reversal,
+    the Bollinger bounce (owner, 15 November 2026), STP structural, the session or the tick strategies.
+    RANGE_TRADE_NO_ANALYSER_LEVEL_CLOSE (owner, 21 December 2026: R2 of range_trade_recovery_design_20261220.md,
+    "removing the inappropriate Market Analyser dependencies"; off if left out): give `settings`; while on, the range
+    trade is not closed on the analyser watcher's level rejection either. Every other strategy unchanged."""
+    if strategy == RANGE_TRADE and settings is not None and switch_on(settings, "range_trade_no_analyser_level_close"):
+        return False
     return strategy not in NO_LEVEL_CLOSE
 
 

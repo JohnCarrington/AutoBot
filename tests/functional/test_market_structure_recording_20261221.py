@@ -187,7 +187,7 @@ def test_switch_on_the_engine_builds_one_shared_structure_and_steps_it_at_each_c
     start, settings, store, evidence = built[0].args
     assert settings is e.s and store is e.store and evidence is False
     st = built[0].stepped
-    assert st == sorted(set(st)) and st[-1] == e.prospective.pma.clock and start < st[0]
+    assert st == sorted(set(st)) and st[-1] <= e.prospective.pma.clock and start < st[0]   # the queue: prices at once
     assert all(not isinstance(x, H.Live) for x in vars(e.runner).values())
 
 

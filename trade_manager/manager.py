@@ -39,6 +39,9 @@ a bar whose open, high, low and close are the same), in this order (as the resea
      off if left out): the EMA pullback is left out of the ladder, whatever state it opened in (plan(): ladder False, the same
      opt-out a strategy can give through `exits`); its stop, take profit and TP100 lock are unchanged, and every other
      strategy keeps the ladder exactly as before.
+     RANGE_TRADE_NO_EMERGING_LADDER (owner, 21 December 2026: R3 of range_trade_recovery_design_20261220.md; off if
+     left out): the range trade is left out of the ladder the same way (plan(): ladder False); every other strategy
+     unchanged.
      Every confirmed stop move (trail or ladder) is kept on the trade (ManagedTrade.stop_moves) and recorded;
   3. the range trade's half close at the opposite band (range_trade.close_percent_at_opposite_band, 50%),
      the band as it stood at the last finished candle; the bot closes that part;
@@ -53,9 +56,9 @@ a bar whose open, high, low and close are the same), in this order (as the resea
   4. the take profit at IG (strategies.common.take_profit_pips: 100 on a big-news day or in a trend day's
      direction where the design gives it);
   5. the close on a confirmed rejection at a level against the trade (the analyser's rejection part: a bounce
-     the other way at a level that counts), only for the strategies the design says (the range trade)
-     (strategies.common.closed_on_level_rejection), from the bar after the entry bar, at the rejection's
-     trigger. Not for a trade in the day's expected news direction on a day with big news (design 2.4 and 4:
+     the other way at a level that counts), only for the strategies the design says (the range trade; not while
+     RANGE_TRADE_NO_ANALYSER_LEVEL_CLOSE is on, owner 21 December 2026: R2) (strategies.common.closed_on_level_rejection),
+     from the bar after the entry bar, at the rejection's trigger. Not for a trade in the day's expected news direction on a day with big news (design 2.4 and 4:
      the expected news direction takes precedence).
 Prices: a buy closes on the sell price, a sell on the buy price; pips are from the price the trade opened at.
 The stop and take profit are IG's: the manager records them (in a replay or a paper trade it fills them as IG
@@ -305,7 +308,7 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
         if news and min(news) < close_at:
             close_at, why = min(news), "closed 15 minutes before big news"
     t = ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
-                     None if tp is None else Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy),
+                     None if tp is None else Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy, settings),
                      band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),
                      trail_from=trail_from(settings, strategy), trail_candles=_trail_candles(settings, strategy),
                      break_even_after=break_even_after(settings, strategy),
@@ -317,6 +320,8 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
         t.ladder = False                                # the tick strategies: their own exits only
     if strategy == EMA_PULLBACK and switch_on(settings, "emerging_ladder_excludes_ema_pullback"):
         t.ladder = False                                # PR-2 (owner, 15 December 2026): no ladder for the EMA pullback
+    if strategy == RANGE_TRADE and switch_on(settings, "range_trade_no_emerging_ladder"):
+        t.ladder = False                                # R3 (owner, 21 December 2026): no ladder for the range trade
     for k in ("targets_on_chart", "break_even_on_chart", "room_wait"):
         if exits and exits.get(k):
             setattr(t, k, True)
