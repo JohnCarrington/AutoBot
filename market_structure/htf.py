@@ -876,6 +876,17 @@ def seed_extremes(s, store, observer, start):
                                           f"extreme candle ended {c.end.isoformat()}", phase=None, via="warm"))
 
 
+# The structure events the observer publishes at each M5 close that the PMA reads (pma/evidence.py, interface
+# assumption 2): the M5 swing comparisons and structure events of the strict 3/3 shape (via "5m close") and the hourly
+# layer's structure reading, market_structure/hourly.py (via "1h provider"; its range reading is context only in the
+# PMA). A selection of the trace as published, in its own form: nothing is computed here.
+PUBLISHED_AT_M5_CLOSE = (("5m", "5m close"), ("1h", "1h provider"))
+
+
+def published_at_m5_close(events) -> list[dict]:
+    return [e for e in events if (e.get("tf"), e.get("via")) in PUBLISHED_AT_M5_CLOSE]
+
+
 class Live:
     """THE entry point for the engine and the strategies (one interface; the research run() steps the same code).
 
@@ -945,6 +956,13 @@ class Live:
             ob.marked.append((t, ob.assessment(t, higher=ob.marks_higher)))
         self.clock = t
         return ob
+
+    def close(self, c, ticks=()) -> list[dict]:
+        """step(c, ticks), then the structure events the observer published at c's close for the PMA (see
+        published_at_m5_close). Every event is dated at or before c.end: nothing after the close is read."""
+        n = len(self.ob.trace)
+        self.step(c, ticks)
+        return published_at_m5_close(self.ob.trace[n:])
 
     def assessment(self, *, higher=False):
         return self.ob.assessment(self.clock, higher=higher)

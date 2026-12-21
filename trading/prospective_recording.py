@@ -250,6 +250,28 @@ class ProspectiveRecorder:
         except Exception as ex:                         # noqa: BLE001
             self._warn("a price for the PMA", ex)
 
+    def structure_events(self, c: Any) -> tuple:
+        """The M5 / hourly structure events the shared market structure publishes at c's close (market_structure.htf
+        Live.close: the strict 3/3 M5 shape, and the hourly layer of market_structure.hourly, whose range reading the
+        PMA keeps as context only). Built from the candle store as at c.end only (no planner file, no later candle).
+        The recorder's own instance of the shared module, stepped once per finished candle from the first it is given:
+        it never steps the strategies' instance, so nothing here can change a setup. A failure: no structure events
+        from then on (the PMA's readings say only what the price did, as before), warned once."""
+        if getattr(self, "_ms_off", False):
+            return ()
+        try:
+            if getattr(self, "_ms", None) is None:      # the shared market structure, built at the first candle
+                from market_structure.htf import Live
+                self._ms = Live(c.start, settings=self.s, store=self.e.store, evidence=False)
+            if c.end <= self._ms.clock:
+                return ()
+            return tuple(self._ms.close(c))
+        except Exception as ex:                         # noqa: BLE001
+            self._ms, self._ms_off = None, True
+            log.warning("PROSPECTIVE_RECORD: the shared market structure failed (%s: %s); no structure events from "
+                        "now on. Recording only: no idea or order is delayed or blocked.", type(ex).__name__, ex)
+            return ()
+
     def on_candle(self, c: Any) -> None:
         """A finished 5-minute candle (chart side): the prices before its end, then the candle."""
         if self.pma is None:
@@ -269,7 +291,7 @@ class ProspectiveRecorder:
             hi, lo, cl = (getattr(c, f"{side}_{f}", None) for f in ("high", "low", "close"))
             if hi is None:
                 hi, lo, cl = c.high, c.low, c.close
-            self.pma.on_m5_close(c.start, c.end, hi, lo, cl, (), has_ticks=ticks)
+            self.pma.on_m5_close(c.start, c.end, hi, lo, cl, self.structure_events(c), has_ticks=ticks)
             self.current(c.end)
             self._add_waiting()
         except Exception as ex:                         # noqa: BLE001
