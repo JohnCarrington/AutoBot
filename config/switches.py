@@ -523,6 +523,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PROSPECTIVE_RECORD_MOMENTUM": ("prospective_record_momentum", _on_off),
     "PROSPECTIVE_RECORD_LSR": ("prospective_record_lsr", _on_off),
     "PROSPECTIVE_RECORD_STP_STRUCTURAL": ("prospective_record_stp_structural", _on_off),
+    "MARKET_ASSESSMENT_PUBLISH": ("market_assessment_publish", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -660,7 +661,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "PROSPECTIVE_RECORD_RANGE_TRADE": "off",
                             "PROSPECTIVE_RECORD_MOMENTUM": "off",
                             "PROSPECTIVE_RECORD_LSR": "off",
-                            "PROSPECTIVE_RECORD_STP_STRUCTURAL": "off"}
+                            "PROSPECTIVE_RECORD_STP_STRUCTURAL": "off",
+                            # the dashboard's market-assessment files, display only (owner, 21 December 2026): OFF
+                            "MARKET_ASSESSMENT_PUBLISH": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

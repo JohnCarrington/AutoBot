@@ -750,7 +750,7 @@ def test_no_record_is_built_before_any_order_of_the_event():
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
                 yield n
 
-    work = {"fields", "price", "candle", "refresh", "warn"}
+    work = {"fields", "price", "candle", "refresh", "warn", "publish"}  # publish: MARKET_ASSESSMENT_PUBLISH (21 Dec)
     for name, f in funcs.items():
         used = {c.func.attr for c in calls(f) if isinstance(c.func.value, ast.Name) and c.func.value.id == "prospective"}
         if name == "_prospective_flush":

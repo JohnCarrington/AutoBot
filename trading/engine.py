@@ -984,6 +984,8 @@ class Trading:
                 return
             self._last_tick = tick
             self._prospective_later("price", tick.time, getattr(tick, self.s.chart.price, None))  # the PMA's, after
+            if getattr(self.s.switches, "market_assessment_publish", False):   # pma.json: queued here; its cadence
+                self._prospective_later("publish", tick.time)   # is checked and the file written after the orders
             if self.ticks is not None:
                 self.ticks.flush()                          # the tick log on disk at least once a second
             self.daily_summary(tick.time)
@@ -1196,7 +1198,7 @@ class Trading:
         published STP state already in memory, by reference). Nothing is built here. All switches off: nothing."""
         if not prospective.on(self):
             return
-        self._prospective_queue.append((kind, args, None if kind == "price" else prospective.snapshot(self)))
+        self._prospective_queue.append((kind, args, None if kind in ("price", "publish") else prospective.snapshot(self)))
         if self._prospective_depth == 0:                    # outside an event (after its order all the same)
             self._prospective_flush()
 
@@ -1211,6 +1213,8 @@ class Trading:
             try:
                 if kind == "price":
                     prospective.price(self, *args)
+                elif kind == "publish":                     # MARKET_ASSESSMENT_PUBLISH (display only)
+                    prospective.publish(self, *args)
                 elif kind == "candle":
                     prospective.candle(self, *args, held=held)
                 elif kind == "idea":

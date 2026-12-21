@@ -139,6 +139,8 @@ class ProspectiveRecorder:
         self._next_end = None           # the end of the candle forming after the PMA's last finished candle
         self._last_fed = None           # the time of the last live price given to the PMA
         self._file_class = None
+        self.live: frozenset = frozenset()  # the live record scenarios ("P:<id>") as of the latest current()
+        self._published_at = None       # MARKET_ASSESSMENT_PUBLISH: when pma.json was last written
         if self.on:
             from pma.evidence import PMA
             self.pma = PMA(Decimal(self.s.market.points_per_pip))
@@ -239,6 +241,7 @@ class ProspectiveRecorder:
         for rs in cur.values():
             for r in rs:
                 self._add_record(r)
+        self.live = frozenset("P:" + r.identity for rs in cur.values() for r in rs)
         return cur
 
     def progress(self, cur: dict) -> dict:
@@ -362,6 +365,7 @@ class ProspectiveRecorder:
                 self.on_price(t, p)
             self.current(c.end, planner=planner)
             self._add_waiting()
+            self.publish_structure(c.end)
         except Exception as ex:                         # noqa: BLE001
             self._warn("the PMA's candle", ex)
 
@@ -405,6 +409,106 @@ class ProspectiveRecorder:
         except Exception as ex:                         # noqa: BLE001
             self._warn("the prospective record at the close", ex)
             return {FIELD: opened.get(FIELD)}
+
+    # ---- MARKET_ASSESSMENT_PUBLISH: the dashboard's market-assessment files (display only) ---------------------------
+
+    def structure_assessment(self) -> dict | None:
+        """The shared market structure's five-scale assessment as it stands (market_structure.htf Live.assessment),
+        read only: never builds, steps or switches off the recorder's instance (structure_events owns it). None
+        while it is not built (before the first candle, not merged into this build, or after a failure)."""
+        ms = getattr(self, "_ms", None)
+        if ms is None:
+            return None
+        import json
+        from market_structure.htf import jsonable       # a json.dumps default (Decimal, datetime, dataclass, tuple)
+        return json.loads(json.dumps(ms.assessment(higher=False), default=jsonable))
+
+    def publish_due(self, t: datetime) -> bool:
+        """pma.json is due at t: the switch on, the PMA running, live (never a replay), and at least
+        dashboard.status_every_seconds since the last one (the dashboard's existing refresh cadence)."""
+        if self.pma is None or self.replay or not publishing(self.s):
+            return False
+        last = self._published_at
+        return last is None or (t - last).total_seconds() >= self.s.dashboard.status_every_seconds
+
+    def _reading(self, sid: str) -> dict | None:
+        """The PMA's reading of one scenario now (PMA.assess reads only: no scenario added, no clock moved)."""
+        if sid in self._unrepresentable:
+            return {"scenario": sid, "not_representable": self._unrepresentable[sid]}
+        if sid not in self.pma.states:
+            return None
+        try:
+            a = self.pma.assess(sid)
+        except ValueError:
+            return None
+        return summary(a) | {"price_known_at": a.get("price_known_at")}
+
+    def publish_pma(self, t: datetime) -> None:
+        """MARKET_ASSESSMENT_PUBLISH (owner, 21 December 2026: "Publish PMA's latest tick-level assessment at the
+        existing dashboard refresh cadence, independently of candle completion ... Do not write a file on every tick
+        or delay order execution. Publish from existing in-memory information"). Called from the engine's queue after
+        the price event's orders, only when publish_due: pma.json with the PMA's reading of every live record
+        scenario and every open trade's scenario (this recorder's own _by_ref), from the PMA in memory. Read only.
+        A failure is warned once and never reaches trading."""
+        if not self.publish_due(t):
+            return
+        self._published_at = t
+        try:
+            body = {"schema": PMA_SCHEMA, "pair": self.s.market.pair, "written_utc": _iso(datetime.now(UTC)),
+                    "as_of_utc": _iso(t), "clock_utc": _iso(self.pma.clock), "last_price_utc": _iso(self._last_fed),
+                    "producer": PRODUCER_NAME,
+                    "records": {sid: self._reading(sid) for sid in sorted(self.live)},
+                    "trades": {ref: self._reading(sid) for ref, sid in sorted(self._by_ref.items())}}
+            _write(assessment_folder(self.s) / PMA_FILE, body)
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the market-assessment PMA file", ex)
+
+    def publish_structure(self, at: datetime) -> None:
+        """MARKET_ASSESSMENT_PUBLISH: current.json at each finished 5-minute candle (from on_candle, already after the
+        candle's orders): the shared market structure's assessment as it stands. Read only."""
+        if self.replay or not publishing(self.s):
+            return
+        try:
+            st = self.structure_assessment()
+            body = {"schema": SNAPSHOT_SCHEMA, "pair": self.s.market.pair, "written_utc": _iso(datetime.now(UTC)),
+                    "as_of_utc": _iso(at), "producer": PRODUCER_NAME}
+            body |= {"structure": st} if st is not None else {
+                "structure_unavailable": "the shared market structure is not built in the recorder (not in this "
+                                         "build, no candle yet, or it failed: see the log)"}
+            _write(assessment_folder(self.s) / SNAPSHOT_FILE, body)
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the market-assessment structure file", ex)
+
+
+MARKET_ASSESSMENT_SWITCH = "market_assessment_publish"
+SNAPSHOT_SCHEMA, SNAPSHOT_FILE = "market_assessment/1", "current.json"
+PMA_SCHEMA, PMA_FILE = "market_assessment_pma/1", "pma.json"
+PRODUCER_NAME = "trading.prospective_recording (engine recorder: shared market structure + PMA)"
+
+
+def publishing(settings: Any) -> bool:
+    return bool(getattr(getattr(settings, "switches", None), MARKET_ASSESSMENT_SWITCH, False))
+
+
+def assessment_folder(settings: Any):
+    """<parent of dashboard.status_folder>/market_assessment/<PAIR> (live: /opt/autobot/data/market_assessment/GBPUSD),
+    the folder the dashboard reads (dashboard/assessment.py snapshot_path)."""
+    from pathlib import Path
+    return Path(settings.dashboard.status_folder).parent / "market_assessment" / settings.market.pair
+
+
+def _iso(t: datetime | None) -> str | None:
+    return None if t is None else t.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def _write(path: Any, body: dict) -> None:
+    """As the engine's status.json: a temporary file renamed over the old one (atomic; no fsync, so it never holds the
+    engine for a disk flush). Display only."""
+    import json
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(body, indent=1, default=str) + "\n")
+    tmp.replace(path)
 
 
 def on(engine: Any) -> bool:
@@ -460,6 +564,13 @@ def candle(engine: Any, c: Any, held: Any = None) -> None:
     rec = getattr(engine, "prospective", None)
     if rec is not None and rec.on:
         rec.on_candle(c, held)
+
+
+def publish(engine: Any, t: datetime) -> None:
+    """MARKET_ASSESSMENT_PUBLISH, from the engine's flush (after the event's orders): pma.json when it is due."""
+    rec = getattr(engine, "prospective", None)
+    if rec is not None and rec.on:
+        rec.publish_pma(t)
 
 
 def price(engine: Any, t: datetime, p: Any) -> None:
