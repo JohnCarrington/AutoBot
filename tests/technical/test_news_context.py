@@ -333,7 +333,10 @@ def test_the_module_imports_only_native_autobot_modules_and_nothing_decides_on_i
     # no strategy, safety rule, planner or trade manager reads it. The one user is the record's recorder
     # (coordinator, 20 December 2026: "use news_forecasts(...) + record_news_entries(ctx)" in the record), which copies
     # the entries onto records and decides nothing (tests/functional/test_prospective_recording_20261220.py)
-    assert [str(p.relative_to(ROOT)) for p in map(Path, users)] in ([], ["trading/prospective_recording.py"])
+    # The dashboard's market assessment tab (owner decision 11, 21 December 2026, dashboard 6e858d0) shows the same
+    # entries; the dashboard is display only and never imports order, trade-management or safety code.
+    assert sorted(str(p.relative_to(ROOT)) for p in map(Path, users)) in (
+        [], ["trading/prospective_recording.py"], ["dashboard/assessment.py", "trading/prospective_recording.py"])
 
 
 def test_record_entries_carry_the_actual_side_only_immutable_and_explicit_when_absent(S):

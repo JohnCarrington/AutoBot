@@ -250,7 +250,10 @@ def test_the_recording_side_reads_structure_only_through_the_shared_module():
                 assert not any(m == x or m.startswith(x + ".") for x in ENGINES), (rel, m)
     src = (ROOT / "trading/prospective_recording.py").read_text()
     assert "from market_structure.htf import Live" in src
-    assert "self.structure_events(c)" in src and "cl, (), has_ticks" not in src
+    # the live PMA is fed the shared module's structure events. (The PMA validation's own-movement check, af4c309,
+    # builds a separate one-idea PMA from the strategy's finished candles only: that scratch feed is not this one.)
+    assert "self.pma.on_m5_close(c.start, c.end, hi, lo, cl, self.structure_events(c)" in src
+    assert "self.pma.on_m5_close(c.start, c.end, hi, lo, cl, ()" not in src
 
 
 def test_every_switch_name_is_still_covered():

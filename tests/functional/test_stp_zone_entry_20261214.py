@@ -126,6 +126,8 @@ class Engine:
     from trading.engine import Trading as _T
     _opened = _T._opened
     _paused = _T._paused
+    _prospective_later = _T._prospective_later          # _opened queues the prospective record (f70476e); no
+    _prospective_flush = _T._prospective_flush          # recorder here, so prospective.on is false and nothing is queued
 
     def __init__(self, s, store, clock, src):
         from orders.sender import OrderSender
@@ -142,6 +144,7 @@ class Engine:
         self.meta, self.opened, self.trading_on, self.replay, self.context_source = {}, [], False, False, None
         self.tracker = SimpleNamespace(machine=None)
         self._was_paused = None
+        self._prospective_queue, self._prospective_depth = [], 0
         self.sender.start()
         self.zone_entry = ze.ZoneEntry(self, src)
         self.zone_entry.start(clock.t)
