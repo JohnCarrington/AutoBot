@@ -7,12 +7,34 @@ machinery and demonstrate its use across the active strategies"). One switch per
     PROSPECTIVE_RECORD_LSR, PROSPECTIVE_RECORD_STP_STRUCTURAL
 
 All off (the default): nothing here is built, read or written, and every record is exactly as before (no field, not
-even null). A strategy's switch on: its `idea` decision records and its trade records (opened and closed) carry one
-more field, FIELD ("prospective"), built only through planner.prospective.recorded_fields. On the tick and live entry
-paths (the EMA pullback's tick entry, Momentum and LSR, the live forming-candle ideas) the idea record is exactly as
-with the switch off, and the field is built and written only once the order has been sent (or the path has ended
-without one), as a separate "prospective" decision row with the idea's strategy, direction and entry price, as at the
-idea's tick (its time is the tick's). The finished-candle idea carries it on its own `idea` record. The field holds:
+even null). A strategy's switch on: its records gain separate "prospective" decision rows carrying one field, FIELD
+("prospective"), built only through planner.prospective.recorded_fields: one per idea (its strategy, direction, entry
+price and time) and one per trade at its open (`reference`, `at_open`: true). The `idea` and `opened` records
+themselves are exactly as with the switch off; the closed record carries FIELD (the open's, read again at the close).
+
+Never before an order (architecture assurance, 20-21 December 2026: building the record must never delay an order,
+the next idea's on the same tick or candle included). Every engine event (a finished candle, a price, a tick:
+trading/engine.py on_candle, on_price, on_tick) runs in one scope (_recording_after); during it the engine only queues
+each item's inputs (_prospective_later: the moment, strategy, direction, entry, stop, take profit, reference; for the
+PMA, the price or the finished candle), and at the end of the outermost scope, after all of the event's orders, the
+queue is done in the order queued (_prospective_flush): the PMA's prices and candles, then each record. The PMA
+changes only through the queue, in the same order, so each reading is the reading at the decision. One exception: a
+trade's close recorded in the same event (a replay's trade closed in its own candle, or a trade closed on the price
+that also opened one) first does the queue (the close is recorded after its order; its open's record must be there).
+
+Decision-time information: the moment is the idea's (or open's) own; news is read as_of that moment; the planner's
+state is the one held in memory at the decision (snapshot(): a reference, no file read, parse or stat before the
+order; the freshest of the engine's copies of the planner's file: this recorder's own, read again after every event,
+and the strategies' own sources). A planner publish while the order is sent is not in that row; the next event's
+rows have it. A replay's planner snapshots are by time (state_at(t)). The news calendar store is read again when its
+modification time or size changes (the actuals fetched during the day), at the write, after the orders; the read
+writes nothing. (The existing expected-direction step, news.calendar.time_directions, unchanged, notes a release in no
+row of the news table once in the news folder's unmatched log, as the safety rules' own reading of the calendar does.)
+
+After a restart, the trades still open were recorded at their open without FIELD (it is on their "prospective" row),
+and the engine's _rebuild_meta reads the opened records only: their closed records carry no FIELD.
+
+The field holds:
 
   * the strategy's opportunity attached to the planner's current record in its own direction (planner.prospective
     .attach: the record's identity or "no anticipated movement", the strategy's own entry, stop, target and their
@@ -23,17 +45,19 @@ idea's tick (its time is the tick's). The finished-candle idea carries it on its
   * `strategy_pma`: from the trade's open, the PMA's reading of the strategy's own scenario (entry, its own stop, its
     own take profit); at the close, the same reading at the close (the closed record's `strategy_pma`).
 
-The PMA is fed every finished 5-minute candle (the engine's own) and, live, the latest prices (each buffered until its
-candle has finished, so the PMA never sees a candle after a later price). A replay of candles is bar-only (labelled by
-the PMA). Structure events from the shared higher-timeframe observer are not yet connected (structure_events=()), so
-the structure kinds of evidence are absent: recorded readings say only what the price did against the levels.
+The PMA is fed every live price as it comes (after its event's orders): at once when it lies in the candle forming
+after the PMA's last finished candle, otherwise kept until that candle has finished, so the PMA never sees a price
+after a later one, a candle after a later price, or a price twice. Every finished 5-minute candle (the engine's own)
+follows as the structural confirmation; its high, low and close count as price only when it had no prices (the
+PMA's contract). A replay of candles is bar-only (labelled by the PMA). The trade's own scenario is added once the
+PMA's clock has reached its open (live: the next price), so the reading at the open itself is "not yet observed".
+Structure events from the shared higher-timeframe observer are not yet connected (structure_events=()), so the
+structure kinds of evidence are absent: recorded readings say only what the price did against the levels.
 
 Recording only: nothing in admission, execution, management or safety reads the field (tests/functional/
 test_prospective_recording_20261220.py). Every failure is caught, recorded as null and warned about once; it never
-blocks an idea or an order, and on the tick and live entry paths it is built only after the order has been sent, so
-its time never delays the order (the finished-candle idea, not on a sending path, and the trade record at open, written
-after the order, carry it in line). News (roadmap 7.7): the record's `news` holds the existing NewsForecast entries
-(kind "forecast") and the news build's NewsActual entries (kind "actual", news/context.py, research/news-intel-20261220
+blocks an idea or an order. News (roadmap 7.7): the record's `news` holds the existing NewsForecast entries (kind
+"forecast") and the news build's NewsActual entries (kind "actual", news/context.py, research/news-intel-20261220
 a629e9e) for the UK day of the moment recorded; only what was knowable then; empty = unresolved."""
 
 from __future__ import annotations
@@ -109,11 +133,23 @@ class ProspectiveRecorder:
         self._by_ref: dict = {}         # trade reference -> its strategy scenario's identity
         self._waiting: list = []        # strategy scenarios known after the PMA's clock: added once it gets there
         self.warned = False
-        self._news_store = None         # the calendar copy, read once per UK day
+        self._news_store = None         # the calendar copy, read again when its UK day or the file changes
         self._news_day = None
+        self._news_seen = None          # the calendar file's (modification time, size) when last read
+        self._next_end = None           # the end of the candle forming after the PMA's last finished candle
+        self._last_fed = None           # the time of the last live price given to the PMA
+        self._file_class = None
         if self.on:
             from pma.evidence import PMA
             self.pma = PMA(Decimal(self.s.market.points_per_pip))
+            if not self.replay:         # the planner's live file, read now (at start-up), then after each event
+                from stp.source import FileSource
+                self._file_class = FileSource
+                self._file = FileSource(self.s)
+                try:
+                    self._file.current()
+                except Exception as ex:                 # noqa: BLE001
+                    self._warn("the planner's file", ex)
 
     def _warn(self, what: str, ex: BaseException) -> None:
         if not self.warned:
@@ -123,7 +159,32 @@ class ProspectiveRecorder:
 
     # ---- the planner's published file (read only) -------------------------------------------------------------
 
-    def state_at(self, t: datetime) -> Any:
+    def snapshot(self) -> Any:
+        """At an idea or an open, before its order: the planner's state as already in memory, by reference (no file
+        read, parse or stat). Live: the freshest of the copies of the planner's file the engine already holds (this
+        recorder's own, read after every event, and the strategies' own sources, read by the decision itself), by
+        the file's modification time as last seen. A replay (snapshots by time): None, read at the moment itself."""
+        if self.replay or self.source is not None or self._file is None:
+            return None
+        best, runner = self._file, getattr(self.e, "runner", None)
+        for src in (getattr(runner, "stp", None), getattr(runner, "stp_structural_source", None)):
+            if (isinstance(src, self._file_class) and src.path == self._file.path and src._seen is not None
+                    and (best._seen is None or src._seen[0] > best._seen[0])):
+                best = src
+        return (best._state,)
+
+    def refresh(self) -> None:
+        """After every event's orders: the planner's live file read again if it has changed (stp.source.FileSource:
+        its modification time and size), so the next event's snapshot is current."""
+        if self._file is not None:
+            try:
+                self._file.current()
+            except Exception as ex:                     # noqa: BLE001
+                self._warn("the planner's file", ex)
+
+    def state_at(self, t: datetime, planner: Any = None) -> Any:
+        if planner is not None:                         # a snapshot taken at the decision (snapshot())
+            return planner[0]
         if self.source is not None:
             return self.source.state_at(t)
         if not self.replay:
@@ -151,8 +212,9 @@ class ProspectiveRecorder:
             from planner.prospective import news_forecasts
             s = news_settings(self.s)
             a, b = uk_day(s, t)
-            if self._news_store is None or self._news_day != a:
-                self._news_store, self._news_day = read_store(s), a
+            v = self._news_version(s)
+            if self._news_store is None or self._news_day != a or v != self._news_seen:
+                self._news_store, self._news_day, self._news_seen = read_store(s), a, v
             cal = list(self._news_store.get("events", []))
             fc = news_forecasts(time_directions(s, s.market.pair, a, b, cal))
             return tuple(fc) + tuple(record_news_entries(news_context(s, self._news_store, as_of=t, start=a, end=b)))
@@ -160,9 +222,20 @@ class ProspectiveRecorder:
             self._warn("the news context", ex)
             return ()
 
-    def current(self, t: datetime, news: tuple = ()) -> dict:
+    @staticmethod
+    def _news_version(s: Any) -> tuple | None:
+        """The calendar store's (modification time, size), as stp.source.FileSource checks the planner's file: the
+        store is read again when it changes (the actuals fetched during the day). Read only."""
+        from news.finnhub import store_path
+        try:
+            st = store_path(s).stat()
+        except OSError:
+            return None
+        return (st.st_mtime_ns, st.st_size)
+
+    def current(self, t: datetime, news: tuple = (), planner: Any = None) -> dict:
         from planner.prospective import live_from_state
-        cur = live_from_state(self.state_at(t), news)
+        cur = live_from_state(self.state_at(t, planner), news)
         for rs in cur.values():
             for r in rs:
                 self._add_record(r)
@@ -243,21 +316,34 @@ class ProspectiveRecorder:
     # ---- the PMA's prices ---------------------------------------------------------------------------------------
 
     def on_price(self, t: datetime, price: Any) -> None:
+        """A live price (chart side), after its event's orders: given to the PMA at once (pma.evidence.PMA.on_tick)
+        when it lies in the candle forming after the PMA's last finished candle; otherwise (that candle has not yet
+        finished, or no candle has yet) kept until its candle has finished (on_candle), so the PMA never sees a
+        price after a later one or a candle after a later price. A price older than the PMA's clock is not given."""
         if self.pma is None or price is None:
             return
         try:
-            self._pending.append((t, Decimal(str(price))))
+            p = Decimal(str(price))
+            if self._next_end is None or self._pending or t >= self._next_end:
+                self._pending.append((t, p))
+            elif self.pma.clock is None or t >= self.pma.clock:
+                self.pma.on_tick(t, p)
+                self._last_fed = t
+                if self._waiting:
+                    self._add_waiting()
         except Exception as ex:                         # noqa: BLE001
             self._warn("a price for the PMA", ex)
 
-    def on_candle(self, c: Any) -> None:
-        """A finished 5-minute candle (chart side): the prices before its end, then the candle."""
+    def on_candle(self, c: Any, planner: Any = None) -> None:
+        """A finished 5-minute candle (chart side): the prices kept for it, then the candle (with ticks when any of its
+        prices was given), then the prices kept that lie in the next candle. Prices already given are never given
+        again: the candle's high, low and close count as price only when it had no prices (the PMA's contract)."""
         if self.pma is None:
             return
         try:
             if self.pma.clock is not None and c.end <= self.pma.clock:
                 return                                  # already seen (a restart's history)
-            keep, ticks = [], False
+            keep, ticks = [], self._last_fed is not None and self._last_fed >= c.start
             for t, p in self._pending:
                 if t >= c.end:
                     keep.append((t, p))
@@ -270,7 +356,11 @@ class ProspectiveRecorder:
             if hi is None:
                 hi, lo, cl = c.high, c.low, c.close
             self.pma.on_m5_close(c.start, c.end, hi, lo, cl, (), has_ticks=ticks)
-            self.current(c.end)
+            self._next_end = c.end + (c.end - c.start)
+            keep, self._pending = self._pending, []
+            for t, p in keep:                           # kept prices now in the forming candle: given in order
+                self.on_price(t, p)
+            self.current(c.end, planner=planner)
             self._add_waiting()
         except Exception as ex:                         # noqa: BLE001
             self._warn("the PMA's candle", ex)
@@ -278,14 +368,14 @@ class ProspectiveRecorder:
     # ---- the field ----------------------------------------------------------------------------------------------
 
     def fields(self, strategy: str, t: datetime, direction: str, entry, stop=None, target=None,
-               reference: str | None = None) -> dict:
+               reference: str | None = None, planner: Any = None) -> dict:
         if not self.on or not switched_on(self.s, strategy):
             return {}
         from planner.prospective import attach, recorded_fields
         import dataclasses
         try:
             news = self.news_at(t)
-            cur = self.current(t, news)
+            cur = self.current(t, news, planner)
             if reference is not None:
                 self._add_strategy(reference, strategy, t, direction, entry, stop, target)
             att = attach(strategy, t, direction, entry, cur, stop=stop, target=target, progress=self.progress(cur))
@@ -317,14 +407,41 @@ class ProspectiveRecorder:
             return {FIELD: opened.get(FIELD)}
 
 
+def on(engine: Any) -> bool:
+    """Any PROSPECTIVE_RECORD_* switch on (the engine queues nothing otherwise)."""
+    rec = getattr(engine, "prospective", None)
+    return rec is not None and rec.on
+
+
+def snapshot(engine: Any) -> Any:
+    """At the decision, before its order: the planner's state already in memory (ProspectiveRecorder.snapshot)."""
+    try:
+        return engine.prospective.snapshot()
+    except Exception:                                   # noqa: BLE001
+        return None
+
+
+def refresh(engine: Any) -> None:
+    rec = getattr(engine, "prospective", None)
+    if rec is not None and rec.on:
+        rec.refresh()
+
+
+def warn(engine: Any, what: str, ex: BaseException) -> None:
+    rec = getattr(engine, "prospective", None)
+    if rec is not None:
+        rec._warn(what, ex)
+
+
 def fields(engine: Any, strategy: str, t: datetime, direction: str, entry, stop=None, target=None,
-           reference: str | None = None) -> dict:
-    """The extra keyword arguments for a record: {} while the strategy's switch is off. Never raises."""
+           reference: str | None = None, held: Any = None) -> dict:
+    """The extra keyword arguments for a record: {} while the strategy's switch is off. Never raises. `held`: the
+    state taken at the decision (snapshot())."""
     rec = getattr(engine, "prospective", None)
     if rec is None or not rec.on:
         return {}
     try:
-        return rec.fields(strategy, t, direction, entry, stop, target, reference)
+        return rec.fields(strategy, t, direction, entry, stop, target, reference, held)
     except Exception:                                   # noqa: BLE001
         return {}
 
@@ -339,13 +456,13 @@ def closed(engine: Any, reference: str, at: datetime, opened: dict) -> dict:
         return {}
 
 
-def candle(engine: Any, c: Any) -> None:
+def candle(engine: Any, c: Any, held: Any = None) -> None:
     rec = getattr(engine, "prospective", None)
     if rec is not None and rec.on:
-        rec.on_candle(c)
+        rec.on_candle(c, held)
 
 
-def price(engine: Any, tick: Any) -> None:
+def price(engine: Any, t: datetime, p: Any) -> None:
     rec = getattr(engine, "prospective", None)
     if rec is not None and rec.on:
-        rec.on_price(tick.time, getattr(tick, engine.s.chart.price, None))
+        rec.on_price(t, p)

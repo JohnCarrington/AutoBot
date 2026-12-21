@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Callable
@@ -206,6 +207,10 @@ class Trading:
         # PROSPECTIVE_RECORD_<strategy> (owner, 20 December 2026: F-14..F-17, recording only; off if left out): STP's
         # prospective-movement record and the PMA's reading on that strategy's records. All off: nothing built
         self.prospective = prospective.ProspectiveRecorder(self)
+        # its per-event queue: what each idea, trade open, candle and price needs for the record, taken at the moment
+        # (no record built) and recorded only once the event's orders have all been sent (_recording_after)
+        self._prospective_queue: list = []
+        self._prospective_depth = 0
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -356,7 +361,7 @@ class Trading:
 
     def on_candle(self, now: datetime) -> None:
         """After a new 5-minute candle is stored (the price service's after_new_candle)."""
-        with self._lock:
+        with self._lock, self._recording_after():
             if not self.ready:
                 return
             self.tracker.advance(now)
@@ -398,7 +403,7 @@ class Trading:
             self.manager.on_bar(Bar.of(c), band, rej, watching if k == len(new) - 1 else frozenset(), only=before,
                                 finished=True)
             self._after_bars()
-            prospective.candle(self, c)                     # the PMA's candle (recording only; all off: nothing)
+            self._prospective_later("candle", c)           # the PMA's candle, after the orders (all off: nothing)
             tried: set = set()          # one try per strategy, direction and candle, as the live prices give (owner,
             for idea in ideas_by_candle.get(c.start, []):          # 16 November 2026: no second EMA pullback)
                 key = (idea.strategy, idea.direction, c.start)
@@ -406,9 +411,8 @@ class Trading:
                 self.book.decision("idea", idea.time, strategy=idea.strategy, direction=idea.direction,
                                    entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
                                    state=idea.state, already_sent_live=sent_live,
-                                   **opportunity_fields(self, idea.time),
-                                   **prospective.fields(self, idea.strategy, idea.time, idea.direction,
-                                                        idea.entry_price))
+                                   **opportunity_fields(self, idea.time))
+                self._prospective_later("idea", idea.time, idea.strategy, idea.direction, idea.entry_price)
                 if idea.allowed and not sent_live and key in tried:
                     self.book.decision("idea not sent again", idea.time, strategy=idea.strategy,
                                        direction=idea.direction, entry_price=idea.entry_price,
@@ -810,12 +814,12 @@ class Trading:
             from strategies.common import premise_text
             rec["premise"] = premise_text(mt.premise)
         rec |= opportunity_fields(self, opened_at)          # O-1 (OPPORTUNITY_RECORDING): off, nothing added
-        rec |= prospective.fields(self, idea.strategy, opened_at, idea.direction, idea.entry_price,
-                                  rec["stop_price"], rec["take_profit_price"], reference=r.reference)
         self.meta[r.reference] = rec
         self.book.opened(rec)
         if self.trading_on:
             self.alerts.trade_opened(self._opened_message(rec))
+        self._prospective_later("open", opened_at, idea.strategy, idea.direction, idea.entry_price, rec["stop_price"],
+                                rec["take_profit_price"], r.reference)
 
     def _opened_message(self, rec: dict) -> Any:
         from alerts.trades import TradeOpened
@@ -833,6 +837,8 @@ class Trading:
             rec = self.meta.get(ref)
             if mt.open or rec is None or rec.get("closed"):
                 continue
+            if self._prospective_queue:                     # its open's record (and the PMA's moment) first: a close
+                self._prospective_flush()                   # is recorded after its order, as at the moment
             # the trade's own size as recorded at its open (IG's actual size for a recovered trade; the configured
             # size for every other, which is the size sent)
             size = Decimal(str(rec.get("size_gbp_per_pip") or self.s.trade.size_gbp_per_pip))
@@ -973,11 +979,11 @@ class Trading:
     def on_price(self, tick: Any) -> None:
         """The latest price (prices.model.Tick): the live check of every waiting setup's trigger, then the trade
         manager runs every open trade on it."""
-        with self._lock:
+        with self._lock, self._recording_after():
             if not self.ready or tick is None or tick is self._last_tick:
                 return
             self._last_tick = tick
-            prospective.price(self, tick)                   # the PMA's price (recording only; all off: nothing)
+            self._prospective_later("price", tick.time, getattr(tick, self.s.chart.price, None))  # the PMA's, after
             if self.ticks is not None:
                 self.ticks.flush()                          # the tick log on disk at least once a second
             self.daily_summary(tick.time)
@@ -1000,7 +1006,7 @@ class Trading:
         intrabar = getattr(self.s.switches, "ema_pullback_intrabar", False)
         if self.ticks is None and self.zone_entry is None and not intrabar:
             return
-        with self._lock:
+        with self._lock, self._recording_after():
             if not self.ready or tick is None:
                 return
             if self.ticks is not None:
@@ -1067,7 +1073,7 @@ class Trading:
                      idea.entry_price, price)
             return r
         finally:                                            # after the send, or after none (recording only)
-            self._prospective_after(tick.time, idea.strategy, idea.direction, idea.entry_price)
+            self._prospective_later("idea", tick.time, idea.strategy, idea.direction, idea.entry_price)
 
     def _tick_trade(self, strategy: str, direction: str, sig: Any, tick: Any) -> Any:
         """A tick strategy's signal: one market order through the order sender (the safety rules, never sent twice), at
@@ -1112,7 +1118,7 @@ class Trading:
                      tick.buy)
             return r
         finally:                                            # after the send (recording only)
-            self._prospective_after(tick.time, strategy, direction, entry)
+            self._prospective_later("idea", tick.time, strategy, direction, entry)
 
     # ---- live entries ---------------------------------------------------------------------------------
 
@@ -1169,15 +1175,65 @@ class Trading:
                 log.info("Live entry: %s %s at %s (entry price %s).", idea.strategy, idea.direction, r.level,
                          idea.entry_price)
             finally:                                        # after the send, or after none (recording only)
-                self._prospective_after(tick.time, idea.strategy, idea.direction, idea.entry_price)
+                self._prospective_later("idea", tick.time, idea.strategy, idea.direction, idea.entry_price)
 
-    def _prospective_after(self, t: datetime, strategy: str, direction: str, entry: Any) -> None:
-        """PROSPECTIVE_RECORD_<strategy> on a tick or live entry path: the idea's prospective record, as at the idea's
-        tick (t), written as its own "prospective" decision row once the order has been sent (or the path has ended
-        without one), so building it never delays the order. The strategy's switch off: nothing built or written."""
-        extra = prospective.fields(self, strategy, t, direction, entry)
-        if extra:
-            self.book.decision("prospective", t, strategy=strategy, direction=direction, entry_price=entry, **extra)
+    # ---- PROSPECTIVE_RECORD_<strategy>: after every order of the event (recording only) ----------------------
+
+    @contextmanager
+    def _recording_after(self):
+        """One engine event (a finished candle, a price, a tick): the prospective record's work queued during it is
+        done at its end, after all of its orders, in the order queued. Nested: only the outermost scope does it."""
+        self._prospective_depth += 1
+        try:
+            yield
+        finally:
+            self._prospective_depth -= 1
+            if self._prospective_depth == 0:
+                self._prospective_flush()
+
+    def _prospective_later(self, kind: str, *args: Any) -> None:
+        """Queue one item for the record: the moment's inputs only (and, for an idea, an open or a candle, the
+        published STP state already in memory, by reference). Nothing is built here. All switches off: nothing."""
+        if not prospective.on(self):
+            return
+        self._prospective_queue.append((kind, args, None if kind == "price" else prospective.snapshot(self)))
+        if self._prospective_depth == 0:                    # outside an event (after its order all the same)
+            self._prospective_flush()
+
+    def _prospective_flush(self) -> None:
+        """The queue, in order: the PMA's prices and candles, each idea's "prospective" row as at the idea, each trade's
+        "prospective" row as at its open (also merged into the trade's record, so its close carries it). A failure is
+        warned once and never reaches trading."""
+        if not self._prospective_queue:
+            return
+        q, self._prospective_queue = self._prospective_queue, []
+        for kind, args, held in q:
+            try:
+                if kind == "price":
+                    prospective.price(self, *args)
+                elif kind == "candle":
+                    prospective.candle(self, *args, held=held)
+                elif kind == "idea":
+                    t, strategy, direction, entry = args
+                    extra = prospective.fields(self, strategy, t, direction, entry, held=held)
+                    if extra:
+                        self.book.decision("prospective", t, strategy=strategy, direction=direction,
+                                           entry_price=entry, **extra)
+                else:                                       # "open"
+                    t, strategy, direction, entry, stop, target, ref = args
+                    extra = prospective.fields(self, strategy, t, direction, entry, stop, target, reference=ref,
+                                               held=held)
+                    if extra:
+                        if ref in self.meta:
+                            self.meta[ref].update(extra)
+                        self.book.decision("prospective", t, strategy=strategy, direction=direction,
+                                           entry_price=entry, reference=ref, at_open=True, **extra)
+            except Exception as ex:                         # noqa: BLE001  (recording only)
+                prospective.warn(self, f"the queued {kind} record", ex)
+        try:
+            prospective.refresh(self)
+        except Exception as ex:                             # noqa: BLE001
+            prospective.warn(self, "the published STP file", ex)
 
     # ---- the dashboard's status ----------------------------------------------------------------------
 
