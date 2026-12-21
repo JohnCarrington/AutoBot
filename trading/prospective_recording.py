@@ -95,6 +95,22 @@ def switched_on(settings: Any, strategy: str | None = None) -> bool:
     return any(bool(getattr(sw, n, False)) for n in names if n)
 
 
+def validation_on(settings: Any) -> bool:
+    """Any PMA_VALIDATION_<STRATEGY> switch on (strategies.common.pma_validation_on): the recorder builds its PMA."""
+    from strategies.common import pma_validation_on
+    return pma_validation_on(settings)
+
+
+# the PMA's movement statuses as the PMA validation step reads them (pma.evidence.MOVEMENT_STATUS; no other status)
+SUPPORTED_STATUS = ("materialising", "continuing")
+CONTRADICTED_STATUS = ("failing", "reversing")
+
+
+def outcome_of(status: str | None) -> str:
+    return ("supported" if status in SUPPORTED_STATUS else "contradicted" if status in CONTRADICTED_STATUS
+            else "unresolved")
+
+
 def _s(x: Any) -> Any:
     if isinstance(x, Decimal):
         return str(x)
@@ -123,7 +139,7 @@ class ProspectiveRecorder:
     def __init__(self, engine: Any):
         self.e = engine
         self.s = engine.s
-        self.on = switched_on(engine.s)
+        self.on = switched_on(engine.s) or validation_on(engine.s)
         self.replay = bool(getattr(engine, "replay", False))
         self.source = None              # a replay's planner snapshots (stp.source.ReplaySource), set by its caller
         self._file = None
@@ -318,6 +334,90 @@ class ProspectiveRecorder:
             return summary(self.pma.assess(sid))
         except ValueError:
             return None
+
+    # ---- PMA_VALIDATION_<STRATEGY>: the one decision read (LEVEL_2_DECISION_USE) -----------------------------------
+
+    def validation(self, strategy: str, t: datetime, direction: str, entry, own: dict | None = None) -> dict:
+        """The PMA validation step's verdict for one idea, at decision time and in memory: the planner state by
+        snapshot() (a reference, no file read), the PMA as of the last flush (the previous event; never flushed here),
+        the strategies' own finished candles. The one recorder call before a send (it is the decision itself). {basis, outcome, why,
+        membership, movement_status}. The STP movement is used ONLY when the idea belongs to it (its PMA reading:
+        materialising/continuing supported, failing/reversing contradicted, otherwise unresolved). Any other
+        membership (no anticipated movement, direction only, not yet active, beyond destination or invalidation,
+        invalidated, destination reached) gives no STP-based verdict: the strategy's own movement (`own`, from
+        strategies.common.own_movement) is judged instead, a PMA scenario of its own (origin, its own stop, its own
+        take profit) given the finished 5-minute candles from its setup to the idea's own time `t` (never a candle ending
+        after it: on the idea's own candle, no price yet, so not yet observed), with the same statuses. The
+        membership is recorded as context. Never raises: a failure is unresolved."""
+        from planner.prospective import BELONGS, attach, live_from_state
+        membership = None
+        try:
+            snap = self.snapshot()                      # live: the in-memory reference (no file read)
+            live = not self.replay and self.source is None
+            state = (snap[0] if snap is not None else None) if live else self.state_at(t)    # replay: by t
+            cur = live_from_state(state)
+            att = attach(strategy, t, direction, entry, cur, progress=self.progress(cur))
+            membership = att.membership
+            if membership == BELONGS:
+                a = self._assess("P:" + att.record) or {}
+                st = a.get("movement_status")
+                why = (f"STP movement {att.record}: {st}" if st else
+                       f"STP movement {att.record}: {a.get('not_representable') or 'no PMA reading yet'}")
+                return {"basis": "STP movement", "outcome": outcome_of(st), "why": why, "membership": membership,
+                        "movement_status": st}
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the PMA validation's STP movement", ex)
+        return self._own(strategy, t, direction, own, membership)
+
+    def _own(self, strategy: str, t: datetime, direction: str, own: dict | None, membership: str | None) -> dict:
+        base = {"basis": "strategy's own movement", "membership": membership}
+        if not own:
+            return base | {"outcome": "unresolved", "why": "the strategy's own movement is not known",
+                           "movement_status": None}
+        try:
+            from pma.evidence import PMA, Level, Scenario
+            known = own["known_at"]
+            p = PMA(Decimal(self.s.market.points_per_pip))
+            sign = 1 if direction == "buy" else -1
+            origin = Decimal(str(own["origin"]))
+            stop = None if own.get("stop") is None else Decimal(str(own["stop"]))
+            target = None if own.get("target") is None else Decimal(str(own["target"]))
+            left = []                   # the strategy's own levels the PMA cannot take against this origin (omitted)
+            if stop is not None and sign * (stop - origin) > 0:
+                stop = None
+                left.append("stop ahead of the setup's origin")
+            if target is not None and sign * (target - origin) <= 0:
+                target = None
+                left.append("take profit not beyond the setup's origin")
+            ref = own.get("reference")
+            sc = Scenario(strategy, f"V:{strategy}", "up" if direction == "buy" else "down", known,
+                          Level(origin, known, f"{strategy} setup origin ({own.get('origin_source')})"),
+                          destination=None if target is None else Level(target, known, f"{strategy} take profit"),
+                          stop=None if stop is None else Level(stop, known, f"{strategy} stop"),
+                          structural_reference=None if ref is None else Level(Decimal(str(ref)), known,
+                                                                               f"{strategy} level"),
+                          premise=own.get("premise", "directional"))
+            p.add(sc)
+            side = self.s.chart.price
+            for c in getattr(getattr(self.e, "runner", None), "week", None) or ():
+                if c.start < known or c.end > t:   # only price known at the idea's own moment (no look-ahead)
+                    continue
+                hi, lo, cl = (getattr(c, f"{side}_{f}", None) for f in ("high", "low", "close"))
+                if hi is None:
+                    hi, lo, cl = c.high, c.low, c.close
+                p.on_m5_close(c.start, c.end, hi, lo, cl, (), has_ticks=False)
+            a = p.assess(sc.identity)
+            st = a["movement_status"]
+            d = a.get("defining_evidence") or {}
+            return base | {"outcome": outcome_of(st), "movement_status": st,
+                           "why": f"own movement from {own.get('origin_source')} {origin} since "
+                                  f"{known.strftime('%H:%M')} ({own.get('setup')}): {st}"
+                                  + (f", {d.get('kind')}" if d.get("kind") else "")
+                                  + (f" ({'; '.join(left)})" if left else "")}
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the PMA validation's own movement", ex)
+            return base | {"outcome": "unresolved", "why": f"the strategy's own movement could not be judged ({ex})",
+                           "movement_status": None}
 
     # ---- the PMA's prices ---------------------------------------------------------------------------------------
 

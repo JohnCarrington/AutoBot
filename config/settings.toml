@@ -896,3 +896,10 @@ range_max_ema_drift_share = 0.25
 min_evidence = 4
 # How long a forecast waits for price to reach its entry zone before it lapses (hours; lifecycle and replay).
 validity_hours = 8
+
+[pma_validation]
+# The PMA validation step (strategies/common.py, trading/prospective_recording.py; owner, 21 December 2026), used only
+# while a switch PMA_VALIDATION_<STRATEGY> in .env is on (each off if left out). What an UNRESOLVED verdict does (no
+# supporting or contradicting price behaviour yet): "refuse" the idea, or "admit" it to the remaining existing checks.
+# Owner's decision of 21 December 2026 (RC-5): "Unresolved admits; contradicted refuses."
+unresolved = "admit"

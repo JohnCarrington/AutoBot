@@ -524,6 +524,10 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PROSPECTIVE_RECORD_LSR": ("prospective_record_lsr", _on_off),
     "PROSPECTIVE_RECORD_STP_STRUCTURAL": ("prospective_record_stp_structural", _on_off),
     "MARKET_ASSESSMENT_PUBLISH": ("market_assessment_publish", _on_off),
+    "PMA_VALIDATION_SLOW_GRIND": ("pma_validation_slow_grind", _on_off),
+    "PMA_VALIDATION_RANGE_TRADE": ("pma_validation_range_trade", _on_off),
+    "PMA_VALIDATION_BREAKOUT": ("pma_validation_breakout", _on_off),
+    "PMA_VALIDATION_LEVEL_REVERSAL": ("pma_validation_level_reversal", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -663,7 +667,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "PROSPECTIVE_RECORD_LSR": "off",
                             "PROSPECTIVE_RECORD_STP_STRUCTURAL": "off",
                             # the dashboard's market-assessment files, display only (owner, 21 December 2026): OFF
-                            "MARKET_ASSESSMENT_PUBLISH": "off"}
+                            "MARKET_ASSESSMENT_PUBLISH": "off",
+                            "PMA_VALIDATION_SLOW_GRIND": "off", "PMA_VALIDATION_RANGE_TRADE": "off",
+                            "PMA_VALIDATION_BREAKOUT": "off", "PMA_VALIDATION_LEVEL_REVERSAL": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:
