@@ -55,7 +55,8 @@ def recorder(monkeypatch, live):
                         switches=SimpleNamespace(prospective_record_breakout=True))
     monkeypatch.setattr(pr, "switched_on", lambda *a, **k: True)
     rec = pr.ProspectiveRecorder(SimpleNamespace(s=s, replay=True, store=None))
-    rec._ms = live
+    assert rec._ms is None and rec._ms_off                              # no candle store: nothing built
+    rec._ms, rec._ms_off = live, False
     monkeypatch.setattr(rec, "current", lambda *a, **k: {})
     return rec
 
@@ -168,27 +169,68 @@ def test_switch_off_the_shared_structure_is_never_built_and_records_are_identica
     assert not any(pr.FIELD in r for r in sum(runs[1], []))
 
 
-def test_switch_on_the_engine_builds_one_shared_structure_and_steps_it_at_each_close(S, monkeypatch, tmp_path):
-    """Through the engine (the pretend runner, no candle store): one instance of the shared module, built with the
-    engine's own settings and store, research evidence off, stepped once per finished candle in time order, the same
-    candles the PMA sees; it is the recorder's own (the strategies' hourly layer is never stepped by it). The real
-    Live on stored candles through the real engine: tests/functional/test_prospective_recording_20261220.py
-    test_c_and_d_through_the_real_engine_on_real_candles."""
+def test_built_and_primed_with_the_recorder_before_any_candle_never_inside_one(monkeypatch):
+    """Switch on: the shared module is built when the recorder is (the engine's __init__, before start() and before
+    any tick), its clock at the start of the 5-minute candle in progress, over the file-checked memo of the engine's
+    own store, research evidence off, and primed then (the hourly layer's rebuild). A candle never builds it."""
     built = []
 
     class Spy(FakeLive):
         def __init__(self, start, *, settings, store, evidence=True):
             super().__init__({})
-            self.args, self.clock = (start, settings, store, evidence), start     # as Live: its clock starts at start
+            self.args, self.clock, self.primed = (start, settings, store, evidence), start, 0
             built.append(self)
+
+        def prime(self):
+            assert not self.stepped
+            self.primed += 1
     monkeypatch.setattr(H, "Live", Spy)
-    s, e = scenario(S, monkeypatch, tmp_path, switches=("BREAKOUT",))
-    assert len(built) == 1 and e.prospective._ms is built[0] and not getattr(e.prospective, "_ms_off", False)
-    start, settings, store, evidence = built[0].args
-    assert settings is e.s and store is e.store and evidence is False
-    st = built[0].stepped
-    assert st == sorted(set(st)) and st[-1] <= e.prospective.pma.clock and start < st[0]   # the queue: prices at once
-    assert all(not isinstance(x, H.Live) for x in vars(e.runner).values())
+    monkeypatch.setattr(pr, "switched_on", lambda *a, **k: True)
+    s = SimpleNamespace(market=SimpleNamespace(points_per_pip="0.0001"), chart=SimpleNamespace(price="sell"))
+    store = H.ReadOnlyStore(Path("/nonexistent"), 10 ** 6)
+    now = T0 + timedelta(minutes=7, seconds=31)
+    rec = pr.ProspectiveRecorder(SimpleNamespace(s=s, replay=True, store=store, now=lambda: now))
+    [ms] = built
+    start, settings, memo, evidence = ms.args
+    assert start == T0 + timedelta(minutes=5) and settings is s and evidence is False and ms.primed == 1
+    assert isinstance(memo, H.StatMemoStore) and memo.folder == store.folder
+    monkeypatch.setattr(rec, "current", lambda *a, **k: {})
+    for k in (0, 1, 2):
+        rec.on_candle(bar(k))
+    assert len(built) == 1 and ms.stepped == [bar(1).end, bar(2).end]     # bar 0 ended at its clock: skipped
+    assert ms.primed == 1
+    # a failed build: no structure, and no candle tries again
+    built.clear()
+
+    class Fails(Spy):
+        def prime(self):
+            raise RuntimeError("store unreadable")
+    monkeypatch.setattr(H, "Live", Fails)
+    rec = pr.ProspectiveRecorder(SimpleNamespace(s=s, replay=True, store=store, now=lambda: now))
+    assert rec._ms is None and rec._ms_off and len(built) == 1
+    monkeypatch.setattr(rec, "current", lambda *a, **k: {})
+    rec.on_candle(bar(2))
+    assert len(built) == 1 and rec.pma.clock == bar(2).end
+
+
+def test_the_memo_store_reads_exactly_what_the_store_reads_and_rereads_a_changed_file(tmp_path):
+    from prices.store import CandleStore
+    from prices.model import Candle
+    st = CandleStore(tmp_path, 10 ** 6)
+    memo = H.StatMemoStore(st)
+
+    def candle(k):
+        t = T0 + timedelta(minutes=5 * k)
+        p = D("1.27")
+        return Candle("5m", t, t + timedelta(minutes=5), p, p, p, p, p, p, p, p, parts=1, expected_parts=1)
+    st.add(candle(0))
+    assert memo.read_range("5m", T0, T0 + timedelta(hours=1)) == st.read_range("5m", T0, T0 + timedelta(hours=1))
+    st.add(candle(1))                                   # the price service writes the day file again
+    got = memo.read_range("5m", T0, T0 + timedelta(hours=1))
+    assert got == st.read_range("5m", T0, T0 + timedelta(hours=1)) and len(got) == 2
+    st.add(Candle("5m", T0 + timedelta(days=1), T0 + timedelta(days=1, minutes=5), *[D("1.27")] * 8, parts=1,
+                  expected_parts=1))                    # a new day file: the list of days is read again
+    assert memo.days("5m") == st.days("5m") and len(memo.days("5m")) == 2
 
 
 # ---- one copy of structure: the recording side computes none of its own --------------------------------------------
