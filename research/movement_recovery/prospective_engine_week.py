@@ -155,7 +155,10 @@ def main(argv):
     for name in sorted(set(on["records"]) | set(off["records"])):
         a = [load(x) for x in off["records"].get(name, [])]
         b = [load(x) for x in on["records"].get(name, [])]
-        b0 = [{k: v for k, v in x.items() if k != FIELD} if isinstance(x, dict) else x for x in b]
+        # the queue (f70476e): idea and open records are separate "prospective" rows after the event's orders;
+        # with them left out and FIELD stripped, the switch-on records must equal the switch-off ones
+        b0 = [{k: v for k, v in x.items() if k != FIELD} if isinstance(x, dict) else x for x in b
+              if not (isinstance(x, dict) and x.get("kind") == "prospective")]
         import re
         ref = re.compile(r"[A-Z]{2}\d{12}-[0-9a-f]{8}")
 
@@ -180,8 +183,9 @@ def main(argv):
         if any(isinstance(x, dict) and FIELD in x for x in a):
             diffs.append(name + " (field present while off)")
         for x in b:
-            if isinstance(x, dict) and FIELD in x and (x.get("kind") == "idea" or x.get("event") in ("opened", "closed")):
-                ideas.append(dict(file=name, kind=x.get("kind") or x.get("event"), time=x.get("time_utc") or
+            if isinstance(x, dict) and FIELD in x and (x.get("kind") == "prospective" or x.get("event") == "closed"):
+                kind = x.get("event") or ("opened" if x.get("at_open") else "idea")
+                ideas.append(dict(file=name, kind=kind, time=x.get("time_utc") or
                                   x.get("opened_utc"), strategy=x.get("strategy"), direction=x.get("direction"),
                                   allowed=x.get("allowed"), reference=x.get("reference"), prospective=x[FIELD]))
     from planner.prospective import from_plan
