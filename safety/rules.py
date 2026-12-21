@@ -37,7 +37,14 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
  12. opposite an open position (OPPOSITE_POSITION_RULE; owner's research brief, 3 December 2026; off if left out):
      "all" (option A): no new entry in the opposite direction to any of the bot's open trades (or orders sent and
      not yet settled); "stp" (option B): the same, except an entry STP Stage B authorised (the idea's context has
-     STP's opportunity, set only when stp/authorise.py allowed it); "off": not checked.
+     STP's opportunity, set only when stp/authorise.py allowed it); "off": not checked; "pma" (owner, 21 December
+     2026, P6: "using PMA's assessment of actual developing price movements rather than the direction of existing
+     positions"; needs PMA_DIRECTIONAL_ASSESSMENT): the same as "all", EXCEPT an entry whose direction the PMA's
+     directional assessment SUPPORTS (the confirmed 5-minute movement is in its direction, so the open opposite
+     positions' movement is contradicted). Unresolved or developing (no confirmed movement) and contradicted: refused
+     as "all" (owner: "Keep refusing when unresolved"; "Unresolved opposing positions remain refused"). No assessment
+     (not given, or failed): refused as "all". The reason carries the PMA's why. Higher-timeframe direction never
+     decides it (pma/direction.py).
  STP structural (owner, 7 December 2026; D-10): at most limits.max_open_trades_per_strategy (1) open each way; its
      trades are not counted in the most at once (5), so they never hold back another strategy; left out of rule 12 both
      ways. Rules 9 and 11 never apply to it (it is not a reversal trade and carries no shared signal key).
@@ -247,10 +254,11 @@ def _one_signal(settings: Any, idea: Any, used: dict | None) -> list[str]:
     return [f"same signal already traded by {used[hit[0]]}"]
 
 
-OPPOSITE_POSITION_RULES = ("off", "all", "stp")
+OPPOSITE_POSITION_RULES = ("off", "all", "stp", "pma")
 
 
-def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade]) -> list[str]:
+def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade],
+                       pma_verdict: Any = None) -> list[str]:
     """Rule 12: opposite an open position, while OPPOSITE_POSITION_RULE is "all" or "stp" (see the module notes)."""
     mode = getattr(getattr(settings, "switches", None), "opposite_position_rule", "off") or "off"
     if mode == "off":
@@ -264,6 +272,16 @@ def _opposite_position(settings: Any, idea: Any, open_trades: list[OpenTrade]) -
         return []
     names = ", ".join(sorted({t.strategy for t in other}))
     why = (f"opposite an open position: {len(other)} {other[0].direction} trade(s) open ({names})")
+    if mode == "pma":
+        try:
+            v = pma_verdict(idea.direction) if pma_verdict is not None else None
+        except Exception:                           # noqa: BLE001 - a failure refuses, as "all"
+            v = None
+        if v is None:
+            return [why + "; no PMA directional assessment"]
+        if v.get("outcome") == "supported":
+            return []
+        return [why + f"; PMA {v.get('outcome')}: {v.get('why')}"]
     return [why + ("; STP Stage B did not authorise this entry" if mode == "stp" else "")]
 
 
@@ -276,9 +294,11 @@ def _r2_stake(settings: Any, idea: Any) -> bool:
 
 def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: AccountFunds | None,
            now: datetime, paused: bool, calendar: list | None = None, day: Any = None,
-           used_once_a_day: set | None = None, used_signals: dict | None = None) -> Decision:
+           used_once_a_day: set | None = None, used_signals: dict | None = None,
+           pma_verdict: Any = None) -> Decision:
     """Whether `order` may go out at `now`, with every reason it may not. `day`: the directions of the idea's UK
-    day (analyser.day_direction.day_directions), for rule 9. `used_once_a_day`: the once-a-day keys of the trades
+    day (analyser.day_direction.day_directions), for rule 9. `pma_verdict`: OPPOSITE_POSITION_RULE=pma's one read
+    (a direction -> the PMA's directional verdict; the engine's recorder). `used_once_a_day`: the once-a-day keys of the trades
     already opened (rule 10)."""
     idea = order.idea
     reasons: list[str] = []
@@ -302,5 +322,5 @@ def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: Acc
     reasons += _one_view(idea, day, settings)
     reasons += _once_a_day(idea, used_once_a_day)
     reasons += _one_signal(settings, idea, used_signals)
-    reasons += _opposite_position(settings, idea, open_trades)
+    reasons += _opposite_position(settings, idea, open_trades, pma_verdict)
     return Decision(not reasons, reasons)

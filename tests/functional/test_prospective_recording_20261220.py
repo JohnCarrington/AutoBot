@@ -733,10 +733,10 @@ def test_only_the_engine_writes_it_and_nothing_deciding_imports_it():
             if rel.parts[0] != "pma" and any(m == "pma" or m.startswith("pma.") for m in mods):
                 users.setdefault("pma user: " + rel.as_posix(), True)
     assert set(users) == {"trading/engine.py"}, users          # pma is imported by the recorder only
-    from tests.technical.test_prospective_record import LEVEL_2_DECISION_USE
+    from tests.technical.test_prospective_record import LEVEL_2_DECISION_USE, P6_DECISION_USE
     src = (ROOT / "trading/engine.py").read_text()
-    for named in LEVEL_2_DECISION_USE["trading/engine.py"]:  # the one decision read (PMA_VALIDATION), named
-        src = src.replace(named, "")
+    for named in LEVEL_2_DECISION_USE["trading/engine.py"] + P6_DECISION_USE["trading/engine.py"]:   # the two named
+        src = src.replace(named, "")                                                                  # decision reads
     assert re.findall(r"self\.prospective\b(?!\s*=)", src) == [], "the engine reads its recorder"
 
 
@@ -762,7 +762,8 @@ def test_no_record_is_built_before_any_order_of_the_event():
         elif name == "_prospective_later":
             assert used == {"on", "snapshot"}, used
         elif name == "__init__":
-            assert used <= {"ProspectiveRecorder", "validation_on"}, used   # LEVEL_2_DECISION_USE (PMA_VALIDATION)
+            assert used <= {"ProspectiveRecorder", "validation_on", "directional_on"}, used   # LEVEL_2_DECISION_USE
+            # (PMA_VALIDATION) and P6_DECISION_USE (OPPOSITE_POSITION_RULE=pma)
         else:
             assert used <= {"closed"}, (name, used)
     for name in ("on_candle", "on_price", "on_tick"):

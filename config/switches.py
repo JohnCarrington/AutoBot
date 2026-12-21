@@ -178,7 +178,8 @@
   STP_KEEPS_CONSOLIDATION     on or off (OFF if left out; owner, 3 December 2026, P3): STP authorisation no longer
                               replaces the analyser-state check in consolidation: consolidation refuses the 5m
                               bounce and the level reversal (strategies/common.py)
-  OPPOSITE_POSITION_RULE      off, all or stp (OFF if left out; owner's research brief, 3 December 2026): safety rule 12
+  OPPOSITE_POSITION_RULE      off, all, stp or pma (OFF if left out; owner's research brief, 3 December 2026; pma: owner,
+                              21 December 2026, P6, needs PMA_DIRECTIONAL_ASSESSMENT): safety rule 12
                               (safety/rules.py): "all" refuses a new entry opposite an open position (option A);
                               "stp" the same except entries STP Stage B authorised (option B)
   COUNTER_TREND_EMERGING      on or off (ON if left out; owner, 24 November 2026): rule 3 also applies when the analyser
@@ -410,8 +411,8 @@ def _on_off(v: str) -> bool:
 
 
 def _opposite_rule(v: str) -> str:
-    if v.strip().lower() not in ("off", "all", "stp"):
-        raise ValueError(f"must be off, all or stp, got {v!r}")
+    if v.strip().lower() not in ("off", "all", "stp", "pma"):
+        raise ValueError(f"must be off, all, stp or pma, got {v!r}")
     return v.strip().lower()
 
 
@@ -528,6 +529,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PMA_VALIDATION_RANGE_TRADE": ("pma_validation_range_trade", _on_off),
     "PMA_VALIDATION_BREAKOUT": ("pma_validation_breakout", _on_off),
     "PMA_VALIDATION_LEVEL_REVERSAL": ("pma_validation_level_reversal", _on_off),
+    "PMA_DIRECTIONAL_ASSESSMENT": ("pma_directional_assessment", _on_off),
+    "PMA_DIRECTIONAL_VALIDATION": ("pma_directional_validation", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -669,7 +672,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # the dashboard's market-assessment files, display only (owner, 21 December 2026): OFF
                             "MARKET_ASSESSMENT_PUBLISH": "off",
                             "PMA_VALIDATION_SLOW_GRIND": "off", "PMA_VALIDATION_RANGE_TRADE": "off",
-                            "PMA_VALIDATION_BREAKOUT": "off", "PMA_VALIDATION_LEVEL_REVERSAL": "off"}
+                            "PMA_VALIDATION_BREAKOUT": "off", "PMA_VALIDATION_LEVEL_REVERSAL": "off",
+                            # the PMA's directional assessment, P1-P6 (owner, 21 December 2026): OFF
+                            "PMA_DIRECTIONAL_ASSESSMENT": "off", "PMA_DIRECTIONAL_VALIDATION": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

@@ -87,6 +87,12 @@ def test_a_the_record_module_is_the_only_planner_import_outside_c3():
 # callable (StrategyRunner.pma_validation -> strategies.common.check/allowed `validate`), never by import.
 LEVEL_2_DECISION_USE = {"trading/engine.py": ("if prospective.validation_on(settings):",
                                               "self.runner.pma_validation = self.prospective.validation")}
+# P6_DECISION_USE (owner, 21 December 2026: "Unresolved opposing positions remain refused under the revised
+# opposite-position rule"): the SECOND named read. Safety rule 12 (OPPOSITE_POSITION_RULE=pma) is given the recorder's
+# directional verdict as one callable on the order sender, only while that mode and PMA_DIRECTIONAL_ASSESSMENT are on;
+# safety/ never imports the recorder or pma.
+P6_DECISION_USE = {"trading/engine.py": ("and prospective.directional_on(settings)):",
+                                         "self.sender.pma_verdict = self.prospective.directional_verdict")}
 
 
 def test_level_2_decision_use_is_the_one_named_read_path():
@@ -100,6 +106,20 @@ def test_level_2_decision_use_is_the_one_named_read_path():
             assert not bad, (rel, bad)
     rp = (ROOT / "strategies/replay.py").read_text()
     assert "self.pma_validation: Any = None" in rp             # None until the engine sets it
+
+
+def test_p6_decision_use_is_the_second_named_read_path():
+    src = (ROOT / "trading/engine.py").read_text()
+    guard, wire = P6_DECISION_USE["trading/engine.py"]
+    assert src.count(wire) == 1 and src.count(guard) == 1
+    assert src.index(guard) < src.index(wire) < src.index(guard) + len(guard) + 60   # the assignment is under the guard
+    assert 'getattr(settings.switches, "opposite_position_rule", "off") == "pma"' in src[src.index(guard) - 120:
+                                                                                         src.index(guard)]
+    for rel, tree in _sources():
+        if rel.startswith("safety/"):
+            bad = [m for m in _imports(tree) if m.startswith(("trading", "pma", "planner.prospective"))]
+            assert not bad, (rel, bad)
+    assert "self.pma_verdict: Callable[[str], dict] | None = None" in (ROOT / "orders/sender.py").read_text()
 
 
 def test_level_2_decision_use_is_unreachable_while_every_switch_is_off(pretend_switches, monkeypatch):

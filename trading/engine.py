@@ -222,6 +222,11 @@ class Trading:
         # reads the recorder's PMA through this one narrow callable (LEVEL_2_DECISION_USE); all off: never set
         if prospective.validation_on(settings):
             self.runner.pma_validation = self.prospective.validation
+        # OPPOSITE_POSITION_RULE=pma (owner, 21 December 2026, P6; needs PMA_DIRECTIONAL_ASSESSMENT): safety rule 12
+        # reads the PMA's directional assessment through this one narrow callable (a direction -> its verdict)
+        if (getattr(settings.switches, "opposite_position_rule", "off") == "pma"
+                and prospective.directional_on(settings)):
+            self.sender.pma_verdict = self.prospective.directional_verdict
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -994,7 +999,8 @@ class Trading:
             if not self.ready or tick is None or tick is self._last_tick:
                 return
             self._last_tick = tick
-            self._prospective_later("price", tick.time, getattr(tick, self.s.chart.price, None))  # the PMA's, after
+            self._prospective_later("price", tick.time, getattr(tick, self.s.chart.price, None),  # the PMA's, after
+                                    getattr(tick, "sell", None), getattr(tick, "buy", None))     # (bid, offer: P2)
             if getattr(self.s.switches, "market_assessment_publish", False):   # pma.json: queued here; its cadence
                 self._prospective_later("publish", tick.time)   # is checked and the file written after the orders
             if self.ticks is not None:

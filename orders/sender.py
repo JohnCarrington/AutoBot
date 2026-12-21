@@ -234,6 +234,9 @@ class OrderSender:
         self.s, self.client, self.alerts, self.now, self.sleep = settings, client, alerts, now, sleep
         self.quote = quote
         self.paper = paper
+        # OPPOSITE_POSITION_RULE=pma (P6): the PMA's directional verdict for a direction, set by the engine (None: not
+        # used; rule 12 then refuses as "all")
+        self.pma_verdict: Callable[[str], dict] | None = None
         self.o = settings.orders
         self.pair, self.epic = settings.market.pair, settings.market.epic
         self.ppp = Decimal(settings.market.points_per_pip)
@@ -1160,7 +1163,7 @@ class OrderSender:
                 return ["the order sender's start-up is not done"]
             order = order_for(self.s, idea)
             d = decide(self.s, order, self.open_trades(), self.funds, self.now(), paused, calendar, day,
-                       self.used_once_a_day(), self.used_signals())
+                       self.used_once_a_day(), self.used_signals(), pma_verdict=self.pma_verdict)
             if d.allowed:
                 return []
             held = [ref for ref, u in self.unresolved.items() if u.get("strategy") == idea.strategy]
@@ -1189,7 +1192,7 @@ class OrderSender:
                     return Result(False, "safety refused", reasons=list(refusal["reasons"]))
                 order = self._r2_order(idea, order, q, recovery)
             d = decide(self.s, order, self.open_trades(), self.funds, now, paused, calendar, day,
-                       self.used_once_a_day(), self.used_signals())
+                       self.used_once_a_day(), self.used_signals(), pma_verdict=self.pma_verdict)
             if not d.allowed:
                 held = [ref for ref, u in self.unresolved.items() if u.get("strategy") == idea.strategy]
                 reasons = list(d.reasons) + ([f"counted as open: order {', '.join(held)} sent but not yet accounted for "

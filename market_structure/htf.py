@@ -549,6 +549,7 @@ class FiveScaleObserver:
         self._higher = {}
         self.marked: list = []
         self.marks_higher = False
+        self._gap_at = None              # the bar start a gap was last recorded for (gap_check: once per gap)
 
     # -- plumbing
     def _emit(self, events, source="price"):
@@ -615,19 +616,29 @@ class FiveScaleObserver:
             return
         self._emit(self.rc.quote(t, buy=offer, sell=bid), "tick")
 
-    def five_minute_close(self, c, ticks, marks=()):
+    def gap_check(self, start):
+        """Before the first price of the bar starting at `start`: a gap since the previous bar is recorded once."""
+        if self.prev5 is not None and start != self.prev5.end and self._gap_at != start:
+            self._gap_at = start
+            self.rc.quote_gap(start)
+            self.range_on = False
+            self.trace.append(dict(t=start.isoformat(), tf="*", kind="gap", price=None, ref=None,
+                                   detail=f"no M5 bars {self.prev5.end.isoformat()}..{start.isoformat()}",
+                                   phase=None, via="store"))
+
+    def five_minute_close(self, c, ticks, marks=(), quoted=False):
         """One completed M5 bar: price first (its ticks, or the bar at its end), then structure known at c.end.
         marks: decision times inside (c.start, c.end): the full assessment is recorded after the ticks up to each
         mark (higher structure as at the previous close); a mark equal to c.end is recorded by the caller after the
-        close."""
+        close. `quoted`: the bar's ticks were already given one by one as they came (quote(), Live.tick: the PMA's
+        tick-level monitoring, PMA_DIRECTIONAL_ASSESSMENT), so its price is not given again; the gap check is made
+        before the first of them (Live.tick)."""
         side = self.s.chart.price
-        if self.prev5 is not None and c.start != self.prev5.end:
-            self.rc.quote_gap(c.start)
-            self.range_on = False
-            self.trace.append(dict(t=c.start.isoformat(), tf="*", kind="gap", price=None, ref=None,
-                                   detail=f"no M5 bars {self.prev5.end.isoformat()}..{c.start.isoformat()}",
-                                   phase=None, via="store"))
-        if ticks:
+        if not quoted:
+            self.gap_check(c.start)
+        if quoted:
+            pass                         # the bar's price was observed tick by tick (nothing is given twice)
+        elif ticks:
             ms = sorted(marks)
             for t, bid, offer in ticks:
                 while ms and ms[0] < t:
@@ -961,7 +972,7 @@ class Live:
                     due.append(c)
         return sorted(due, key=lambda c: (c.end, c.timeframe != "1d"))
 
-    def step(self, c, ticks=(), marks=()):
+    def step(self, c, ticks=(), marks=(), quoted=False):
         from planner.measure import four_hour_from_hourly
         s, st, ob, t = self.s, self.st, self.ob, c.end
         if c.start not in self.m5_starts:
@@ -989,7 +1000,7 @@ class Live:
         inside = [m for m in marks if c.start < m < t]
         for m in sorted(x for x in marks if self.clock < x <= c.start):   # times between candles (gaps)
             ob.marked.append((m, ob.assessment(m, higher=ob.marks_higher)))
-        ob.five_minute_close(c, list(ticks), inside) if inside else ob.five_minute_close(c, list(ticks))
+        ob.five_minute_close(c, list(ticks), inside, quoted=quoted)
         if t in marks:
             ob.marked.append((t, ob.assessment(t, higher=ob.marks_higher)))
         self.clock = t
@@ -1007,12 +1018,25 @@ class Live:
             h1p._fresh()                                # as HourlyLayer.at: a part-stepped engine is never reused
             raise
 
-    def close(self, c, ticks=()) -> list[dict]:
+    def close(self, c, ticks=(), quoted=False) -> list[dict]:
         """step(c, ticks), then the structure events the observer published at c's close for the PMA (see
-        published_at_m5_close). Every event is dated at or before c.end: nothing after the close is read."""
+        published_at_m5_close). Every event is dated at or before c.end: nothing after the close is read. `quoted`:
+        the bar's ticks were given one by one already (tick())."""
         n = len(self.ob.trace)
-        self.step(c, ticks)
+        self.step(c, ticks, quoted=quoted)
         return published_at_m5_close(self.ob.trace[n:])
+
+    def tick(self, t, bid, offer) -> bool:
+        """One broker price as it comes, inside the 5-minute bar forming after the clock (PMA_DIRECTIONAL_ASSESSMENT:
+        tick-level monitoring of every frame's protected swing; the breach episodes it opens are resolved at the
+        completed M5 close). The caller gives prices in time order and only those of the forming bar. False: not
+        given (before the clock)."""
+        if t < self.clock or bid is None or offer is None:
+            return False
+        start = t.replace(minute=t.minute - t.minute % 5, second=0, microsecond=0)
+        self.ob.gap_check(start)
+        self.ob.quote(t, Decimal(str(bid)), Decimal(str(offer)))
+        return True
 
     def assessment(self, *, higher=False):
         return self.ob.assessment(self.clock, higher=higher)
