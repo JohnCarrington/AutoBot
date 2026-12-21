@@ -51,8 +51,10 @@ after a later one, a candle after a later price, or a price twice. Every finishe
 follows as the structural confirmation; its high, low and close count as price only when it had no prices (the
 PMA's contract). A replay of candles is bar-only (labelled by the PMA). The trade's own scenario is added once the
 PMA's clock has reached its open (live: the next price), so the reading at the open itself is "not yet observed".
-Structure events from the shared higher-timeframe observer are not yet connected (structure_events=()), so the
-structure kinds of evidence are absent: recorded readings say only what the price did against the levels.
+At each candle's close the PMA also takes the M5 and hourly structure events the shared market structure publishes
+(market_structure.htf.Live.close: the strict 3/3 M5 swing shape, and the hourly layer of market_structure.hourly,
+whose range reading is context only), read from the candle store as at the close. The shared module is built and
+primed when the recorder is (before the engine starts), never inside a tick or a candle.
 
 Recording only: nothing in admission, execution, management or safety reads the field (tests/functional/
 test_prospective_recording_20261220.py). Every failure is caught, recorded as null and warned about once; it never
@@ -144,6 +146,7 @@ class ProspectiveRecorder:
         if self.on:
             from pma.evidence import PMA
             self.pma = PMA(Decimal(self.s.market.points_per_pip))
+            self._build_structure()
             if not self.replay:         # the planner's live file, read now (at start-up), then after each event
                 from stp.source import FileSource
                 self._file_class = FileSource
@@ -337,6 +340,45 @@ class ProspectiveRecorder:
         except Exception as ex:                         # noqa: BLE001
             self._warn("a price for the PMA", ex)
 
+    def _build_structure(self) -> None:
+        """The shared market structure the PMA's structure events come from (market_structure.htf.Live), built and
+        primed here, when the engine is built and before it starts: its warm-up (the weekly and daily records, the
+        hourly layer's rebuild from its anchor) is never done inside a tick. Its clock starts at the start of the
+        5-minute candle in progress (a replay: the engine's start). Its candle store parses each day file once and
+        reads it again only once the file has changed (market_structure.htf.StatMemoStore: the same candles)."""
+        self._ms, self._ms_off = None, False
+        store, now = getattr(self.e, "store", None), getattr(self.e, "now", None)
+        if store is None or now is None:
+            self._ms_off = True                         # no candle store (a test's pretend engine): no structure
+            return
+        try:
+            from market_structure.htf import Live, StatMemoStore
+            t = now().astimezone(UTC)
+            t = t.replace(minute=t.minute - t.minute % 5, second=0, microsecond=0)
+            self._ms = Live(t, settings=self.s, store=StatMemoStore(store), evidence=False)
+            self._ms.prime()
+        except Exception as ex:                         # noqa: BLE001
+            self._structure_failed(ex)
+
+    def _structure_failed(self, ex: BaseException) -> None:
+        self._ms, self._ms_off = None, True
+        log.warning("PROSPECTIVE_RECORD: the shared market structure failed (%s: %s); no structure events from now "
+                    "on. Recording only: no idea or order is delayed or blocked.", type(ex).__name__, ex)
+
+    def structure_events(self, c: Any) -> tuple:
+        """The M5 / hourly structure events the shared market structure publishes at c's close (market_structure.htf
+        Live.close), from the candle store as at c.end only (no planner file, no later candle). The recorder's own
+        instance of the shared module: it never steps the strategies' hourly layer, so nothing here can change a setup.
+        A failure: no structure events from then on (the PMA's readings say only what the price did), warned once."""
+        ms = getattr(self, "_ms", None)
+        if ms is None or getattr(self, "_ms_off", False) or c.end <= ms.clock:
+            return ()
+        try:
+            return tuple(ms.close(c))
+        except Exception as ex:                         # noqa: BLE001
+            self._structure_failed(ex)
+            return ()
+
     def on_candle(self, c: Any, planner: Any = None) -> None:
         """A finished 5-minute candle (chart side): the prices kept for it, then the candle (with ticks when any of its
         prices was given), then the prices kept that lie in the next candle. Prices already given are never given
@@ -358,7 +400,7 @@ class ProspectiveRecorder:
             hi, lo, cl = (getattr(c, f"{side}_{f}", None) for f in ("high", "low", "close"))
             if hi is None:
                 hi, lo, cl = c.high, c.low, c.close
-            self.pma.on_m5_close(c.start, c.end, hi, lo, cl, (), has_ticks=ticks)
+            self.pma.on_m5_close(c.start, c.end, hi, lo, cl, self.structure_events(c), has_ticks=ticks)
             self._next_end = c.end + (c.end - c.start)
             keep, self._pending = self._pending, []
             for t, p in keep:                           # kept prices now in the forming candle: given in order

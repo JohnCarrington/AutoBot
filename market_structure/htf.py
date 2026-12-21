@@ -123,6 +123,44 @@ class ReadOnlyStore(CandleStore):
     replace_with_fuller = relabel = compress_old = remove_leftover_temp_files = note_gap = record_gap = add
 
 
+class StatMemoStore(CandleStore):
+    """The existing CandleStore, each day file parsed once and kept while it is unchanged on disk (its modification
+    time, size and inode, checked on every read; the directory's for the list of days). A file the price service has
+    written since is read again, so every read gives exactly what CandleStore gives; a step reads only what changed
+    (the long-lived shared assessment re-reads the same day files at every step otherwise). No write path is used."""
+
+    def __init__(self, store):
+        super().__init__(store.folder, store.compress_after_days, warn=store.warn)
+        self._day: dict = {}
+        self._days: dict = {}
+
+    @staticmethod
+    def _sig(p):
+        try:
+            st = p.stat()
+        except FileNotFoundError:
+            return None
+        return st.st_mtime_ns, st.st_size, st.st_ino
+
+    def read_day(self, tf, day):
+        sig = (self._sig(self._plain(tf, day)), self._sig(self._gz(tf, day)))
+        hit = self._day.get((tf, day))
+        if hit is not None and hit[0] == sig:
+            return list(hit[1])
+        out = super().read_day(tf, day)
+        self._day[(tf, day)] = (sig, tuple(out))
+        return out
+
+    def days(self, tf):
+        sig = self._sig(self.folder / tf)
+        hit = self._days.get(tf)
+        if sig is not None and hit is not None and hit[0] == sig:
+            return list(hit[1])
+        out = super().days(tf)
+        self._days[tf] = (sig, tuple(out))
+        return out
+
+
 class CachedBoundaries(Boundaries):
     """prices.calendar.Boundaries, unchanged results, memoised (pure functions of their arguments)."""
 
@@ -876,6 +914,17 @@ def seed_extremes(s, store, observer, start):
                                           f"extreme candle ended {c.end.isoformat()}", phase=None, via="warm"))
 
 
+# The structure events the observer publishes at each M5 close that the PMA reads (pma/evidence.py, interface
+# assumption 2): the M5 swing comparisons and structure events of the strict 3/3 shape (via "5m close") and the hourly
+# layer's structure reading, market_structure/hourly.py (via "1h provider"; its range reading is context only in the
+# PMA). A selection of the trace as published, in its own form: nothing is computed here.
+PUBLISHED_AT_M5_CLOSE = (("5m", "5m close"), ("1h", "1h provider"))
+
+
+def published_at_m5_close(events) -> list[dict]:
+    return [e for e in events if (e.get("tf"), e.get("via")) in PUBLISHED_AT_M5_CLOSE]
+
+
 class Live:
     """THE entry point for the engine and the strategies (one interface; the research run() steps the same code).
 
@@ -945,6 +994,25 @@ class Live:
             ob.marked.append((t, ob.assessment(t, higher=ob.marks_higher)))
         self.clock = t
         return ob
+
+    def prime(self) -> None:
+        """The hourly layer's rebuild from its anchor up to the clock, done now rather than at the first step (the
+        same ContextEngine.advance the first step would make, from the same finished candles; HourlyLayer reads the
+        layer's events of every candle stepped since its last call, so the first step's result is unchanged). For a
+        long-lived consumer to call before its first candle, never inside a tick."""
+        h1p = self.ob.h1p
+        try:
+            h1p.eng.advance(self.clock)
+        except Exception:
+            h1p._fresh()                                # as HourlyLayer.at: a part-stepped engine is never reused
+            raise
+
+    def close(self, c, ticks=()) -> list[dict]:
+        """step(c, ticks), then the structure events the observer published at c's close for the PMA (see
+        published_at_m5_close). Every event is dated at or before c.end: nothing after the close is read."""
+        n = len(self.ob.trace)
+        self.step(c, ticks)
+        return published_at_m5_close(self.ob.trace[n:])
 
     def assessment(self, *, higher=False):
         return self.ob.assessment(self.clock, higher=higher)
