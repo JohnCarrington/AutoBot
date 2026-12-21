@@ -21,6 +21,10 @@ deploy/autobot-dashboard.nginx) and serves the page (dashboard/static/index.html
   GET  /api/stp/...   the Structural Trade Planner tab (dashboard/stp.py; read only, observe only): overview, candles,
                       history, recommendation, evaluation, and the vendored chart library. Needs the session. A failure
                       there answers that request only, never the status or the pause switch.
+  GET  /api/assessment/...  the Market assessment tab (dashboard/assessment.py; read only, display only): the engine's
+                      market-assessment snapshot (shared H4/H1/M5 structure, weekly/daily context labelled not
+                      validated, the PMA), the planner's anticipated movements, STP's sequential movement and opposing
+                      plans, and the news context. Needs the session. A failure there answers that request only.
   GET  /api/history   ?from=YYYY-MM-DD&to=YYYY-MM-DD (UK days, both included; neither: every trade) &paper=1 (also
                       the paper trades): the bot's own trade records (records.folder/<PAIR>/trades.jsonl, and
                       paper/trades.jsonl), never IG, so it goes back to the very first trade: the trades closed in
@@ -238,6 +242,29 @@ class Dashboard:
             log.warning("Dashboard STP %s failed: %s", name, type(e).__name__)
             return 500, {"ok": False, "error": f"the planner's data could not be read ({type(e).__name__})"}, "application/json"
 
+    # ---- the Market assessment tab (read only) ----------------------------------------------------------------
+
+    def assessment(self, path: str) -> tuple[int, Any, str]:
+        """(status, JSON data or bytes, content type) for GET /api/assessment/<name>. Never raises."""
+        from dashboard import assessment
+        name = path[len("/api/assessment/"):]
+        try:
+            if name.startswith("lib/"):
+                f = assessment.STATIC.get(name[4:])     # a fixed list of file names: nothing else is served
+                if f is None:
+                    return 404, {"ok": False}, "application/json"
+                return 200, f.read_bytes(), ("text/css; charset=utf-8" if f.suffix == ".css"
+                                             else "application/javascript; charset=utf-8")
+            if name == "overview":
+                return 200, assessment.overview(self.s, self.now()), "application/json"
+            if name == "pma":
+                return 200, assessment.pma_only(self.s, self.now()), "application/json"
+            return 404, {"ok": False}, "application/json"
+        except Exception as e:                          # noqa: BLE001  the tab never breaks the dashboard
+            log.warning("Dashboard assessment %s failed: %s", name, type(e).__name__)
+            return 500, {"ok": False, "error": f"the market assessment could not be read ({type(e).__name__})"}, \
+                "application/json"
+
     # ---- the pause switch -------------------------------------------------------------------------------
 
     def pause(self, session: dict, headers: Any, body: dict) -> tuple[int, dict]:
@@ -321,6 +348,13 @@ def handler_for(app: Dashboard):
                 if not sess:
                     return self._send(401, {"ok": False})
                 code, data, ctype = app.stp(path, query)
+                if isinstance(data, bytes):
+                    return self._send_bytes(code, data, ctype)
+                return self._send(code, data)
+            if path.startswith("/api/assessment/"):
+                if not sess:
+                    return self._send(401, {"ok": False})
+                code, data, ctype = app.assessment(path)
                 if isinstance(data, bytes):
                     return self._send_bytes(code, data, ctype)
                 return self._send(code, data)
