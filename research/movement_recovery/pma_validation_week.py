@@ -206,20 +206,23 @@ def main(argv):
     yn = lambda x: "-" if x is None else ("yes" if x else "no")  # noqa: E731
     lines = ["# PMA validation, slow grind and range trade, 14-18 Dec 2026 (replay, real engine, paper)", "",
              "Every idea of the two strategies; no P&L totals or sums. State table = the Market Analyser's 5-minute "
-             "state-table verdict with every PMA_VALIDATION switch off. Off/refuse/admit = admitted by every check "
+             "state-table verdict with every PMA_VALIDATION switch off. Off/admit/refuse = admitted by every check "
              "in that run. First touch = the first of the strategy's own stop or take profit reached on the chart "
              "price from the idea's candle on (stored 5-minute candles; 'both' = both in one candle, order unknown).",
              "", f"Switches-off identity (this build, every switch off, against the base commit ac9fac0; every record file, "
              "byte-identical up to order references): "
              f"{off_identical}; pma_validation field while off: {off_field}.", "",
              f"Decision read cost per idea (the one recorder call before a send; in memory): {json.dumps(cost)}.", "",
+             "Owner's decision of 21 December 2026 (RC-5): unresolved admits, contradicted refuses: the `admit` column "
+             "is the decided option; `refuse` is shown for comparison. The PMA_VALIDATION switches stay off until the "
+             "owner has seen this table (RC-4).", "",
              "| time (UTC) | strategy | dir | entry | state table | basis | membership | PMA outcome | why | off | "
-             "refuse | admit | stop | TP | first touch |", "|" + "---|" * 15]
+             "admit | refuse | stop | TP | first touch |", "|" + "---|" * 15]
     for x in table:
         lines.append(f"| {x['time'][5:16].replace('T', ' ')}{' L' if x['live'] else ''} | {x['strategy']} | "
                      f"{x['direction']} | {x['entry']} | {x['state_table']} | {x['basis'] or '-'} | "
                      f"{x['membership'] or '-'} | {x['pma_outcome'] or '-'} | {x['pma_why'] or '-'} | "
-                     f"{yn(x['off_admitted'])} | {yn(x['refuse_admitted'])} | {yn(x['admit_admitted'])} | {x['stop']} | "
+                     f"{yn(x['off_admitted'])} | {yn(x['admit_admitted'])} | {yn(x['refuse_admitted'])} | {x['stop']} | "
                      f"{x['tp']} | {x['first_touch']} |")
     (out / "week.md").write_text("\n".join(lines) + "\n")
     print(json.dumps(json.loads((out / "summary.json").read_text()), indent=1)[:3000])

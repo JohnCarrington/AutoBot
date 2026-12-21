@@ -656,12 +656,16 @@ def _utc(x: Any) -> datetime | None:
 
 def own_movement(settings: Any, c: Candidate) -> dict:
     """The strategy's own intended movement for the PMA (PMA_VALIDATION), from what the idea already carries; no new
-    level or number: origin = its entry; invalidation = its own stop (stop_price(), else stop_loss_pips() from the
-    entry); destination = its own take profit (take_profit_pips(), the normal one); known_at = when its setup became
-    known, where the idea carries it (slow grind: its pause complete; range trade: its piercing candle's end, or its
-    rejection candle's for the edge entry; level reversal: its piercing candle's; breakout: its breakout candle's),
-    otherwise the idea's own candle's start (then no price is known yet at the idea: unresolved). Premise:
-    rotation for the range trade (it fades an edge back into the range), directional otherwise."""
+    level or number. It starts where the setup formed: origin = the setup's own level (level reversal: the furthest
+    point price reached past its level, the level its structural reference; range trade: its piercing candle's
+    extreme beyond the band; breakout: the boundary it broke, base_high for a buy, base_low for a sell; slow grind: its
+    pause's opposite extreme when the pause completed); invalidation = its own stop (stop_price(), else
+    stop_loss_pips() from the entry); destination = its own take profit (take_profit_pips(), the normal one); known_at
+    = when the setup became known (slow grind: pause complete; range trade and level reversal: the piercing candle's
+    end; breakout: its breakout candle's end; the edge entry: its rejection candle's end). An idea that carries no
+    setup origin (the range trade's edge entry, whose context names the edge but not its price) keeps its entry as the
+    origin and, without a setup time, the idea's own candle (unresolved until price moves). Premise: rotation for the
+    range trade, directional otherwise."""
     from datetime import timedelta
     five = timedelta(minutes=5)
     ctx = c.context or {}
@@ -673,13 +677,23 @@ def own_movement(settings: Any, c: Candidate) -> dict:
             setup = (_utc(ctx[k]) + five, k)
             break
     known = setup[0] if setup is not None and setup[0] <= c.time + five else c.time
-    sign = 1 if c.direction == BUY else -1
+    buy = c.direction == BUY
+    sign = 1 if buy else -1
+    origin, src, ref = c.entry_price, "its entry", None
+    if c.strategy == LEVEL_REVERSAL and ctx.get("furthest") is not None:
+        origin, src, ref = ctx["furthest"], "the furthest point past its level", ctx.get("level")
+    elif c.strategy == BREAKOUT and ctx.get("base_high" if buy else "base_low") is not None:
+        origin, src = ctx["base_high" if buy else "base_low"], "the boundary it broke"
+    elif ctx.get("setup_origin") is not None:
+        origin, src = ctx["setup_origin"], ("its pause's extreme" if c.strategy == SLOW_GRIND
+                                            else "its piercing candle's extreme")
     pip = Decimal(settings.market.points_per_pip)
     sp = ctx.get("stop_price") if c.strategy in (LEVEL_REVERSAL, SESSION_SWEEP, STP_STRUCTURAL, MOMENTUM) else None
     stop = Decimal(sp) if sp is not None else c.entry_price - sign * pip * stop_loss_pips(settings, c.strategy)
     tp = take_profit_pips(settings, c.strategy)
     return {"known_at": known, "setup": setup[1] if setup is not None and known != c.time else "the idea's candle",
-            "origin": c.entry_price, "stop": stop,
+            "origin": Decimal(str(origin)), "origin_source": src,
+            "reference": None if ref is None else Decimal(str(ref)), "stop": stop,
             "target": None if not tp else c.entry_price + sign * pip * tp,
             "premise": "rotation" if c.strategy == RANGE_TRADE else "directional"}
 

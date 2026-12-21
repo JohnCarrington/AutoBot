@@ -59,7 +59,7 @@ def test_switches_and_setting_off_if_left_out_and_documented(pretend_switches):
         assert f"{name}=off" in env and f"| `{name}` |" in doc
     assert "| `pma_validation.unresolved` |" in doc
     s = load_settings(switches_from=pretend_switches).for_pair("GBPUSD")
-    assert not pma_validation_on(s) and s.pma_validation.unresolved in ("refuse", "admit")
+    assert not pma_validation_on(s) and s.pma_validation.unresolved == "admit"   # owner, 21 Dec 2026 (RC-5)
     assert set(PMA_VALIDATED) == {SLOW_GRIND, RANGE_TRADE, BREAKOUT, LEVEL_REVERSAL}
 
 
@@ -121,11 +121,18 @@ def test_the_verdict_is_on_the_idea_only_while_on(S):
 def test_own_movement_uses_only_what_the_idea_carries(S):
     lr = Candidate(LEVEL_REVERSAL, "sell", T, D("13000"), [], {"stop_price": D("13010"),
                                                               "pierce_utc": "2026-12-15T09:40:00Z"})
+    lr.context["furthest"], lr.context["level"] = D("13006"), D("13000")
     m = own_movement(S, lr)
     assert m["known_at"] == datetime(2026, 12, 15, 9, 45, tzinfo=U) and m["stop"] == D("13010")
+    assert (m["origin"], m["reference"]) == (D("13006"), D("13000"))        # from the furthest point past the level
     assert m["target"] == D("13000") - D(S.market.points_per_pip) * S.level_reversal.take_profit_pips
-    rt = own_movement(S, Candidate(RANGE_TRADE, "buy", T, D("13000"), [], {}))
+    bo = Candidate(BREAKOUT, "buy", T, D("13010"), [], {"base_high": D("13005"), "base_low": D("12980"),
+                                                       "breakout_candle": (T - timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")})
+    m = own_movement(S, bo)
+    assert m["origin"] == D("13005") and m["known_at"] == T - timedelta(minutes=5)      # the boundary it broke
+    rt = own_movement(S, Candidate(RANGE_TRADE, "buy", T, D("13000"), [], {}))     # nothing carried: its entry
     assert rt["premise"] == "rotation" and rt["known_at"] == T and rt["stop"] < D("13000") < rt["target"]
+    assert rt["origin"] == D("13000") and rt["origin_source"] == "its entry"
 
 
 # ---- 3: the recorder -------------------------------------------------------------------------------------------------
@@ -207,14 +214,15 @@ def test_slow_grind_and_range_trade_carry_their_setup_time_only_while_on(S):
     (setup_known_utc); with the switch off the candidates' context is exactly as before ({})."""
     from strategies.range_trade.strategy import from_rejection
     from strategies.slow_grind.strategy import SlowGrind
-    pierce = SimpleNamespace(start=T, end=T + timedelta(minutes=5))
+    pierce = SimpleNamespace(start=T, end=T + timedelta(minutes=5), sell_low=D("12990"), sell_high=D("13004"))
     w = SimpleNamespace(events=[], setups=[SimpleNamespace(size=None, pierce=pierce)])
     ev = [SimpleNamespace(version="range", kind="trigger", setup=1, direction="buy", time=T + timedelta(minutes=15),
                           price=D("13000"))]
     assert from_rejection(w, ev, "range", RANGE_TRADE)[0].context == {}
-    c = from_rejection(w, ev, "range", RANGE_TRADE, setup_time=True)[0]
-    assert c.context == {"setup_known_utc": T + timedelta(minutes=5)}
-    assert own_movement(S, c)["known_at"] == T + timedelta(minutes=5)
+    c = from_rejection(w, ev, "range", RANGE_TRADE, setup_side="sell")[0]
+    assert c.context == {"setup_known_utc": T + timedelta(minutes=5), "setup_origin": D("12990")}   # a buy: its low
+    m = own_movement(S, c)
+    assert m["known_at"] == T + timedelta(minutes=5) and m["origin"] == D("12990")
 
     def grind(s):
         g, side = SlowGrind(s), s.chart.price
@@ -229,4 +237,5 @@ def test_slow_grind_and_range_trade_carry_their_setup_time_only_while_on(S):
     off, on_ = grind(S), grind(on(S, "SLOW_GRIND"))
     assert off and [x.context for x in off] == [{}]
     need = S.slow_grind.min_pause_candles
-    assert on_[0].context == {"setup_known_utc": T + timedelta(minutes=5 * need + 5)}
+    assert on_[0].context == {"setup_known_utc": T + timedelta(minutes=5 * need + 5), "setup_origin": D(99)}
+    assert own_movement(S, on_[0])["origin"] == D(99)          # the pause's highest high (a sell)

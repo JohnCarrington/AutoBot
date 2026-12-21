@@ -98,8 +98,14 @@ class SlowGrind:
                          + (f" (the candle opened past it, at {plain(price)})" if opened else " (during this candle)")]
                 self.notes.append((c.start, w.direction, f"broke {word} the pause's {plain(edge)}: entry {plain(price)}"))
                 # PMA_VALIDATION_SLOW_GRIND on: when the setup became known (the pause complete: the end of its
-                # min_pause_candles-th candle), for the PMA validation's own-movement scenario; off: as before
-                ctx = {"setup_known_utc": w.row[self.need - 1].end} if pma_validation_on(self.s, SLOW_GRIND) else {}
+                # min_pause_candles-th candle), for the PMA validation's own-movement scenario; off: as before;
+                # and the pause's own opposite extreme then (a sell: its highest high; a buy: its lowest low), where
+                # the grind's next leg starts from (the movement the strategy trades)
+                ctx = {}
+                if pma_validation_on(self.s, SLOW_GRIND):
+                    done = w.row[:self.need]
+                    ctx = {"setup_known_utc": done[-1].end,
+                           "setup_origin": max(self._h(r) for r in done) if sell else min(self._l(r) for r in done)}
                 w.ref, w.row = c, []
                 return Candidate(SLOW_GRIND, w.direction, c.start, price, steps, ctx)
         if past(x(c), x(w.ref)):                               # a new low: the next reference, the row starts again

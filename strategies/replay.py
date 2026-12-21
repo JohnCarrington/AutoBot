@@ -324,7 +324,7 @@ class StrategyRunner:
                  + ([] if switch_on(s, "ema_pullback_intrabar")    # EMA_PULLBACK_INTRABAR: its own every-tick path
                     else pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)))
                  + bounce.on_candle(partial) + bounce_5m_candidates(watcher, events, self.stp is not None)
-                 + range_candidates(watcher, events, pma_validation_on(s, RANGE_TRADE))
+                 + range_candidates(watcher, events, s.chart.price if pma_validation_on(s, RANGE_TRADE) else None)
                  + reversal.on_candle(partial, watcher, events)
                  + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
                  + (stp_structural.on_candle(partial) if stp_structural is not None else [])
@@ -387,7 +387,7 @@ class StrategyRunner:
                      + self.grind.on_candle(c, sg_ema.get(c.start))
                      + self.pullback.on_candle(c, fast.get(c.start), slow.get(c.start))
                      + self.bounce.on_candle(c) + bounce_5m_candidates(self.watcher, events, self.stp is not None)
-                     + range_candidates(self.watcher, events, pma_validation_on(s, RANGE_TRADE))
+                     + range_candidates(self.watcher, events, s.chart.price if pma_validation_on(s, RANGE_TRADE) else None)
                      + self.reversal.on_candle(c, self.watcher, events)
                      + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
                      + (self.stp_structural.on_candle(c) if self.stp_structural is not None else [])
