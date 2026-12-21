@@ -83,6 +83,15 @@
                               emerging-trend ladder (EMERGING_LADDER), whatever state it opened in; its stop, take
                               profit and TP100 lock unchanged; every other strategy keeps the ladder (trade_manager
                               plan()). Off: the ladder applies to the EMA pullback opened in emerging trend, as before
+  RANGE_TRADE_NO_ANALYSER_LEVEL_CLOSE  on or off (OFF if left out; owner, 21 December 2026: R2 of
+                              range_trade_recovery_design_20261220.md): the range trade is not closed on a confirmed
+                              level rejection seen by the Market Analyser's watcher (strategies/common.py
+                              closed_on_level_rejection); its other exits unchanged; every other strategy unchanged.
+                              Off: closed on that rejection, as before
+  RANGE_TRADE_NO_EMERGING_LADDER  on or off (OFF if left out; owner, 21 December 2026: R3 of
+                              range_trade_recovery_design_20261220.md): the range trade is left out of the
+                              emerging-trend ladder (EMERGING_LADDER), whatever state it opened in (trade_manager
+                              plan()); every other strategy unchanged. Off: the ladder applies to it, as before
   MOMENTUM_NEWS_NO_OPENS      on or off (OFF if left out; owner, 15 December 2026: D-18 (b), no-opens part only, for
                               Momentum only): no new Momentum trade in a big-news no-new-trades window (the existing
                               news.* window and calendar, as every other strategy outside NEWS_ALLOWED). Momentum
@@ -503,6 +512,8 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_SEQUENTIAL_FAILED_PASSAGE": ("stp_sequential_failed_passage", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
+    "RANGE_TRADE_NO_ANALYSER_LEVEL_CLOSE": ("range_trade_no_analyser_level_close", _on_off),
+    "RANGE_TRADE_NO_EMERGING_LADDER": ("range_trade_no_emerging_ladder", _on_off),
     "OPPORTUNITY_RECORDING": ("opportunity_recording", _on_off),
     "PROSPECTIVE_RECORD_EMA_PULLBACK": ("prospective_record_ema_pullback", _on_off),
     "PROSPECTIVE_RECORD_BREAKOUT": ("prospective_record_breakout", _on_off),
@@ -633,6 +644,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "MOMENTUM_NEWS_NO_OPENS": "off",
                             # the EMA pullback left out of the emerging-trend ladder (owner, 15 December 2026: PR-2): OFF
                             "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": "off",
+                            # the range trade not closed on the analyser watcher's level rejection, and left out of the
+                            # emerging-trend ladder (owner, 21 December 2026: R2, R3): both OFF
+                            "RANGE_TRADE_NO_ANALYSER_LEVEL_CLOSE": "off",
+                            "RANGE_TRADE_NO_EMERGING_LADDER": "off",
                             # O-1, the opportunity recorded on ideas and trades, recording only (owner, 15 December
                             # 2026): OFF
                             "OPPORTUNITY_RECORDING": "off",
