@@ -358,13 +358,17 @@ class StrategyRunner:
 
     def step(self) -> list[tuple[Any, Idea]]:
         """Run the strategies on every candle the tracker has taken since the last call: [(candle, idea)]."""
+        return [(c, idea) for c, ideas in self.steps() for idea in ideas]
+
+    def steps(self, before_check=None):
+        """Advance and yield a single candle, including candles with no ideas."""
         s, side = self.s, self.s.chart.price
         self._fresh()
         if self.tracker.week_open != self.week_open:
             self._new_week()
         hist = self.tracker.history
-        out: list[tuple[Any, Idea]] = []
         for i in range(self.done, len(hist)):
+            out = []
             f = hist[i][0]
             c = f.candle
             self.week.append(c)
@@ -392,6 +396,8 @@ class StrategyRunner:
                      + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
                      + (self.stp_structural.on_candle(c) if self.stp_structural is not None else [])
                      + self._edge_entries(c))
+            if before_check is not None:
+                before_check(c)
             if cands:
                 st = self.state_after(i - 1)
                 e100 = ema100.get(self.week[i - 1].start) if i > 0 else None
@@ -400,9 +406,9 @@ class StrategyRunner:
                     idea = self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx,
                                                              validate=self.pma_validation))
                     self.chase.note(cand, idea, ctx)    # LEVEL_REVERSAL_CHASE_LIMIT_KEPT: kept from finished candles
-                    out.append((c, idea))
-        self.done = len(hist)
-        return out
+                    out.append(idea)
+            self.done = i + 1
+            yield c, out
 
 
 def run(settings: Any, store: CandleStore, start: datetime, end: datetime) -> Replay:

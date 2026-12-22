@@ -198,6 +198,8 @@ class TickStrategies:
         if not_taken:
             self.last_signal[name]["not_taken"] = not_taken
             self.e.book.decision(NOT_TAKEN, tick.time, strategy=name, direction=direction, why=not_taken)
+            if hasattr(self.e, "_prospective_later"):
+                self.e._prospective_later("idea", tick.time, name, direction, tick.buy if direction == "buy" else tick.sell)
             return None
         r = self.e._tick_trade(name, direction, sig, tick)
         if r is not None and r.ok:
@@ -221,11 +223,13 @@ class TickStrategies:
         if pr is None or not getattr(pr, "directional", False):
             return None
         try:
-            from strategies.common import stop_loss_pips
+            from strategies.common import MOMENTUM, stop_loss_pips
             entry = tick.buy if direction == "buy" else tick.sell
             pips = stop_loss_pips(self.s, name)
             sign = 1 if direction == "buy" else -1
-            stop = None if pips is None else entry - sign * Decimal(pips) * Decimal(self.s.market.points_per_pip)
+            # Momentum's actual starting stop is bid based (Trading._tick_trade).
+            basis = tick.sell if name == MOMENTUM else entry
+            stop = None if pips is None else basis - sign * Decimal(pips) * Decimal(self.s.market.points_per_pip)
             why = pr._structural_refusal(name, direction, entry, {"stop": stop, "target": None})
             return None if why is None else f"structure: {why}"
         except Exception:                               # noqa: BLE001 - never stops the strategy

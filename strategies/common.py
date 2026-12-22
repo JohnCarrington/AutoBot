@@ -208,7 +208,7 @@ def own_level(settings: Any, strategy: str, level: Any) -> Decimal | None:
     return Decimal(level)
 
 
-def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
+def trade_premise(settings: Any, strategy: str, direction: str, context: Any, entry: Any = None) -> dict | None:
     """REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D1; off if left out): the trade's structural premise,
     destination and invalidation from the context of the candles finished before it opened (analyser/regime.py
     premise), or None (the switch off, STP structural and the tick strategies (independent of the programme), or no
@@ -222,6 +222,10 @@ def trade_premise(settings: Any, strategy: str, direction: str, context: Any) ->
     from analyser.regime import CONTINUATION, JOURNEY, REJECTION, h4_premise, premise
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
     p = premise(context, group, direction, rotates=strategy in (SLOW_GRIND, EMA_PULLBACK))
+    if p is not None and p.get("range") and entry is not None:
+        low, high = p["range"]
+        if low != "None" and high != "None" and not Decimal(low) <= Decimal(str(entry)) <= Decimal(high):
+            return None
     if p is not None and p["kind"] == JOURNEY and switch_on(settings, "regime_exhaustion"):
         p = p | h4_premise(context, direction)          # Phase 6 X-1: the confirmed 4-hour journey at entry
     return p
@@ -708,7 +712,7 @@ def own_movement(settings: Any, c: Candidate) -> dict:
     tp = take_profit_pips(settings, c.strategy)
     return {"known_at": known, "setup": setup[1] if setup is not None and known != c.time else "the idea's candle",
             "origin": Decimal(str(origin)), "origin_source": src,
-            "reference": None if ref is None else Decimal(str(ref)), "stop": stop,
+            "reference": None if ref is None else Decimal(str(ref)), "stop": stop, "price_stop": sp is not None,
             "target": None if not tp else c.entry_price + sign * pip * tp,
             "premise": "rotation" if c.strategy == RANGE_TRADE else "directional"}
 
@@ -734,11 +738,15 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         pass                                            # not checked against the state (owner, 15 and 16 November 2026)
     elif _stp_bypassed(settings, strategy, "analyser_state") and not (
             state.state == CONSOLIDATION and switch_on(settings, "stp_keeps_consolidation")):
-        pass                                            # STP authorises it instead (OD-05; stp/authorise.py at entry)
+        # The STP state-table exemption is separate from approved operational validation.
+        if switch_on(settings, "pma_directional_validation") and pma_validated(settings, strategy):
+            reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
     # STP_KEEPS_CONSOLIDATION (owner, 3 December 2026; off if left out): in consolidation the state check is made for
     # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
     elif range_regime_decides(settings, strategy, context):
-        pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
+        # RT-1 replaces the legacy state table, not the operational A/B assessment.
+        if switch_on(settings, "pma_directional_validation") and pma_validated(settings, strategy):
+            reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
     elif strategy == BREAKOUT and switch_on(settings, "breakout_hourly_range_setup"):
         # BREAKOUT_HOURLY_RANGE_SETUP: its setup is the hourly layer's confirmed breakout; the analyser's table (and its
         # "in the trend's direction") is not applied; everything below is. PMA_VALIDATION_BREAKOUT: one more step here

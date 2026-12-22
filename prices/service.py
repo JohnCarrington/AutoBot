@@ -251,7 +251,11 @@ def _tick_hook(trading: dict, feed: Any, alerts: Any) -> None:
     the tick strategies for this run (the hook is removed, with an alert): never the prices, and never the other
     strategies; an open tick-strategy trade keeps its stop at the broker and its scheduled close."""
     engine = trading["engine"]
-    if engine is None or (getattr(engine, "ticks", None) is None and getattr(engine, "zone_entry", None) is None):
+    if engine is None:
+        return
+    if (getattr(engine, "ticks", None) is None and getattr(engine, "zone_entry", None) is None
+            and not getattr(getattr(engine, "prospective", None), "operational", False)
+            and not getattr(getattr(getattr(engine, "s", None), "switches", None), "ema_pullback_intrabar", False)):
         return                                              # (STP zone entry too: owner, 14 December 2026)
 
     def on_each_tick(tick: Any) -> None:

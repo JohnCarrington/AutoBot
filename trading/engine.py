@@ -134,6 +134,49 @@ def _pma_validation_field(idea) -> dict:
     return {} if v is None else {"pma_validation": v}
 
 
+class _ExecutionAssessment:
+    """Apply the approved opportunity assessment to the actual order geometry, not a nominal trigger."""
+    def __init__(self, engine):
+        self.engine = engine
+
+    def applies(self, strategy):
+        from strategies.common import pma_validated
+        return strategy != STP_STRUCTURAL and (pma_validated(self.engine.s, strategy) or strategy in TICK_STRATEGIES)
+
+    def __call__(self, idea, now, quote, stop_points, tp):
+        e = self.engine
+        bid, offer = (Decimal(str(x)) for x in quote)
+        buy = idea.direction == "buy"
+        entry = offer if buy else bid
+        sign = 1 if buy else -1
+        ppp = Decimal(e.s.market.points_per_pip)
+        own = {"stop": entry - sign * stop_points,
+               "target": None if tp is None else entry + sign * Decimal(tp) * ppp}
+        ctx = idea.context
+        why = None
+        if idea.strategy not in TICK_STRATEGIES and not ctx.get("edge_entry"):
+            # The trigger must still be reached at the actual send, not merely in an earlier candle extreme.
+            chart = bid if e.s.chart.price == "sell" else offer
+            slip = sign * (chart - Decimal(idea.entry_price)) / ppp
+            if slip < 0:
+                why = "the current chart price no longer reaches the entry trigger"
+            elif idea.strategy == "EMA pullback" and getattr(e.s.switches, "ema_pullback_intrabar", False):
+                if slip > Decimal(e.s.ema_pullback.intrabar_max_entry_slippage_pips):
+                    why = "the current quote exceeds the existing EMA Pullback slippage limit"
+        if why is None:
+            if idea.strategy in TICK_STRATEGIES:
+                why = e.prospective._structural_refusal(idea.strategy, idea.direction, entry, own)
+            else:
+                v = e.prospective.validation(idea.strategy, now, idea.direction, entry, own)
+                if v["outcome"] == "contradicted" or (v["outcome"] == "unresolved"
+                        and getattr(e.s.pma_validation, "unresolved", "refuse") != "admit"):
+                    why = v["why"]
+        ctx["execution_assessment"] = {"at": now.isoformat(), "entry": str(entry), "stop": str(own["stop"]),
+                                       "target": None if own["target"] is None else str(own["target"]),
+                                       "passed": why is None, "why": why}
+        return why
+
+
 class Trading:
     def __init__(self, settings: Any, store: Any, client: Any, alerts: Any, *, trading_on: bool,
                  now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -227,6 +270,8 @@ class Trading:
         if (getattr(settings.switches, "opposite_position_rule", "off") == "pma"
                 and prospective.directional_on(settings)):
             self.sender.pma_verdict = self.prospective.directional_verdict
+        if self._operational_pma() and not self.replay:
+            self.sender.movement_validation = _ExecutionAssessment(self)
 
     # ---- start-up ------------------------------------------------------------------------------
 
@@ -266,6 +311,8 @@ class Trading:
             if not self.replay:
                 self.tracker.replay(now)
                 self.runner.step()                          # the week so far: nothing is sent for the past
+                if self._operational_pma() and self.context_source is not None:
+                    self.prospective._decision_context = self.context_source(floor_5m(now))
                 for note in (self.runner.pullback_go_live(now)  # EMA_PULLBACK_INTRABAR: from here, every tick
                              if hasattr(self.runner, "pullback_go_live") else []):
                     self.book.decision("EMA pullback start-up", now, strategy="EMA pullback", why=note)
@@ -386,13 +433,16 @@ class Trading:
                                    trend_type=ch.trend_type, line=ch.line() if hasattr(ch, "line") else str(ch))
             self._changes_seen = len(self.tracker.changes)
             self._take_new_candles()
+            if self._operational_pma():
+                self.prospective.drain_pending()
             for idea, tick in (self.runner.pullback_flush()    # EMA_PULLBACK_INTRABAR: ticks that waited for the candle
                                if hasattr(self.runner, "pullback_flush") else []):
                 self._pullback_entry(idea, tick)
             self._stp_structural_breaks(now)                # STP structural's closes on STP's own breaks
             self._stp_projection_protection(now)            # R1 step 2 (STP_PROJECTED_INTERMEDIATE): none armed, nothing
-            self._structure(now)                            # Phase 5: the trades' structural events (REGIME_MANAGEMENT)
-            self._movement(now)                             # decisions D, F, G: each open trade against the PMA
+            if not self._operational_pma():
+                self._structure(now)
+                self._movement(now)
             self._levels = None                             # the forming candle's levels again, with this candle stored
             self._sync_ig()
             if self.trading_on:
@@ -406,12 +456,18 @@ class Trading:
         hist = self.tracker.history
         first = self.runner.done if self.runner.week_open == self.tracker.week_open else 0
         new = [h[0] for h in hist[first:]]
+        operational = self._operational_pma()
         ideas_by_candle: dict = {}
-        for c, idea in self.runner.step():
-            ideas_by_candle.setdefault(c.start, []).append(idea)
+        groups = None
+        if operational:
+            groups = self.runner.steps(None if self.replay else self._assess_candle)
+        else:
+            for c, idea in self.runner.step():
+                ideas_by_candle.setdefault(c.start, []).append(idea)
         watching = analyser_watching(self.tracker.watcher)
         for k, f in enumerate(new):
             c = f.candle
+            ideas = next(groups)[1] if groups is not None else ideas_by_candle.get(c.start, [])
             i = first + k
             band = (hist[i - 1][0].upper, hist[i - 1][0].lower) if i > 0 and hist[i - 1][0].upper is not None else None
             rej = analyser_rejections(self.tracker.watcher, c.start)
@@ -420,9 +476,14 @@ class Trading:
             self.manager.on_bar(Bar.of(c), band, rej, watching if k == len(new) - 1 else frozenset(), only=before,
                                 finished=True)
             self._after_bars()
-            self._prospective_later("candle", c)           # the PMA's candle, after the orders (all off: nothing)
+            if operational and not self.replay:
+                self._structure(c.end)
+                self._movement(c.end)
+                self._prospective_later("candle_record", c)
+            elif not operational:
+                self._prospective_later("candle", c)
             tried: set = set()          # one try per strategy, direction and candle, as the live prices give (owner,
-            for idea in ideas_by_candle.get(c.start, []):          # 16 November 2026: no second EMA pullback)
+            for idea in ideas:          # 16 November 2026: no second EMA pullback)
                 key = (idea.strategy, idea.direction, c.start)
                 sent_live = key in self.fired
                 self.book.decision("idea", idea.time, strategy=idea.strategy, direction=idea.direction,
@@ -449,6 +510,12 @@ class Trading:
                                 idea.strategy, idea.direction, idea.time)
                 elif idea.allowed and not sent_live:
                     self._send(idea, c, band, rej)
+            if operational and self.replay:
+                # Historical candle ideas are stamped at its START. Never admit using its future close.
+                self._assess_candle(c)
+                self._structure(c.end)
+                self._movement(c.end)
+                self._prospective_later("candle_record", c)
         if new:
             last = new[-1].candle.start
             self.fired = {k for k in self.fired if k[2] > last}
@@ -588,7 +655,18 @@ class Trading:
                               recovery=recovery_of(idea, td))
         self.book.decision("order", self.now(), strategy=idea.strategy, direction=idea.direction, result=r.what,
                            reference=r.reference, reasons=r.reasons, level=r.level)
+        self._after_execution_assessment(idea)
         return r
+
+    def _after_execution_assessment(self, idea: Any) -> None:
+        assessment = (getattr(idea, "context", None) or {}).get("execution_assessment")
+        if not self._operational_pma() or assessment is None:
+            return
+        at = self.now()
+        self.book.decision("movement assessment at send", at, strategy=idea.strategy,
+                           direction=idea.direction, **assessment)
+        if assessment["passed"]:
+            self._movement(at, opposite=idea.direction)
 
     def _place_stp_structural(self, idea: Any, td: str | None) -> Any:
         """STP structural (owner, 7 December 2026; strategies/stp_structural): its own entry check at the trigger (STP's
@@ -694,9 +772,9 @@ class Trading:
             if c0 is not None:
                 from strategies.common import trade_premise
                 for t in missing:
-                    tried.add(t.reference)
                     t.premise = trade_premise(self.s, t.strategy, t.direction, c0)
                     if t.premise:
+                        tried.add(t.reference)
                         log.info("Trade %s (%s %s): premise from the context at %s: %s", t.reference, t.strategy,
                                  t.direction, f"{floor_5m(now):%H:%M} UTC", t.premise.get("kind"))
                 self.manager.save_state()
@@ -720,7 +798,7 @@ class Trading:
         high, low = (last.sell_high, last.sell_low) if last is not None and last.end == end else (None, None)
         self.manager.on_structure(ctx, high, low, lambda mt: self._close_price(mt, now), now)
 
-    def _movement(self, now: datetime) -> None:
+    def _movement(self, now: datetime, opposite: str | None = None) -> None:
         """Decisions D, F and G (owner, 22 December 2026: "AutoBot must continuously assess whether the movement for
         which the trade was opened remains valid"): after each finished candle, once the trades' own exits and their
         structural events (_structure) have run, every open trade (those taken over at a restart included; STP
@@ -739,15 +817,19 @@ class Trading:
                 if not t.open or t.strategy == STP_STRUCTURAL:
                     continue
                 price = self._close_price(t, now)
-                for action, why in pr.movement_action(t, price):
+                if opposite is None:
+                    actions = pr.movement_action(t, price)
+                else:
+                    actions = [] if t.direction == opposite else [("protect", f"credible opposite {opposite} opportunity")]
+                for action, why in actions:
                     if (t.reference, action) in done:
                         continue
                     if action == "protect":
                         if self.manager.protect(t.reference, "movement: " + why, price):
                             done.add((t.reference, action))
                     elif action == "reduce":
-                        self.manager.reduce(t.reference, "movement: " + why, price, now)
-                        done.add((t.reference, action))
+                        if self.manager.reduce(t.reference, "movement: " + why, price, now):
+                            done.add((t.reference, action))
         except Exception as ex:                         # noqa: BLE001 - management never stops the trade's own exits
             log.warning("Movement management: %s (the trades keep their own exits)", ex)
 
@@ -855,7 +937,11 @@ class Trading:
         if self.context_source is not None and getattr(self.s.switches, "regime_management", False):
             from strategies.common import trade_premise     # Phase 5 M-1: the premise from its admission's context
             start = opened_at.replace(minute=opened_at.minute - opened_at.minute % 5, second=0, microsecond=0)
-            mt.premise = trade_premise(self.s, idea.strategy, idea.direction, self.context_source(start))
+            ctx = self.prospective._context() if self._operational_pma() and not self.replay else self.context_source(start)
+            mt.premise = trade_premise(self.s, idea.strategy, idea.direction, ctx,
+                                       entry=r.level if self._operational_pma() else None)
+            if self._operational_pma() and ctx is not None:
+                self.__dict__.setdefault("_premise_tried", set()).add(mt.reference)
         self.manager.add(mt)
         self.opened.append((idea, mt))
         ppp = Decimal(self.s.market.points_per_pip)
@@ -882,7 +968,8 @@ class Trading:
         self.book.opened(rec)
         if self.trading_on:
             self.alerts.trade_opened(self._opened_message(rec))
-        self._prospective_later("open", opened_at, idea.strategy, idea.direction, idea.entry_price, rec["stop_price"],
+        self._prospective_later("open", opened_at, idea.strategy, idea.direction,
+                                r.level if self._operational_pma() else idea.entry_price, rec["stop_price"],
                                 rec["take_profit_price"], r.reference)
 
     def _opened_message(self, rec: dict) -> Any:
@@ -1038,6 +1125,23 @@ class Trading:
         Path(marker).parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(json.dumps({"day": day.isoformat()}) + "\n")
 
+    def _operational_pma(self) -> bool:
+        return bool(getattr(getattr(self, "prospective", None), "operational", False))
+
+    def _assess_candle(self, c: Any) -> None:
+        # One completed context, frozen for the whole decision and management event.
+        pr = self.prospective
+        pr._decision_context = self.context_source(c.end) if self.context_source is not None else None
+        pr.on_candle(c, decision=True)
+
+    def _assess_tick(self, tick: Any) -> None:
+        last = getattr(self, "_pma_tick", None)
+        if tick is last or (last is not None and tick.time < last.time):
+            return
+        self._pma_tick = tick
+        self.prospective.on_price(tick.time, getattr(tick, self.s.chart.price, None),
+                                  getattr(tick, "sell", None), getattr(tick, "buy", None))
+
     # ---- every second: the latest price -----------------------------------------------------------
 
     def on_price(self, tick: Any) -> None:
@@ -1047,8 +1151,13 @@ class Trading:
             if not self.ready or tick is None or tick is self._last_tick:
                 return
             self._last_tick = tick
-            self._prospective_later("price", tick.time, getattr(tick, self.s.chart.price, None),  # the PMA's, after
-                                    getattr(tick, "sell", None), getattr(tick, "buy", None))     # (bid, offer: P2)
+            if self._operational_pma():
+                last = getattr(self, "_pma_tick", None)
+                if last is None or tick.time > last.time:
+                    self._assess_tick(tick)
+            else:
+                self._prospective_later("price", tick.time, getattr(tick, self.s.chart.price, None),
+                                        getattr(tick, "sell", None), getattr(tick, "buy", None))
             if getattr(self.s.switches, "market_assessment_publish", False):   # pma.json: queued here; its cadence
                 self._prospective_later("publish", tick.time)   # is checked and the file written after the orders
             if self.ticks is not None:
@@ -1071,11 +1180,13 @@ class Trading:
         """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py)
         and STP zone entry (trading/stp_zone_entry.py). Nothing while none of them is on."""
         intrabar = getattr(self.s.switches, "ema_pullback_intrabar", False)
-        if self.ticks is None and self.zone_entry is None and not intrabar:
+        if self.ticks is None and self.zone_entry is None and not intrabar and not self._operational_pma():
             return
         with self._lock, self._recording_after():
             if not self.ready or tick is None:
                 return
+            if self._operational_pma():
+                self._assess_tick(tick)
             if self.ticks is not None:
                 self.ticks.on_tick(tick)
             if self.zone_entry is not None:
@@ -1109,7 +1220,7 @@ class Trading:
                            entry_price=idea.entry_price, allowed=idea.allowed, blocked_by=idea.blocked_by,
                            state=idea.state, live=True, tick=True, trigger_price=price,
                            quote_age_seconds=round(age, 3), slippage_pips=str(slip.quantize(Decimal("0.1"))),
-                           **opportunity_fields(self, tick.time))
+                           **opportunity_fields(self, tick.time), **_pma_validation_field(idea))
         try:
             if not idea.allowed:
                 return None
@@ -1171,6 +1282,7 @@ class Trading:
             td = None
             r = self.sender.place(idea, paused=self._paused(), trend_day=td, calendar=self.calendar, day=None,
                                   recovery=recovery_of(idea, td))
+            self._after_execution_assessment(idea)
             sent_after = (self.now() - tick.time).total_seconds()
             self.book.decision("order", self.now(), strategy=strategy, direction=direction, result=r.what,
                                reference=r.reference, reasons=r.reasons, level=r.level,
@@ -1219,7 +1331,17 @@ class Trading:
             self.runner.live_price(p, tick.time, getattr(tick, self.s.chart.price))
         for idea in self.runner.peek(p, self._levels[1]):
             key = (idea.strategy, idea.direction, p.start)
-            if not idea.allowed or key in self.fired:
+            from strategies.common import pma_validated
+            operational = self._operational_pma() and pma_validated(self.s, idea.strategy)
+            if key in self.fired or (not idea.allowed and not operational):
+                continue
+            if not idea.allowed:
+                # A refused trigger must not be retried from an old partial-bar extreme.
+                self.fired.add(key)
+                self.book.decision("idea", tick.time, strategy=idea.strategy, direction=idea.direction,
+                                   entry_price=idea.entry_price, allowed=False, blocked_by=idea.blocked_by,
+                                   state=idea.state, live=True, **_pma_validation_field(idea))
+                self._prospective_later("idea", tick.time, idea.strategy, idea.direction, idea.entry_price)
                 continue
             self.fired.add(key)
             idea = dataclasses.replace(idea, time=tick.time)
@@ -1263,7 +1385,10 @@ class Trading:
         published STP state already in memory, by reference). Nothing is built here. All switches off: nothing."""
         if not prospective.on(self):
             return
-        self._prospective_queue.append((kind, args, None if kind in ("price", "publish") else prospective.snapshot(self)))
+        held = None if kind in ("price", "publish") else prospective.snapshot(self)
+        if kind in ("idea", "open") and self._operational_pma():
+            held = prospective.DecisionSnapshot(held, self.prospective._context(), self.prospective.direction_now())
+        self._prospective_queue.append((kind, args, held))
         if self._prospective_depth == 0:                    # outside an event (after its order all the same)
             self._prospective_flush()
 
@@ -1282,6 +1407,8 @@ class Trading:
                     prospective.publish(self, *args)
                 elif kind == "candle":
                     prospective.candle(self, *args, held=held)
+                elif kind == "candle_record":
+                    self.prospective.record_candle(*args, planner=held)
                 elif kind == "idea":
                     t, strategy, direction, entry = args
                     extra = prospective.fields(self, strategy, t, direction, entry, held=held)

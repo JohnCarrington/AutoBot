@@ -161,6 +161,12 @@ def summary(a: dict | None) -> dict | None:
             "destination_reached": a["destination_reached"], "evidence_count": a["evidence_count"]}
 
 
+class DecisionSnapshot:
+    """Decision-time references; recording may occur after more than one completed candle."""
+    def __init__(self, planner, context, reading):
+        self.planner, self.context, self.reading = planner, context, reading
+
+
 class ProspectiveRecorder:
     """Built by the engine. While every switch is off it holds nothing and every call returns {} at once."""
 
@@ -168,6 +174,7 @@ class ProspectiveRecorder:
         self.e = engine
         self.s = engine.s
         self.on = switched_on(engine.s) or validation_on(engine.s) or directional_on(engine.s)
+        self.operational = directional_validation_on(engine.s)
         self.directional = directional_on(engine.s)     # PMA_DIRECTIONAL_ASSESSMENT (P1, P2, P4, P5)
         self._direction: dict | None = None             # the latest directional assessment (pma/direction.py)
         self._quoted_start = None       # the 5-minute bar whose ticks the shared structure was given one by one
@@ -205,8 +212,9 @@ class ProspectiveRecorder:
 
     def _warn(self, what: str, ex: BaseException) -> None:
         if not self.warned:
-            log.warning("PROSPECTIVE_RECORD: %s failed (%s: %s); recorded as null. Recording only: no idea or order is "
-                        "delayed or blocked. Warned once.", what, type(ex).__name__, ex)
+            log.warning("PROSPECTIVE_RECORD: %s failed (%s: %s); %s. Warned once.", what, type(ex).__name__, ex,
+                        "operational evidence may be unresolved" if getattr(self, "operational", False)
+                        else "recorded as null; recording only")
             self.warned = True
 
     # ---- the planner's published file (read only) -------------------------------------------------------------
@@ -418,8 +426,21 @@ class ProspectiveRecorder:
             self._warn("the PMA validation's STP context", ex)
         v = verdict(getattr(self, "_direction", None), direction)
         out = {"basis": "PMA directional assessment", "outcome": v["outcome"], "why": v["why"],
-               "membership": membership, "movement_status": v.get("category")}
+               "membership": membership, "movement_status": v.get("category"),
+               "assessment_at": (getattr(self, "_direction", None) or {}).get("at")}
         if v["outcome"] != "contradicted":
+            # At execution the caller supplies actual prices. For live setup checks the chart trigger
+            # is nominal, so translate fixed distances to the executable quote already in memory.
+            tick = getattr(getattr(self, "e", None), "_pma_tick", None)
+            if own and own.get("setup") is not None and tick is not None and not getattr(self, "replay", False):
+                original = Decimal(str(entry))
+                entry = tick.buy if direction == "buy" else tick.sell
+                delta = entry - original
+                own = dict(own)
+                if own.get("stop") is not None and not own.get("price_stop"):
+                    own["stop"] += delta
+                if own.get("target") is not None:
+                    own["target"] += delta
             why = self._structural_refusal(strategy, direction, entry, own)
             if why:
                 out |= {"outcome": "contradicted", "why": why, "structural": True}
@@ -428,11 +449,12 @@ class ProspectiveRecorder:
     def _structural_refusal(self, strategy: str, direction: str, entry: Any, own: dict | None) -> str | None:
         """Decisions A(ii) and B (owner, 22 December 2026), inside the one validation step: the idea is contradicted
         when (ii) it continues into a range edge Market Intelligence's latest edge event has already reached (a
-        breakout beyond the edge is not: its price is outside the range), or (B) the reward the structure leaves it
+        genuine Breakout setup beyond the edge is not a rotation), including a continuation idea beyond the
+        destination while the hourly classifier still reads ranging, or (B) the reward the structure leaves it
         (pma/opportunity.py available: the nearest Major zone, range edge, opposing protected level or its own
         target) against its own stop is below the 0.5 reference. STP structural keeps its own minimum (1). None: no
         refusal (also when unknown). Never raises."""
-        from strategies.common import STP_STRUCTURAL
+        from strategies.common import BREAKOUT, STP_STRUCTURAL
         if strategy == STP_STRUCTURAL:
             return None
         try:
@@ -441,6 +463,12 @@ class ProspectiveRecorder:
             mi = self._context()
             e = Decimal(str(entry))
             rd = self._range_destination(mi, direction, e, ppp)
+            # Crossing the destination does not give a rotation fresh room. A quote outside an
+            # hourly range is not confirmation of its breakout. Preserve Breakout's own setup
+            # (confirmed by the hourly layer) and trades directed back towards the range.
+            if rd and rd.get("beyond") == rd["destination_edge"] and strategy != BREAKOUT:
+                return (f"the movement is beyond its range {rd['destination_edge']} destination "
+                        f"{rd['destination']}, but the hourly breakout is not confirmed")
             if rd and rd.get("reached"):
                 le = rd["last_edge"]
                 return (f"the movement's destination, the range {rd['destination_edge']} {rd['destination']}, is "
@@ -453,7 +481,7 @@ class ProspectiveRecorder:
             got = available(assess(direction, e, stop, target, mi, getattr(self, "_direction", None), None, ppp, rd))
             if got["below_reference"]:
                 return (f"available reward {got['reward_pips']} pips to {got['reward_to']} against its stop "
-                        f"{got['risk_pips']} pips: R:R {got['rr']}, below the 0.5 reference")
+                        f"{got['risk_pips']} pips: below the 0.5 reference (rounded R:R {got['rr']})")
         except Exception as ex:                         # noqa: BLE001
             self._warn("the structural opportunity check", ex)
         return None
@@ -519,8 +547,17 @@ class ProspectiveRecorder:
             return
         try:
             p = Decimal(str(price))
+            if getattr(self, "operational", False):
+                from datetime import timedelta
+                if self._next_end is None:
+                    start = t.replace(minute=t.minute - t.minute % 5, second=0, microsecond=0)
+                    self._next_end = start + timedelta(minutes=5)
+                self.drain_pending()
             if self._next_end is None or self._pending or t >= self._next_end:
                 self._pending.append((t, p, bid, offer))
+                if getattr(self, "operational", False):
+                    # The preceding candle has not arrived. Never use its direction as current evidence.
+                    self._direction = None
             elif self.pma.clock is None or t >= self.pma.clock:
                 self.pma.on_tick(t, p)
                 self._last_fed = t
@@ -528,6 +565,8 @@ class ProspectiveRecorder:
                 if self._waiting:
                     self._add_waiting()
         except Exception as ex:                         # noqa: BLE001
+            if getattr(self, "operational", False):
+                self._direction = None
             self._warn("a price for the PMA", ex)
 
     def _build_structure(self) -> None:
@@ -661,6 +700,8 @@ class ProspectiveRecorder:
 
     def _context(self) -> Any:
         """Market Intelligence as the engine already holds it (its context source's last reading: no file read)."""
+        if getattr(self, "operational", False) and hasattr(self, "_decision_context"):
+            return self._decision_context
         src = getattr(self.e, "context_source", None)
         last = getattr(src, "last", None)
         return None if not last else last[1]
@@ -680,7 +721,7 @@ class ProspectiveRecorder:
             self._warn("the PMA directional assessment", ex)
 
     def direction_now(self) -> dict | None:
-        """The latest directional assessment (as of the last price or candle given: the previous event). Reads only."""
+        """The latest directional assessment, as of its observed price or candle. Reads only."""
         return getattr(self, "_direction", None)
 
     def directional_verdict(self, direction: str) -> dict:
@@ -693,7 +734,7 @@ class ProspectiveRecorder:
             self._warn("the PMA directional verdict", ex)
             return {"outcome": "unresolved", "why": "the PMA directional assessment failed"}
 
-    def on_candle(self, c: Any, planner: Any = None) -> None:
+    def on_candle(self, c: Any, planner: Any = None, *, decision: bool = False) -> None:
         """A finished 5-minute candle (chart side): the prices kept for it, then the candle (with ticks when any of its
         prices was given), then the prices kept that lie in the next candle. Prices already given are never given
         again: the candle's high, low and close count as price only when it had no prices (the PMA's contract)."""
@@ -717,15 +758,43 @@ class ProspectiveRecorder:
                 hi, lo, cl = c.high, c.low, c.close
             self.pma.on_m5_close(c.start, c.end, hi, lo, cl, self.structure_events(c), has_ticks=ticks)
             self._next_end = c.end + (c.end - c.start)
-            keep, self._pending = self._pending, []
-            for t, p, bid, offer in keep:               # kept prices now in the forming candle: given in order
-                self.on_price(t, p, bid, offer)
-            self.current(c.end, planner=planner)
-            self._add_waiting()
-            self._refresh_direction(c.end)
-            self.publish_structure(c.end)
+            if decision:
+                # Stop at the completed candle; no later queued tick may affect its decision.
+                self._refresh_direction(c.end)
+            else:
+                keep, self._pending = self._pending, []
+                for t, p, bid, offer in keep:
+                    self.on_price(t, p, bid, offer)
+                self.record_candle(c, planner)
+                self._refresh_direction(c.end)
         except Exception as ex:                         # noqa: BLE001
+            if getattr(self, "operational", False):
+                self._direction = None
             self._warn("the PMA's candle", ex)
+
+    def drain_pending(self) -> None:
+        """Feed only ticks whose preceding candle has been processed, in arrival order."""
+        if self._next_end is None or not self._pending:
+            return
+        keep = []
+        for t, p, bid, offer in self._pending:
+            if t >= self._next_end:
+                keep.append((t, p, bid, offer))
+            elif self.pma.clock is None or t >= self.pma.clock:
+                self.pma.on_tick(t, p)
+                self._last_fed = t
+                self._structure_tick(t, bid, offer)
+        self._pending = keep
+        if keep:
+            self._direction = None
+        if self._waiting:
+            self._add_waiting()
+
+    def record_candle(self, c: Any, planner: Any = None) -> None:
+        """Publish and record after orders; do not advance operational evidence again."""
+        self.current(c.end, planner=planner)
+        self._add_waiting()
+        self.publish_structure(c.end)
 
     # ---- the field ----------------------------------------------------------------------------------------------
 
@@ -736,6 +805,9 @@ class ProspectiveRecorder:
         from planner.prospective import BELONGS, attach, recorded_fields
         import dataclasses
         try:
+            held = planner if isinstance(planner, DecisionSnapshot) else None
+            if held is not None:
+                planner = held.planner
             news = self.news_at(t)
             cur = self.current(t, news, planner)
             if reference is not None:
@@ -748,18 +820,18 @@ class ProspectiveRecorder:
             # an idea: the strategy's own stop and target are not known yet (the order sender sets them): None
             out = recorded_fields({}, att, True)
             if getattr(self, "directional", False) and isinstance(out.get(FIELD), dict):
-                out[FIELD] = dict(out[FIELD]) | {"pma_direction": self.directional_record(direction)}
+                out[FIELD] = dict(out[FIELD]) | {"pma_direction": self.directional_record(direction, held=held)}
             if structural_on(self.s) and isinstance(out.get(FIELD), dict):
                 out[FIELD] = dict(out[FIELD]) | {"structural_opportunity": self.structural_record(
                     strategy, t, direction, entry, stop, target,
-                    att.record_destination if att.membership == BELONGS else None)}
+                    att.record_destination if att.membership == BELONGS else None, held=held)}
             return out
         except Exception as ex:                         # noqa: BLE001
             self._warn("the prospective record", ex)
             return {FIELD: None}
 
     def structural_record(self, strategy: str, t: datetime, direction: str, entry: Any, stop: Any = None,
-                          target: Any = None, stp_destination: Any = None) -> dict | None:
+                          target: Any = None, stp_destination: Any = None, held: Any = None) -> dict | None:
         """O1 (record only): the idea's or trade's room to the first Major Market Intelligence zone ahead against the
         strategy's own stop (pma/opportunity.py). An idea's stop and target are the strategy's own distances (its
         stop when it is a distance; a stop set as a price at the order, stop_price()'s: the level reversal's, the
@@ -779,8 +851,9 @@ class ProspectiveRecorder:
             if target is None and stop is not None and strategy != STP_STRUCTURAL:
                 tp = take_profit_pips(self.s, strategy, direction=direction)
                 target = None if tp is None else e + sign * Decimal(tp) * ppp
-            mi = self._context()
-            out = assess(direction, e, stop, target, mi, getattr(self, "_direction", None),
+            mi = held.context if held is not None else self._context()
+            reading = held.reading if held is not None else getattr(self, "_direction", None)
+            out = assess(direction, e, stop, target, mi, reading,
                          stp_destination, ppp, self._range_destination(mi, direction, e, ppp))
             out["strategy"], out["at"] = strategy, t.isoformat()
             return out
@@ -788,10 +861,10 @@ class ProspectiveRecorder:
             self._warn("the structural opportunity record", ex)
             return None
 
-    def directional_record(self, direction: str) -> dict | None:
+    def directional_record(self, direction: str, held: Any = None) -> dict | None:
         """The common PMA assessment on a record (D4: all eight strategies): the verdict for its direction, the movement
         materialising and each layer's category. Recording only."""
-        r = getattr(self, "_direction", None)
+        r = held.reading if held is not None else getattr(self, "_direction", None)
         if r is None:
             return None
         from pma.direction import verdict
@@ -924,7 +997,9 @@ class ProspectiveRecorder:
             if not getattr(t, "premise", None):
                 rd = self._range_destination(self._context(), t.direction, price, self.s.market.points_per_pip)
                 e = (rd or {}).get("last_edge")
-                if rd and rd.get("reached") and e and datetime.fromisoformat(e["time_utc"]) > t.opened_at:
+                if (rd and (rd.get("reached") or rd.get("beyond") == rd["destination_edge"])
+                        and e and e["edge"] == rd["destination_edge"]
+                        and datetime.fromisoformat(e["time_utc"]) > t.opened_at):
                     out.append(("reduce", f"arrived at the range {rd['destination_edge']} {rd['destination']} "
                                           f"({e['kind']}, test {e['test']})"))
         except Exception as ex:                         # noqa: BLE001

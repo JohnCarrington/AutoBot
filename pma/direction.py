@@ -207,7 +207,8 @@ def range_destination(mi: Any, direction: str, price: Any, ppp: Any = None) -> d
     unit = _dec(ppp)
     reached = _reached(edge, direction)
     return out | {"room_pips": None if not unit else str((room / unit).quantize(Decimal("0.1"))),
-                  "room_price_distance": str(room), "reached": reached,
+                  "room_price_distance": str(room), "room_pips_exact": None if not unit else str(room / unit),
+                  "reached": reached,
                   "why": f"rotation {'up' if up else 'down'} toward the range {side} {dest}"
                          + (f"; the {side} is already reached (latest edge event {edge['kind']}, test {edge['test']}, "
                             f"{edge['time_utc'][11:16]} UTC)" if reached else "")}

@@ -1207,8 +1207,16 @@ class OrderSender:
                 if refusal is not None:
                     self._record("safety refused", strategy=idea.strategy, direction=idea.direction, **refusal)
                     return Result(False, "safety refused", reasons=list(refusal["reasons"]))
-            # (STP structural only passes its checked quote: every other strategy's call is exactly as before)
-            stop_points, why = (self._stop_distance(idea, order, q) if idea.strategy == STP_STRUCTURAL
+            # Operational validation uses the exact same executable quote and stop distance as the order.
+            validate = getattr(self, "movement_validation", None)
+            applies = validate is not None and validate.applies(idea.strategy)
+            if applies:
+                q = self.quote()
+                if not q:
+                    why = "no executable quote for the approved movement assessment"
+                    self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
+                    return Result(False, "safety refused", reasons=[why])
+            stop_points, why = (self._stop_distance(idea, order, q) if idea.strategy == STP_STRUCTURAL or applies
                                 else self._stop_distance(idea, order))
             if stop_points is None:
                 self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
@@ -1224,6 +1232,11 @@ class OrderSender:
             else:
                 tp = take_profit_pips(self.s, idea.strategy, now, self.pair, calendar, direction=idea.direction,
                                       trend_day=trend_day)
+            if applies:
+                why = validate(idea, now, q, stop_points, tp)
+                if why:
+                    self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
+                    return Result(False, "movement refused", reasons=[why])
             ref = self._reference()
             body = {                                                # exactly AutoBot 161's 17 fields
                 "currencyCode": self.o.currency,

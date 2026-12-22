@@ -60,7 +60,9 @@ def assess(direction: str, entry: Any, stop: Any, target: Any, mi: Any, reading:
         return out | {"available_rr": None, "why": "no entry price"}
     risk = None if s is None else abs(e - s)
     own_reward = None if tg is None else abs(tg - e)
-    out |= {"risk_pips": pips(risk), "own_target_pips": pips(own_reward)}
+    exact = lambda x: None if x is None else str(x / unit)
+    out |= {"risk_pips": pips(risk), "own_target_pips": pips(own_reward),
+            "risk_pips_exact": exact(risk), "own_target_pips_exact": exact(own_reward)}
     bars = tuple(getattr(mi, "barriers", ()) or ())
     major = [b for b in bars if getattr(b, "klass", None) == MAJOR]
     ahead = sorted((b for b in major if (b.low > e if up else b.high < e)),
@@ -78,9 +80,9 @@ def assess(direction: str, entry: Any, stop: Any, target: Any, mi: Any, reading:
     else:
         reward, by = own_reward, ("the strategy's own target (no Major zone ahead)" if own_reward is not None else None)
     rr = _rr(reward, risk)
-    out |= {"obstacle": None if obstacle is None else _zone(obstacle), "room_pips": pips(room),
+    out |= {"obstacle": None if obstacle is None else _zone(obstacle), "room_pips": pips(room), "room_pips_exact": exact(room),
             "available_reward_pips": pips(reward), "reward_to": by, "available_rr": None if rr is None else str(rr),
-            "below_reference": None if rr is None else rr < REFERENCE_MIN_RR,
+            "below_reference": None if rr is None else reward < risk * REFERENCE_MIN_RR,
             "own_target_beyond_obstacle": None if room is None or own_reward is None else own_reward > room}
     # ---- information only (not decided: never used in the reward) ----
     info: dict = {}
@@ -94,13 +96,13 @@ def assess(direction: str, entry: Any, stop: Any, target: Any, mi: Any, reading:
     hb, ht = _d(getattr(h, "boundary", None)), getattr(h, "trend", None) or getattr(h, "direction", None)
     if hb is not None and ht in ("up", "down") and (ht == "down") == up and ((hb > e) if up else (hb < e)):
         prot.append({"level": str(hb), "source": f"hourly {ht} trend's protecting level (the hourly classifier)",
-                     "pips": pips(abs(hb - e))})
+                     "pips": pips(abs(hb - e)), "pips_exact": exact(abs(hb - e))})
     h4 = getattr(mi, "h4", None)
     inv = _d(getattr(h4, "invalidation", None))
     h4d = {"BEARISH": "down", "BULLISH": "up"}.get(getattr(h4, "direction", None))
     if inv is not None and h4d is not None and (h4d == "down") == up and ((inv > e) if up else (inv < e)):
         prot.append({"level": str(inv), "source": "4-hour invalidation (Market Intelligence)",
-                     "pips": pips(abs(inv - e))})
+                     "pips": pips(abs(inv - e)), "pips_exact": exact(abs(inv - e))})
     if prot:
         info["opposing_protected_levels"] = prot
     j = getattr(mi, "journey", None)
@@ -134,20 +136,22 @@ def available(a: dict) -> dict:
     cands: list[tuple[Decimal, str]] = []
     ob = a.get("obstacle")
     if ob and a.get("room_pips") is not None:
-        cands.append((Decimal(a["room_pips"]), f"the Major zone {ob['low']}-{ob['high']} ({ob.get('reference')})"))
+        cands.append((Decimal(a.get("room_pips_exact") or a["room_pips"]), f"the Major zone {ob['low']}-{ob['high']} ({ob.get('reference')})"))
     rd = info.get("range_destination")
     if rd and rd.get("room_pips") is not None:
-        cands.append((Decimal(rd["room_pips"]), f"the range {rd['destination_edge']} {rd['destination']}"))
+        cands.append((Decimal(rd.get("room_pips_exact") or rd["room_pips"]), f"the range {rd['destination_edge']} {rd['destination']}"))
     for p in info.get("opposing_protected_levels") or ():
         if p.get("pips") is not None:
-            cands.append((Decimal(p["pips"]), f"{p['source']} {p['level']}"))
+            cands.append((Decimal(p.get("pips_exact") or p["pips"]), f"{p['source']} {p['level']}"))
     if a.get("own_target_pips") is not None:
-        cands.append((Decimal(a["own_target_pips"]), "the strategy's own target"))
-    risk = None if a.get("risk_pips") is None else Decimal(a["risk_pips"])
+        cands.append((Decimal(a.get("own_target_pips_exact") or a["own_target_pips"]), "the strategy's own target"))
+    risk = None if a.get("risk_pips") is None else Decimal(a.get("risk_pips_exact") or a["risk_pips"])
     if not cands:
         return {"reward_pips": None, "reward_to": None, "risk_pips": a.get("risk_pips"), "rr": None,
                 "below_reference": None}
     reward, to = min(cands, key=lambda x: x[0])
     rr = _rr(reward, risk)
     return {"reward_pips": str(reward), "reward_to": to, "risk_pips": a.get("risk_pips"),
-            "rr": None if rr is None else str(rr), "below_reference": None if rr is None else rr < REFERENCE_MIN_RR}
+            "rr": None if rr is None else str(rr),
+            # The display ratio is rounded; the admission threshold must not be.
+            "below_reference": None if rr is None else reward < risk * REFERENCE_MIN_RR}
