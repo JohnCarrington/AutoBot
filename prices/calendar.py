@@ -89,10 +89,14 @@ class MarketHours:
         if t < start:
             t += FIVE_MIN
         while t < end:
-            if self.is_open(t):
-                t_next = t + FIVE_MIN
-                yield t
-                t = t_next
+            opened, closed = self.session(t)
+            if opened <= t < closed:
+                # All slots through this session's close use the same market hours.
+                # Keep the same UTC stepping and recompute at the next session.
+                until = min(closed, end)
+                while t < until:
+                    yield t
+                    t += FIVE_MIN
             else:
                 t = max(t + FIVE_MIN, floor_5m(self.next_open(t)))
 

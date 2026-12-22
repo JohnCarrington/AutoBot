@@ -67,6 +67,7 @@ class MemoStore(CandleStore):
 
     def __init__(self, store: CandleStore):
         super().__init__(store.folder, store.compress_after_days, warn=store.warn)
+        self._share_reads(store)
         self._day: dict = {}
         self._days: dict = {}
 

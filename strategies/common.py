@@ -102,9 +102,6 @@ ALLOWED_IN = {
     # 7 November 2026); possible reversal -> either way
     BOLLINGER_BOUNCE_5M: {TREND: "against", POSSIBLE_REVERSAL: "any"},
 }
-# EMA_PULLBACK_TREND_ONLY (owner, 25 November 2026; off if left out): while on, the EMA pullback opens only when the
-# analyser says "trend" in the trade's direction; "emerging trend" no longer allows it.
-EMA_PULLBACK_TREND_ONLY_IN = {TREND: "trend"}
 # the session strategies: every state, either way, not checked (owner, 16 November 2026: "like the bounce")
 for _name in SESSION_STRATEGIES:
     ALLOWED_IN[_name] = dict(ALLOWED_IN[BOLLINGER_BOUNCE])
@@ -705,13 +702,21 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     is checked at, when not `price` (the range trade's edge entry, EDGE_ENTRY: its executable price). `level`: the
     level reversal's own level (LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE; None: as before). `validate`: the PMA validation
     step's callable (PMA_VALIDATION_<STRATEGY>; read only while the strategy's switch is on)."""
+    reasons, rule, _ = _admission(settings, strategy, direction, price, state, pivot, ema100, t, context,
+                                   regime_price, level, validate)
+    return reasons, rule
+
+
+def _admission(settings: Any, strategy: str, direction: str, price: Decimal, state: Any,
+               pivot: Decimal | None, ema100: Decimal | None, t: datetime | None, context: Any,
+               regime_price: Decimal | None, level: Decimal | None,
+               validate: Any) -> tuple[list[str], Any, str]:
+    """One admission assessment, including the regime explanation used in the idea record."""
     rule = decide(price, "the price", pivot, ema100, "5m 100 EMA", ema100 is not None)
     reasons = []
     if not getattr(settings.switches, SWITCH[strategy]):
         reasons.append(f"its switch STRATEGY_{SWITCH[strategy].upper()} is off")
     ok_in = ALLOWED_IN[strategy]
-    if strategy == EMA_PULLBACK and switch_on(settings, "ema_pullback_trend_only"):
-        ok_in = EMA_PULLBACK_TREND_ONLY_IN             # "trend" only, not "emerging trend" (owner, 25 November 2026)
     if strategy in WITHOUT_HINDRANCE:
         pass                                            # not checked against the state (owner, 15 and 16 November 2026)
     elif _stp_bypassed(settings, strategy, "analyser_state") and not (
@@ -721,24 +726,14 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
     # an STP-gated strategy too, so consolidation refuses it (section 2.2); the hourly bounce opens in every state anyway
     elif range_regime_decides(settings, strategy, context):
         pass                                            # RT-1: in a confirmed range the regime's A-2 permits it instead
-    elif strategy == BREAKOUT and switch_on(settings, "breakout_hourly_range_setup"):
-        # BREAKOUT_HOURLY_RANGE_SETUP: its setup is the hourly layer's confirmed breakout; the analyser's table (and its
-        # "in the trend's direction") is not applied; everything below is. PMA_VALIDATION_BREAKOUT: one more step here
-        reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
-    elif level_reversal_hourly_on(settings, strategy):
-        # LEVEL_REVERSAL_HOURLY_STRUCTURE (L1(a)): the analyser's table is not applied to the level reversal in any
-        # regime; the regime's admission (B, X-1, RT-3) below and C still decide. PMA_VALIDATION_LEVEL_REVERSAL: one
-        # more step here
-        reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
-    elif strategy == EMA_PULLBACK:
-        # decision A: the EMA pullback's admission is the PMA validation step (the analyser's table not applied)
-        reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
-    elif strategy in (SLOW_GRIND, RANGE_TRADE):
-        # PMA_VALIDATION_SLOW_GRIND / _RANGE_TRADE: the analyser's state table is REPLACED by the PMA validation step
+    elif (strategy in (EMA_PULLBACK, SLOW_GRIND, RANGE_TRADE)
+          or (strategy == BREAKOUT and switch_on(settings, "breakout_hourly_range_setup"))
+          or level_reversal_hourly_on(settings, strategy)):
+        # The PMA replaces the state table for these strategies, except that breakout and
+        # level reversal use it only inside their respective approved hourly branches.
         reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
     elif state.state not in ok_in:
-        reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}"
-                       + (" (EMA_PULLBACK_TREND_ONLY: trend only)" if ok_in is EMA_PULLBACK_TREND_ONLY_IN else ""))
+        reasons.append(f"the analyser's state is {state.state}, which does not allow {strategy}")
     elif ok_in[state.state] in ("trend", "against"):
         want = SELL if state.direction == DOWN else BUY if state.direction == UP else None
         if ok_in[state.state] == "against":
@@ -751,11 +746,11 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
             strategy == EMA_PULLBACK):     # decision A: replaced by the PMA
         reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
     reasons += bounce_reasons(settings, strategy, t)
-    why, _ = range_admission(settings, strategy, direction, price if regime_price is None else regime_price,
-                             context, level)            # every strategy but STP structural, with RT-3 (EDGE_REACH)
+    why, read = range_admission(settings, strategy, direction, price if regime_price is None else regime_price,
+                                context, level)            # every strategy but STP structural, with RT-3 (EDGE_REACH)
     if why:
         reasons.append(why)
-    return reasons, rule
+    return reasons, rule, read
 
 
 # ---- Range trading corrections (owner, 8 December 2026: RT-D1 to RT-D4; design
@@ -910,15 +905,14 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     if pma_validated(settings, c.strategy):
         kept = _Kept(validate)
         kept.own = own_movement(settings, c)
-    reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context,
-                            regime_price=at, level=level, validate=kept)
+    reasons, rule, read = _admission(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100,
+                                     c.time, context, regime_price=at, level=level, validate=kept)
     idea = Idea(pair, c.strategy, c.direction, c.time, c.entry_price, state.state, state.direction,
                 state.trend_type, rule.side, list(c.steps), context=dict(c.context),
                 state_since=getattr(state, "since", None))
     if kept is not None and kept.last is not None:
         idea.pma_validation = dict(kept.last)
         idea.steps.append(f"PMA validation ({kept.last['basis']}): {kept.last['outcome']} ({kept.last['why']})")
-    _, read = range_admission(settings, c.strategy, c.direction, c.entry_price if at is None else at, context, level)
     if read:
         idea.steps.append(f"market regime at entry: {read}")
     if range_regime_decides(settings, c.strategy, context):

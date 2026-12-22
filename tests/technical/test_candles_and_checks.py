@@ -390,3 +390,23 @@ def test_start_up_removes_leftover_temp_files_and_checks_the_store(store, tmp_pa
 def test_times_shown_to_a_person_are_uk_time():
     assert uk(T(2026, 7, 6, 9, 0)) == "Mon 06 Jul 2026 10:00:00 BST"
     assert uk(T(2026, 11, 6, 9, 0)) == "Fri 06 Nov 2026 09:00:00 GMT"
+
+
+@pytest.mark.parametrize("start,end", [
+    (T(2026, 3, 6, 20, 3), T(2026, 3, 31, 1, 2)),  # both spring DST changes
+    (T(2026, 10, 23, 19, 3), T(2026, 11, 3, 1, 2)), # both autumn DST changes
+    (T(2026, 12, 18, 21, 59), T(2026, 12, 21, 0, 2)),
+])
+def test_session_slot_iteration_matches_pointwise_market_hours(start, end):
+    from prices.calendar import floor_5m
+    t = floor_5m(start)
+    if t < start:
+        t += FIVE
+    expected = []
+    while t < end:
+        if HOURS.is_open(t):
+            expected.append(t)
+            t += FIVE
+        else:
+            t = max(t + FIVE, floor_5m(HOURS.next_open(t)))
+    assert list(HOURS.open_slots(start, end)) == expected

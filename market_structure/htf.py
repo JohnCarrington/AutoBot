@@ -111,8 +111,8 @@ MISSING_RULES = {
 
 
 class ReadOnlyStore(CandleStore):
-    """The existing CandleStore, read only: every write path refuses (replays and checks; no read cache here, so a
-    day file still being written is always read as it stands)."""
+    """The existing CandleStore, read only: every write path refuses (replays and checks; the shared read cache checks for
+    changes on every access)."""
 
     def _write_day(self, *a, **k):
         raise PermissionError("read-only store")
@@ -124,41 +124,12 @@ class ReadOnlyStore(CandleStore):
 
 
 class StatMemoStore(CandleStore):
-    """The existing CandleStore, each day file parsed once and kept while it is unchanged on disk (its modification
-    time, size and inode, checked on every read; the directory's for the list of days). A file the price service has
-    written since is read again, so every read gives exactly what CandleStore gives; a step reads only what changed
-    (the long-lived shared assessment re-reads the same day files at every step otherwise). No write path is used."""
+    """Compatibility view of the same store; checked parsing now lives in CandleStore.
+    The live assessment shares the original store's cache, not a second candle cache."""
 
     def __init__(self, store):
         super().__init__(store.folder, store.compress_after_days, warn=store.warn)
-        self._day: dict = {}
-        self._days: dict = {}
-
-    @staticmethod
-    def _sig(p):
-        try:
-            st = p.stat()
-        except FileNotFoundError:
-            return None
-        return st.st_mtime_ns, st.st_size, st.st_ino
-
-    def read_day(self, tf, day):
-        sig = (self._sig(self._plain(tf, day)), self._sig(self._gz(tf, day)))
-        hit = self._day.get((tf, day))
-        if hit is not None and hit[0] == sig:
-            return list(hit[1])
-        out = super().read_day(tf, day)
-        self._day[(tf, day)] = (sig, tuple(out))
-        return out
-
-    def days(self, tf):
-        sig = self._sig(self.folder / tf)
-        hit = self._days.get(tf)
-        if sig is not None and hit is not None and hit[0] == sig:
-            return list(hit[1])
-        out = super().days(tf)
-        self._days[tf] = (sig, tuple(out))
-        return out
+        self._share_reads(store)
 
 
 class CachedBoundaries(Boundaries):

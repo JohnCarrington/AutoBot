@@ -26,6 +26,8 @@ import csv
 import gzip
 import io
 import logging
+from collections import OrderedDict
+from threading import RLock
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, Iterable
@@ -75,12 +77,62 @@ def _from_csv(tf: str, data: bytes, where: str) -> list[Candle]:
     return out
 
 
+# A bounded cache of parsed immutable candles. A hot view commonly touches about twelve weeks of
+# hourly files and three weeks of 5-minute files; older material can be read again if needed.
+PARSED_DAYS_LIMIT = 128
+
+
+def _file_signature(path: Path):
+    try:
+        st = path.stat()
+    except FileNotFoundError:
+        return None
+    return st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size
+
+
+class _ReadCache:
+    """One backing cache for the store and its readers. Never caches a failed parse.
+    A file (including a replacement from another process) is identified on every read.
+    Copy the returned list: callers may sort or extend it; Candle itself is immutable."""
+
+    def __init__(self):
+        self.files = OrderedDict()
+        self.directories = {}
+        self.lock = RLock()
+
+    def read(self, key, signature, load, *, directory=False):
+        with self.lock:
+            memo = self.directories if directory else self.files
+            before = signature()
+            hit = memo.get(key)
+            if hit is not None and hit[0] == before:
+                if not directory:
+                    memo.move_to_end(key)
+                return list(hit[1])
+            memo.pop(key, None)
+            out = load()
+            # If an external writer replaced the file while it was being read, don't
+            # associate those contents with a different version. The next read retries.
+            if before == signature():
+                memo[key] = (before, tuple(out))
+                if not directory and len(memo) > PARSED_DAYS_LIMIT:
+                    memo.popitem(last=False)
+            return out
+
+
 class CandleStore:
     def __init__(self, folder: Path, compress_after_days: int, *,
                  warn: Callable[[str], None] | None = None):
         self.folder = Path(folder)
         self.compress_after_days = compress_after_days
         self.warn = warn or (lambda m: log.warning(m))
+        self._read_cache = _ReadCache()
+
+    def _share_reads(self, store: "CandleStore") -> None:
+        """Allow views of the same on-disk store to reuse parsed immutable candles.
+        Snapshot views may additionally keep their own per-call lists, as before."""
+        if isinstance(store, CandleStore) and self.folder == store.folder:
+            self._read_cache = store._read_cache
 
     # ---- files ------------------------------------------------------------
 
@@ -92,6 +144,10 @@ class CandleStore:
 
     def days(self, tf: str) -> list[date]:
         d = self.folder / tf
+        return self._read_cache.read(tf, lambda: _file_signature(d), lambda: self._list_days(d), directory=True)
+
+    @staticmethod
+    def _list_days(d: Path) -> list[date]:
         if not d.is_dir():
             return []
         found = set()
@@ -108,6 +164,11 @@ class CandleStore:
     def read_day(self, tf: str, day: date) -> list[Candle]:
         """The candles in one day's file, as stored (not re-sorted)."""
         p, g = self._plain(tf, day), self._gz(tf, day)
+        return self._read_cache.read((tf, day), lambda: (_file_signature(p), _file_signature(g)),
+                                     lambda: self._read_day(tf, p, g))
+
+    @staticmethod
+    def _read_day(tf: str, p: Path, g: Path) -> list[Candle]:
         if p.exists():
             return _from_csv(tf, p.read_bytes(), str(p))
         if g.exists():

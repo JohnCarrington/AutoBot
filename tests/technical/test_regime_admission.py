@@ -320,3 +320,17 @@ def test_stp_structural_gets_no_premise_so_no_phase_5_or_6_management(S):
                           "regime_exhaustion": True})
     for c in every_regime():
         assert trade_premise(s, STP_STRUCTURAL, "sell", c) is None
+
+
+def test_idea_uses_one_regime_decision_for_admission_and_explanation(S, monkeypatch):
+    seen = []
+    def read(settings, strategy, direction, price, ctx, level=None):
+        seen.append((strategy, direction, price, ctx, level))
+        return "the regime refused this idea", "the same regime assessment"
+    monkeypatch.setattr(common, "range_admission", read)
+    ctx = ranging(rejected_top())
+    cand = Candidate(LEVEL_REVERSAL, "sell", TUE, D("12990.8"), [], {"level": D("12999")})
+    idea = check(on(S), "GBPUSD", cand, STATE, None, None, ctx)
+    assert seen == [(LEVEL_REVERSAL, "sell", cand.entry_price, ctx, D("12999"))]
+    assert "the regime refused this idea" in idea.blocked_by
+    assert "market regime at entry: the same regime assessment" in idea.steps

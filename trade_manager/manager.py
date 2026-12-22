@@ -777,9 +777,7 @@ class TradeManager:
         level = self._ladder_level(t)
         if level is None or level == t.ladder_asked:
             return                                      # nothing yet, or this level already asked for since the candle
-        ppp = Decimal(self.s.market.points_per_pip)
-        sell = t.direction == SELL
-        now = t.stop_level if t.stop_level is not None else ((t.fill + t.stop_pips * ppp) if sell else (t.fill - t.stop_pips * ppp))
+        now = self._held_stop(t)
         if not _closer(t.direction, level, now):
             return
         if t.trail_want is not None and not _closer(t.direction, level, t.trail_want):
@@ -824,13 +822,11 @@ class TradeManager:
         want = (max(b.buy_high for b in last) + ppp / 10) if sell else (min(b.sell_low for b in last) - ppp / 10)
         # "Only ever closer" than the stop IG actually holds, never than a move IG refused (17 November 2026: a
         # refused 13181.6 blocked every newer level while price rose, and the same level was sent 31 times).
-        now = t.stop_level
-        if now is None:
-            now = (t.fill + t.stop_pips * ppp) if sell else (t.fill - t.stop_pips * ppp)
+        now = self._held_stop(t)
         lad = self._ladder_level(t)
         if lad is not None and not _closer(t.direction, want, lad):
             return                                  # the emerging-trend ladder's stop is as tight or tighter: it wins
-        if ((want < now) if sell else (want > now)) and want != t.trail_want:
+        if _closer(t.direction, want, now) and want != t.trail_want:
             t.trail_want = want                     # a newer level replaces one still waiting: a fresh set of attempts
             t.want_by, t.want_why = BY_TRAIL, None
             t.retry_move_at = None
@@ -933,8 +929,7 @@ class TradeManager:
             return                                      # a genuine failure: tried again after its own wait
         ppp = Decimal(self.s.market.points_per_pip)
         sell = t.direction == SELL
-        held = t.stop_level if t.stop_level is not None else ((t.fill + t.stop_pips * ppp) if sell else
-                                                              (t.fill - t.stop_pips * ppp))
+        held = self._held_stop(t)
         if not _closer(t.direction, want, held):
             t.trail_want, t.want_by, t.want_why, t.room_waiting = None, None, None, False
             return                                      # the stop IG holds is already there or tighter
@@ -1288,9 +1283,7 @@ class TradeManager:
         than a move already waiting (never backwards)."""
         if not t.open:
             return
-        ppp = Decimal(self.s.market.points_per_pip)
-        now = t.stop_level if t.stop_level is not None else (
-            (t.fill + t.stop_pips * ppp) if t.direction == SELL else (t.fill - t.stop_pips * ppp))
+        now = self._held_stop(t)
         if not _closer(t.direction, t.fill, now):
             return
         if t.trail_want is not None and not _closer(t.direction, t.fill, t.trail_want):

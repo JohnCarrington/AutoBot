@@ -201,3 +201,68 @@ def test_relabel_into_another_days_file_and_never_over_a_stored_candle(store):
     store.add(five(T(2026, 11, 1, 0), tf="1d", minutes=180))
     with pytest.raises(ValueError):
         store.relabel("1d", T(2026, 11, 1, 21), T(2026, 11, 1, 0))
+
+
+def test_parsed_days_are_shared_but_returned_lists_are_independent(store, monkeypatch):
+    from analyser.market_state import MemoStore
+    from market_structure.htf import StatMemoStore
+
+    t = T(2026, 11, 4, 10)
+    store.add(five(t))
+    # Read the immutable candles just once across the original store and both views.
+    parses = []
+    real = store_mod._from_csv
+    monkeypatch.setattr(store_mod, "_from_csv", lambda *args: (parses.append(args[2]), real(*args))[1])
+    snapshot, live = MemoStore(store), StatMemoStore(store)
+    original = store.read_day("5m", t.date())
+    assert snapshot.read_day("5m", t.date()) == live.read_day("5m", t.date()) == original
+    assert len(parses) == 1
+    original.clear()
+    assert len(store.read_day("5m", t.date())) == len(live.read_day("5m", t.date())) == 1
+    assert len(parses) == 1
+    # A different process's append is noticed by the live readers; the per-call snapshot
+    # intentionally remains a snapshot until the next view is constructed.
+    other = CandleStore(store.folder, 30)
+    other.add(five(T(2026, 11, 4, 10, 5)))
+    assert len(live.read_day("5m", t.date())) == len(store.read_day("5m", t.date())) == 2
+    assert len(snapshot.read_day("5m", t.date())) == 1
+    assert len(MemoStore(store).read_day("5m", t.date())) == 2
+
+
+def test_changed_or_removed_files_never_serve_cached_data(store):
+    t = T(2026, 11, 4, 10)
+    path = store._plain("5m", t.date())
+    store.add(five(t))
+    assert store.read_day("5m", t.date()) == [five(t)]
+    # Atomic replacement with a complete different file, preserving its mtime.
+    old = path.stat()
+    replacement = path.with_suffix(".replacement")
+    replacement.write_bytes(store_mod._to_csv([five(t, bc="1.33333")]))
+    os.utime(replacement, ns=(old.st_atime_ns, old.st_mtime_ns))
+    os.replace(replacement, path)
+    assert store.read_day("5m", t.date())[0].buy_close == Decimal("1.33333")
+    # Compression, damage, repair and removal also invalidate a primed cache.
+    assert store.compress_old(T(2027, 2, 1)) == 1
+    gz = store._gz("5m", t.date())
+    assert store.read_day("5m", t.date())[0].buy_close == Decimal("1.33333")
+    gz.write_bytes(b"damaged gzip")
+    with pytest.raises(DamagedFile):
+        store.read_day("5m", t.date())
+    gz.write_bytes(gzip.compress(store_mod._to_csv([five(t)])))
+    assert store.read_day("5m", t.date()) == [five(t)]
+    gz.unlink()
+    assert store.read_day("5m", t.date()) == []
+    assert store.days("5m") == []
+
+
+def test_parsed_day_cache_is_bounded_and_directory_reads_notice_new_days(store, monkeypatch):
+    monkeypatch.setattr(store_mod, "PARSED_DAYS_LIMIT", 2)
+    assert store.days("5m") == []
+    ts = [T(2026, 11, day, 10) for day in (4, 5, 6)]
+    for t in ts:
+        store.add(five(t))
+        assert store.read_day("5m", t.date()) == [five(t)]
+    assert store.days("5m") == [t.date() for t in ts]
+    assert len(store._read_cache.files) <= 2
+    assert store.read_day("5m", ts[0].date()) == [five(ts[0])]
+    assert len(store._read_cache.files) <= 2
