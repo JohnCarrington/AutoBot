@@ -588,6 +588,8 @@ def _own_level_reach(ctx: Any, r: Any, sell: bool, price: Decimal, level: Decima
 
 EDGE, JOURNEY, TURN = "edge trade", "journey trade", "turn trade"
 ARRIVAL, REJECTION_EVENT, INVALIDATION, CONTINUATION_EVENT = "arrival", "rejection", "invalidation", "continuation"
+# decision D (owner, 22 December 2026): protection: the stop to break-even if the trade is in profit (X-2's action)
+PROTECT = "protect"
 
 
 def _zone_json(z: Any) -> dict | None:
@@ -609,7 +611,7 @@ def _inner_zone(ctx: Any, z: Any, sell: bool, far: Any = None) -> ZoneRef | None
     return None
 
 
-def premise(ctx: Any, group: str, direction: str) -> dict | None:
+def premise(ctx: Any, group: str, direction: str, rotates: bool = False) -> dict | None:
     """M-1: the trade's premise, destination and invalidation from the context it was admitted with, or None (CORRECTION,
     UNKNOWN, no context, or a trade none of the three fits: its existing exits only). `group`: CONTINUATION or
     REJECTION (strategies/common.py); `direction`: buy / sell."""
@@ -621,7 +623,11 @@ def premise(ctx: Any, group: str, direction: str) -> dict | None:
     at = _iso(ctx.candle_utc)                               # the last candle the premise read (its start)
     base = {"side": direction, "read_candle_utc": at, "arrived": False, "done": False}
     if r.regime == RANGING:
-        if group != REJECTION:
+        # `rotates` (owner, 22 December 2026, decision C): a slow grind or EMA pullback inside the range Market
+        # Intelligence recognises trades the rotation toward the far edge: the same edge premise as a rejection trade
+        # (destination the far edge, invalidation the range giving way against it). A breakout never: its movement
+        # is beyond the range.
+        if group != REJECTION and not rotates:
             return None
         edge, far_edge = ("top", "bottom") if sell else ("bottom", "top")
         z = r.top_zone if sell else r.bottom_zone
@@ -636,7 +642,9 @@ def premise(ctx: Any, group: str, direction: str) -> dict | None:
                        "destination": _zone_json(dest), "invalidation": inval,
                        "range": [str(r.range_low), str(r.range_high)]}
     j = ctx.journey
-    if r.regime in (EMERGING, TREND, AT_BARRIER) and r.direction == side:
+    # decision C: a trade with the journey during its CORRECTION trades the journey's resumption (its destination)
+    if r.regime in (EMERGING, TREND, AT_BARRIER) and r.direction == side or (
+            rotates and r.regime == CORRECTION and r.direction == side):
         dest = j.destination if (j is not None and j.live and j.direction == side) else None
         arrived = bool(dest is not None and (j.at_destination or j.status == ARRIVED))
         return base | {"kind": JOURNEY, "journey": side, "destination": _zone_json(dest), "arrived": arrived,
@@ -717,9 +725,27 @@ def management_event(p: dict, ctx: Any, high: Decimal | None, low: Decimal | Non
         return None, "", q
     if q["kind"] == JOURNEY:
         j = ctx.journey
-        if r.regime == RANGING and _after(r.since_utc, opened):                                 # M-4
-            q["done"] = True
-            return INVALIDATION, f"the {q['journey']} journey's premise is gone (RANGING): {because}", q
+        if r.regime == RANGING and _after(r.since_utc, opened):
+            # decision E (owner, 22 December 2026): consolidation during the movement is not its end. The stop goes
+            # to break-even if the trade is in profit (PROTECT) and from now on the trade is managed on the range's
+            # edges as a rotation toward the far edge (M-2 arrival, M-3 rejection, M-4 the range giving way).
+            # Without a range (no bounds): as before, the premise is gone.
+            if r.range_low is None or r.range_high is None:
+                q["done"] = True
+                return INVALIDATION, f"the {q['journey']} journey's premise is gone (RANGING): {because}", q
+            sell = q["side"] == "sell"
+            dest = r.bottom_zone if sell else r.top_zone
+            if dest is None:
+                lvl = r.range_low if sell else r.range_high
+                dest = ZoneRef(lvl, lvl, "boundary", f"hourly range boundary {plain(lvl)}")
+            bound = r.range_high if sell else r.range_low
+            q = q | {"kind": EDGE, "edge": "top" if sell else "bottom", "far_edge": "bottom" if sell else "top",
+                     "from_zone": None, "destination": _zone_json(dest), "arrived": False,
+                     "read_candle_utc": _iso(r.since_utc),
+                     "invalidation": f"a confirmed breakout {'above' if sell else 'below'} {plain(bound)}",
+                     "range": [str(r.range_low), str(r.range_high)], "from_journey": q["journey"]}
+            return PROTECT, (f"consolidation during the {q['journey']} journey (RANGING {plain(r.range_low)}-"
+                             f"{plain(r.range_high)}, {because}): protected; now managed toward the range's {q['far_edge']}"), q
         if r.regime in (EMERGING, TREND, AT_BARRIER) and r.direction == _opp(side) and _after(r.since_utc, opened):
             q["done"] = True
             return INVALIDATION, f"the structure reversed ({name}): {because}", q

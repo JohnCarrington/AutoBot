@@ -193,6 +193,8 @@ class TickStrategies:
             not_taken = "busy: its trade is still open (a signal while busy is dropped, as researched)"
         elif any(u.get("strategy") == name for u in self.e.sender.unresolved.values()):
             not_taken = "busy: its order is sent and not yet settled"
+        else:
+            not_taken = self._structural(name, direction, tick)
         if not_taken:
             self.last_signal[name]["not_taken"] = not_taken
             self.e.book.decision(NOT_TAKEN, tick.time, strategy=name, direction=direction, why=not_taken)
@@ -208,6 +210,26 @@ class TickStrategies:
             return r.reference
         self.last_signal[name]["not_taken"] = "; ".join(getattr(r, "reasons", None) or [getattr(r, "what", "")])
         return None
+
+    def _structural(self, name: str, direction: str, tick: Any) -> str | None:
+        """Decision G (owner, 22 December 2026: "Momentum and LSR must be assessed in the context of the movement's
+        progression and remaining opportunity"): the same structural check as every other strategy's validation step
+        (trading/prospective_recording.py _structural_refusal: the movement's destination already reached; the reward
+        the structure leaves against its initial stop below the 0.5 reference). Its own signal and exits unchanged;
+        no PMA directional verdict here (its own signal is its movement). None: taken as before."""
+        pr = getattr(self.e, "prospective", None)
+        if pr is None or not getattr(pr, "directional", False):
+            return None
+        try:
+            from strategies.common import stop_loss_pips
+            entry = tick.buy if direction == "buy" else tick.sell
+            pips = stop_loss_pips(self.s, name)
+            sign = 1 if direction == "buy" else -1
+            stop = None if pips is None else entry - sign * Decimal(pips) * Decimal(self.s.market.points_per_pip)
+            why = pr._structural_refusal(name, direction, entry, {"stop": stop, "target": None})
+            return None if why is None else f"structure: {why}"
+        except Exception:                               # noqa: BLE001 - never stops the strategy
+            return None
 
     def _exit(self, ref: str, mt: Any, tick: Any, ts: int) -> None:
         ex = self.exits.get(ref) or self._new_exit(ref, mt)

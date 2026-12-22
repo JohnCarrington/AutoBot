@@ -177,10 +177,14 @@ def test_journey_trade_already_arrived_gets_no_arrival_but_its_rejection_counts(
     assert ev is None                                        # a rejection before the trade is not its event
 
 
-def test_journey_trade_ranging_after_entry_invalidates_with_the_cause():
+def test_journey_trade_ranging_after_entry_is_protected_and_handed_to_the_range_with_the_cause():
+    """Decision E (owner, 22 December 2026): consolidation during the movement protects the trade and manages it on
+    the range's edges (before: closed as invalidated)."""
+    from analyser.regime import EDGE, PROTECT
     c = ctx(regime("RANGING", since=T(15), cause="false breakout", detail="FALSE BREAKOUT: 2 closes back below"))
     ev, why, p = management_event(journey_premise(), c, None, None, NEAR)
-    assert ev == INVALIDATION and "FALSE BREAKOUT" in why and p["done"]
+    assert ev == PROTECT and "FALSE BREAKOUT" in why and not p["done"]
+    assert p["kind"] == EDGE and p["far_edge"] == "top" and p["from_journey"] == "up"
 
 
 def test_journey_trade_reversal_invalidates():

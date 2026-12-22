@@ -84,12 +84,13 @@ def test_the_cause_a_wall_clock_moment_never_found_the_published_context(store):
 
 
 @pytest.mark.parametrize("late", ARRIVALS)
-def test_14_december_level_reversal_sell_closed_at_the_14_15_candle_with_real_arrival_times(store, tmp_path, late):
+def test_14_december_level_reversal_sell_protected_at_the_14_15_candle_and_managed_on_the_range(store, tmp_path, late):
     """The real trade: the 08:51:11 level reversal sell's journey premise is invalidated when the regime goes RANGING
     at the 14:15 candle. Driven live: each finished candle's context published, then Trading._structure called with
     the candle's arrival time. Before the fix nothing happened all day; now M-4 closes it at the 14:15 candle."""
     from tests.technical.test_trade_manager import PretendSender, trade
     from strategies.common import LEVEL_REVERSAL, trade_premise
+    from analyser.regime import EDGE
     from trade_manager.manager import CLOSE, TradeManager
     s = settings_on(tmp_path)
     replay = ContextBefore(s, store)                       # steps the Market Context on the real candles, as live
@@ -107,10 +108,12 @@ def test_14_december_level_reversal_sell_closed_at_the_14_15_candle_with_real_ar
         clock["now"] = end + late
         Trading._structure(engine, end + late)
         end += FIVE
-    assert not t.open and t.state == CLOSE
-    assert end - FIVE == T(14, 14, 20)                      # at the close of the 14:15 candle
-    assert "premise is gone (RANGING)" in t.decisions[-1].why
-    assert sender.closes and not sender.closes[0][1]       # a full close, through the order sender
+    # decision E (owner, 22 December 2026): consolidation during the journey protects the trade and hands it to the
+    # range's edges (before: closed at this candle as invalidated)
+    assert t.open and t.premise["kind"] == EDGE and t.premise["from_journey"] == "down"
+    assert t.premise["read_candle_utc"] == "2026-12-14T14:15:00Z"       # handed to the range at the 14:15 candle
+    assert t.premise["far_edge"] == "bottom" and t.premise["arrived"]    # then managed on its edges: arrival (M-2)
+    assert t.decisions[-1].kind == "half close" and "arrived at the destination" in t.decisions[-1].why
     assert engine._structure_unmatched is False
 
 
@@ -164,4 +167,6 @@ def test_no_warning_without_an_open_premise_trade_or_with_the_switch_off(store, 
     with_premise = SimpleNamespace(trades={"B": SimpleNamespace(open=True, premise={"kind": JOURNEY}, reference="B")},
                                    on_structure=lambda *a: asked.append(a))
     Trading._structure(managed(off, store, with_premise, lambda t: asked.append(t)), T(14, 14, 20) + ARRIVALS[0])
-    assert asked == [] and not [r for r in caplog.records if r.name == "autobot.trading"]
+    # decision C (owner, 22 December 2026): the trade without a premise has its context read once for one (here none
+    # is published, so none); nothing is managed and nothing logged
+    assert asked == [T(14, 14, 20)] and not [r for r in caplog.records if r.name == "autobot.trading"]

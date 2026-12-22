@@ -45,10 +45,11 @@ def _zone(b: Any) -> dict:
 
 
 def assess(direction: str, entry: Any, stop: Any, target: Any, mi: Any, reading: dict | None = None,
-           stp_destination: Any = None, ppp: Any = None) -> dict:
+           stp_destination: Any = None, ppp: Any = None, range_dest: dict | None = None) -> dict:
     """`direction` buy/sell; `entry` the price; `stop` and `target` PRICES (None: unknown). `mi` the Market Context the
     idea was made with; `reading` the PMA directional assessment; `stp_destination` the STP plan's primary destination
-    when the idea belongs to one. Distances are reported in pips when `ppp` (points per pip) is given."""
+    when the idea belongs to one; `range_dest` the range rotation's destination (pma/direction.py range_destination),
+    information only. Distances are reported in pips when `ppp` (points per pip) is given."""
     up = direction in ("buy", "up", "BUY")
     e, s, tg = _d(entry), _d(stop), _d(target)
     unit = _d(ppp) or Decimal(1)
@@ -111,9 +112,42 @@ def assess(direction: str, entry: Any, stop: Any, target: Any, mi: Any, reading:
     if sd is not None:
         info["stp_destination"] = {"price": str(sd), "pips": pips(abs(sd - e)),
                                    "ahead": (sd > e) if up else (sd < e)}
+    if range_dest:                                      # R2: the range rotation's destination (the opposite edge)
+        room = _d(range_dest.get("room_pips"))
+        info["range_destination"] = dict(range_dest) | {
+            "rr_to_destination": None if room is None or risk is None or not risk
+            else str(_rr(room * unit, risk))}
     if reading:
         m = reading.get("materialising") or {}
         info["movement"] = {k: m.get(k) for k in ("direction", "confirmation", "category", "relation_to_hourly",
                                                   "relation_to_prevailing")}
     out["information"] = info
     return out
+
+
+def available(a: dict) -> dict:
+    """Decision B (owner, 22 December 2026: the structural opportunity assessment made operational): the reward the
+    structure leaves the idea, from an assess() result: the NEAREST of the first Major zone ahead, the range rotation's
+    destination edge (Major or not), a level the opposing trend protects, and the strategy's own target; against the
+    strategy's own stop. {reward_pips, reward_to, risk_pips, rr, below_reference}; rr None when the stop is unknown."""
+    info = a.get("information") or {}
+    cands: list[tuple[Decimal, str]] = []
+    ob = a.get("obstacle")
+    if ob and a.get("room_pips") is not None:
+        cands.append((Decimal(a["room_pips"]), f"the Major zone {ob['low']}-{ob['high']} ({ob.get('reference')})"))
+    rd = info.get("range_destination")
+    if rd and rd.get("room_pips") is not None:
+        cands.append((Decimal(rd["room_pips"]), f"the range {rd['destination_edge']} {rd['destination']}"))
+    for p in info.get("opposing_protected_levels") or ():
+        if p.get("pips") is not None:
+            cands.append((Decimal(p["pips"]), f"{p['source']} {p['level']}"))
+    if a.get("own_target_pips") is not None:
+        cands.append((Decimal(a["own_target_pips"]), "the strategy's own target"))
+    risk = None if a.get("risk_pips") is None else Decimal(a["risk_pips"])
+    if not cands:
+        return {"reward_pips": None, "reward_to": None, "risk_pips": a.get("risk_pips"), "rr": None,
+                "below_reference": None}
+    reward, to = min(cands, key=lambda x: x[0])
+    rr = _rr(reward, risk)
+    return {"reward_pips": str(reward), "reward_to": to, "risk_pips": a.get("risk_pips"),
+            "rr": None if rr is None else str(rr), "below_reference": None if rr is None else rr < REFERENCE_MIN_RR}

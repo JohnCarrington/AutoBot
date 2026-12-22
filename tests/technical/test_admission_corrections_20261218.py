@@ -107,7 +107,8 @@ def test_a_the_breakout_keeps_every_other_exemption(S):
     assert regime_admission(s, BREAKOUT, "buy", D("12990"), in_range())[0] is None       # no A-1 for the breakout
     assert regime_admission(s, BREAKOUT, "buy", D("13008"), trend_up())[0] is None
     assert regime_admission(s, BREAKOUT, "buy", D("13008"), None)[0] is None
-    assert trade_premise(s, BREAKOUT, "buy", trend_up()) is None                       # no premise, no management
+    # decision C (owner, 22 December 2026): the exemption is admission only; its trade is managed by the journey
+    assert trade_premise(s, BREAKOUT, "buy", trend_up())["kind"] == "journey trade"
 
 
 def test_a_the_slow_grind_in_ranging_gets_a1_and_nothing_else(S):
@@ -117,7 +118,7 @@ def test_a_the_slow_grind_in_ranging_gets_a1_and_nothing_else(S):
         assert why.endswith(A1)
     assert regime_admission(s, SLOW_GRIND, "buy", D("13008"), at_barrier())[0] is None   # no A-3 for the slow grind
     assert regime_admission(s, SLOW_GRIND, "buy", D("13008"), reversal_risk())[0] is None
-    assert trade_premise(s, SLOW_GRIND, "sell", in_range()) is None
+    assert trade_premise(s, SLOW_GRIND, "sell", in_range())["kind"] == "edge trade"   # decision C: the rotation
 
 
 def test_a_ema_pullback_and_asian_range_breakout_are_unchanged_with_both_switches_on(S):

@@ -173,6 +173,62 @@ def _range_box(mi: Any, hr: dict) -> dict | None:
     return {"lower": lo, "upper": hi, "last_edge": edge}
 
 
+def _reached(edge: dict | None, direction: str | None) -> bool:
+    """R1: a rotation in `direction` has reached its destination edge when Market Intelligence's LATEST edge event
+    (RB-1, the regime layer: testing or rejected) is at that edge: the range's most recent interaction is with the
+    destination, and the other edge has not been reached since. Market Intelligence's own events; no distance."""
+    want = "top" if direction in ("up", "buy") else "bottom" if direction in ("down", "sell") else None
+    return edge is not None and want is not None and edge.get("edge") == want
+
+
+def range_destination(mi: Any, direction: str, price: Any, ppp: Any = None) -> dict | None:
+    """R1/R2/M1 (owner, 22 December 2026: "Build the rotation destination display and record release"; display and
+    record only: nothing reads it to admit, refuse, size or exit). Inside the hourly range Market Intelligence
+    recognises (_range_box), a movement in `direction` ("buy"/"up" or "sell"/"down") rotates toward the opposite edge:
+    that edge is its destination; the room is the distance from `price` to it (pips when `ppp` is given); "reached"
+    when Market Intelligence's latest edge event is at that edge (_reached). None outside a recognised range."""
+    if mi is None:
+        return None
+    box = _range_box(mi, hourly(mi, prevailing(mi)))
+    p = _dec(price)
+    if p is None:
+        p = _dec(getattr(mi, "price", None))
+    if box is None or p is None:
+        return None
+    up = direction in ("up", "buy")
+    lo, hi, edge = box["lower"], box["upper"], box["last_edge"]
+    side, dest = ("top", hi) if up else ("bottom", lo)
+    out = {"range": {"lower": str(lo), "upper": str(hi)}, "destination_edge": side, "destination": str(dest),
+           "last_edge": edge}
+    if p > hi or p < lo:
+        return out | {"beyond": "top" if p > hi else "bottom", "room_pips": None, "reached": None,
+                      "why": f"price {p} beyond the hourly range while the hourly classifier still reads ranging"}
+    room = (dest - p) if up else (p - dest)
+    unit = _dec(ppp)
+    reached = _reached(edge, direction)
+    return out | {"room_pips": None if not unit else str((room / unit).quantize(Decimal("0.1"))),
+                  "room_price_distance": str(room), "reached": reached,
+                  "why": f"rotation {'up' if up else 'down'} toward the range {side} {dest}"
+                         + (f"; the {side} is already reached (latest edge event {edge['kind']}, test {edge['test']}, "
+                            f"{edge['time_utc'][11:16]} UTC)" if reached else "")}
+
+
+def range_event(box: dict | None) -> str | None:
+    """Item 2 (owner, 22 December 2026): what is happening at the range's edges, from Market Intelligence's own latest
+    edge event (no other classifier): testing an edge; rejection at an edge; a failed breakout back into the range (a
+    rejection whose extreme went beyond the boundary). None: no edge event, or no range."""
+    e = (box or {}).get("last_edge")
+    if not e:
+        return None
+    if e["kind"] == "testing":
+        return f"testing the {e['edge']} (test {e['test']})"
+    x = _dec(e.get("extreme"))
+    beyond = x is not None and ((x > box["upper"]) if e["edge"] == "top" else (x < box["lower"]))
+    if beyond:
+        return f"failed breakout {'above the top' if e['edge'] == 'top' else 'below the bottom'}, back in the range"
+    return f"rejection at the {e['edge']} (test {e['test']})"
+
+
 def in_context(imm: dict, hr: dict, prev: dict, mi: Any) -> dict:
     """THE MOVEMENT MATERIALISING, interpreted within Market Intelligence's structure (owner, 21 December 2026: "PMA
     interprets movements within the prevailing H4/H1 structural context, rather than simply publishing that context
@@ -199,6 +255,8 @@ def in_context(imm: dict, hr: dict, prev: dict, mi: Any) -> dict:
     out = {"direction": None, "confirmation": c, "category": UNRESOLVED_CAT, "destination": None,
            "relation_to_hourly": None, "relation_to_prevailing": None}
     box = _range_box(mi, hr)
+    if box is not None:
+        out["range_event"] = range_event(box)
     if c == DEVELOPING:
         out["category"] = FAILED_EXTENSION if imm.get("phase") == "failed_extension_swing" else BREAK
         out["why"] = imm.get("why")
@@ -223,11 +281,22 @@ def in_context(imm: dict, hr: dict, prev: dict, mi: Any) -> dict:
             return out
         dest = hi if d == "up" else lo
         away = edge is not None and edge["kind"] == "rejected" and edge["edge"] == ("bottom" if d == "up" else "top")
+        reached = _reached(edge, d)
         out |= {"direction": d, "category": ROTATION, "destination": str(dest),
                 "range": {"lower": str(lo), "upper": str(hi)},
+                # R1 (owner, 22 December 2026; display only, no verdict reads it): the room left to the destination
+                # and whether Market Intelligence's latest edge event is already at that edge
+                "destination_room": None if price is None else str(abs(dest - price)),
+                "destination_reached": reached,
+                # the movement's origin (its protected swing) and how far it has come
+                "origin": imm.get("protected"),
+                "progress": None if price is None or _dec(imm.get("protected")) is None
+                else str(abs(price - _dec(imm.get("protected")))),
                 "why": f"{imm.get('why')}; range rotation {d} toward the range {'top' if d == 'up' else 'bottom'} "
                        f"{dest}" + (f", away from the {edge['edge']} after its rejection (test {edge['test']})"
-                                    if away else "")}
+                                    if away else "")
+                       + (f"; the range {edge['edge']} is already reached (Market Intelligence's latest edge event: "
+                          f"{edge['kind']}, test {edge['test']}, {edge['time_utc'][11:16]} UTC)" if reached else "")}
     else:
         st = hr.get("state")
         with_h = hd_dom is not None and d == hd_dom

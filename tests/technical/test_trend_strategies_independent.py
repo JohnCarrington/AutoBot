@@ -82,7 +82,9 @@ def test_on_a_trend_strategy_gets_no_regime_reason_and_no_premise_in_any_context
         state = SimpleNamespace(state="trend", direction="down" if side == "sell" else "up", trend_type=None)
         reasons, _ = allowed(s, strategy, side, D(price), state, None, None, None, c)
         assert not any(w in r for r in reasons for w in ("regime", "journey", "RT-", "range")), (c, reasons)
-        assert trade_premise(s, strategy, side, c) is None
+        # decision C (owner, 22 December 2026): the independence is admission only; management as every trade
+        assert trade_premise(s, strategy, side, c) == trade_premise(every_switch(S, False), strategy, side, c) \
+            or strategy in (SLOW_GRIND, EMA_PULLBACK)     # these two also trade the rotation inside a range
 
 
 def test_on_the_refusals_the_programme_gave_before_are_gone(S):
@@ -142,7 +144,7 @@ def test_off_a_trend_trade_still_gets_its_journey_premise_and_on_none(S):
     c = with_journeys()[-1]                                         # TREND up with a journey destination
     p = trade_premise(every_switch(S, False), EMA_PULLBACK, "buy", c)
     assert p["kind"] == JOURNEY and p["destination"]["low"] == "13027.6"
-    assert trade_premise(every_switch(S), EMA_PULLBACK, "buy", c) is None
+    assert trade_premise(every_switch(S), EMA_PULLBACK, "buy", c) == p                  # decision C: on, the same
 
 
 def test_off_by_default_the_programme_answers_are_unchanged(S):

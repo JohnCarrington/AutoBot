@@ -1214,13 +1214,8 @@ class TradeManager:
             text = f"structure: {ev}: {why}"
             if ev == "continuation":
                 self._record(t, Decision(HOLD, why=text + " (no action; its stop stays where it is)"))
-            elif ev == "developing reversal":           # Phase 6 X-2 (P6-D2): break-even only if in profit
-                now = price_for(t)
-                ahead = (now < t.fill) if t.direction == SELL else (now > t.fill)
-                if ahead:
-                    self._structure_break_even(t, text)
-                else:
-                    self._record(t, Decision(HOLD, why=text + " (not in profit: left to its stop)"))
+            elif ev in ("developing reversal", "protect"):  # X-2 (P6-D2), decision D/E: break-even only if in profit
+                self.protect(t.reference, text, price_for(t))
             elif ev == "arrival":
                 t.premise = dict(q) | {"arrival_why": text}
                 if not t.half_done:
@@ -1230,6 +1225,33 @@ class TradeManager:
                 self.close_now(t.reference, price_for(t), text, at)
         self.save_state()
         return out
+
+    def protect(self, reference: str, why: str, price: Decimal) -> bool:
+        """Decision D (owner, 22 December 2026): PROTECT, X-2's existing action: the stop to the open price if the
+        trade is in profit (only if tighter than the stop IG holds; never widened), otherwise recorded and left to its
+        stop. True when a break-even move was asked for."""
+        t = self.trades.get(reference)
+        if t is None or not t.open:
+            return False
+        ahead = (price < t.fill) if t.direction == SELL else (price > t.fill)
+        if not ahead:
+            self._record(t, Decision(HOLD, why=why + " (not in profit: left to its stop)"))
+            return False
+        self._structure_break_even(t, why)
+        return True
+
+    def reduce(self, reference: str, why: str, price: Decimal, at: datetime) -> None:
+        """Decision D: REDUCE, M-2's existing action at the destination: half closed (never twice) and the stop to
+        break-even."""
+        t = self.trades.get(reference)
+        if t is None or not t.open:
+            return
+        if not ((price < t.fill) if t.direction == SELL else (price > t.fill)):
+            self._record(t, Decision(HOLD, why=why + " (not in profit: left to its stop)"))
+            return
+        if not t.half_done:
+            self._structure_half(t, price, why, at)
+        self._structure_break_even(t, why)
 
     def _structure_half(self, t: ManagedTrade, price: Decimal, why: str, at: datetime) -> None:
         """M-2's half close, through the order sender's half close as step()'s own (counted only once IG confirms

@@ -392,6 +392,7 @@ class Trading:
             self._stp_structural_breaks(now)                # STP structural's closes on STP's own breaks
             self._stp_projection_protection(now)            # R1 step 2 (STP_PROJECTED_INTERMEDIATE): none armed, nothing
             self._structure(now)                            # Phase 5: the trades' structural events (REGIME_MANAGEMENT)
+            self._movement(now)                             # decisions D, F, G: each open trade against the PMA
             self._levels = None                             # the forming candle's levels again, with this candle stored
             self._sync_ig()
             if self.trading_on:
@@ -683,6 +684,22 @@ class Trading:
         price `now`."""
         if self.context_source is None or not getattr(self.s.switches, "regime_management", False):
             return
+        # decision C (owner, 22 December 2026): an open trade with no premise (taken over at a restart, or opened under
+        # the 9 December exemption) gets one, once, from the first finished candle's context after it is held: from
+        # then on only events after that candle manage it
+        tried = self.__dict__.setdefault("_premise_tried", set())
+        missing = [t for t in self.manager.trades.values() if t.open and not t.premise and t.reference not in tried]
+        if missing:
+            c0 = self.context_source(floor_5m(now))
+            if c0 is not None:
+                from strategies.common import trade_premise
+                for t in missing:
+                    tried.add(t.reference)
+                    t.premise = trade_premise(self.s, t.strategy, t.direction, c0)
+                    if t.premise:
+                        log.info("Trade %s (%s %s): premise from the context at %s: %s", t.reference, t.strategy,
+                                 t.direction, f"{floor_5m(now):%H:%M} UTC", t.premise.get("kind"))
+                self.manager.save_state()
         held = [t.reference for t in self.manager.trades.values() if t.open and t.premise]
         if not held:
             return
@@ -702,6 +719,37 @@ class Trading:
         last = self._last_candle(end)
         high, low = (last.sell_high, last.sell_low) if last is not None and last.end == end else (None, None)
         self.manager.on_structure(ctx, high, low, lambda mt: self._close_price(mt, now), now)
+
+    def _movement(self, now: datetime) -> None:
+        """Decisions D, F and G (owner, 22 December 2026: "AutoBot must continuously assess whether the movement for
+        which the trade was opened remains valid"): after each finished candle, once the trades' own exits and their
+        structural events (_structure) have run, every open trade (those taken over at a restart included; STP
+        structural excepted: its own approved management) is read against the PMA's continuous assessment through
+        the recorder's one read (trading/prospective_recording.py movement_action), and its answer is applied through
+        the trade manager's existing actions: PROTECT (the stop to break-even if in profit) or REDUCE (half close and
+        break-even if in profit). Each once per trade; never widens a stop; never closes (closing is M-3/M-4's).
+        Never raises."""
+        pr = getattr(self, "prospective", None)
+        if pr is None or not getattr(pr, "directional", False):
+            return
+        try:
+            from strategies.common import STP_STRUCTURAL
+            done = self.__dict__.setdefault("_movement_done", set())
+            for t in list(self.manager.trades.values()):
+                if not t.open or t.strategy == STP_STRUCTURAL:
+                    continue
+                price = self._close_price(t, now)
+                for action, why in pr.movement_action(t, price):
+                    if (t.reference, action) in done:
+                        continue
+                    if action == "protect":
+                        if self.manager.protect(t.reference, "movement: " + why, price):
+                            done.add((t.reference, action))
+                    elif action == "reduce":
+                        self.manager.reduce(t.reference, "movement: " + why, price, now)
+                        done.add((t.reference, action))
+        except Exception as ex:                         # noqa: BLE001 - management never stops the trade's own exits
+            log.warning("Movement management: %s (the trades keep their own exits)", ex)
 
     def _unbooked_recoveries(self) -> None:
         """After a restart (review R2): every adopted trade in the order journal that the records do not have yet is

@@ -893,10 +893,17 @@ def test_slow_grind_values_are_settings(S):
     assert (stop_loss_pips(s, SLOW_GRIND), take_profit_pips(s, SLOW_GRIND), profit_lock(s, SLOW_GRIND)) == (9, 40, (20, 5))
 
 
-@pytest.mark.parametrize("t", [U(2026, 11, 3, 0, 0), U(2026, 11, 3, 3, 0), U(2026, 11, 3, 5, 55), U(2026, 11, 3, 20, 25),
-                               U(2026, 10, 21, 19, 25), U(2026, 11, 2, 0, 5), U(2026, 11, 6, 20, 25)])
-def test_slow_grind_may_open_at_any_time_but_20_30_to_midnight(S, t):
+@pytest.mark.parametrize("t", [U(2026, 11, 3, 6, 0), U(2026, 11, 3, 12, 0), U(2026, 11, 3, 20, 25),
+                               U(2026, 10, 21, 19, 25), U(2026, 11, 6, 20, 25)])
+def test_slow_grind_may_open_within_the_common_trading_hours(S, t):
     assert may_open(S, "GBPUSD", SLOW_GRIND, t, []) == []
+
+
+@pytest.mark.parametrize("t", [U(2026, 11, 3, 0, 0), U(2026, 11, 3, 3, 0), U(2026, 11, 3, 5, 55), U(2026, 11, 2, 0, 5)])
+def test_slow_grind_keeps_the_common_trading_hours_overnight(S, t):
+    """Owner, 22 December 2026: "Slow Grind and EMA Pullback must respect the existing .env trading hours" (before:
+    open overnight)."""
+    assert any("outside the trading hours" in r for r in may_open(S, "GBPUSD", SLOW_GRIND, t, []))
 
 
 @pytest.mark.parametrize("t", [U(2026, 11, 3, 20, 30), U(2026, 11, 3, 22, 45), U(2026, 11, 3, 23, 55),
@@ -906,7 +913,8 @@ def test_no_slow_grind_from_20_30_to_midnight_uk(S, t):
 
 
 def test_no_slow_grind_in_the_first_15_minutes_of_the_week_or_at_the_rollover(S):
-    late = over(S, "hours", close_all_trades_at=_time(23, 59))   # so the 20:30-midnight rule does not hide them
+    late = over(over(S, "hours", close_all_trades_at=_time(23, 59)),   # so the 20:30-midnight rule does not hide them
+                "switches", new_trades_until=_time(23, 59))      # nor the common trading hours (22 December 2026)
     for t in (U(2026, 11, 1, 21, 0), U(2026, 11, 1, 21, 10)):    # the market opens Sunday 21:00 UK
         assert any("first 15 minutes after the week opened" in r for r in may_open(late, "GBPUSD", SLOW_GRIND, t, []))
         assert any("from 20:30 UK to midnight" in r for r in may_open(S, "GBPUSD", SLOW_GRIND, t, []))

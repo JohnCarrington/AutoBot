@@ -211,15 +211,17 @@ def own_level(settings: Any, strategy: str, level: Any) -> Decimal | None:
 def trade_premise(settings: Any, strategy: str, direction: str, context: Any) -> dict | None:
     """REGIME_MANAGEMENT (owner, 8 December 2026: Phase 5, P5-D1; off if left out): the trade's structural premise,
     destination and invalidation from the context of the candles finished before it opened (analyser/regime.py
-    premise), or None (the switch off, STP structural (M-7; independent of the programme), a trend-continuation
-    strategy with TREND_STRATEGIES_INDEPENDENT (P-TREND-IND), or no premise: its existing exits only)."""
+    premise), or None (the switch off, STP structural and the tick strategies (independent of the programme), or no
+    premise: its existing exits only)."""
     if not switch_on(settings, "regime_management") or strategy in INDEPENDENT_OF_MARKET_INTELLIGENCE:
         return None
-    if trend_independent(settings, strategy):          # owner, 9 December 2026 (P-TREND-IND): Phases 5 and 6
-        return None
+    # decision C (owner, 22 December 2026): TREND_STRATEGIES_INDEPENDENT keeps the trend strategies out of the
+    # regime's ADMISSION only; their trades are managed on their movement's destination like every other trade (the
+    # exemption of 9 December 2026 had removed it). Inside a range the slow grind and the EMA pullback trade the
+    # rotation toward the far edge; the breakout's movement is beyond the range (no premise there).
     from analyser.regime import CONTINUATION, JOURNEY, REJECTION, h4_premise, premise
     group = CONTINUATION if strategy in CONTINUATION_STRATEGIES else REJECTION
-    p = premise(context, group, direction)
+    p = premise(context, group, direction, rotates=strategy in (SLOW_GRIND, EMA_PULLBACK))
     if p is not None and p["kind"] == JOURNEY and switch_on(settings, "regime_exhaustion"):
         p = p | h4_premise(context, direction)          # Phase 6 X-1: the confirmed 4-hour journey at entry
     return p
@@ -300,7 +302,8 @@ def may_open(settings: Any, pair: str, strategy: str, t: datetime, calendar: lis
     ema_pullback.rollover_no_new_trades_until (22:15) UK, the rollover (owner, 13 November 2026); while
     EMA_PULLBACK_TRADING_HOURS is on, also only within the trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL UK
     (trading_hours_reasons, as every other strategy; owner, 21 November 2026).
-    Slow grind (owner, 8 November 2026): any time the market is open, big-news windows included,
+    Slow grind (owner, 8 November 2026; since 22 December 2026 also the common trading hours): any time the
+    market is open, big-news windows included,
     except from hours.close_all_trades_at (20:30) to midnight UK every day, in the first
     slow_grind.week_open_no_new_trades_minutes (15) after the week opens, and from
     slow_grind.rollover_no_new_trades_from (21:55) to slow_grind.rollover_no_new_trades_until (22:15) UK.
@@ -330,6 +333,10 @@ def may_open(settings: Any, pair: str, strategy: str, t: datetime, calendar: lis
             if t < opened + timedelta(minutes=sg.week_open_no_new_trades_minutes):
                 reasons.append(f"in the first {sg.week_open_no_new_trades_minutes} minutes after the week opened: "
                                f"no new {strategy} trade")
+        # the common trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL UK as well (owner, 22 December 2026: "Slow
+        # Grind and EMA Pullback must respect the existing .env trading hours of 06:00-20:30 UK time. Use the
+        # existing common trading-hours mechanism"); its own rules above stay; big news stays allowed
+        reasons += trading_hours_reasons(settings, t)
         return reasons
     if strategy == EMA_PULLBACK:
         lt = t.astimezone(ZoneInfo(tz) if isinstance(tz, str) else tz)
@@ -622,6 +629,14 @@ def pma_validation_on(settings: Any, strategy: str | None = None) -> bool:
     return any(switch_on(settings, n) for n in names if n)
 
 
+def pma_validated(settings: Any, strategy: str) -> bool:
+    """The PMA validation step decides this strategy's admission: its PMA_VALIDATION_<STRATEGY> on, or (decision A,
+    owner, 22 December 2026: "Resolve the overlap") the EMA pullback under PMA_DIRECTIONAL_VALIDATION, which then
+    REPLACES its Market Analyser state table and direction rule (its own setup, hours and exits unchanged)."""
+    return pma_validation_on(settings, strategy) or (
+        strategy == EMA_PULLBACK and switch_on(settings, "pma_directional_validation"))
+
+
 def _pma_validation_reasons(settings: Any, strategy: str, direction: str, price: Decimal, t: datetime | None,
                             validate: Any) -> list[str]:
     """The PMA validation step's refusal (empty: passes on to the remaining layers). `validate(strategy, t, direction,
@@ -735,6 +750,9 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
         # more step here
         if pma_validation_on(settings, strategy):
             reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
+    elif strategy == EMA_PULLBACK and pma_validated(settings, strategy):
+        # decision A: the EMA pullback's admission is the PMA validation step (the analyser's table not applied)
+        reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
     elif strategy in (SLOW_GRIND, RANGE_TRADE) and pma_validation_on(settings, strategy):
         # PMA_VALIDATION_SLOW_GRIND / _RANGE_TRADE: the analyser's state table is REPLACED by the PMA validation step
         reasons += _pma_validation_reasons(settings, strategy, direction, price, t, validate)
@@ -749,7 +767,8 @@ def allowed(settings: Any, strategy: str, direction: str, price: Decimal, state:
             how = "in" if ok_in[state.state] == "trend" else "against"
             reasons.append(f"the {state.state} is {state.direction}: {strategy} only {how} the trend's direction")
     need = BUY_SIDE if direction == BUY else SELL_SIDE
-    if rule.side != need and strategy not in NO_DIRECTION_RULE:
+    if rule.side != need and strategy not in NO_DIRECTION_RULE and not (
+            strategy == EMA_PULLBACK and pma_validated(settings, strategy)):     # decision A: replaced by the PMA
         reasons.append(f"the direction rule says {rule.side} ({rule.reason})")
     reasons += bounce_reasons(settings, strategy, t)
     why, _ = range_admission(settings, strategy, direction, price if regime_price is None else regime_price,
@@ -908,7 +927,7 @@ def check(settings: Any, pair: str, c: Candidate, state: Any, pivot: Decimal | N
     at = c.context.get("executable_price")             # the range trade's edge entry (EDGE_ENTRY): its band at it
     level = c.context.get("level") if c.strategy == LEVEL_REVERSAL else None    # LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE
     kept = None                                         # PMA_VALIDATION: off, never read
-    if pma_validation_on(settings, c.strategy):
+    if pma_validated(settings, c.strategy):
         kept = _Kept(validate)
         kept.own = own_movement(settings, c)
     reasons, rule = allowed(settings, c.strategy, c.direction, c.entry_price, state, pivot, ema100, c.time, context,

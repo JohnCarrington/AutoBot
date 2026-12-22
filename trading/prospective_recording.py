@@ -383,7 +383,7 @@ class ProspectiveRecorder:
         from planner.prospective import BELONGS, attach, live_from_state
         membership = None
         if directional_validation_on(self.s):
-            return self._directional_validation(strategy, t, direction, entry)
+            return self._directional_validation(strategy, t, direction, entry, own)
         try:
             snap = self.snapshot()                      # live: the in-memory reference (no file read)
             live = not self.replay and self.source is None
@@ -402,7 +402,7 @@ class ProspectiveRecorder:
             self._warn("the PMA validation's STP movement", ex)
         return self._own(strategy, t, direction, own, membership)
 
-    def _directional_validation(self, strategy: str, t: datetime, direction: str, entry) -> dict:
+    def _directional_validation(self, strategy: str, t: datetime, direction: str, entry, own: dict | None = None) -> dict:
         """P3 (PMA_DIRECTIONAL_VALIDATION): the verdict is the directional assessment's for the idea's direction; the
         STP membership is recorded as context only (an anticipated movement neither supports nor refuses: P4)."""
         from pma.direction import verdict
@@ -417,8 +417,46 @@ class ProspectiveRecorder:
         except Exception as ex:                         # noqa: BLE001
             self._warn("the PMA validation's STP context", ex)
         v = verdict(getattr(self, "_direction", None), direction)
-        return {"basis": "PMA directional assessment", "outcome": v["outcome"], "why": v["why"],
-                "membership": membership, "movement_status": v.get("category")}
+        out = {"basis": "PMA directional assessment", "outcome": v["outcome"], "why": v["why"],
+               "membership": membership, "movement_status": v.get("category")}
+        if v["outcome"] != "contradicted":
+            why = self._structural_refusal(strategy, direction, entry, own)
+            if why:
+                out |= {"outcome": "contradicted", "why": why, "structural": True}
+        return out
+
+    def _structural_refusal(self, strategy: str, direction: str, entry: Any, own: dict | None) -> str | None:
+        """Decisions A(ii) and B (owner, 22 December 2026), inside the one validation step: the idea is contradicted
+        when (ii) it continues into a range edge Market Intelligence's latest edge event has already reached (a
+        breakout beyond the edge is not: its price is outside the range), or (B) the reward the structure leaves it
+        (pma/opportunity.py available: the nearest Major zone, range edge, opposing protected level or its own
+        target) against its own stop is below the 0.5 reference. STP structural keeps its own minimum (1). None: no
+        refusal (also when unknown). Never raises."""
+        from strategies.common import STP_STRUCTURAL
+        if strategy == STP_STRUCTURAL:
+            return None
+        try:
+            from pma.opportunity import assess, available
+            ppp = self.s.market.points_per_pip
+            mi = self._context()
+            e = Decimal(str(entry))
+            rd = self._range_destination(mi, direction, e, ppp)
+            if rd and rd.get("reached"):
+                le = rd["last_edge"]
+                return (f"the movement's destination, the range {rd['destination_edge']} {rd['destination']}, is "
+                        f"already reached (Market Intelligence: {le['kind']}, test {le['test']}, "
+                        f"{le['time_utc'][11:16]} UTC); continuing through it is a breakout, a different movement")
+            stop = (own or {}).get("stop")
+            target = (own or {}).get("target")
+            if stop is None:
+                return None
+            got = available(assess(direction, e, stop, target, mi, getattr(self, "_direction", None), None, ppp, rd))
+            if got["below_reference"]:
+                return (f"available reward {got['reward_pips']} pips to {got['reward_to']} against its stop "
+                        f"{got['risk_pips']} pips: R:R {got['rr']}, below the 0.5 reference")
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the structural opportunity check", ex)
+        return None
 
     def _own(self, strategy: str, t: datetime, direction: str, own: dict | None, membership: str | None) -> dict:
         base = {"basis": "strategy's own movement", "membership": membership}
@@ -741,8 +779,9 @@ class ProspectiveRecorder:
             if target is None and stop is not None and strategy != STP_STRUCTURAL:
                 tp = take_profit_pips(self.s, strategy, direction=direction)
                 target = None if tp is None else e + sign * Decimal(tp) * ppp
-            out = assess(direction, e, stop, target, self._context(), getattr(self, "_direction", None),
-                         stp_destination, ppp)
+            mi = self._context()
+            out = assess(direction, e, stop, target, mi, getattr(self, "_direction", None),
+                         stp_destination, ppp, self._range_destination(mi, direction, e, ppp))
             out["strategy"], out["at"] = strategy, t.isoformat()
             return out
         except Exception as ex:                         # noqa: BLE001
@@ -854,9 +893,82 @@ class ProspectiveRecorder:
                 continue
             pos.append({"reference": tr.reference, "deal_id": tr.deal_id, "strategy": tr.strategy,
                         "direction": tr.direction, "opened_utc": _iso(tr.opened_at),
-                        "reading": verdict(r, tr.direction)})
+                        "reading": verdict(r, tr.direction), "rotation": self._rotation(tr, r)})
         return {"direction": r, "records_against_direction": recs, "positions": pos,
                 "structure_warm_up": self.warm_status()}
+
+    def movement_action(self, t: Any, price: Any) -> list[tuple[str, str]]:
+        """Decisions D, F, G (owner, 22 December 2026): the PMA's reading of an open trade's movement, as the actions
+        the engine applies through the trade manager (trading/engine.py _movement):
+          ("protect", why): the movement confirmed AGAINST the trade (also how a credible opposite opportunity shows:
+              decision F), or the trade's own movement failing (its 5-minute leg breached, a failed extension: loss of
+              its structural protection);
+          ("reduce", why): a trade with no structural premise (the tick strategies) inside a recognised range whose
+              destination edge Market Intelligence has reached since the trade opened (trades with a premise reach it
+              through REGIME_MANAGEMENT's M-2).
+        Healthy continuation, a temporary correction, consolidation short of the destination: no action. Never
+        raises (a failure: no action)."""
+        out: list[tuple[str, str]] = []
+        r = getattr(self, "_direction", None)
+        if r is None:
+            return out
+        try:
+            from pma.direction import DEVELOPING, verdict
+            m, imm = r["materialising"], r["immediate"]
+            want = "up" if t.direction == "buy" else "down"
+            v = verdict(r, t.direction)
+            if v["outcome"] == "contradicted":
+                out.append(("protect", f"PMA: the confirmed movement is against the trade ({v['why']})"))
+            elif m.get("confirmation") == DEVELOPING and imm.get("developing_against") == want:
+                out.append(("protect", f"PMA: the trade's {want} movement is failing ({m.get('why')})"))
+            if not getattr(t, "premise", None):
+                rd = self._range_destination(self._context(), t.direction, price, self.s.market.points_per_pip)
+                e = (rd or {}).get("last_edge")
+                if rd and rd.get("reached") and e and datetime.fromisoformat(e["time_utc"]) > t.opened_at:
+                    out.append(("reduce", f"arrived at the range {rd['destination_edge']} {rd['destination']} "
+                                          f"({e['kind']}, test {e['test']})"))
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the open trade's movement", ex)
+        return out
+
+    def _range_destination(self, mi: Any, direction: str, price: Any, ppp: Any) -> dict | None:
+        """The range rotation's destination (pma/direction.py range_destination); a failure here is warned once and
+        never loses the rest of the record."""
+        try:
+            from pma.direction import range_destination
+            return range_destination(mi, direction, price, ppp)
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the range rotation's destination", ex)
+            return None
+
+    def _rotation(self, tr: Any, r: dict | None) -> dict | None:
+        """M1 (owner, 22 December 2026; display only): an open trade's range-rotation destination (the hourly range's
+        edge in its direction, pma/direction.py range_destination), and what the EXISTING destination management
+        (REGIME_MANAGEMENT, analyser/regime.py management_event) does at that edge: M-2 arrival (testing) half closes
+        and moves the stop to break-even, M-3 rejection closes, each on an edge event after the trade opened and only
+        for a trade with a premise. Never acts; never raises."""
+        try:
+            price = ((r or {}).get("immediate") or {}).get("price")
+            rd = self._range_destination(self._context(), tr.direction, price, self.s.market.points_per_pip)
+            if rd is None:
+                return None
+            e, opened = rd.get("last_edge"), getattr(tr, "opened_at", None)
+            after = (e is not None and opened is not None
+                     and datetime.fromisoformat(e["time_utc"]) > opened)
+            event = None
+            if after and e["edge"] == rd["destination_edge"]:
+                event = ("M-3 rejection at the destination: close" if e["kind"] == "rejected"
+                         else "M-2 arrival at the destination: half close, stop to break-even")
+            manager = getattr(getattr(self.e, "manager", None), "trades", {}) or {}
+            premise = getattr(manager.get(tr.reference), "premise", None)
+            return rd | {"at_destination_since_open": event is not None, "destination_management": {
+                "event": event, "acts_on_this_trade": bool(premise),
+                "why": ("the trade has a premise: REGIME_MANAGEMENT acts on its own premise's destination"
+                        if premise else "no premise for this trade (trend strategies: TREND_STRATEGIES_INDEPENDENT; "
+                                        "STP structural and the tick strategies: independent): nothing acts")}}
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the open position's rotation", ex)
+            return None
 
     def publish_structure(self, at: datetime) -> None:
         """MARKET_ASSESSMENT_PUBLISH: current.json at each finished 5-minute candle (from on_candle, already after the
