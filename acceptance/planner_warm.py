@@ -19,7 +19,7 @@ asof.inject_clock(); begin = parse_iso(argv[2]); saves = sorted(parse_iso(x) for
 box.build(work, begin)
 s = load_settings(work / "settings.toml", switches_from=work / "switches.env").for_pair("GBPUSD")
 if "--slow" not in flags:
-    from acceptance import fast; fast.install(s)
+    from acceptance import fast, pins; pins.check(); fast.install(s)
 if "--prof" in flags:
     from acceptance import sample; out.mkdir(parents=True, exist_ok=True); sample.start(out)
 P = Path("/opt/autobot"); news = asof.NewsWriter(asof.News(asof.CALENDAR, P / "logs"), s); news.tick()

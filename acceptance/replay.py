@@ -30,8 +30,10 @@ for sec, key in (("candles", "folder"), ("planner", "folder"), ("news", "folder"
 assert not (box / "data/orders").exists() and not (box / "run.log").exists(), "this sandbox has been used: build a new one"
 logging.basicConfig(level=logging.INFO, filename=str(box / "run.log"), format="%(name)s %(levelname)s %(message)s")
 if FAST:
-    from acceptance import fast
-    fast.install(s)
+    from acceptance import fast, pins
+    pins.check(OUT / "result.txt")                          # a production function it stands in for has changed: stop here
+    try: fast.install(s)
+    except (AssertionError, AttributeError, ImportError, KeyError) as e: pins.refuse(f"it no longer fits production: {type(e).__name__} {e}", OUT / "result.txt")
 
 import itertools, types  # noqa: E402,E401
 from orders import sender as _sender  # noqa: E402
