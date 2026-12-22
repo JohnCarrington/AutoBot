@@ -95,8 +95,6 @@ def run(settings, store, ticks, start, end, windows, *, stop_pips):
                                             net_pips=str(sign(action.direction) * (px - strat.position.entry) / strat.ppp)))
                 strat.closed()
                 opened = None
-                if action.follow_up is not None:
-                    pending = (tick.time, action.follow_up)
         # Share the existing observer. Cache completed structural readings
         # at M5 closes; check live quote against the known protection.
         live.tick(tick.time, tick.sell, tick.buy)

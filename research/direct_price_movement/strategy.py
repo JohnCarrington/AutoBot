@@ -284,7 +284,6 @@ class Action:
     stop: D | None = None
     destination: D | None = None
     opposing_frames: tuple = ()
-    follow_up: Action | None = None
 
 
 @dataclass
@@ -387,11 +386,8 @@ class Strategy:
                 return Action("close", p.direction, "required close")
             if s * (exit_px - p.stop) <= 0:
                 return Action("close", p.direction, "protective stop")
-            if d == opposite(p.direction) and trigger == "EMA21 price cross":
-                # Close before submitting the opposite entry. The opposite
-                # opportunity must still pass the requested chart context.
-                follow_up = self._entry(tick, d, trigger, shared, entry_allowed)
-                return Action("close", p.direction, "EMA21 crossed against position", follow_up=follow_up)
+            # EMA21 crosses and EMA pullbacks are entry signals only.
+            # Manage an open position by its movement, not the entry trigger.
             if p.destination is not None and s * (tick.sell - p.destination) >= 0:
                 return Action("close", p.direction, "hourly range destination reached")
             ctx = Context.read(shared())

@@ -151,27 +151,39 @@ class TestStrategy(unittest.TestCase):
         assert a.kind == "close" and "destination" in a.reason
 
 
-    def test_opposite_cross_closes_before_reverse_entry(self):
+    def test_adverse_cross_holds_intact_buy_and_sell(self):
+        settings = self.settings
+        for direction, entry_px, crossing_px, protected, other in (
+                (UP, 13001, 12999, 12990, DOWN),
+                (DOWN, 12999, 13001, 13010, UP)):
+            s = strat(settings, chart(settings,r=60 if direction == UP else 40,
+                                      hist=1 if direction == UP else -1))
+            s.signals.side = other
+            a = s.on_tick(tick(entry_px),lambda: {},entry_allowed=True)
+            assert a and a.direction == direction
+            s.filled(a,D(entry_px))
+            s.hourly.at = chart(settings,r=40 if direction == UP else 60,
+                                hist=-1 if direction == UP else 1).at
+            intact = {"5m":{"direction":direction,"protected":{"price":str(protected)},
+                            "phase":"continuation"}}
+            assert s.on_tick(tick(crossing_px,1),lambda: intact,entry_allowed=True) is None
+            assert s.position.direction == direction
+
+
+    def test_close_requires_movement_failure_not_ema_cross(self):
         settings = self.settings
         s = strat(settings)
-        a = s.on_tick(tick(13001), lambda: {}, entry_allowed=True)
+        a = s.on_tick(tick(13001),lambda: {},entry_allowed=True)
         s.filled(a,D(13002))
         s.hourly.at = chart(settings,r=40,hist=-1).at
-        a = s.on_tick(tick(12999,1),lambda: {},entry_allowed=True)
-        assert a.kind == "close" and s.position.direction == UP
-        assert a.follow_up.direction == DOWN
+        intact = {"5m":{"direction":UP,"protected":{"price":"12996"},"phase":"continuation"}}
+        assert s.on_tick(tick(12999,1),lambda: intact,entry_allowed=False) is None
+        # The structural protecting swing breaks only on a later tick.
+        a = s.on_tick(tick(12995,2),lambda: intact,entry_allowed=False)
+        assert a.kind == "close" and a.reason == "structure failed and hourly momentum weakening"
+        assert s.position.direction == UP
         s.closed()
-        s.filled(a.follow_up,D(12999))
-        assert s.position.direction == DOWN
-
-
-    def test_refused_reversal_still_exits_original_position(self):
-        settings = self.settings
-        s = strat(settings)
-        a = s.on_tick(tick(13001), lambda: {}, entry_allowed=True)
-        s.filled(a,D(13002))
-        a = s.on_tick(tick(12999,1),lambda: {},entry_allowed=False)
-        assert a.kind == "close" and a.follow_up is None
+        assert s.position is None
 
 
     def test_overnight_and_news_gate(self):
@@ -199,7 +211,7 @@ class TestStrategy(unittest.TestCase):
         a = s.on_tick(tick(target,1),lambda: {},entry_allowed=True)
         assert a and a.reason.startswith("EMA pullback")
 
-    def test_replay_executes_next_quote_and_closes_before_opposite(self):
+    def test_replay_holds_position_across_opposite_cross(self):
         from unittest.mock import patch
         from research.direct_price_movement.replay import run
         settings = load_settings(switches_from=".env.example").for_pair("GBPUSD")
@@ -221,11 +233,8 @@ class TestStrategy(unittest.TestCase):
              patch.object(HourlyReading,"at",native_at):
             result = run(settings,Store(),quotes,T,T+timedelta(minutes=5),[],stop_pips=15)
         assert result["ticks"] == 6
-        assert len(result["trades"]) == 1
-        trade = result["trades"][0]
-        assert trade["entry_time"] == quotes[2].time.isoformat()
-        assert trade["entry"] == str(quotes[2].buy)
-        assert trade["exit_time"] == quotes[4].time.isoformat()
-        assert trade["exit"] == str(quotes[4].sell)
-        assert result["open_position"]["entry_time"] == quotes[5].time.isoformat()
-        assert result["open_position"]["direction"] == DOWN
+        assert result["trades"] == []
+        assert result["open_position"]["entry_time"] == quotes[2].time.isoformat()
+        assert result["open_position"]["entry"] == str(quotes[2].buy)
+        assert result["open_position"]["direction"] == UP
+        assert result["pending_at_end"] is None

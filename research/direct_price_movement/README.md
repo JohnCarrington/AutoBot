@@ -15,11 +15,11 @@ configuration switch, recording-only mechanism or change to another strategy.
 - Alternatively the existing EmaPullback class handles the existing intrabar
   EMA8 touch, five-completed-bar high/low + 3 pips, and its setup lifetime.
   Its existing hourly trend reader and approved pullback settings are retained.
-- Both triggers pass through the same hourly opportunity assessment. Only one
-  position exists. A cross against an open position closes it first, then
-  considers an opposite entry. If the latter fails the assessment or mandatory
-  safety, the original position still closes. A pullback in the same direction
-  does not stack positions.
+- Both triggers pass through the same hourly opportunity assessment. An
+  EMA21 crossing is an **entry signal only**; it never automatically closes
+  an existing position or schedules a reversal. Hold while the movement
+  remains intact. The existing prototype's single-position model is unchanged;
+  no position is stacked or displaced by a new entry signal.
 - Native H1 Bollinger(20,2), RSI(3, 70/30), MACD(35,45,30) as configured.
   Forming-hour values update with price; previous completed indicator seeds
   are unchanged by ticks. Native calculations seed the hour (the RSI gain
@@ -30,13 +30,13 @@ configuration switch, recording-only mechanism or change to another strategy.
 - Existing shared Market Intelligence structure supplies the H1 range,
   M5 protection and directional structure of 4h, 1d and 1w. A genuine range
   rotation has its opposite edge as its destination; reaching it closes the
-  rotation. Positions leave at an adverse EMA21 cross, stop, mandatory
-  end-of-day/news close, or a failed/broken M5 structure accompanied by both
+  rotation. Positions leave at a stop, mandatory end-of-day/news close,
+  or a failed/broken M5 structure accompanied by both
   hourly indicators weakening. The rules are symmetric for buys and sells.
 - The replay uses the original broker tick log and completed candles; no
   alternate market data or synthetic fill prices. Entry and exit signals fill
-  on the following quote at the executable side, with a reverse entry strictly
-  after the previous close. The original historical spread is paid. No
+  on the following quote at the executable side. An EMA21 cross cannot queue
+  an exit or automatic reverse entry. The original historical spread is paid. No
   attempt is made to represent IG order confirmation latency/fees/slippage
   beyond next-quote fills; a simulated protective stop uses that same fill
   convention. Unclosed end-of-span positions are reported, not booked as profit.
@@ -70,7 +70,7 @@ configuration switch, recording-only mechanism or change to another strategy.
 
 14 focused tests passed here: trigger/exit symmetry, native pullback, H1
 indicator parity, all higher frames, range destination, stretch, hours,
-safety input, and sequential bid/ask replay fills. Prices in these tests
+safety input, and bid/ask replay fills with positions retained across an EMA21 cross. Prices in these tests
 are made up; the runner test stubs the structural observer and hourly reading.
 
     python -m research.direct_price_movement.replay --settings config/settings.toml \
