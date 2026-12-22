@@ -91,26 +91,35 @@ def test_rt1_in_ranging_the_state_table_is_not_applied_to_a_rejection_strategy(S
 
 
 @pytest.mark.parametrize("strategy", sorted(CONTINUATION_STRATEGIES))
-def test_rt1_a_continuation_strategy_keeps_the_state_table_and_a1_in_ranging(S, strategy):
+def test_rt1_does_not_change_continuation_strategy_admission(S, strategy):
     c = ctx(edge=bottom_rejected())
     assert not range_regime_decides(on(S), strategy, c)
     reasons, _ = allowed(on(S), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None, T1515, c)
     assert reasons == allowed(on(S, False, False, False), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None,
                               T1515, c)[0]                          # exactly as before (the session ones unchecked)
     assert any("moves within the range are not a trend" in r for r in reasons), (strategy, reasons)
-    if strategy != "Asian range breakout":                          # a session strategy: never state-checked
+    if strategy in ("EMA pullback", "slow grind"):
+        assert not any("analyser's state" in r for r in reasons), (strategy, reasons)
+    elif strategy != "Asian range breakout":
         assert any("analyser's state is consolidation" in r for r in reasons), (strategy, reasons)
 
 
 @pytest.mark.parametrize("regime", ["TREND", "EMERGING", "AT BARRIER", "REVERSAL RISK", "CORRECTION", "UNKNOWN"])
-def test_rt1_rt_fac7_outside_ranging_the_state_table_applies_as_before(S, regime):
+def test_rt1_rt_fac7_outside_ranging_ordinary_strategy_admission_applies(S, regime):
     c = ctx(regime=regime, edge=bottom_rejected())
     for strategy in (RANGE_TRADE, "Bollinger bounce 5m", "level reversal"):
         assert not range_regime_decides(on(S), strategy, c)
         with_rt = allowed(on(S), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None, T1515, c)[0]
         without = allowed(on(S, False, False, False), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None, T1515,
                           c)[0]
-        assert with_rt == without and any("analyser's state is consolidation" in r for r in with_rt), (regime, strategy)
+        assert with_rt == without, (regime, strategy)
+        if strategy == RANGE_TRADE:
+            assert not any("analyser's state" in r for r in with_rt)
+            reasons, _ = allowed(on(S), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None, T1515,
+                                 c, validate=contradicted)
+            assert any("contradicted by price" in r for r in reasons)
+        else:
+            assert any("analyser's state is consolidation" in r for r in with_rt)
 
 
 def test_rt1_rt_fac7_no_context_the_state_table_applies_as_before(S):
@@ -120,12 +129,20 @@ def test_rt1_rt_fac7_no_context_the_state_table_applies_as_before(S):
             allowed(on(S, False, False, False), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None, T1515, None)[0]
 
 
+def contradicted(*args):
+    return {"outcome": "contradicted", "basis": "strategy's own movement", "why": "test price evidence"}
+
+
 def test_rt1_needs_both_switches(S):
     c = ctx(edge=bottom_rejected())
     assert not range_regime_decides(on(S, timing=False), RANGE_TRADE, c)
     assert not range_regime_decides(on(S, admission_on=False), RANGE_TRADE, c)
-    reasons, _ = allowed(on(S, timing=False), RANGE_TRADE, "buy", D("12985.8"), EMERGING_DOWN, None, None, T1515, c)
-    assert reasons == ["the analyser's state is emerging trend, which does not allow range trade"]
+    reasons, _ = allowed(on(S, timing=False), RANGE_TRADE, "buy", D("12985.8"), EMERGING_DOWN, None, None, T1515,
+                         c, validate=contradicted)
+    assert len(reasons) == 1 and "contradicted by price" in reasons[0]
+    reasons, _ = allowed(on(S), RANGE_TRADE, "buy", D("12985.8"), EMERGING_DOWN, None, None, T1515,
+                         c, validate=contradicted)
+    assert reasons == []  # confirmed-range branch takes precedence as in the deployed release
 
 
 def test_rt1_the_idea_records_the_5_minute_state_as_timing(S):
@@ -195,11 +212,11 @@ def test_rt2_the_band_is_checked_at_the_executable_price(S):
     assert idea.entry_price == D("12986.9")                          # the idea keeps the chart price (the fill adds it)
 
 
-def test_rt2_needs_rt1_to_pass_the_state_table(S):
+def test_rt2_without_rt1_uses_pma_validation(S):
     c = ctx(edge=bottom_rejected())
     (cand,) = edge_entry(on(S, timing=False), c, candle(T1515, "12985.8", "12986.7"))
-    idea = check(on(S, timing=False), "GBPUSD", cand, EMERGING_DOWN, None, None, c)
-    assert not idea.allowed and idea.blocked_by == "the analyser's state is emerging trend, which does not allow range trade"
+    idea = check(on(S, timing=False), "GBPUSD", cand, EMERGING_DOWN, None, None, c, validate=contradicted)
+    assert not idea.allowed and "contradicted by price" in idea.blocked_by
 
 
 # ---- RT-3 (RT-FAC-8) -----------------------------------------------------------------------------------------------

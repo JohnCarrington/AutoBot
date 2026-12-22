@@ -219,10 +219,10 @@ LATE = T(2026, 11, 17, 23, 0)
 MIDNIGHT = T(2026, 11, 18, 0, 0)
 
 
-def _day_candles(tmp):
+def _day_candles(tmp, late=LATE):
     b = Boundaries(KS(tmp).candles, MarketHours(KS(tmp).market_hours))
-    ds, de = b.regular("1d", LATE)
-    ws, we = b.regular("1w", b.regular("1w", MIDNIGHT)[0] - timedelta(seconds=1))
+    ds, de = b.regular("1d", late)
+    ws, we = b.regular("1w", b.regular("1w", late + timedelta(hours=1))[0] - timedelta(seconds=1))
     return (C("1d", ds, (de - ds).total_seconds() / 3600, 13200, 13260, 13150, 13210),
             C("1w", ws, (we - ws).total_seconds() / 3600, 13300, 13400, 13100, 13200))
 

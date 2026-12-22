@@ -369,7 +369,7 @@ def test_stp_zone_entry_idea_and_trade_carry_it_and_nothing_else_changes(tmp_pat
         clock = tz.Clock(tz.U(10))
         s = tz.make_settings(tmp_path / str(on))
         s.switches.opportunity_recording = on
-        store = tz.Store(tz.U(10))
+        store = tz.Store(tz.U(10), price="13030")
         src = tz.File(clock)
         src.opps = [tz.opp("STP-S1", "SELL", 13040, 13050, tz.U(9))]
         p = Path(s.planner.folder) / s.market.pair / "current.json"   # the published file, as the planner writes it

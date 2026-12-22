@@ -171,7 +171,11 @@ def test_switch_off_refuses_nothing():
 
 def _engine(w, **kw):
     w.store.c.update(build(path(**kw)))
-    return w.engine()
+    e = w.engine()
+    # These cases exercise exhaustion during an established BUY movement, not selection of
+    # its first direction (the preceding rally is intentionally rising into the upper band).
+    e.zone_entry._mv_initiate(w.src.opps[0], "test: established movement", {}, U(10))
+    return e
 
 
 def test_through_the_executor_exhaustion_is_a_temporary_refusal_then_the_zone_entry_proceeds(world):

@@ -102,9 +102,9 @@ def test_off_nothing_is_queued_built_or_written(S, monkeypatch, tmp_path):
     assert "publish" not in queued and not folder(s).exists()
 
 
-def test_on_with_no_pma_running_nothing_is_written(S, monkeypatch, tmp_path):
+def test_publisher_can_publish_operational_pma_with_all_recording_off(S, monkeypatch, tmp_path):
     s, e = scenario(S, monkeypatch, tmp_path, record=(), publish=True)
-    assert e.prospective.pma is None and not folder(s).exists()
+    assert e.prospective.pma is not None and (folder(s) / pr.PMA_FILE).exists()
 
 
 # ---- display only: the records are byte-identical ------------------------------------------------------------------
@@ -192,6 +192,7 @@ def test_reading_never_adds_a_scenario_or_moves_the_pma_clock(S, tmp_path):
 
 def test_open_trades_come_from_the_recorders_own_scenarios(S, monkeypatch, tmp_path):
     rec = pr.ProspectiveRecorder.__new__(pr.ProspectiveRecorder)
+    rec.e = SimpleNamespace(sender=None)
     seen = []
     rec.pma = SimpleNamespace(clock=U(2026, 11, 4, 10, 6), states={"T:breakout:R1": 1})
     rec._unrepresentable, rec._by_ref, rec.live, rec._last_fed = {}, {"R1": "T:breakout:R1"}, frozenset(), None

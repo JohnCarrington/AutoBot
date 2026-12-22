@@ -293,7 +293,11 @@ def test_FT_A12_session_close_and_rollover(tmp_path):
     ok(tmp_path, store_with(late, 13110), Bi(SELL=[_r1_plan(structure=keep)])).run(late)
     t = T(2026, 11, 25, 0, 0)
     rolled = {"levels": [{"name": "daily R1", "price": "13135.0"}, {"name": "hourly swing low", "price": "13103"}]}
-    ok(tmp_path, store_with(t, 13110), Bi(SELL=[_r1_plan(no_rec="x", structure=rolled)])).run(t)
+    from tests.functional.test_stp_planning_cadence_20261218 import _day_candles
+    st = store_with(t, 13110)
+    d, w = _day_candles(tmp_path, late=late)
+    st.by_tf["1d"], st.by_tf["1w"] = [d], [w]
+    ok(tmp_path, st, Bi(SELL=[_r1_plan(no_rec="x", structure=rolled)])).run(t)
     assert opps(tmp_path) == [] and any("structural levels changed" in (x.get("why") or "") for x in ev(tmp_path))
 
 

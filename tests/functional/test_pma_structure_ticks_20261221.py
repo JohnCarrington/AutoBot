@@ -177,10 +177,8 @@ def test_a_failed_warm_up_keeps_the_start_up_structure():
     assert rec._ms is cold and cold.closed == [(c1.start, False)] and rec.warm_status()["state"] == "failed"
 
 
-def test_the_warm_up_is_only_built_with_the_directional_assessment_and_synchronously_in_a_replay(monkeypatch):
+def test_the_warm_up_is_built_synchronously_in_a_replay(monkeypatch):
     from trading import prospective_recording as R
-    src = __import__("inspect").getsource(R.ProspectiveRecorder._build_structure)
-    assert 'if getattr(self, "directional", False):\n            self._start_warm(t, store)' in src
     rec = _recorder(None)
     rec.replay, rec.s = True, None
     took = []

@@ -154,19 +154,11 @@ def test_on_stored_candles_the_events_are_point_in_time():
     assert "NOT VALIDATED" in H.SOURCES["1w"]["status"] and "NOT VALIDATED" in H.SOURCES["1d"]["status"]
 
 
-def test_switch_off_the_shared_structure_is_never_built_and_records_are_identical(S, monkeypatch, tmp_path):
-    class Never:
-        def __init__(self, *a, **k):
-            pytest.fail("the shared structure was built with every switch off")
-    runs = []
-    for patched in (False, True):
-        if patched:
-            monkeypatch.setattr(H, "Live", Never)
-        s, e = scenario(S, monkeypatch, tmp_path / str(patched))
-        assert e.prospective.pma is None and getattr(e.prospective, "_ms", None) is None
-        runs.append(records(e))
-    assert same_run(sum(runs[0], [])) == same_run(sum(runs[1], []))
-    assert not any(pr.FIELD in r for r in sum(runs[1], []))
+def test_recording_disabled_keeps_operational_pma_available(S, monkeypatch, tmp_path):
+    # PMA is operational even when recording is disabled. The two must not be coupled.
+    _, e = scenario(S, monkeypatch, tmp_path)
+    assert e.prospective.pma is not None
+    assert not any(pr.FIELD in r for r in sum(records(e), []))
 
 
 def test_built_and_primed_with_the_recorder_before_any_candle_never_inside_one(monkeypatch):

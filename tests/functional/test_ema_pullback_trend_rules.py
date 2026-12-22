@@ -54,31 +54,27 @@ def test_the_four_switches_are_off_if_left_out_of_env(pretend_switches):
 
 # ---- 1. EMA_PULLBACK_TREND_ONLY -------------------------------------------------------------------------------------
 
-def ema_idea(s, st, direction=SELL, price=100):
+def ema_idea(s, st, direction=SELL, price=100, verdict="supported"):
     # pivot and 100 EMA above a sell at 100 and below a buy at 120, so the direction rule allows either
     return check(s, "GBPUSD", Candidate(EMA_PULLBACK, direction, START, D(price), ["made up"]), st,
-                 D(110), D(110))
+                 D(110), D(110), validate=lambda *args: {"outcome": verdict, "basis": "strategy's own movement",
+                                                         "why": "test price evidence"})
 
 
-def test_1_on_an_emerging_trend_no_longer_allows_the_ema_pullback(tmp_path, pretend_switches):
+@pytest.mark.parametrize("analyser", [EMERGING, TREND])
+def test_1_pma_not_the_analyser_decides_ema_pullback(tmp_path, pretend_switches, analyser):
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_TREND_ONLY="on")
-    x = ema_idea(s, state(EMERGING, DOWN))
-    assert not x.allowed
-    assert x.blocked_by == ("the analyser's state is emerging trend, which does not allow EMA pullback "
-                            "(EMA_PULLBACK_TREND_ONLY: trend only)")
-    assert not ema_idea(s, state(EMERGING, UP), BUY, 120).allowed
+    for d, price in ((SELL, 100), (BUY, 120)):
+        for trend in (UP, DOWN):
+            assert ema_idea(s, state(analyser, trend), d, price).allowed
+            x = ema_idea(s, state(analyser, trend), d, price, verdict="contradicted")
+            assert not x.allowed and "contradicted by price" in x.blocked_by
 
 
-def test_1_on_a_trend_in_the_trades_direction_still_allows_it_and_not_against_it(tmp_path, pretend_switches):
-    s = settings(tmp_path, pretend_switches, EMA_PULLBACK_TREND_ONLY="on")
-    assert ema_idea(s, state(TREND, DOWN, "slow grind")).allowed
-    assert ema_idea(s, state(TREND, UP, "strong push"), BUY, 120).allowed
-    assert not ema_idea(s, state(TREND, UP, "slow grind")).allowed                 # a sell in a trend up: as before
-
-
-def test_1_off_an_emerging_trend_allows_it_as_before(tmp_path, pretend_switches):
+def test_1_off_still_uses_pma(tmp_path, pretend_switches):
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_TREND_ONLY="off")
     assert ema_idea(s, state(EMERGING, DOWN)).allowed
+    assert not ema_idea(s, state(EMERGING, DOWN), verdict="contradicted").allowed
 
 
 def test_1_changes_no_other_strategy(tmp_path, pretend_switches):
@@ -154,18 +150,21 @@ class HourlyByTime:
 ENTRY = C(6, 103.5, 109.5, 103.2, 109)          # reaches the entry 109 (106 + 3)
 
 
-def run(s, hourly, candles):
+def run(s, hourly):
     p, out = EmaPullback(s, hourly), []
-    for i, c in enumerate(candles):
+    for i, c in enumerate(BEFORE):
         out += p.on_candle(c, FAST if i >= 4 else D(90), SLOW)
+    p.live = True
+    p.on_tick(TOUCH.start + timedelta(seconds=1), FAST)
+    out += p.on_tick(ENTRY.start, D(109))
     return p, out
 
 
 def test_3_on_the_hourly_check_failing_at_the_open_cancels_the_setup(tmp_path, pretend_switches):
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_RECHECK_AT_OPEN="on")
     later = HourlyTrend(None, False, "hourly EMAs not in order and all moving one way (made up)")
-    hourly = HourlyByTime(ENTRY.start, later)                         # qualified at the touch, not at the open
-    p, out = run(s, hourly, BEFORE + [TOUCH, ENTRY, C(7, 109, 112, 108, 111)])
+    hourly = HourlyByTime(ENTRY.start, later)
+    p, out = run(s, hourly)
     assert out == [] and p.setups == []
     (note,) = [n for n in p.notes if "check at the open failed" in n[2]]
     assert note[0] == ENTRY.start and "cancelled (EMA_PULLBACK_RECHECK_AT_OPEN)" in note[2]
@@ -174,7 +173,7 @@ def test_3_on_the_hourly_check_failing_at_the_open_cancels_the_setup(tmp_path, p
 def test_3_on_qualified_again_at_the_open_the_trade_opens(tmp_path, pretend_switches):
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_RECHECK_AT_OPEN="on")
     hourly = HourlyByTime(ENTRY.start, HourlyTrend(BUY, True, "still qualified (made up)"))
-    p, (x,) = run(s, hourly, BEFORE + [TOUCH, ENTRY])
+    p, (x,) = run(s, hourly)
     assert (x.direction, x.entry_price, x.time) == (BUY, D(109), ENTRY.start)
     assert x.steps[-1] == "hourly check again at the open (EMA_PULLBACK_RECHECK_AT_OPEN): still qualified (made up)"
 
@@ -182,14 +181,14 @@ def test_3_on_qualified_again_at_the_open_the_trade_opens(tmp_path, pretend_swit
 def test_3_on_a_reading_the_other_way_at_the_open_also_cancels(tmp_path, pretend_switches):
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_RECHECK_AT_OPEN="on")
     hourly = HourlyByTime(ENTRY.start, HourlyTrend(SELL, True, "falling (made up)"))
-    assert run(s, hourly, BEFORE + [TOUCH, ENTRY])[1] == []
+    assert run(s, hourly)[1] == []
 
 
 def test_3_off_checked_only_at_the_touch_as_before(tmp_path, pretend_switches):
     s = settings(tmp_path, pretend_switches, EMA_PULLBACK_RECHECK_AT_OPEN="off")
     hourly = HourlyByTime(ENTRY.start, HourlyTrend(None, False, "not in order (made up)"))
-    p, (x,) = run(s, hourly, BEFORE + [TOUCH, ENTRY])
-    assert x.entry_price == D(109)                    # opened although the reading at the open is not qualified
+    p, (x,) = run(s, hourly)
+    assert x.entry_price == D(109)
     assert not any("again at the open" in step for step in x.steps)
 
 

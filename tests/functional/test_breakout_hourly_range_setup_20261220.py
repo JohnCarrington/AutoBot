@@ -215,13 +215,16 @@ def test_on_the_state_table_is_not_applied_to_the_breakout(ON):
     assert check(ON, "GBPUSD", cand(BREAKOUT, BUY, 100), state(CONSOLIDATION), PIVOT, EMA100).allowed
 
 
-def test_on_other_strategies_still_get_the_state_table(ON):
-    assert "does not allow EMA pullback" in check(ON, "GBPUSD", cand(EMA_PULLBACK, BUY, 120), state(CONSOLIDATION),
-                                                  PIVOT, EMA100).blocked_by
-    assert "only in the trend's direction" in check(ON, "GBPUSD", cand(EMA_PULLBACK, SELL, 100), state(EMERGING, UP),
-                                                    PIVOT, EMA100).blocked_by
-    assert "does not allow slow grind" in check(ON, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(EMERGING, DOWN),
-                                                PIVOT, EMA100).blocked_by
+def test_on_other_strategies_keep_their_own_pma_validation_and_strategy_switch(ON):
+    for strategy, direction, price, st in ((EMA_PULLBACK, BUY, 120, state(CONSOLIDATION)),
+                                            (EMA_PULLBACK, SELL, 100, state(EMERGING, UP)),
+                                            (SLOW_GRIND, SELL, 100, state(EMERGING, DOWN))):
+        candidate = cand(strategy, direction, price)
+        assert check(ON, "GBPUSD", candidate, st, PIVOT, EMA100).allowed
+        i = check(ON, "GBPUSD", candidate, st, PIVOT, EMA100,
+                  validate=lambda *args: {"outcome": "contradicted", "basis": "strategy's own movement",
+                                          "why": "test price evidence"})
+        assert not i.allowed and "contradicted by price" in i.blocked_by
     sw = switches(BREAKOUT_HOURLY_RANGE_SETUP="on")                     # STRATEGY_BREAKOUT off: still refused
     assert "STRATEGY_BREAKOUT is off" in check(sw, "GBPUSD", cand(BREAKOUT, BUY, 120), state(EMERGING, UP), PIVOT,
                                                EMA100).blocked_by

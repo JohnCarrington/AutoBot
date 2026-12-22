@@ -36,7 +36,7 @@ pytestmark = pytest.mark.skipif(not (BASE.candles.folder / "5m").is_dir(),
 UTC = timezone.utc
 PROGRAMME = ("MARKET_CONTEXT", "REGIME_ADMISSION", "REGIME_MANAGEMENT", "REGIME_EXHAUSTION", "RANGE_REGIME_TIMING",
              "EDGE_ENTRY", "EDGE_REACH", "TREND_STRATEGIES_INDEPENDENT")
-NEW = ("BREAKOUT_AT_BARRIER_REFUSAL", "SLOW_GRIND_RANGING_REFUSAL", "REJECTION_ARRIVED_REFUSAL",
+NEW = ("BREAKOUT_AT_BARRIER_REFUSAL", "REJECTION_ARRIVED_REFUSAL",
        "LEVEL_REVERSAL_CHASE_LIMIT_KEPT")
 
 
@@ -73,7 +73,7 @@ def test_a_the_06_10_breakout_and_the_08_20_slow_grind(contexts):
     assert range_admission(off, "breakout", "buy", D("12808.1"), contexts[T(6, 10)]) == (None, TREND_NOT_APPLIED)
     assert range_admission(on, "breakout", "buy", D("12808.1"), contexts[T(6, 10)])[0] == A3
     assert range_admission(off, "slow grind", "sell", D("12782.5"), contexts[T(8, 20)]) == (None, TREND_NOT_APPLIED)
-    assert range_admission(on, "slow grind", "sell", D("12782.5"), contexts[T(8, 20)])[0] == A1
+    assert range_admission(on, "slow grind", "sell", D("12782.5"), contexts[T(8, 20)]) == (None, TREND_NOT_APPLIED)
     for c in contexts.values():                          # the EMA pullback: unchanged
         assert range_admission(on, "EMA pullback", "buy", D("12808.1"), c) == (None, TREND_NOT_APPLIED)
 

@@ -95,11 +95,23 @@ class File:
     after each finished 5-minute candle leaves it."""
     def __init__(self, clock):
         self.clock, self.opps, self.recent, self.current_flag = clock, [], [], True
+        self.selected = {}  # explicitly choose the current plan when scenarios have several on one side
 
     def current(self):
         now = self.clock.t
         h1 = now.replace(minute=0, second=0, microsecond=0)
-        return {"opportunities": json.loads(json.dumps(self.opps)), "recent": list(self.recent),
+        # Stub the planner's publication, not its choice algorithm. A sole active plan is current;
+        # ambiguous same-side cases explicitly name the intended current plan.
+        plans = {}
+        for direction in ("BUY", "SELL"):
+            active = [o for o in self.opps if o["trade"] == direction and o["status"] in ze.AUTHORISING]
+            selected = self.selected.get(direction)
+            o = next((o for o in active if o["id"] == selected), None) if selected else (
+                active[0] if len(active) == 1 else None)
+            if o:
+                plans[direction] = {"trade": direction, "outcome": {"status": "issued", "id": o["id"],
+                                                                      "time_utc": o["created_utc"]}}
+        return {"opportunities": json.loads(json.dumps(self.opps)), "recent": list(self.recent), "last_plans": plans,
                 "written_utc": iso(now), "current": self.current_flag, "not_current_reasons": [],
                 "m5_checked_until": iso(now.replace(minute=now.minute - now.minute % 5, second=0, microsecond=0)),
                 "validated_h1_end": iso(h1), "h4_checked_until": iso(h1.replace(hour=h1.hour - h1.hour % 4))}
@@ -159,10 +171,10 @@ class Engine:
 
 @pytest.fixture
 def world(tmp_path):
-    def make(t0=U(10), store_until=None, **sw):
+    def make(t0=U(10), store_until=None, approach_price="13030", **sw):
         clock = Clock(t0)
         s = make_settings(tmp_path, **sw)
-        store = Store(store_until or t0.replace(minute=0))
+        store = Store(store_until or t0.replace(minute=0), price=approach_price)
         src = File(clock)
         return SimpleNamespace(s=s, clock=clock, store=store, src=src,
                                engine=lambda: Engine(s, store, clock, src))
@@ -241,55 +253,63 @@ def test_the_low_edge_counts_and_below_it_never_opens(world):
 
 # ---- R1/R2: the 9 December 07:07 case (mandatory regression) --------------------------------------------------------
 
-def test_0707_a_sell_recommendation_never_makes_a_buy_and_nothing_counts_before_publication(world):
-    """9 Dec 2026: SELL 133 (zone 13000.5-13010.5) live 06:00:06-06:45; BUY 134 with the IDENTICAL zone published
-    07:00:07; live, a BUY setup started at 133's zone at 06:40 was credited to 134 and opened 07:07:43. Here: while
-    only SELL 133 is live, no BUY whatever the ask; 133's own SELL is its own (bid inside); after 133 ends and before
-    134 is published nothing; a tick stamped before 07:00:07 never counts for 134; the first tick after publication
-    with the ask inside opens a BUY bound to 134 and to nothing else (the owner's default: already inside at
-    publication = eligible on the first fresh post-publication tick)."""
-    w = world(t0=U(6, 40), store_until=U(6))
-    w.src.opps = [opp("STP-GBPUSD-20261209-0600-133", "SELL", "13000.5", "13010.5", U(6, 0, 6))]
+def test_0707_a_sell_recommendation_never_makes_a_buy_and_its_alternative_is_not_a_reversal(world):
+    """The identical-zone BUY must not inherit the SELL's eligibility, even after the origin completes."""
+    w = world(t0=U(6, 40), store_until=U(6, 40), approach_price="12990")
+    sell, buy = "STP-GBPUSD-20261209-0600-133", "STP-GBPUSD-20261209-0700-134"
+    w.src.opps = [opp(sell, "SELL", "13000.5", "13010.5", U(6, 0, 6))]
     e = w.engine()
-    e.tick(U(6, 40, 1), "13012.0", "13006.0")                   # ask inside the zone, bid above: no BUY, no SELL
+    e.tick(U(6, 40, 1), "13012", "13013.5")
     assert trades(e) == []
-    e.tick(U(6, 40, 2), "13004.0", "13005.5")                   # the bid inside 133: 133's own SELL
-    [s133] = trades(e)
-    assert (s133.direction, s133.recovery["stp_plan"]["opportunity"]) == ("sell", "STP-GBPUSD-20261209-0600-133")
+    e.tick(U(6, 40, 2), "13004", "13005.5")
+    [t] = trades(e)
+    assert (t.direction, t.recovery["stp_plan"]["opportunity"]) == ("sell", sell)
     w.clock.t = U(6, 45)
-    w.src.end("STP-GBPUSD-20261209-0600-133")
+    w.src.end(sell)
     close_all(e)
-    e.tick(U(6, 59, 59), "13005.0", "13006.5")                  # nothing live: nothing
-    w.src.opps = [opp("STP-GBPUSD-20261209-0700-134", "BUY", "13000.5", "13010.5", U(7, 0, 7))]
-    e.tick(U(7, 0, 6), "13005.0", "13006.5")                    # read now, but stamped before publication: not used
-    assert len(trades(e)) == 1
-    e.tick(U(7, 0, 8), "13005.0", "13006.5")                    # first post-publication tick, ask inside
-    b = [t for t in trades(e) if t.direction == "buy"]
-    assert len(b) == 1
-    plan = b[0].recovery["stp_plan"]
-    assert plan["opportunity"] == "STP-GBPUSD-20261209-0700-134" and plan["trade"] == "BUY"
-    assert plan["key"] == "STP-GBPUSD-20261209-0700-134#t1" and plan["eligible_tick_utc"] >= "2026-12-15T07:00:07"
+    e.tick(U(6, 59, 59), "13005", "13006.5")
+    w.src.opps = [opp(buy, "BUY", "13000.5", "13010.5", U(7, 0, 7))]
+    for sec in (6, 8):
+        e.tick(U(7, 0, sec), "13005", "13006.5")
+    assert trades(e) == [t]
+    assert any("alternative for movement" in d["why"] for d in zone_events(w.s, buy))
+
+
+def test_a_current_plan_cannot_use_a_tick_before_its_publication(world):
+    w = world(approach_price="13030")
+    # The lineage already exists; the successor is published while price is in its BUY zone.
+    w.src.opps = [opp("STP-B", "BUY", 13000, 13010, U(10, 0, 7),
+                      lineage="STP-B0", lineage_created=U(9))]
+    e = w.engine()
+    e.tick(U(10, 0, 6), "13005", "13006.5")
+    assert trades(e) == []
+    e.tick(U(10, 0, 8), "13005", "13006.5")
+    [t] = trades(e)
+    assert t.recovery["stp_plan"]["opportunity"] == "STP-B"
+    assert t.recovery["stp_plan"]["key"] == "STP-B0#t1"
+    assert t.recovery["stp_plan"]["eligible_tick_utc"] >= "2026-12-15T10:00:07"
 
 
 def test_eligibility_is_never_inherited_between_recommendations_with_identical_edges(world):
-    """Two BUY recommendations with identical edges, different IDs and lineages: each binds only to itself; the
-    oldest lineage first; the other's visit is its own (not consumed by the first)."""
     w = world()
     w.src.opps = [opp("STP-OLD", "BUY", 13000, 13010, U(8)), opp("STP-NEW", "BUY", 13000, 13010, U(9))]
+    w.src.selected["BUY"] = "STP-OLD"
     e = w.engine()
-    e.tick(U(10, 0, 1), "13004.0", "13005.5")
+    e.tick(U(10, 0, 1), "13004", "13005.5")
     [t] = trades(e)
     assert t.recovery["stp_plan"]["opportunity"] == "STP-OLD"
     close_all(e)
-    e.tick(U(10, 0, 2), "13004.0", "13005.5")                   # OLD's visit used; NEW's is its own
-    assert [x.recovery["stp_plan"]["opportunity"] for x in trades(e)] == ["STP-OLD", "STP-NEW"]
+    w.src.selected["BUY"] = "STP-NEW"
+    e.tick(U(10, 0, 2), "13004", "13005.5")
+    assert trades(e) == [t]
+    assert any("aligned with movement" in d["why"] for d in zone_events(w.s, "STP-NEW"))
 
 
 # ---- narrow and zero-width zones; rapid traversal; the same second ----------------------------------------------
 
 def test_a_zero_width_zone_opens_only_on_its_exact_price(world):
     """Live 11 Dec: STP-GBPUSD-20261211-0100-147 SELL 12917.3-12917.3. The executor never widens it."""
-    w = world()
+    w = world(approach_price="12907")
     w.src.opps = [opp("STP-Z", "SELL", "12917.3", "12917.3", U(9))]
     e = w.engine()
     for k, bid in enumerate(["12917.4", "12917.2", "12917.5", "12917.1"]):    # around it, never on it
@@ -301,7 +321,7 @@ def test_a_zero_width_zone_opens_only_on_its_exact_price(world):
 
 def test_a_narrow_zone_crossed_between_two_ticks_is_not_entered(world):
     """0.8-pip SELL zone 12917.3-12918.1 (live 11 Dec, 148/149): the bid jumps 12916.9 -> 12918.5 in one tick."""
-    w = world()
+    w = world(approach_price="12907")
     w.src.opps = [opp("STP-N", "SELL", "12917.3", "12918.1", U(9))]
     e = w.engine()
     e.tick(U(10, 0, 1, 0), "12916.9")
@@ -407,16 +427,19 @@ def test_outside_trading_hours_then_the_first_permissible_tick(world):
 
 
 def test_a_same_direction_position_is_a_temporary_refusal(world):
-    w = world()
-    w.src.opps = [opp("STP-S1", "SELL", 13040, 13050, U(8)), opp("STP-S2", "SELL", 13060, 13070, U(9))]
+    w = world(stp_zone_entry_visit_departure=True)
+    w.src.opps = [opp("STP-S1", "SELL", 13040, 13050, U(9))]
     e = w.engine()
     e.tick(U(10, 0, 1), "13045")
-    e.tick(U(10, 3), "13065")                                     # S2 inside, S1's SELL still open: one each way
+    # A completed visit followed by a wholly clear candle: the next visit has its own key.
+    w.store.c["5m"].extend([c5(U(10), "13045"), c5(U(10, 5), "13030")])
+    e.tick(U(10, 10, 1), "13045")
     assert len(trades(e)) == 1
-    assert any(d["event"] == ze.REFUSED and "each way" in d["why"] for d in zone_events(w.s, "STP-S2"))
+    assert any(d["event"] == ze.REFUSED and "each way" in d["why"] for d in zone_events(w.s, "STP-S1"))
     close_all(e)
-    e.tick(U(10, 4), "13065")
-    assert [t.recovery["stp_plan"]["opportunity"] for t in trades(e)] == ["STP-S1", "STP-S2"]
+    e.tick(U(10, 10, 2), "13045")
+    assert len(trades(e)) == 2
+    assert len({t.recovery["stp_plan"]["key"] for t in trades(e)}) == 2
 
 
 def test_a_stale_stp_file_is_a_temporary_refusal(world):
@@ -505,67 +528,61 @@ def test_an_amendment_keeps_the_id_and_updates_eligibility_at_once(world):
 
 # ---- overlapping and opposing recommendations ---------------------------------------------------------------
 
-def test_overlapping_same_direction_binds_the_recommendation_whose_zone_holds_the_price(world):
-    """D1: SELL A (older lineage) 13050-13060, SELL B (newer) 13040-13050. The bid 13046 is inside B only: B binds."""
+def test_overlapping_same_direction_binds_only_the_current_recommendation(world):
     w = world()
-    w.src.opps = [opp("STP-A", "SELL", 13050, 13060, U(8), lineage_created=U(1)), opp("STP-B", "SELL", 13040, 13050, U(9))]
+    w.src.opps = [opp("STP-A", "SELL", 13050, 13060, U(8)), opp("STP-B", "SELL", 13040, 13050, U(9))]
+    w.src.selected["SELL"] = "STP-A"
     e = w.engine()
-    e.tick(U(10, 0, 1), "13046")
+    e.tick(U(10, 0, 1), "13046")  # inside B only; B is not current
+    assert trades(e) == []
+    w.src.selected["SELL"] = "STP-B"
+    e.tick(U(10, 0, 2), "13046")
     [t] = trades(e)
     assert t.recovery["stp_plan"]["opportunity"] == "STP-B"
 
 
-def test_both_zones_holding_the_price_the_oldest_lineage_binds(world):
+def test_both_zones_holding_the_price_the_current_plan_binds_not_the_oldest(world):
     w = world()
-    w.src.opps = [opp("STP-B", "SELL", 13040, 13050, U(9)), opp("STP-A", "SELL", 13045, 13060, U(8), lineage_created=U(1))]
+    w.src.opps = [opp("STP-B", "SELL", 13040, 13050, U(9)), opp("STP-A", "SELL", 13045, 13060, U(8))]
+    w.src.selected["SELL"] = "STP-B"
     e = w.engine()
     e.tick(U(10, 0, 1), "13047")
     [t] = trades(e)
-    assert t.recovery["stp_plan"]["opportunity"] == "STP-A"
+    assert t.recovery["stp_plan"]["opportunity"] == "STP-B"
 
 
-def test_opposing_overlapping_recommendations_suspend_entry_until_resolved(world):
-    """9 Dec: SELL 129 and BUY 130 both 13007-13018."""
-    w = world()
+def test_opposing_overlapping_recommendations_require_the_matching_approach(world):
+    w = world(approach_price="13030")
     w.src.opps = [opp("STP-129", "SELL", 13007, 13018, U(9)), opp("STP-130", "BUY", 13007, 13018, U(9))]
     e = w.engine()
     e.tick(U(10, 0, 1), "13010", "13011.5")
-    assert trades(e) == []
-    assert any(d["event"] == ze.SUSPENDED for d in zone_events(w.s, "STP-130"))
-    w.src.end("STP-129")
-    e.tick(U(10, 0, 2), "13010", "13011.5")
     [t] = trades(e)
     assert t.direction == "buy" and t.recovery["stp_plan"]["opportunity"] == "STP-130"
+    assert e.zone_entry.mv["origin"] == "STP-130"
 
 
-def test_opposite_recommendations_that_do_not_overlap_trade_independently(world):
+def test_nonoverlapping_opposite_recommendation_is_not_an_independent_trade(world):
     w = world()
     w.src.opps = [opp("STP-S", "SELL", 13060, 13070, U(9), primary=12900),
                   opp("STP-B", "BUY", 13000, 13010, U(9), primary=13200)]
     e = w.engine()
     e.tick(U(10, 0, 1), "13005", "13006.5")
     e.tick(U(10, 0, 2), "13065", "13066.5")
-    assert sorted(t.direction for t in trades(e)) == ["buy", "sell"]
+    assert [t.direction for t in trades(e)] == ["buy"]
+    assert any("obstacle for movement" in d["why"] for d in zone_events(w.s, "STP-S"))
 
 
-def test_overlapping_opposite_zones_suspend_only_when_both_are_eligible_at_the_tick(world):
-    """Owner, 14 December 2026 (review of f5a12c8): suspension needs BOTH directions eligible at the same tick, each on
-    its own executable price. SELL 13010-13020 and BUY 13000-13012 overlap at 13010-13012. Bid 13015 / ask 13016.5:
-    only the SELL's price is inside its zone, so the SELL trades (f5a12c8 suspended it for the overlap alone)."""
-    w = world()
+def test_overlapping_opposite_zones_use_executable_price_and_approach(world):
+    w = world(approach_price="13000")
     w.src.opps = [opp("STP-S", "SELL", 13010, 13020, U(9)), opp("STP-B", "BUY", 13000, 13012, U(9))]
     e = w.engine()
     e.tick(U(10, 0, 1), "13015", "13016.5")
     [t] = trades(e)
     assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-S"
-    assert not any(d["event"] == ze.SUSPENDED for d in zone_events(w.s))
 
 
-def test_identical_opposite_zones_the_spread_decides_which_side_is_eligible(world):
-    """SELL and BUY both 13007-13018 (9 Dec 129/130). Bid 13017.5 / ask 13019: the ask is above the BUY zone, only the
-    SELL is eligible: it trades. Later bid 13005.5 / ask 13007: the bid is below the SELL zone, only the BUY is
-    eligible: it trades."""
-    w = world()
+def test_identical_opposite_zones_spread_is_not_a_reason_to_reverse(world):
+    w = world(approach_price="12997")
     w.src.opps = [opp("STP-129", "SELL", 13007, 13018, U(9), primary=12900),
                   opp("STP-130", "BUY", 13007, 13018, U(9), primary=13200)]
     e = w.engine()
@@ -574,47 +591,37 @@ def test_identical_opposite_zones_the_spread_decides_which_side_is_eligible(worl
     assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-129"
     close_all(e)
     e.tick(U(10, 0, 2), "13005.5", "13007")
-    assert sorted((t.direction, t.recovery["stp_plan"]["opportunity"]) for t in trades(e)) == [
-        ("buy", "STP-130"), ("sell", "STP-129")]
-    assert not any(d["event"] == ze.SUSPENDED for d in zone_events(w.s))
+    assert trades(e) == [t]
+    assert any("alternative for movement" in d["why"] for d in zone_events(w.s, "STP-130"))
 
 
-def test_both_eligible_suspends_both_and_entry_follows_when_one_side_leaves(world):
-    """Both executable prices inside their zones at one tick: neither trades and both are recorded suspended (once).
-    The next tick has the ask above the BUY zone: only the SELL is eligible, and it trades at once."""
-    w = world()
+def test_no_approach_no_entry_even_when_only_one_executable_side_is_inside(world):
+    w = world(approach_price="13012")
     w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900),
                   opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
     e = w.engine()
     for sec in range(1, 6):
         e.tick(U(10, 0, sec), "13010", "13011.5")
-    assert trades(e) == []
-    for oid in ("STP-S", "STP-B"):
-        assert sum(d["event"] == ze.SUSPENDED for d in zone_events(w.s, oid)) == 1
     e.tick(U(10, 0, 6), "13017.8", "13019.3")
-    [t] = trades(e)
-    assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-S"
+    assert trades(e) == []
+    assert any("none qualifies" in d["why"] for d in zone_events(w.s, "STP-S"))
 
 
-def test_an_opposite_recommendation_whose_visit_is_consumed_is_not_eligible_and_does_not_suspend(world):
-    """The SELL traded this visit (key used); with it closed, the BUY at a price inside both zones is the only
-    eligible side: it trades. A used visit is not eligible, so it suspends nothing."""
-    w = world()
+def test_consumed_visit_does_not_authorise_an_opposite_alternative(world):
+    w = world(approach_price="12997")
     w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900),
                   opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200)]
     e = w.engine()
     e.tick(U(10, 0, 1), "13017.5", "13019")
     close_all(e)
     e.tick(U(10, 0, 2), "13010", "13011.5")
-    assert sorted(t.direction for t in trades(e)) == ["buy", "sell"]
+    assert [t.direction for t in trades(e)] == ["sell"]
     assert any(d["event"] == ze.CONSUMED for d in zone_events(w.s, "STP-S"))
 
 
-def test_an_opposite_recommendation_waiting_for_a_broker_retry_is_still_eligible_and_suspends(world):
-    """A temporary refusal leaves a recommendation eligible: a SELL whose order the broker refused (retry pending) and a
-    BUY inside its zone at the same tick: suspended, no BUY."""
+def test_a_refused_origin_waiting_for_retry_does_not_authorise_an_alternative(world):
     from orders.sender import Result
-    w = world()
+    w = world(approach_price="12997")
     w.src.opps = [opp("STP-S", "SELL", 13007, 13018, U(9), primary=12900)]
     e = w.engine()
     real = e.sender.place
@@ -624,7 +631,9 @@ def test_an_opposite_recommendation_waiting_for_a_broker_retry_is_still_eligible
     w.src.opps.append(opp("STP-B", "BUY", 13007, 13018, U(9), primary=13200))
     e.tick(U(10, 0, 5), "13010", "13011.5")
     assert trades(e) == []
-    assert any(d["event"] == ze.SUSPENDED for d in zone_events(w.s, "STP-B"))
+    assert any("alternative for movement" in d["why"] for d in zone_events(w.s, "STP-B"))
+    e.tick(U(10, 0, 32), "13010", "13011.5")
+    assert [t.direction for t in trades(e)] == ["sell"]
 
 
 def test_an_opposite_recommendation_that_fails_stp_s_own_checks_does_not_suspend_a_valid_one(world):
@@ -714,6 +723,7 @@ def test_restart_new_recommendation_counts_from_the_restart_not_before(world):
     e = w.engine()
     w.clock.t = U(10, 30)
     w.src.opps = [opp("STP-S1", "SELL", 13040, 13050, U(10, 0, 5))]       # published while the bot was down
+    w.store.c["5m"].append(c5(U(10, 25), "13030"))
     e2 = w.engine()
     assert e2.zone_entry.book["STP-S1"]["first_seen_utc"].startswith("2026-12-15T10:30:00")
     e2.tick(U(10, 30, 1), "13045")                                   # a live tick after the restart
@@ -878,10 +888,8 @@ def test_the_price_service_hands_every_tick_to_the_engine_when_only_zone_entry_i
     assert feed2.on_each_tick is None
 
 
-def test_restart_while_suspended_by_an_opposite_recommendation(world):
-    """Suspension is worked out afresh on every tick from STP's file: after a restart it holds while the conflict
-    does, and ends with it."""
-    w = world()
+def test_restart_with_undetermined_approach_requires_new_structural_evidence(world):
+    w = world(approach_price="13012")
     w.src.opps = [opp("STP-129", "SELL", 13007, 13018, U(9)), opp("STP-130", "BUY", 13007, 13018, U(9))]
     e = w.engine()
     e.tick(U(10, 0, 1), "13010", "13011.5")
@@ -890,6 +898,9 @@ def test_restart_while_suspended_by_an_opposite_recommendation(world):
     assert trades(e2) == []
     w.src.end("STP-130", "INVALIDATED", "test")
     e2.tick(U(10, 0, 6), "13010", "13011.5")
+    assert trades(e2) == []  # removing the opposite plan alone cannot establish direction
+    w.store.c["5m"].append(c5(U(10), "13000"))
+    e2.tick(U(10, 5, 1), "13010", "13011.5")
     [t] = trades(e2)
     assert t.direction == "sell" and t.recovery["stp_plan"]["opportunity"] == "STP-129"
 

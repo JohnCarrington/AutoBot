@@ -277,7 +277,8 @@ def test_T15_the_pivot_rollover_ends_an_opportunity_whose_daily_levels_are_gone(
     ok(tmp_path, store_with(late), Bi(SELL=[pd(structure=keep)])).run(late)
     t = T(2026, 11, 18, 0, 0)
     rolled = {"levels": [{"name": "daily R2", "price": "13262.0"}, {"name": "hourly swing high", "price": "13243.2"}]}
-    ok(tmp_path, store_with(t), Bi(SELL=[pd(no_rec="x", structure=rolled)])).run(t)
+    from tests.functional.test_stp_planning_cadence_20261218 import _store
+    ok(tmp_path, _store(t, tmp_path), Bi(SELL=[pd(no_rec="x", structure=rolled)])).run(t)
     assert opps(tmp_path) == [] and any("structural levels changed" in (e.get("why") or "") for e in ev(tmp_path))
 
 
@@ -725,8 +726,11 @@ def test_T50_T51_T54_bypasses_apply_only_to_the_gated_strategies(tmp_path):
     s = Over(PS, switches=SW(stp_authorises_entries=True, bollinger_bounce_5m=True, ema_pullback=True))
     st = SimpleNamespace(state=CONSOLIDATION, direction="none")
     r5, _ = allowed(s, BOLLINGER_BOUNCE_5M, "sell", D(13230), st, None, None)
-    rep, _ = allowed(s, EMA_PULLBACK, "sell", D(13230), st, None, None)
-    assert not any("analyser's state" in x for x in r5) and any("analyser's state" in x for x in rep)
+    rep, _ = allowed(s, EMA_PULLBACK, "sell", D(13230), st, None, None, NOW,
+                     validate=lambda *args: {"outcome": "contradicted", "basis": "strategy's own movement",
+                                             "why": "test price evidence"})
+    assert not any("analyser's state" in x for x in r5)
+    assert any("PMA_VALIDATION:" in x for x in rep)  # STP bypass does not skip EMA's PMA
     off = Over(PS, switches=SW(stp_authorises_entries=False, bollinger_bounce_5m=True))
     r_off, _ = allowed(off, BOLLINGER_BOUNCE_5M, "sell", D(13230), st, None, None)
     assert any("analyser's state" in x for x in r_off)
