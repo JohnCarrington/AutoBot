@@ -93,3 +93,99 @@ def test_a_gap_is_recorded_once_before_the_first_price(pair):
         b.five_minute_close(c, [], quoted=True)
     gaps = [e for e in b.trace if e["kind"] == "gap"]
     assert len(gaps) == 1 and _strip(a.trace) == _strip(b.trace)
+
+
+# ---- the 5-minute warm-up (owner, 21 December 2026: "initialise the shared 5-minute structure from existing completed
+# historical candles at startup") --------------------------------------------------------------------------------------
+
+def test_warmed_starts_at_the_hourly_layers_anchor_and_steps_every_completed_stored_candle(S, monkeypatch):  # noqa: F811
+    from analyser.context import ContextEngine
+    clock = T(2026, 12, 21, 12, 25)
+    anchor = ContextEngine(S, None).anchor_for(clock)
+    assert anchor == T(2026, 12, 13, 21) or anchor.weekday() == 6          # the open of the previous trading week
+    built, stepped = [], []
+
+    class Store:
+        def read_range(self, tf, a, b):
+            assert tf == "5m" and a == anchor and b == clock
+            return [candle("5m", clock - timedelta(minutes=10), clock - timedelta(minutes=5)),
+                    candle("5m", anchor - timedelta(minutes=5), anchor),              # before the anchor: not stepped
+                    candle("5m", clock - timedelta(minutes=5), clock),
+                    candle("5m", clock, clock + timedelta(minutes=5))]                # still forming: not stepped
+
+    def init(self, start, **k):
+        built.append(start)
+        self.clock = start
+
+    monkeypatch.setattr(H.Live, "__init__", init)
+    monkeypatch.setattr(H.Live, "step", lambda self, c, *a, **k: (stepped.append(c.start), setattr(self, "clock", c.end)))
+    live = H.Live.warmed(clock, settings=S, store=Store())
+    assert built == [anchor] and live.warmed_from == anchor and live.clock == clock
+    assert stepped == [clock - timedelta(minutes=10), clock - timedelta(minutes=5)]   # in order, completed only
+
+
+class _MS:
+    def __init__(self, clock, name):
+        self.clock, self.name, self.closed, self.stepped = clock, name, [], []
+        self.st = self
+
+    def read_range(self, tf, a, b):
+        return [candle("5m", a + timedelta(minutes=5 * i), a + timedelta(minutes=5 * (i + 1)))
+                for i in range(int((b - a).total_seconds() // 300))]
+
+    def step(self, c, *a, **k):
+        self.stepped.append(c.start)
+        self.clock = c.end
+
+    def close(self, c, ticks=(), quoted=False):
+        self.closed.append((c.start, quoted))
+        self.clock = c.end
+        return []
+
+
+def _recorder(cold, warm=None, error=None):
+    from trading.prospective_recording import ProspectiveRecorder
+    rec = ProspectiveRecorder.__new__(ProspectiveRecorder)
+    rec._ms, rec._ms_off, rec._quoted_start, rec.directional = cold, False, None, True
+    rec._warm, rec._warm_state, rec._warm_error = warm, "warming", error
+    return rec
+
+
+def test_the_warmed_structure_is_caught_up_and_takes_over_at_a_finished_candle():
+    t0 = T(2026, 12, 21, 12, 25)
+    cold, warm = _MS(t0, "cold"), _MS(t0, "warm")
+    rec = _recorder(cold)
+    c1 = candle("5m", t0, t0 + timedelta(minutes=5))
+    rec._quoted_start = c1.start
+    rec.structure_events(c1)                                   # still warming: the start-up structure closes c1
+    assert cold.closed == [(c1.start, True)] and rec._warm_state == "warming"
+    rec._warm = warm                                           # the thread finished
+    c3 = candle("5m", t0 + timedelta(minutes=10), t0 + timedelta(minutes=15))
+    rec._quoted_start = c3.start
+    rec.structure_events(c3)
+    assert warm.stepped == [t0, t0 + timedelta(minutes=5)]     # the candles finished since its clock, before c3
+    assert warm.closed == [(c3.start, False)]                  # c3's prices went to the start-up one: a bar here
+    assert rec._ms is warm and rec.warm_status()["state"] == "ready"
+
+
+def test_a_failed_warm_up_keeps_the_start_up_structure():
+    t0 = T(2026, 12, 21, 12, 25)
+    cold = _MS(t0, "cold")
+    rec = _recorder(cold, error=RuntimeError("x"))
+    c1 = candle("5m", t0, t0 + timedelta(minutes=5))
+    rec.structure_events(c1)
+    assert rec._ms is cold and cold.closed == [(c1.start, False)] and rec.warm_status()["state"] == "failed"
+
+
+def test_the_warm_up_is_only_built_with_the_directional_assessment_and_synchronously_in_a_replay(monkeypatch):
+    from trading import prospective_recording as R
+    src = __import__("inspect").getsource(R.ProspectiveRecorder._build_structure)
+    assert 'if getattr(self, "directional", False):\n            self._start_warm(t, store)' in src
+    rec = _recorder(None)
+    rec.replay, rec.s = True, None
+    took = []
+    monkeypatch.setattr(H.Live, "warmed", classmethod(lambda cls, t, **k: _MS(t, "warm") if not took.append(t) else None))
+    monkeypatch.setattr(_MS, "prime", lambda self: None, raising=False)
+    monkeypatch.setattr(H, "StatMemoStore", lambda store: store)
+    rec._start_warm(T(2026, 12, 21, 12, 25), object())
+    assert took == [T(2026, 12, 21, 12, 25)] and rec._ms.name == "warm" and rec.warm_status()["state"] == "ready"

@@ -32,11 +32,11 @@ def mi(h4_dir="BEARISH", cond="CORRECTION_ACTIVE", state="ranging", hdir="none",
                         consolidation=consolidation))
 
 
-def ob(leg="up", phase="continuation", reading="up", breach=False, invalidated=False, quality="ok"):
+def ob(leg="up", phase="continuation", reading="up", breach=False, invalidated=False, quality="ok", price="12786.0"):
     lg = None if leg is None else NS(direction=leg, invalidated=invalidated, breach=breach,
                                      protected=NS(price=D("12782.5")), extreme=D("12802.6"),
                                      established=datetime(2026, 12, 21, 14, 50, tzinfo=UTC))
-    f = NS(leg=lg, structure=NS(direction=reading), last_price=D("12796.8"),
+    f = NS(leg=lg, structure=NS(direction=reading), last_price=D(price),
            last_observed=datetime(2026, 12, 21, 14, 55, tzinfo=UTC), quality=quality)
     return NS(ctx=NS(frames={"5m": f}), phases=NS(now=lambda tf: phase))
 
@@ -49,8 +49,10 @@ def r(o, m=None):
 
 def test_an_intact_confirmed_leg_is_the_movement_materialising():
     a = r(ob())
-    assert a["materialising"] == {"direction": "up", "confirmation": "confirmed", "relation_to_hourly": None,
-                                  "relation_to_prevailing": "against"}
+    m = a["materialising"]
+    assert (m["direction"], m["confirmation"], m["category"], m["destination"]) == ("up", "confirmed", P.ROTATION,
+                                                                                    "12793.1")
+    assert m["relation_to_hourly"] is None and m["relation_to_prevailing"] == "against"
     assert a["immediate"]["protected"] == "12782.5"
 
 
@@ -117,7 +119,8 @@ def test_no_directional_4_hour_layer_is_unresolved_and_never_decides():
     (ob(leg="up"), mi(state="ranging"), P.ROTATION),
     (ob(phase="failed_extension_swing"), mi(), P.FAILED_EXTENSION),
     (ob(breach=True), mi(), P.BREAK),
-    (ob(reading="mixed"), mi(), P.UNRESOLVED_CAT),
+    (ob(reading="mixed"), mi(), P.ROTATION),             # unresolved inside the range: rotation context
+    (ob(reading="mixed"), mi(state="established up trend", hdir="up"), P.UNRESOLVED_CAT),
 ])
 def test_the_immediate_category_relative_to_the_hourly_movement(o, m, cat):
     assert r(o, m)["immediate"]["category"] == cat
@@ -140,7 +143,7 @@ def test_the_module_calculates_no_structure_of_its_own():
     tree = ast.parse(inspect.getsource(P))
     mods = {(n.module or "") for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     mods |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-    assert mods <= {"__future__", "datetime", "typing"}               # reads what it is given; imports no engine
+    assert mods <= {"__future__", "datetime", "decimal", "typing"}               # reads what it is given; imports no engine
 
 
 # ---- P6: safety rule 12, OPPOSITE_POSITION_RULE=pma -------------------------------------------------------------------
@@ -278,3 +281,64 @@ def test_nothing_outside_the_recorder_reads_the_assessment_but_rule_12_and_the_v
     assert users == ["trading/prospective_recording.py"]
     src = (root / "safety/rules.py").read_text()                       # rule 12 is given a callable; imports no PMA
     assert "from pma" not in src and "import pma" not in src and "from trading" not in src
+
+
+# ---- interpreted within the hourly and 4-hour structure (owner, 21 December 2026) -------------------------------------
+
+def _edge(edge, kind="rejected", test=3):
+    return NS(regime="RANGING", range_low=D("12756.5"), range_high=D("12793.1"),
+              last_edge=NS(edge=edge, kind=kind, test=test, extreme=D("12798.1"),
+                           time_utc=datetime(2026, 12, 21, 14, 5, tzinfo=UTC)))
+
+
+def test_range_rotation_heads_for_the_opposite_edge():
+    up, down = r(ob(leg="up")), r(ob(leg="down", reading="down"))
+    assert (up["materialising"]["category"], up["materialising"]["destination"]) == (P.ROTATION, "12793.1")
+    assert (down["materialising"]["category"], down["materialising"]["destination"]) == (P.ROTATION, "12756.5")
+    assert P.verdict(down, "sell")["outcome"] == "supported"          # a sell at the top once M5 turns down
+
+
+def test_price_beyond_the_range_while_the_hourly_still_ranges_is_an_unconfirmed_breakout():
+    a = r(ob(leg="up", price="12796.8"))                                # 14:50 today: above 12793.1, hourly ranging
+    assert a["materialising"]["confirmation"] == "developing" and a["materialising"]["category"] == P.BREAK
+    assert P.verdict(a, "buy")["outcome"] == P.verdict(a, "sell")["outcome"] == "unresolved"
+    # once the hourly classifier reads the breakout (emerging trend), the same leg is the new trend, confirmed
+    b = r(ob(leg="up", price="12796.8"), mi(state="emerging trend", hdir="up"))
+    assert b["materialising"]["category"] == P.NEW_TREND and P.verdict(b, "buy")["outcome"] == "supported"
+
+
+def test_a_failed_breakout_back_inside_is_rotation_away_from_the_rejected_edge():
+    m = mi()
+    m.regime = _edge("top")
+    a = r(ob(leg="down", reading="down", price="12789.0"), m)
+    assert a["materialising"]["category"] == P.ROTATION and "after its rejection (test 3)" in a["materialising"]["why"]
+    assert P.verdict(a, "sell")["outcome"] == "supported" and P.verdict(a, "buy")["outcome"] == "contradicted"
+
+
+def test_a_correction_of_the_hourly_trend_is_supported_for_its_own_direction_and_never_a_reversal():
+    a = r(ob(leg="up", price="12700"), mi(state="established down trend", hdir="down"))
+    assert a["materialising"]["category"] == P.CORRECTION and a["materialising"]["relation_to_hourly"] == "against"
+    assert P.verdict(a, "buy")["outcome"] == "supported"
+    assert P.REVERSAL not in (a["materialising"]["category"], a["hourly"]["category"])
+
+
+def test_resumption_after_an_hourly_correction_and_the_break_in_a_developing_reversal():
+    a = r(ob(leg="down", reading="down", price="12700"), mi(state="temporary correction", hdir="up", trend="down"))
+    assert a["materialising"]["category"] == P.RESUMPTION and a["materialising"]["relation_to_hourly"] == "with"
+    b = r(ob(leg="up", price="12700"), mi(state="developing reversal", hdir="up", trend="down"))
+    assert b["materialising"]["category"] == P.BREAK
+
+
+def test_the_4_hour_relation_is_stated_and_never_decides():
+    a = r(ob(leg="up", price="12700"), mi(h4_dir="BEARISH", state="established up trend", hdir="up"))
+    assert "within a 4-hour temporary correction of the down trend" in a["materialising"]["why"]
+    assert P.verdict(a, "buy")["outcome"] == "supported"
+
+
+def test_without_a_frame_price_the_edge_is_read_from_market_intelligences_price():
+    o = ob(leg="up")
+    o.ctx.frames["5m"].last_price = None
+    m = mi()
+    m.price = D("12796.8")                                              # 14:50 today: above the 12793.1 top
+    a = r(o, m)
+    assert a["materialising"]["confirmation"] == "developing" and P.verdict(a, "buy")["outcome"] == "unresolved"

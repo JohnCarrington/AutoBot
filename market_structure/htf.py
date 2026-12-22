@@ -962,6 +962,26 @@ class Live:
         self.ob.marks_higher = higher
         self.clock = start
 
+    @classmethod
+    def warmed(cls, clock, *, settings, store, evidence=True, higher=False):
+        """The shared assessment as a run that never stopped would hold it at `clock` (owner, 21 December 2026:
+        "initialise the shared 5-minute structure from existing completed historical candles at startup";
+        PMA_DIRECTIONAL_ASSESSMENT). No look-back of its own: it starts at the Market Context hourly layer's own
+        anchor, the open of the previous trading week (analyser.context.ContextEngine.anchor_for, the same anchor the
+        hourly layer rebuilds from), is built there exactly as Live(anchor), and is stepped through every completed
+        5-minute candle stored from the anchor up to the clock, as bars (no ticks: nothing is observed inside a past
+        bar). So the 5-minute leg, its protected swing and phase are known at the first live close instead of
+        forming from nothing after each restart. For a long-lived consumer to call before its first candle."""
+        from analyser.context import ContextEngine
+        anchor = ContextEngine(settings, store).anchor_for(clock)
+        live = cls(anchor, settings=settings, store=store, evidence=evidence, higher=higher)
+        for c in sorted(store.read_range("5m", anchor, clock), key=lambda x: x.start):
+            if anchor <= c.start and c.end <= clock:
+                live.step(c)
+        live.clock = max(live.clock, clock)
+        live.warmed_from = anchor
+        return live
+
     def _higher_due(self, t):
         st, s = self.st, self.s
         known = [x for x in self.m5_starts if x + timedelta(minutes=5) <= t]

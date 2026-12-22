@@ -21,10 +21,12 @@ minutes those are reported as developments only).
 THE MOVEMENT MATERIALISING is the immediate (5-minute) movement when its structure is CONFIRMED: an established strict
 3/3 leg, its structure reading still in that direction, not invalidated, its protected swing not breached (no breach
 episode open, unconfirmed or held), no failed-extension swing since. A tick or single-bar development (a breach of the
-protected swing, a failed-extension swing) makes it DEVELOPING; a mixed or absent structure UNRESOLVED. Its relation to
-the hourly and prevailing trend is stated beside it, never used to refuse: a 5-minute leg against the hourly trend is a
-CORRECTION (not a reversal) while the higher structure is intact; a reversal is only what the higher layer's own rule
-confirms.
+protected swing, a failed-extension swing) makes it DEVELOPING; a mixed or absent structure UNRESOLVED. It is then
+INTERPRETED WITHIN the hourly and 4-hour structure (in_context): range rotation toward the opposite edge inside an hourly
+range (price beyond the range while the hourly layer still reads ranging: a breakout not yet confirmed, DEVELOPING);
+continuation, resumption or a temporary correction of the hourly trend (a 5-minute leg against it is a correction, never
+a reversal: a reversal is only what the higher layer's own rule confirms); the structural break or a new trend where the
+hourly classifier says so. Higher-timeframe direction never refuses a direction.
 
 verdict(direction): supported (the confirmed movement is in that direction), contradicted (confirmed in the opposite
 direction), unresolved (developing or unresolved). Higher-timeframe direction never decides a verdict.
@@ -32,9 +34,10 @@ direction), unresolved (developing or unresolved). Higher-timeframe direction ne
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
-SCHEMA = "pma_direction/1"
+SCHEMA = "pma_direction/2"
 SUPPORTED, CONTRADICTED, UNRESOLVED = "supported", "contradicted", "unresolved"
 CONFIRMED, DEVELOPING = "confirmed", "developing"
 
@@ -143,38 +146,136 @@ def immediate(ob: Any) -> dict:
                           f"{leg.protected.price} held"}
 
 
-def immediate_category(imm: dict, hr: dict) -> str:
-    """The immediate movement's category relative to the hourly movement (no new rule: the shared phase and the hourly
-    classifier's direction)."""
-    c = imm.get("confirmation")
+def _dec(x: Any) -> Any:
+    try:
+        return None if x is None else Decimal(str(x))
+    except Exception:                                   # noqa: BLE001
+        return None
+
+
+def _range_box(mi: Any, hr: dict) -> dict | None:
+    """The hourly range while the hourly classifier reads ranging (its box), with Market Intelligence's latest edge
+    test or rejection (RB-1, the regime layer) when the regime is that range. None outside a range."""
+    if hr.get("state") != H_RANGING:
+        return None
+    rg = hr.get("range") or {}
+    lo, hi = _dec(rg.get("lower")), _dec(rg.get("upper"))
+    reg = getattr(mi, "regime", None)
+    if (lo is None or hi is None) and reg is not None and getattr(reg, "regime", None) == "RANGING":
+        lo, hi = reg.range_low, reg.range_high
+    if lo is None or hi is None:
+        return None
+    edge = None
+    if reg is not None and getattr(reg, "regime", None) == "RANGING" and getattr(reg, "last_edge", None) is not None:
+        e = reg.last_edge
+        edge = {"edge": e.edge, "kind": e.kind, "test": e.test, "extreme": str(e.extreme),
+                "time_utc": e.time_utc.isoformat()}
+    return {"lower": lo, "upper": hi, "last_edge": edge}
+
+
+def in_context(imm: dict, hr: dict, prev: dict, mi: Any) -> dict:
+    """THE MOVEMENT MATERIALISING, interpreted within Market Intelligence's structure (owner, 21 December 2026: "PMA
+    interprets movements within the prevailing H4/H1 structural context, rather than simply publishing that context
+    alongside an independent directional assessment"). The 5-minute structure says WHETHER a movement is confirmed;
+    the hourly and 4-hour structure say WHAT that movement is (proposal 60f9272 section 2, existing rules only):
+
+      * hourly RANGING: a confirmed 5-minute leg inside the box is RANGE ROTATION toward the opposite edge (its
+        destination); after a rejection at an edge (RB-1) it is the rotation away from that edge. Price beyond the box
+        while the hourly classifier still reads ranging is an edge test or a breakout NOT CONFIRMED (the hourly
+        layer's breakout rule decides it; there is no 5-minute break rule): DEVELOPING, not a materialising movement.
+      * hourly trend (established, temporary correction): a leg with the hourly dominant direction is CONTINUATION,
+        or RESUMPTION when it re-establishes after a correction; a leg against it is a TEMPORARY CORRECTION of it
+        (never a reversal: a reversal is only what the hourly or 4-hour layer's own rule confirms).
+      * hourly developing reversal: a leg in its direction is the STRUCTURAL BREAK developing (not yet a reversal);
+        against it, the hourly dominant trend resuming.
+      * hourly emerging trend: a leg with it is the DEVELOPMENT OF A NEW TREND; against it, a correction of it.
+      * the 4-hour relation is stated ("within a 4-hour correction" when the hourly movement is against the 4-hour
+        direction); it never changes the confirmation or the direction.
+    Confirmation is CONFIRMED only for a confirmed 5-minute movement that the context does not leave unconfirmed (the
+    range-edge case); the context never makes a movement confirmed that the 5-minute structure does not confirm."""
+    c, d = imm.get("confirmation"), imm.get("direction")
+    hd_dom = _dir(hr.get("trend")) or _dir(hr.get("direction"))
+    pd = prev.get("direction")
+    out = {"direction": None, "confirmation": c, "category": UNRESOLVED_CAT, "destination": None,
+           "relation_to_hourly": None, "relation_to_prevailing": None}
+    box = _range_box(mi, hr)
     if c == DEVELOPING:
-        return FAILED_EXTENSION if imm.get("phase") == "failed_extension_swing" else BREAK
+        out["category"] = FAILED_EXTENSION if imm.get("phase") == "failed_extension_swing" else BREAK
+        out["why"] = imm.get("why")
+        return out
     if c != CONFIRMED:
-        return UNRESOLVED_CAT
-    d, hd = imm["direction"], hr.get("direction")
-    if hr.get("state") == H_RANGING:
-        return ROTATION
-    if hd is None:
-        return CONTINUATION
-    if d == hd:
-        return RESUMPTION if imm.get("phase") in ("opposite_established", "restored") else CONTINUATION
-    return CORRECTION
+        out["category"] = (CONSOLIDATION if hr.get("category") == CONSOLIDATION else
+                           ROTATION if box is not None else UNRESOLVED_CAT)
+        out["why"] = imm.get("why") + (" (inside the hourly range)" if box is not None else "")
+        return out
+    price = _dec(imm.get("price"))
+    if price is None:                                   # no observed price on the frame: Market Intelligence's own
+        price = _dec(getattr(mi, "price", None))        # (the close of the last finished 5-minute candle)
+    if box is not None:
+        lo, hi = box["lower"], box["upper"]
+        edge = box["last_edge"]
+        if price is not None and (price > hi or price < lo):
+            side = "top" if price > hi else "bottom"
+            out |= {"confirmation": DEVELOPING, "category": BREAK, "range": {"lower": str(lo), "upper": str(hi)},
+                    "why": f"price {price} beyond the hourly range {side} ({hi if side == 'top' else lo}) while the "
+                           "hourly classifier still reads ranging: an edge test or a breakout not yet confirmed by "
+                           "the hourly layer"}
+            return out
+        dest = hi if d == "up" else lo
+        away = edge is not None and edge["kind"] == "rejected" and edge["edge"] == ("bottom" if d == "up" else "top")
+        out |= {"direction": d, "category": ROTATION, "destination": str(dest),
+                "range": {"lower": str(lo), "upper": str(hi)},
+                "why": f"{imm.get('why')}; range rotation {d} toward the range {'top' if d == 'up' else 'bottom'} "
+                       f"{dest}" + (f", away from the {edge['edge']} after its rejection (test {edge['test']})"
+                                    if away else "")}
+    else:
+        st = hr.get("state")
+        with_h = hd_dom is not None and d == hd_dom
+        if hd_dom is None:
+            cat = UNRESOLVED_CAT
+        elif st == H_REVERSAL:
+            cat = BREAK if d == _dir(hr.get("direction")) else RESUMPTION
+        elif st == H_EMERGING:
+            cat = NEW_TREND if with_h else CORRECTION
+        elif with_h:
+            cat = RESUMPTION if imm.get("phase") in ("opposite_established", "restored") or st == H_CORRECTION \
+                else CONTINUATION
+        else:
+            cat = CORRECTION
+        out |= {"direction": d, "category": cat,
+                "why": f"{imm.get('why')}; {cat} within the hourly '{st}'"}
+    if hd_dom is not None:
+        out["relation_to_hourly"] = "with" if d == hd_dom else "against"
+    if pd is not None:
+        out["relation_to_prevailing"] = "with" if d == pd else "against"
+        if hr.get("relation_to_prevailing") == "against":
+            out["why"] += f"; within a 4-hour {prev.get('category')} of the {pd} trend"
+    return out
+
+
+def journey(mi: Any) -> dict | None:
+    """Market Intelligence's active journey, for display (P4: arrival at a destination is arrival, not a reversal)."""
+    j = getattr(mi, "journey", None)
+    if j is None:
+        return None
+    dest = getattr(j, "destination", None)
+    return {"direction": j.direction, "status": j.status, "at_destination": j.at_destination,
+            "destination_tests": j.destination_tests,
+            "destination": None if dest is None else getattr(dest, "text", lambda: str(dest))(),
+            "note": "arrival is recorded as arrival; a reversal needs a failed extension, a break and opposite "
+                    "structure by their own rules"}
 
 
 def reading(ob: Any, mi: Any, at: datetime | None) -> dict:
-    """The whole assessment at `at`: prevailing, hourly, immediate, the movement materialising and its relations."""
+    """The whole assessment at `at`: the movement materialising interpreted within the hourly and 4-hour structure,
+    with the layers it was read from."""
     prev = prevailing(mi)
     hr = hourly(mi, prev)
     imm = immediate(ob)
-    imm["category"] = immediate_category(imm, hr)
-    d = imm.get("direction")
-    mat = {"direction": d, "confirmation": imm["confirmation"],
-           "relation_to_hourly": None if d is None or hr.get("direction") is None else
-           ("with" if d == hr["direction"] else "against"),
-           "relation_to_prevailing": None if d is None or prev.get("direction") is None else
-           ("with" if d == prev["direction"] else "against")}
+    mat = in_context(imm, hr, prev, mi)
+    imm["category"] = mat["category"]
     return {"schema": SCHEMA, "at": None if at is None else at.isoformat(), "materialising": mat,
-            "prevailing": prev, "hourly": hr, "immediate": imm,
+            "prevailing": prev, "hourly": hr, "immediate": imm, "journey": journey(mi),
             "context_as_of": None if mi is None else getattr(mi, "as_of", None) and mi.as_of.isoformat()}
 
 
@@ -184,11 +285,10 @@ def verdict(r: dict | None, direction: str) -> dict:
     want = {"buy": "up", "sell": "down"}.get(direction, direction)
     if not r:
         return {"outcome": UNRESOLVED, "why": "no PMA directional assessment"}
-    m, imm = r["materialising"], r["immediate"]
+    m = r["materialising"]
     if m["confirmation"] != CONFIRMED or m["direction"] is None:
-        return {"outcome": UNRESOLVED, "why": f"5-minute movement {m['confirmation']}: {imm.get('why')}",
-                "category": imm.get("category")}
+        return {"outcome": UNRESOLVED, "why": f"movement {m['confirmation']}: {m.get('why')}",
+                "category": m.get("category")}
     ok = m["direction"] == want
     return {"outcome": SUPPORTED if ok else CONTRADICTED,
-            "why": f"the confirmed 5-minute movement is {m['direction']} ({imm.get('category')}; {imm.get('why')})",
-            "category": imm.get("category")}
+            "why": f"the confirmed movement is {m['direction']}: {m.get('why')}", "category": m.get("category")}

@@ -501,6 +501,66 @@ class ProspectiveRecorder:
             self._ms.prime()
         except Exception as ex:                         # noqa: BLE001
             self._structure_failed(ex)
+            return
+        if getattr(self, "directional", False):
+            self._start_warm(t, store)
+
+    # ---- the 5-minute warm-up (owner, 21 December 2026: "initialise the shared 5-minute structure from existing
+    # completed historical candles at startup"; PMA_DIRECTIONAL_ASSESSMENT only) ----------------------------------------
+
+    def _start_warm(self, t: datetime, store: Any) -> None:
+        """Live.warmed: the shared structure as a run that never stopped since the hourly layer's anchor would hold it
+        at t. It costs minutes (the hourly layer is stepped at every past 5-minute candle), so live it is built on its
+        own thread with its own candle store reader; the structure built at start-up serves meanwhile (readings as
+        before the warm-up existed) and the warmed one replaces it at a finished candle (_take_warm, on the engine's
+        thread). A replay builds it here, before its first candle (deterministic). A failure: the start-up structure
+        stays, warned."""
+        import threading
+        from market_structure.htf import Live, StatMemoStore
+        self._warm, self._warm_state, self._warm_error = None, "warming", None
+
+        def work():
+            try:
+                w = Live.warmed(t, settings=self.s, store=StatMemoStore(store), evidence=False)
+                w.prime()
+                self._warm = w
+            except Exception as ex:                     # noqa: BLE001
+                self._warm_error = ex
+        if self.replay:
+            work()
+            self._take_warm(None)
+            return
+        th = threading.Thread(target=work, name="pma-structure-warm-up", daemon=True)
+        self._warm_thread = th
+        th.start()
+
+    def _take_warm(self, c: Any) -> None:
+        """At a finished candle c (before it is closed), once the warm-up is done: the warmed structure is stepped
+        through the stored candles finished since its clock and before c, then replaces the start-up one; c is then
+        closed on it as a bar (its prices went to the start-up structure). Engine thread only."""
+        if getattr(self, "_warm_state", None) != "warming":
+            return
+        if self._warm_error is not None:
+            self._warm_state = "failed"
+            log.warning("PROSPECTIVE_RECORD: the shared 5-minute structure's warm-up failed (%s: %s); the structure "
+                        "built at start-up continues. Recording only.", type(self._warm_error).__name__,
+                        self._warm_error)
+            return
+        w = self._warm
+        if w is None:
+            return                                      # still warming
+        until = w.clock if c is None else c.start
+        for x in sorted(w.st.read_range("5m", w.clock, until), key=lambda x: x.start):
+            if x.start >= w.clock and x.end <= until:
+                w.step(x)
+        self._ms, self._warm, self._warm_state = w, None, "ready"
+        self._quoted_start = None                       # c's prices went to the start-up structure: c is a bar here
+
+    def warm_status(self) -> dict:
+        st = getattr(self, "_warm_state", None)
+        ms = getattr(self, "_ms", None)
+        return {"state": st or "not used",
+                "from": None if st != "ready" or getattr(ms, "warmed_from", None) is None else ms.warmed_from.isoformat()}
 
     def _structure_failed(self, ex: BaseException) -> None:
         self._ms, self._ms_off = None, True
@@ -512,6 +572,13 @@ class ProspectiveRecorder:
         Live.close), from the candle store as at c.end only (no planner file, no later candle). The recorder's own
         instance of the shared module: it never steps the strategies' hourly layer, so nothing here can change a setup.
         A failure: no structure events from then on (the PMA's readings say only what the price did), warned once."""
+        if getattr(self, "_warm_state", None) == "warming":
+            try:
+                self._take_warm(c)
+            except Exception as ex:                     # noqa: BLE001
+                self._warm_state, self._warm = "failed", None
+                log.warning("PROSPECTIVE_RECORD: the shared 5-minute structure's warm-up failed at its hand-over "
+                            "(%s: %s); the structure built at start-up continues.", type(ex).__name__, ex)
         ms = getattr(self, "_ms", None)
         if ms is None or getattr(self, "_ms_off", False) or c.end <= ms.clock:
             return ()
@@ -745,7 +812,8 @@ class ProspectiveRecorder:
             pos.append({"reference": tr.reference, "deal_id": tr.deal_id, "strategy": tr.strategy,
                         "direction": tr.direction, "opened_utc": _iso(tr.opened_at),
                         "reading": verdict(r, tr.direction)})
-        return {"direction": r, "records_against_direction": recs, "positions": pos}
+        return {"direction": r, "records_against_direction": recs, "positions": pos,
+                "structure_warm_up": self.warm_status()}
 
     def publish_structure(self, at: datetime) -> None:
         """MARKET_ASSESSMENT_PUBLISH: current.json at each finished 5-minute candle (from on_candle, already after the
