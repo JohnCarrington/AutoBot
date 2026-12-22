@@ -41,7 +41,7 @@ from decimal import Decimal
 from typing import Any
 
 from prices.model import Candle, plain, uk_short
-from strategies.common import BUY, SELL, SLOW_GRIND, Candidate, pma_validation_on
+from strategies.common import BUY, SELL, SLOW_GRIND, Candidate
 
 
 @dataclass
@@ -102,10 +102,9 @@ class SlowGrind:
                 # and the pause's own opposite extreme then (a sell: its highest high; a buy: its lowest low), where
                 # the grind's next leg starts from (the movement the strategy trades)
                 ctx = {}
-                if pma_validation_on(self.s, SLOW_GRIND):
-                    done = w.row[:self.need]
-                    ctx = {"setup_known_utc": done[-1].end,
-                           "setup_origin": max(self._h(r) for r in done) if sell else min(self._l(r) for r in done)}
+                done = w.row[:self.need]
+                ctx = {"setup_known_utc": done[-1].end,
+                       "setup_origin": max(self._h(r) for r in done) if sell else min(self._l(r) for r in done)}
                 w.ref, w.row = c, []
                 return Candidate(SLOW_GRIND, w.direction, c.start, price, steps, ctx)
         if past(x(c), x(w.ref)):                               # a new low: the next reference, the row starts again

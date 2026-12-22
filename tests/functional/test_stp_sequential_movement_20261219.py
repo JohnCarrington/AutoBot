@@ -194,25 +194,8 @@ def test_approach_counts_a_candle_that_started_before_creation_and_finished_afte
 
 # ---- off parity ----------------------------------------------------------------------------------------------------
 
-def test_off_both_switches_the_pair_suspension_is_unchanged_and_nothing_is_recorded(world):
-    w = world()
-    w.src.opps = [opp("S", "SELL", 13040, 13050, U(9)), opp("B", "BUY", 13045, 13055, U(9))]
-    w.src.choose(U(9), SELL="S", BUY="B")
-    e = w.engine()
-    e.tick(U(10, 1), "13046", "13047.5")
-    assert trades(e) == [] and not moves(w.s)
-    assert any(d["event"] == ze.SUSPENDED for d in decisions(w.s) if d["kind"] == ze.KIND)
-    st = json.loads(e.zone_entry.path.read_text())
-    assert "movement" not in st and "movement" not in e.zone_entry.status()
 
 
-def test_off_a_superseded_plan_still_enters(world):
-    w = world()
-    w.src.opps = [opp("A", "BUY", 13040, 13050, U(9))]
-    w.src.choose(U(9), BUY="Z")
-    e = w.engine()
-    e.tick(U(10, 1), "13043.5")
-    assert open_dirs(e) == [("buy", "A")]
 
 
 # ---- section 7: the first direction -----------------------------------------------------------------------------------
@@ -413,13 +396,6 @@ def test_failed_passage_concludes_m_at_the_obstacle_and_its_zone_entry_follows(w
     assert open_dirs(e) == [("sell", "OB")]
 
 
-def test_failed_passage_switch_off_records_but_does_nothing(world):
-    w, e, ob = fp_world(world, **ON)
-    sweep(ob, U(11), "13064", "13060", "13062")
-    e.tick(U(12, 0, 10), "13050")
-    assert e.zone_entry.mv["origin"] == "A" and open_dirs(e) == [("buy", "A")]
-    ws = moves(w.s, "wick sweep")[0]
-    assert ws["F3"] and ws["qualifies"] is False and ws["failed_passage_switch"] is False
 
 
 def test_a_sweep_on_a_plan_that_was_not_current_at_the_candle_end_does_not_count(world):
@@ -494,13 +470,17 @@ def test_m_survives_a_restart(world):
 
 
 def test_deployment_with_trades_open_in_one_direction_initiates_m_from_the_most_recent(world, tmp_path):
-    w = world()                                                    # switches off: a BUY trade is opened as today
+    w = world()                                                    # model an open trade from an older saved state
     w.src.opps = [opp("A", "BUY", 13040, 13050, U(9), primary=13070)]
     w.src.choose(U(9), BUY="A")
     e = w.engine()
     e.tick(U(10, 1), "13043.5")
     assert open_dirs(e) == [("buy", "A")]
-    w.s.switches.stp_sequential_movement = True                   # deployment: the switch on, the service restarted
+    # Recreate the prior state-file format, without movement information, but retain the open order journal.
+    st = json.loads(e.zone_entry.path.read_text())
+    st.pop("movement", None)
+    st.pop("movement_aux", None)
+    e.zone_entry.path.write_text(json.dumps(st))
     e2 = w.engine()
     zm = e2.zone_entry.mv
     assert zm and zm["dir"] == "BUY" and zm["origin"] == "A" and zm["cause"].startswith("deployment")

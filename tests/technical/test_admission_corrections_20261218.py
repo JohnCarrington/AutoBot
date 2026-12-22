@@ -31,7 +31,7 @@ from tests.technical.test_range_corrections import S  # noqa: F401
 from tests.technical.test_trade_manager import Over
 
 UTC = timezone.utc
-NEW = ("breakout_at_barrier_refusal", "slow_grind_ranging_refusal", "rejection_arrived_refusal",
+NEW = ("breakout_at_barrier_refusal", "rejection_arrived_refusal",
        "level_reversal_chase_limit_kept")
 A1 = "moves within the range are not a trend (continuation waits for a confirmed breakout)"
 A3 = "continuation into the journey's destination waits until the journey continues through it"
@@ -111,11 +111,11 @@ def test_a_the_breakout_keeps_every_other_exemption(S):
     assert trade_premise(s, BREAKOUT, "buy", trend_up())["kind"] == "journey trade"
 
 
-def test_a_the_slow_grind_in_ranging_gets_a1_and_nothing_else(S):
+def test_a_the_slow_grind_in_ranging_has_no_blanket_refusal(S):
     s = sw(S, slow_grind_ranging_refusal=True)
     for side in ("buy", "sell"):
         why, _ = regime_admission(s, SLOW_GRIND, side, D("12990"), in_range())
-        assert why.endswith(A1)
+        assert why is None
     assert regime_admission(s, SLOW_GRIND, "buy", D("13008"), at_barrier())[0] is None   # no A-3 for the slow grind
     assert regime_admission(s, SLOW_GRIND, "buy", D("13008"), reversal_risk())[0] is None
     assert trade_premise(s, SLOW_GRIND, "sell", in_range())["kind"] == "edge trade"   # decision C: the rotation

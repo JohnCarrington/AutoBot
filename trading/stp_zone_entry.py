@@ -104,19 +104,6 @@ def visit_departure(settings: Any) -> bool:
     return bool(getattr(getattr(settings, "switches", None), "stp_zone_entry_visit_departure", False))
 
 
-def one_per_physical_visit(settings: Any) -> bool:
-    """STP_ONE_ENTRY_PER_PHYSICAL_VISIT (owner, 18 December 2026, C-3; off if left out): one same-direction STP zone
-    entry per physical visit of an overlapping zone, across recommendations (ZoneEntry._same_visit_traded)."""
-    return bool(getattr(getattr(settings, "switches", None), "stp_one_entry_per_physical_visit", False))
-
-
-def sequential(settings: Any) -> tuple[bool, bool]:
-    """(STP_SEQUENTIAL_MOVEMENT, STP_SEQUENTIAL_FAILED_PASSAGE), each off if left out; the second only with the first."""
-    sw = getattr(settings, "switches", None)
-    on = bool(getattr(sw, "stp_sequential_movement", False))
-    return on, on and bool(getattr(sw, "stp_sequential_failed_passage", False))
-
-
 def switched_on(settings: Any) -> bool:
     sw = getattr(settings, "switches", None)
     return bool(getattr(sw, "stp_structural", False)) and bool(getattr(sw, "stp_structural_zone_entry", False))
@@ -185,7 +172,6 @@ class ZoneEntry:
         self._test_cache: dict = {}
         self._visit_ended: dict[str, bool] = {}  # STP_ONE_ENTRY_PER_PHYSICAL_VISIT: trade key -> its visit ended
         self.last_state: dict | None = None
-        self.seq, self.fp = sequential(self.s)
         self.mv: dict | None = None             # STP_SEQUENTIAL_MOVEMENT: the active movement M
         self.mvx: dict = {"current": {"SELL": None, "BUY": None}, "history": [], "swept": [], "pending": None,
                           "h1_through": None}
@@ -205,7 +191,7 @@ class ZoneEntry:
             return
         self.book = st.get("book") or {}
         self.retry_after = st.get("retry_after") or {}
-        if self.seq and "movement" in st:
+        if "movement" in st:
             self.mv = st.get("movement")
             self.mvx.update(st.get("movement_aux") or {})
             self._mv_loaded = True
@@ -215,8 +201,7 @@ class ZoneEntry:
             return
         from housekeeping.files import safe_write
         data = {"book": self.book, "retry_after": self.retry_after, "written_utc": _iso(self.e.now())}
-        if self.seq:
-            data |= {"movement": self.mv, "movement_aux": self.mvx}
+        data |= {"movement": self.mv, "movement_aux": self.mvx}
         safe_write(self.path, (json.dumps(data, indent=1, default=str) + "\n").encode())
         self._dirty = False
 
@@ -228,8 +213,7 @@ class ZoneEntry:
         self._load()
         state = self.source.current()
         self._sync(state, now)
-        if self.seq:
-            self._mv_start(state, now)
+        self._mv_start(state, now)
         self._save()
         self.e.book.decision(KIND, now, event="started", recommendations=sorted(self.book),
                              note="no setup is rebuilt from past prices; entries need live ticks from now")
@@ -312,11 +296,10 @@ class ZoneEntry:
         live = [b for b in self.book.values() if not b.get("ended") and b.get("status") in AUTHORISING]
         opps = {o["id"]: o for o in (state or {}).get("opportunities") or [] if isinstance(o, dict) and "id" in o}
         role: dict = {}
-        if self.seq:
-            if fresh and isinstance(state.get("opportunities"), list):
-                self._mv_file(state, now)
-                self._mv_hourly(now)
-            live = self._mv_filter(live, opps, now, tick, role)
+        if fresh and isinstance(state.get("opportunities"), list):
+            self._mv_file(state, now)
+            self._mv_hourly(now)
+        live = self._mv_filter(live, opps, now, tick, role)
         for b in self.book.values():                    # BROKEN: tracked by STP, authorises nothing
             if not b.get("ended") and b.get("status") not in AUTHORISING:
                 self._note(b["id"], now, SUSPENDED, f"STP status {b.get('status')}: authorises nothing", key=None)
@@ -360,15 +343,14 @@ class ZoneEntry:
             if not inside:
                 self._note(b["id"], now, AWAITING, where, key)
                 continue
-            if one_per_physical_visit(self.s):
-                other = self._same_visit_traded(b, d, low, high, tick.time)
-                if other is not None:
-                    self._note(b["id"], now, CONSUMED, f"same physical visit already traded: {other['direction']} "
-                               f"{other['key']} in the zone {other['zone'][0]}-{other['zone'][1]} at "
-                               f"{other['tick_utc']}, and no finished 5-minute candle wholly clear of that zone since "
-                               f"(one same-direction STP entry per physical visit; owner, 18 December 2026); {where}",
-                               key)
-                    continue
+            other = self._same_visit_traded(b, d, low, high, tick.time)
+            if other is not None:
+                self._note(b["id"], now, CONSUMED, f"same physical visit already traded: {other['direction']} "
+                           f"{other['key']} in the zone {other['zone'][0]}-{other['zone'][1]} at "
+                           f"{other['tick_utc']}, and no finished 5-minute candle wholly clear of that zone since "
+                           f"(one same-direction STP entry per physical visit; owner, 18 December 2026); {where}",
+                           key)
+                continue
             inside_free.append((b, o, key, name, price, d))
         # Each recommendation's own strategic validity FIRST (owner, 14 December 2026, OD-Z5): STP's checks on it
         # (file fresh and current, the catch-up: destination, zone break, structure break; FC-07) and the Bollinger
@@ -381,19 +363,8 @@ class ZoneEntry:
                 continue
             valid.append((b, o, key, name, price, d))
         inside_free = valid
-        if self.seq:                                    # the movement's own selection, in place of the pair suspension
-            inside_free = self._mv_select(inside_free, role, tick, now)
-        # Opposite directions: suspended only when both are eligible at THIS tick, each at its own executable price
-        # (owner, 14 December 2026); an overlap of the zones elsewhere does not suspend. A broker retry pending stays
-        # eligible (OD-Z5).
+        inside_free = self._mv_select(inside_free, role, tick, now)
         for b, o, key, name, price, d in inside_free:
-            conflict = [] if self.seq else [x for x in inside_free if x[5] != d]
-            if conflict:
-                self._note(b["id"], now, SUSPENDED, f"inside the zone on the {name}; suspended: the opposite "
-                           "direction is eligible at the same tick (each on its own executable price): " + ", ".join(
-                               f"{x[0]['trade']} {x[0]['id']} {x[0]['zone'][0]}-{x[0]['zone'][1]} on the {x[3]}"
-                               for x in conflict), key)
-                continue
             ra = _parse(self.retry_after.get(key))
             if ra is not None and now < ra:
                 self._note(b["id"], now, REFUSED, f"inside the zone; the last submission for visit {key} was "
@@ -407,11 +378,11 @@ class ZoneEntry:
             cands.sort(key=lambda x: (x[0].get("lineage_created_utc") or x[0].get("created_utc") or "",
                                       -CLASS_RANK.get(x[1]["entry_zone"].get("class"), 0), x[0]["id"]))
             for b, o, key, name, price in cands:
-                hook = self._mv_before_place(b, o, role.get(b["id"]), tick, now) if self.seq else None
+                hook = self._mv_before_place(b, o, role.get(b["id"]), tick, now)
                 r = self._attempt(b, o, key, d, name, price, tick, now, state, partial, before_place=hook)
                 if r is not None:
                     break                               # one submission per direction per tick (sent or refused)
-            if self.seq and any(role.get(x[0]["id"]) == "terminal" for x in cands):
+            if any(role.get(x[0]["id"]) == "terminal" for x in cands):
                 break                                   # a terminal arrival is the only order on its tick
         self._save()
 
@@ -529,8 +500,8 @@ class ZoneEntry:
                                                                                 _d(o["entry_zone"]["high"])))
                 ok, why = failed_passage(M, o["trade"], i, start, _parse(M["initiated_utc"]),
                                          current_at(x["history"], end, _parse), zone, o.get("status"), AUTHORISING)
-                self._mv_rec(now, "wick sweep", qualifies=ok and self.fp, failed_passage_switch=self.fp, **ev, **why)
-                if ok and self.fp:
+                self._mv_rec(now, "wick sweep", qualifies=ok, failed_passage_switch=True, **ev, **why)
+                if ok:
                     self._mv_conclude(now, "failed passage", o, ev | why,
                                       f"failed passage at {i} (candle {_iso(start)})")
         x["swept"] = swept[-500:]
@@ -965,7 +936,7 @@ class ZoneEntry:
 
     def status(self) -> dict:
         extra = {"movement": self.mv, "movement_pending": self.mvx.get("pending"),
-                 "current_plans": self.mvx.get("current")} if self.seq else {}
+                 "current_plans": self.mvx.get("current")}
         return extra | {"on": True, "stopped": self.disabled,
                 "recommendations": [{k: b.get(k) for k in ("id", "trade", "zone", "version", "state", "state_why",
                                                            "visit", "first_seen_utc", "ended")}

@@ -21,7 +21,7 @@ from types import SimpleNamespace
 import pytest
 
 from strategies.common import (BREAKOUT, LEVEL_REVERSAL, PMA_VALIDATED, RANGE_TRADE, SLOW_GRIND, Candidate, allowed,
-                               check, own_movement, pma_validation_on)
+                               check, own_movement)
 from tests.technical.test_range_corrections import CONSOLIDATING, EMERGING_DOWN, S  # noqa: F401
 from tests.technical.test_trade_manager import Over
 from trading import prospective_recording as pr
@@ -47,31 +47,8 @@ def never(*a):
 
 # ---- 1 ---------------------------------------------------------------------------------------------------------------
 
-def test_switches_and_setting_off_if_left_out_and_documented(pretend_switches):
-    from pathlib import Path
-    from config.settings_loader import load_settings
-    from config.switches import OPTIONAL, SWITCHES
-    root = Path(__file__).resolve().parents[2]
-    env, doc = (root / ".env.example").read_text(), (root / "docs" / "SETTINGS.md").read_text()
-    for n in NAMES:
-        name = f"PMA_VALIDATION_{n}"
-        assert OPTIONAL[name] == "off" and SWITCHES[name][0] == name.lower()
-        assert f"{name}=off" in env and f"| `{name}` |" in doc
-    assert "| `pma_validation.unresolved` |" in doc
-    s = load_settings(switches_from=pretend_switches).for_pair("GBPUSD")
-    assert not pma_validation_on(s) and s.pma_validation.unresolved == "admit"   # owner, 21 Dec 2026 (RC-5)
-    assert set(PMA_VALIDATED) == {SLOW_GRIND, RANGE_TRADE, BREAKOUT, LEVEL_REVERSAL}
 
 
-@pytest.mark.parametrize("strategy", [SLOW_GRIND, RANGE_TRADE, BREAKOUT, LEVEL_REVERSAL])
-@pytest.mark.parametrize("state", [EMERGING_DOWN, CONSOLIDATING])
-@pytest.mark.parametrize("side", ["buy", "sell"])
-def test_all_off_exactly_as_before_and_never_read(S, strategy, state, side):
-    assert allowed(S, strategy, side, D("12990"), state, None, None, T, None, validate=never)[0] == \
-        allowed(S, strategy, side, D("12990"), state, None, None, T, None)[0]
-    c = Candidate(strategy, side, T, D("12990"), ["setup"], {})
-    a, b = check(S, "GBPUSD", c, state, None, None, None, validate=never), check(S, "GBPUSD", c, state, None, None)
-    assert a == b and a.pma_validation is None
 
 
 # ---- 2 ---------------------------------------------------------------------------------------------------------------
@@ -79,9 +56,6 @@ def test_all_off_exactly_as_before_and_never_read(S, strategy, state, side):
 @pytest.mark.parametrize("strategy", [SLOW_GRIND, RANGE_TRADE])
 def test_on_the_state_table_is_replaced_by_the_verdict(S, strategy):
     s = on(S, strategy.upper().replace(" ", "_"))
-    # consolidation refuses both with the switch off: the analyser's state table
-    assert any("analyser's state" in r for r in allowed(S, strategy, "buy", D("12990"), CONSOLIDATING, None, None,
-                                                        T, None)[0])
     ok = allowed(s, strategy, "buy", D("12990"), CONSOLIDATING, None, None, T, None, validate=verdict("supported"))[0]
     assert not any("analyser" in r or "PMA" in r for r in ok)
     # the remaining existing checks are unchanged: the strategy switch still refuses
@@ -110,12 +84,11 @@ def test_breakout_and_level_reversal_only_inside_their_branches(S):
         assert any(x.startswith("PMA_VALIDATION") for x in r)
 
 
-def test_the_verdict_is_on_the_idea_only_while_on(S):
+def test_the_verdict_is_on_the_idea(S):
     c = Candidate(SLOW_GRIND, "buy", T, D("12990"), ["setup"], {})
     idea = check(on(S, "SLOW_GRIND"), "GBPUSD", c, CONSOLIDATING, None, None, None, validate=verdict("supported"))
     assert idea.pma_validation["outcome"] == "supported" and idea.allowed
     assert idea.pma_validation["basis"] == "strategy's own movement"
-    assert check(S, "GBPUSD", c, CONSOLIDATING, None, None, None).pma_validation is None
 
 
 def test_own_movement_uses_only_what_the_idea_carries(S):
@@ -160,56 +133,28 @@ def own(entry="13000", stop="12985", target="13020"):
             "premise": "directional"}
 
 
-def test_the_pma_is_built_with_only_a_validation_switch_on(S):
+def test_the_pma_is_built_without_recording(S):
     rec = recorder(S, [])
-    assert rec.on and rec.pma is not None and not pr.switched_on(rec.s)
+    assert rec.pma is not None and not pr.switched_on(rec.s)
     assert rec.fields(SLOW_GRIND, T, "buy", D("13000")) == {}          # nothing recorded: PROSPECTIVE_RECORD is off
 
 
-@pytest.mark.parametrize("week", [RISING, FALLING, []])
-def test_no_anticipated_movement_is_never_refused_on_stp_grounds(S, week):
-    """The owner's rule: with no STP movement in the idea's direction the verdict is the strategy's OWN movement's;
-    it is contradicted only when the price contradicts the strategy's own movement."""
-    v = recorder(S, week).validation(SLOW_GRIND, T + timedelta(minutes=40), "buy", D("13000"), own())
-    assert v["basis"] == "strategy's own movement" and v["membership"] == "no anticipated movement"
-    assert "STP" not in v["why"]
-    if week is RISING:
-        assert v["outcome"] == "supported", v
-    elif week is FALLING:
-        assert v["outcome"] == "contradicted", v
-    else:
-        assert v["outcome"] == "unresolved", v
 
 
-def test_the_own_movement_unknown_is_unresolved_not_refused_by_stp(S):
-    v = recorder(S, RISING).validation(SLOW_GRIND, T + timedelta(minutes=40), "buy", D("13000"), None)
-    assert v["outcome"] == "unresolved" and v["basis"] == "strategy's own movement"
 
 
-def test_a_movement_the_idea_does_not_belong_to_gives_no_stp_verdict(S):
-    """An STP SELL movement exists; a BUY idea (other direction) and a SELL idea far beyond it never take an STP
-    verdict."""
-    from tests.functional.test_prospective_recording_20261220 import recommendation
-    o = recommendation(trade="SELL", low="13030", high="13040") | {"created_utc": "2026-12-15T09:00:06Z"}
-    rec = recorder(S, RISING, [o])
-    v = rec.validation(SLOW_GRIND, T + timedelta(minutes=40), "buy", D("13000"), own())
-    assert v["basis"] == "strategy's own movement"
-    v = rec.validation(SLOW_GRIND, T + timedelta(minutes=40), "sell", D("12000"),
-                       own("12000", "12015", "11980"))
-    assert v["basis"] == "strategy's own movement" and v["membership"] != "belongs"
 
 
 # ---- the one decision read path --------------------------------------------------------------------------------------
 
-def test_the_engine_gives_the_runner_the_callable_only_while_a_switch_is_on():
+def test_the_engine_gives_the_runner_the_callable():
     from pathlib import Path
     src = (Path(__file__).resolve().parents[2] / "trading" / "engine.py").read_text()
-    i = src.index("if prospective.validation_on(settings):")
-    assert "self.runner.pma_validation = self.prospective.validation" in src[i:i + 200]
+    assert "self.runner.pma_validation = self.prospective.validation" in src
     assert src.count("self.prospective.validation") == 1
 
 
-def test_slow_grind_and_range_trade_carry_their_setup_time_only_while_on(S):
+def test_slow_grind_and_range_trade_carry_their_setup_time(S):
     """Known_at = when the setup became known: the slow grind's completed pause, the range trade's piercing candle
     (setup_known_utc); with the switch off the candidates' context is exactly as before ({})."""
     from strategies.range_trade.strategy import from_rejection
@@ -235,7 +180,7 @@ def test_slow_grind_and_range_trade_carry_their_setup_time_only_while_on(S):
             out += g.on_candle(k, D(200))
         return [x for x in out if x.direction == "sell"]
     off, on_ = grind(S), grind(on(S, "SLOW_GRIND"))
-    assert off and [x.context for x in off] == [{}]
+    assert off and [x.context for x in off] == [x.context for x in on_]
     need = S.slow_grind.min_pause_candles
     assert on_[0].context == {"setup_known_utc": T + timedelta(minutes=5 * need + 5), "setup_origin": D(99)}
     assert own_movement(S, on_[0])["origin"] == D(99)          # the pause's highest high (a sell)

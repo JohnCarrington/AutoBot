@@ -41,9 +41,6 @@ def OFF(pretend_switches, tmp_path):
     return settings(pretend_switches, tmp_path, False)
 
 
-def test_the_switch_is_off_if_left_out_of_env(pretend_switches):
-    from config.settings_loader import load_settings
-    assert load_settings(switches_from=pretend_switches).switches.ema_pullback_trading_hours is False
 
 
 # ---- the 20:30 close ------------------------------------------------------------------------------------------
@@ -93,13 +90,6 @@ def test_on_the_close_is_every_day_not_just_friday(ON, day):
 EOD = "from 20:30 UK (every trade closed) until the rollover ends at 22:15 UK: no new EMA pullback trade"
 
 
-def test_off_the_ema_pullback_is_also_closed_at_20_30_every_day(OFF, monkeypatch):
-    """Mandatory end-of-day closure (owner, 6 December 2026): closed at 20:30 UK every day with the switch off too
-    (until then it was held to Friday 20:30)."""
-    e, clock, t = open_at(OFF, monkeypatch, U(2026, 11, 4, 20, 15))
-    price_at(e, clock, U(2026, 11, 4, 20, 30, 0))
-    assert not t.open
-    assert forced_close_at(OFF, EMA_PULLBACK, U(2026, 11, 4, 10, 0)) == U(2026, 11, 4, 20, 30)
 
 
 # ---- new trades only from 06:00 to 20:30 UK --------------------------------------------------------------------
@@ -138,17 +128,13 @@ def test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk(ON, monkeypatch,
         assert refusals(e) and refusals(e)[0][-1] == "outside the trading hours 06:00 to 20:30 UK"
 
 
-@pytest.mark.parametrize("when", [U(2026, 11, 4, 5, 59, 59), U(2026, 11, 4, 23, 0)])
-def test_off_the_ema_pullback_still_opens_outside_those_hours(OFF, monkeypatch, when):
-    e, ig = live_ema_at(OFF, monkeypatch, when)
-    assert len(ig.orders_sent()) == 1
 
 
-def test_off_no_new_ema_pullback_from_20_30_until_the_rollover_ends(OFF, monkeypatch):
+def test_no_new_ema_pullback_from_20_30_until_the_rollover_ends(OFF, monkeypatch):
     """Mandatory end-of-day closure (owner, 6 December 2026): a trade opened from 20:30 UK until the rollover ends
     (22:15 UK) would be held over the rollover."""
     e, ig = live_ema_at(OFF, monkeypatch, U(2026, 11, 4, 20, 30, 0))
-    assert ig.orders_sent() == [] and refusals(e) == [[EOD]]
+    assert ig.orders_sent() == [] and refusals(e) == [[EOD, "outside the trading hours 06:00 to 20:30 UK"]]
 
 
 # ---- the rollover pause stays as it is ---------------------------------------------------------------------------
@@ -157,7 +143,7 @@ def test_off_no_new_ema_pullback_from_20_30_until_the_rollover_ends(OFF, monkeyp
 def test_the_rollover_pause_is_kept_as_it_is(ON, OFF, hh, mm):
     t = U(2026, 11, 4, hh, mm)
     rollover = "from 21:55 to 22:15 UK (the rollover): no new EMA pullback trade"
-    assert may_open(OFF, "GBPUSD", EMA_PULLBACK, t, []) == [rollover, EOD]
+    assert may_open(OFF, "GBPUSD", EMA_PULLBACK, t, []) == [rollover, EOD, "outside the trading hours 06:00 to 20:30 UK"]
     assert may_open(ON, "GBPUSD", EMA_PULLBACK, t, []) == [rollover, EOD, "outside the trading hours 06:00 to 20:30 UK"]
 
 

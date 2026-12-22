@@ -218,9 +218,14 @@ def test_stp_movement_and_opposing_plans_classed_by_stps_own_rule(tmp_path):
     assert [e["event"] for e in ev] == ["initiated"]                                     # live only, STP movement only
 
 
-def test_stp_section_says_why_when_the_switch_is_off(tmp_path):
-    d = assessment.overview(world(tmp_path, sequential=False), NOW)["stp"]
-    assert d["available"] is False and "STP_SEQUENTIAL_MOVEMENT is off" in d["why"]
+def test_stp_section_says_why_when_no_movement_exists(tmp_path):
+    s = world(tmp_path)
+    path = tmp_path / "trade_manager" / "GBPUSD" / "stp_zone_entry.json"
+    old = json.loads(path.read_text())
+    old["movement"] = None
+    write(path, old)
+    d = assessment.overview(s, NOW)["stp"]
+    assert d["available"] is False and "no active movement" in d["why"]
 
 
 # ---- read only ---------------------------------------------------------------------------------------------------

@@ -139,7 +139,6 @@
   function stpCard(d) {
     const sec = d.stp || {}, c = card("STP — active sequential movement and opposing plans", sec.source);
     const data = sec.data || {};
-    c.appendChild(kv([["STP_SEQUENTIAL_MOVEMENT", data.switch_on ? "on" : "off"]]));
     const m = data.movement;
     if (!sec.available || !m) c.appendChild(el("div", "ma-na", sec.why || "no active movement"));
     else {

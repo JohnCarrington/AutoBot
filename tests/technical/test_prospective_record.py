@@ -85,21 +85,19 @@ def test_a_the_record_module_is_the_only_planner_import_outside_c3():
 # the ONE decision read of the recorder's PMA and the planner's record. The engine hands the strategy runner the
 # recorder's validation method, and only while a PMA_VALIDATION switch is on; strategies/ reach it only through that
 # callable (StrategyRunner.pma_validation -> strategies.common.check/allowed `validate`), never by import.
-LEVEL_2_DECISION_USE = {"trading/engine.py": ("if prospective.validation_on(settings):",
-                                              "self.runner.pma_validation = self.prospective.validation")}
+LEVEL_2_DECISION_USE = {"trading/engine.py": ("self.runner.pma_validation = self.prospective.validation",)}
 # P6_DECISION_USE (owner, 21 December 2026: "Unresolved opposing positions remain refused under the revised
 # opposite-position rule"): the SECOND named read. Safety rule 12 (OPPOSITE_POSITION_RULE=pma) is given the recorder's
 # directional verdict as one callable on the order sender, only while that mode and PMA_DIRECTIONAL_ASSESSMENT are on;
 # safety/ never imports the recorder or pma.
-P6_DECISION_USE = {"trading/engine.py": ("and prospective.directional_on(settings)):",
+P6_DECISION_USE = {"trading/engine.py": ('if getattr(settings.switches, "opposite_position_rule", "off") == "pma":',
                                          "self.sender.pma_verdict = self.prospective.directional_verdict")}
 
 
 def test_level_2_decision_use_is_the_one_named_read_path():
     src = (ROOT / "trading/engine.py").read_text()
-    guard, wire = LEVEL_2_DECISION_USE["trading/engine.py"]
-    assert src.count(wire) == 1 and src.count(guard) == 1
-    assert src.index(guard) < src.index(wire) < src.index(guard) + len(guard) + 60   # the assignment is under the guard
+    wire, = LEVEL_2_DECISION_USE["trading/engine.py"]
+    assert src.count(wire) == 1
     for rel, tree in _sources():
         if rel.startswith("strategies/"):
             bad = [m for m in _imports(tree) if m.startswith(("trading", "pma", "planner.prospective"))]
@@ -113,8 +111,6 @@ def test_p6_decision_use_is_the_second_named_read_path():
     guard, wire = P6_DECISION_USE["trading/engine.py"]
     assert src.count(wire) == 1 and src.count(guard) == 1
     assert src.index(guard) < src.index(wire) < src.index(guard) + len(guard) + 60   # the assignment is under the guard
-    assert 'getattr(settings.switches, "opposite_position_rule", "off") == "pma"' in src[src.index(guard) - 120:
-                                                                                         src.index(guard)]
     for rel, tree in _sources():
         if rel.startswith("safety/"):
             bad = [m for m in _imports(tree) if m.startswith(("trading", "pma", "planner.prospective"))]
@@ -122,16 +118,16 @@ def test_p6_decision_use_is_the_second_named_read_path():
     assert "self.pma_verdict: Callable[[str], dict] | None = None" in (ROOT / "orders/sender.py").read_text()
 
 
-def test_level_2_decision_use_is_unreachable_while_every_switch_is_off(pretend_switches, monkeypatch):
+def test_level_2_decision_use_is_independent_of_recording_switches(pretend_switches, monkeypatch):
     from types import SimpleNamespace
     from config.settings_loader import load_settings
-    from strategies.common import PMA_VALIDATED, pma_validation_on
+    from strategies.common import PMA_VALIDATED, pma_validated
     from trading import prospective_recording as pr
     s = load_settings(switches_from=pretend_switches).for_pair("GBPUSD")
-    assert not pma_validation_on(s) and not pr.validation_on(s)
-    assert not any(pma_validation_on(s, x) for x in PMA_VALIDATED)
+    assert not pr.switched_on(s)
+    assert all(pma_validated(s, x) for x in PMA_VALIDATED)
     rec = pr.ProspectiveRecorder(SimpleNamespace(s=s, replay=False))
-    assert rec.on is False and rec.pma is None
+    assert rec.pma is not None
 
 
 def test_a_the_pma_reads_no_planner_internals():

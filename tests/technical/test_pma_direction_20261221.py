@@ -161,7 +161,7 @@ def go_pma(S, i, open_trades, reading_):
 def test_the_switch_takes_pma_and_the_new_switches_are_off_if_left_out():
     assert SWITCHES["OPPOSITE_POSITION_RULE"][1]("pma") == "pma"
     for k in ("PMA_DIRECTIONAL_ASSESSMENT", "PMA_DIRECTIONAL_VALIDATION"):
-        assert k in SWITCHES and DEFAULTS[k] == "off"
+        assert k not in SWITCHES and k not in DEFAULTS
 
 
 def test_acceptance_14_55_ema_pullback_buy_is_admitted_once_the_up_movement_is_confirmed(pretend_switches):
@@ -240,11 +240,6 @@ def test_p4_an_anticipated_stp_movement_neither_supports_nor_refuses():
     assert v["outcome"] == "unresolved" and v["basis"] == "PMA directional assessment"
 
 
-def test_p3_off_leaves_the_existing_validation():
-    rec = _rec(r(ob()), on=False)
-    rec.s = NS(switches=NS(pma_directional_assessment=True, pma_directional_validation=False))
-    from trading.prospective_recording import directional_validation_on
-    assert not directional_validation_on(rec.s)
 
 
 # ---- the common record (all eight strategies) and P5 (display only) ----------------------------------------------------

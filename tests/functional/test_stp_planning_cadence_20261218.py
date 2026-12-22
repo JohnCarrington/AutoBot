@@ -29,12 +29,6 @@ def _other(zone=(13295, 13305)):
 
 # ---- items 1 and 2: 15-minute evaluations, add only ----------------------------------------------------------------
 
-def test_off_nothing_is_evaluated_inside_the_hour(tmp_path):
-    planner = Bi(SELL=[pd(), _other()], BUY=[pd("BUY", no_rec="none")])
-    ok(tmp_path, store_with(NOW), planner).run(NOW)
-    ok(tmp_path, store_with(NOW + Q), planner).run(NOW + Q)
-    assert planner.calls == {"SELL": 1, "BUY": 1}
-    assert len(opps(tmp_path)) == 1 and "cadence" not in ev(tmp_path)[0]
 
 
 def test_on_a_new_zone_inside_the_hour_is_added_at_the_15_minute_evaluation(tmp_path):
@@ -138,21 +132,6 @@ def test_item5_no_hourly_4_hour_or_rollover_rule_runs_inside_the_hour(tmp_path, 
     assert seen == []
 
 
-def test_item5_hourly_breaks_restorations_and_tests_are_identical_with_the_switch_on(tmp_path):
-    def run(tmp, sw):
-        planner = Bi(SELL=[pd()])
-        ok(tmp, store_with(NOW), planner, **sw).run(NOW)
-        extra = []
-        for k, close in enumerate([13253, 13249], start=1):
-            t0 = NOW + timedelta(hours=k)
-            extra.append(hour(t0 - timedelta(hours=1), 13245, max(13245, close) + 1, min(13245, close) - 1, close))
-            for m in (0, 15, 30, 45):
-                t = t0 + timedelta(minutes=m)
-                ok(tmp, store_with(t, 13245, extra1=extra), planner, **sw).run(t)
-        return [(e["time_utc"], e["event"]) for e in ev(tmp) if e["event"] in
-                ("broken", "failed breakout", "closed beyond", "wick sweep", "reclaim", "test", "invalidated")]
-    assert run(tmp_path / "off", {}) == run(tmp_path / "on", ON)
-    assert ("2026-11-17T10:00:00Z", "broken") in run(tmp_path / "again", ON)
 
 
 # ---- item 3: no re-issue after "destination reached before entry" ------------------------------------------------
@@ -172,8 +151,6 @@ WITH_SESSION = pd(levels=[("daily R2", "13243.7", True), ("hourly swing high", "
                           ("London session high", "13244.0", True)])   # 180 -> 181 -> 182: a session level added
 
 
-def test_off_the_same_zone_and_primary_with_a_new_identity_is_issued_again(tmp_path):
-    assert len(_reached_then(tmp_path, WITH_SESSION)) == 1
 
 
 def test_on_the_same_zone_and_primary_is_withheld_even_with_an_added_session_level(tmp_path):
@@ -216,7 +193,11 @@ def test_on_the_block_ends_at_the_00_00_uk_re_plan(tmp_path):
     ok(tmp_path, store_with(t, extra5=down), planner, **NO).run(t)
     assert opps(tmp_path) == []
     t = T(2026, 11, 18, 0, 0)
-    ok(tmp_path, store_with(t, extra5=down), planner, **NO).run(t)
+    store = store_with(t, extra5=down)
+    day, week = _day_candles(tmp_path)
+    store.by_tf["1d"] = [day]
+    store.by_tf["1w"] = [week]
+    ok(tmp_path, store, planner, **NO).run(t)
     assert len(opps(tmp_path)) == 1 and "reached_before_entry" not in state(tmp_path)
 
 
@@ -254,11 +235,6 @@ def _store(t, tmp, with_day=True, with_week=True, extra1=()):
     return st
 
 
-def test_off_the_midnight_re_plan_runs_at_once_as_before(tmp_path):
-    planner = Bi(SELL=[pd(), pd()], BUY=[pd("BUY", no_rec="none")])
-    ok(tmp_path, _store(LATE, tmp_path, False), planner).run(LATE)
-    ok(tmp_path, _store(MIDNIGHT, tmp_path, False), planner).run(MIDNIGHT)
-    assert planner.calls == {"SELL": 2, "BUY": 2}
 
 
 def test_on_without_the_previous_days_candle_nothing_is_re_planned_and_stp_is_not_current(tmp_path):

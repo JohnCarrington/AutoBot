@@ -98,7 +98,7 @@ def test_the_switch_is_checked_again_even_for_an_allowed_idea(S, strategy, switc
     (BOLLINGER_BOUNCE, U(2026, 11, 4, 20, 30), False), (RANGE_TRADE, U(2026, 11, 4, 20, 25), True),
     (RANGE_TRADE, U(2026, 11, 4, 22, 0), False), (LEVEL_REVERSAL, U(2026, 11, 4, 5, 0), False),
     (BREAKOUT, U(2026, 11, 4, 21, 0), False), (BREAKOUT, U(2026, 11, 4, 20, 25), True),
-    (EMA_PULLBACK, U(2026, 11, 4, 3, 0), True), (EMA_PULLBACK, U(2026, 11, 4, 23, 0), True),
+    (EMA_PULLBACK, U(2026, 11, 4, 3, 0), False), (EMA_PULLBACK, U(2026, 11, 4, 23, 0), False),
     # the slow grind keeps the common trading hours (owner, 22 December 2026; before: open overnight)
     (SLOW_GRIND, U(2026, 11, 4, 3, 0), False), (SLOW_GRIND, U(2026, 11, 4, 20, 30), False),
     (SLOW_GRIND, U(2026, 11, 4, 23, 55), False), (SLOW_GRIND, U(2026, 11, 5, 0, 0), False),

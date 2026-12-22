@@ -228,11 +228,10 @@ def movement_events(settings: Any, limit: int = 30) -> list[dict]:
 
 
 def sequential(settings: Any, st: dict | None, ze: dict | None) -> dict:
-    on = bool(getattr(getattr(settings, "switches", None), "stp_sequential_movement", False))
     m = (ze or {}).get("movement") if isinstance(ze, dict) else None
-    base = {"switch_on": on, "events": movement_events(settings)}
-    if not on or not isinstance(m, dict) or not m.get("dir"):     # off: a saved movement is not STP's (not loaded)
-        why = ("STP_SEQUENTIAL_MOVEMENT is off" if not on else "no active movement in STP's state file "
+    base = {"switch_on": True, "events": movement_events(settings)}
+    if not isinstance(m, dict) or not m.get("dir"):
+        why = ("no active movement in STP's state file "
                "(first activation, or ended with no successor yet)")
         return _section(False, base | {"movement": None, "opposing": []}, why=why,
                         source="trade_manager stp_zone_entry.json \"movement\"")

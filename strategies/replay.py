@@ -40,7 +40,7 @@ from prices.store import CandleStore
 from rejection.watch import RejectionWatcher
 from strategies.bollinger_bounce.strategy import BollingerBounce
 from strategies.bollinger_bounce_5m.strategy import candidates as bounce_5m_candidates
-from strategies.common import RANGE_TRADE, Idea, check, pma_validation_on
+from strategies.common import RANGE_TRADE, Idea, check
 from strategies.ema_pullback.strategy import EmaPullback, HourlyTrendReader
 from strategies.range_trade.strategy import candidates as range_candidates, edge_entry
 from strategies.slow_grind.strategy import SlowGrind
@@ -194,18 +194,6 @@ class StrategyRunner:
             self.pivots[t] = p
         return p
 
-    def live_price(self, partial: Any, t: datetime, price: Any) -> None:
-        """EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026): one live price (the chart side) given to the
-        EMA pullback ITSELF (not a copy), before peek(), so a setup is cancelled at once when the price crosses its 21
-        EMA, and one whose entry the price reached first is marked. Only when peek() would look at this candle.
-        Nothing while the switch is off (EmaPullback.on_live_price)."""
-        if self.week_open is None or self.week_open != self.tracker.week_open or not self.week:
-            return
-        if partial.start <= self.week[-1].start or self.waiting_for_finished_candle(partial.start):
-            return
-        if switch_on(self.s, "ema_pullback_intrabar"):
-            return                                       # every tick goes to pullback_tick instead
-        self.pullback.on_live_price(t, price)
 
     # ---- EMA_PULLBACK_INTRABAR (owner, 17 December 2026: design 02f8fc9, "with both safeguards") ----------------------
 
@@ -215,7 +203,7 @@ class StrategyRunner:
         go through the strategy with nothing sent (an entry they reach happened while the bot was down); from now on
         every live tick drives it. Returns what was noted."""
         self.pullback_live = True
-        if not self.week or not switch_on(self.s, "ema_pullback_intrabar"):
+        if not self.week:
             if self.week_open is not None:
                 self.pullback.live = True
             return []
@@ -242,7 +230,7 @@ class StrategyRunner:
         """EMA_PULLBACK_INTRABAR: one live tick to the EMA pullback ITSELF; the ideas whose entry it reached (checked as
         at entry: the state after the last finished candle), each with its tick. A tick whose candle before is not yet taken waits
         (pullback_flush, after that candle is taken): the strategy's lines are that candle's EMAs."""
-        if not (self.pullback_live and switch_on(self.s, "ema_pullback_intrabar")):
+        if not self.pullback_live:
             return []
         if self.week_open is None or self.week_open != self.tracker.week_open or not self.week:
             return []
@@ -313,7 +301,7 @@ class StrategyRunner:
         f = self.tracker.history[-1][0]                     # the band as it stood at the last finished candle
         band = Band(partial.start, f.middle, f.upper, f.lower) if f.upper is not None else None
         watcher = fork(self.watcher)
-        breakout, grind, pullback, reversal = fork(self.breakout), fork(self.grind), fork(self.pullback), fork(self.reversal)
+        breakout, grind, reversal = fork(self.breakout), fork(self.grind), fork(self.reversal)
         bounce = fork(self.bounce)
         sessions = [fork(x) for x in self.sessions]
         stp_structural = self.stp_structural.fork() if self.stp_structural is not None else None
@@ -321,10 +309,8 @@ class StrategyRunner:
         # (no analyser change and no hourly break on a forming candle: a breakout setup is made only at a candle's close)
         cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start), None)
                  + grind.on_candle(partial, sg_ema.get(partial.start))
-                 + ([] if switch_on(s, "ema_pullback_intrabar")    # EMA_PULLBACK_INTRABAR: its own every-tick path
-                    else pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)))
                  + bounce.on_candle(partial) + bounce_5m_candidates(watcher, events, self.stp is not None)
-                 + range_candidates(watcher, events, s.chart.price if pma_validation_on(s, RANGE_TRADE) else None)
+                 + range_candidates(watcher, events, s.chart.price)
                  + reversal.on_candle(partial, watcher, events)
                  + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
                  + (stp_structural.on_candle(partial) if stp_structural is not None else [])
@@ -387,7 +373,7 @@ class StrategyRunner:
                      + self.grind.on_candle(c, sg_ema.get(c.start))
                      + self.pullback.on_candle(c, fast.get(c.start), slow.get(c.start))
                      + self.bounce.on_candle(c) + bounce_5m_candidates(self.watcher, events, self.stp is not None)
-                     + range_candidates(self.watcher, events, s.chart.price if pma_validation_on(s, RANGE_TRADE) else None)
+                     + range_candidates(self.watcher, events, s.chart.price)
                      + self.reversal.on_candle(c, self.watcher, events)
                      + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
                      + (self.stp_structural.on_candle(c) if self.stp_structural is not None else [])

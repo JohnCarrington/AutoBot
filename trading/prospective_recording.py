@@ -95,16 +95,6 @@ def switched_on(settings: Any, strategy: str | None = None) -> bool:
     return any(bool(getattr(sw, n, False)) for n in names if n)
 
 
-DIRECTIONAL_SWITCH = "pma_directional_assessment"
-DIRECTIONAL_VALIDATION_SWITCH = "pma_directional_validation"
-
-
-def directional_on(settings: Any) -> bool:
-    """PMA_DIRECTIONAL_ASSESSMENT (owner, 21 December 2026, P1-P6; off if left out): the PMA's continuous directional
-    assessment (pma/direction.py), with the shared market structure given every live price (P2)."""
-    return bool(getattr(getattr(settings, "switches", None), DIRECTIONAL_SWITCH, False))
-
-
 STRUCTURAL_SWITCH = "structural_opportunity_record"
 
 
@@ -115,28 +105,7 @@ def structural_on(settings: Any) -> bool:
     return bool(getattr(getattr(settings, "switches", None), STRUCTURAL_SWITCH, False))
 
 
-def directional_validation_on(settings: Any) -> bool:
-    """PMA_DIRECTIONAL_VALIDATION (P3; off if left out): the PMA validation step's verdict (for the strategies whose
-    PMA_VALIDATION_<STRATEGY> is on) is the directional assessment's, not the single scenario's latest event.
-    Needs PMA_DIRECTIONAL_ASSESSMENT."""
-    sw = getattr(settings, "switches", None)
-    return directional_on(settings) and bool(getattr(sw, DIRECTIONAL_VALIDATION_SWITCH, False))
-
-
-def validation_on(settings: Any) -> bool:
-    """Any PMA_VALIDATION_<STRATEGY> switch on (strategies.common.pma_validation_on): the recorder builds its PMA."""
-    from strategies.common import pma_validation_on
-    return pma_validation_on(settings)
-
-
 # the PMA's movement statuses as the PMA validation step reads them (pma.evidence.MOVEMENT_STATUS; no other status)
-SUPPORTED_STATUS = ("materialising", "continuing")
-CONTRADICTED_STATUS = ("failing", "reversing")
-
-
-def outcome_of(status: str | None) -> str:
-    return ("supported" if status in SUPPORTED_STATUS else "contradicted" if status in CONTRADICTED_STATUS
-            else "unresolved")
 
 
 def _s(x: Any) -> Any:
@@ -162,13 +131,11 @@ def summary(a: dict | None) -> dict | None:
 
 
 class ProspectiveRecorder:
-    """Built by the engine. While every switch is off it holds nothing and every call returns {} at once."""
+    """Built by the engine for operational PMA; strategy recording remains independently configurable."""
 
     def __init__(self, engine: Any):
         self.e = engine
         self.s = engine.s
-        self.on = switched_on(engine.s) or validation_on(engine.s) or directional_on(engine.s)
-        self.directional = directional_on(engine.s)     # PMA_DIRECTIONAL_ASSESSMENT (P1, P2, P4, P5)
         self._direction: dict | None = None             # the latest directional assessment (pma/direction.py)
         self._quoted_start = None       # the 5-minute bar whose ticks the shared structure was given one by one
         self.replay = bool(getattr(engine, "replay", False))
@@ -190,18 +157,17 @@ class ProspectiveRecorder:
         self._file_class = None
         self.live: frozenset = frozenset()  # the live record scenarios ("P:<id>") as of the latest current()
         self._published_at = None       # MARKET_ASSESSMENT_PUBLISH: when pma.json was last written
-        if self.on:
-            from pma.evidence import PMA
-            self.pma = PMA(Decimal(self.s.market.points_per_pip))
-            self._build_structure()
-            if not self.replay:         # the planner's live file, read now (at start-up), then after each event
-                from stp.source import FileSource
-                self._file_class = FileSource
-                self._file = FileSource(self.s)
-                try:
-                    self._file.current()
-                except Exception as ex:                 # noqa: BLE001
-                    self._warn("the planner's file", ex)
+        from pma.evidence import PMA
+        self.pma = PMA(Decimal(self.s.market.points_per_pip))
+        self._build_structure()
+        if not self.replay:         # the planner's live file, read now (at start-up), then after each event
+            from stp.source import FileSource
+            self._file_class = FileSource
+            self._file = FileSource(self.s)
+            try:
+                self._file.current()
+            except Exception as ex:                 # noqa: BLE001
+                self._warn("the planner's file", ex)
 
     def _warn(self, what: str, ex: BaseException) -> None:
         if not self.warned:
@@ -368,41 +334,8 @@ class ProspectiveRecorder:
 
     # ---- PMA_VALIDATION_<STRATEGY>: the one decision read (LEVEL_2_DECISION_USE) -----------------------------------
 
-    def validation(self, strategy: str, t: datetime, direction: str, entry, own: dict | None = None) -> dict:
-        """The PMA validation step's verdict for one idea, at decision time and in memory: the planner state by
-        snapshot() (a reference, no file read), the PMA as of the last flush (the previous event; never flushed here),
-        the strategies' own finished candles. The one recorder call before a send (it is the decision itself). {basis, outcome, why,
-        membership, movement_status}. The STP movement is used ONLY when the idea belongs to it (its PMA reading:
-        materialising/continuing supported, failing/reversing contradicted, otherwise unresolved). Any other
-        membership (no anticipated movement, direction only, not yet active, beyond destination or invalidation,
-        invalidated, destination reached) gives no STP-based verdict: the strategy's own movement (`own`, from
-        strategies.common.own_movement) is judged instead, a PMA scenario of its own (origin, its own stop, its own
-        take profit) given the finished 5-minute candles from its setup to the idea's own time `t` (never a candle ending
-        after it: on the idea's own candle, no price yet, so not yet observed), with the same statuses. The
-        membership is recorded as context. Never raises: a failure is unresolved."""
-        from planner.prospective import BELONGS, attach, live_from_state
-        membership = None
-        if directional_validation_on(self.s):
-            return self._directional_validation(strategy, t, direction, entry, own)
-        try:
-            snap = self.snapshot()                      # live: the in-memory reference (no file read)
-            live = not self.replay and self.source is None
-            state = (snap[0] if snap is not None else None) if live else self.state_at(t)    # replay: by t
-            cur = live_from_state(state)
-            att = attach(strategy, t, direction, entry, cur, progress=self.progress(cur))
-            membership = att.membership
-            if membership == BELONGS:
-                a = self._assess("P:" + att.record) or {}
-                st = a.get("movement_status")
-                why = (f"STP movement {att.record}: {st}" if st else
-                       f"STP movement {att.record}: {a.get('not_representable') or 'no PMA reading yet'}")
-                return {"basis": "STP movement", "outcome": outcome_of(st), "why": why, "membership": membership,
-                        "movement_status": st}
-        except Exception as ex:                         # noqa: BLE001
-            self._warn("the PMA validation's STP movement", ex)
-        return self._own(strategy, t, direction, own, membership)
 
-    def _directional_validation(self, strategy: str, t: datetime, direction: str, entry, own: dict | None = None) -> dict:
+    def validation(self, strategy: str, t: datetime, direction: str, entry, own: dict | None = None) -> dict:
         """P3 (PMA_DIRECTIONAL_VALIDATION): the verdict is the directional assessment's for the idea's direction; the
         STP membership is recorded as context only (an anticipated movement neither supports nor refuses: P4)."""
         from pma.direction import verdict
@@ -458,55 +391,6 @@ class ProspectiveRecorder:
             self._warn("the structural opportunity check", ex)
         return None
 
-    def _own(self, strategy: str, t: datetime, direction: str, own: dict | None, membership: str | None) -> dict:
-        base = {"basis": "strategy's own movement", "membership": membership}
-        if not own:
-            return base | {"outcome": "unresolved", "why": "the strategy's own movement is not known",
-                           "movement_status": None}
-        try:
-            from pma.evidence import PMA, Level, Scenario
-            known = own["known_at"]
-            p = PMA(Decimal(self.s.market.points_per_pip))
-            sign = 1 if direction == "buy" else -1
-            origin = Decimal(str(own["origin"]))
-            stop = None if own.get("stop") is None else Decimal(str(own["stop"]))
-            target = None if own.get("target") is None else Decimal(str(own["target"]))
-            left = []                   # the strategy's own levels the PMA cannot take against this origin (omitted)
-            if stop is not None and sign * (stop - origin) > 0:
-                stop = None
-                left.append("stop ahead of the setup's origin")
-            if target is not None and sign * (target - origin) <= 0:
-                target = None
-                left.append("take profit not beyond the setup's origin")
-            ref = own.get("reference")
-            sc = Scenario(strategy, f"V:{strategy}", "up" if direction == "buy" else "down", known,
-                          Level(origin, known, f"{strategy} setup origin ({own.get('origin_source')})"),
-                          destination=None if target is None else Level(target, known, f"{strategy} take profit"),
-                          stop=None if stop is None else Level(stop, known, f"{strategy} stop"),
-                          structural_reference=None if ref is None else Level(Decimal(str(ref)), known,
-                                                                               f"{strategy} level"),
-                          premise=own.get("premise", "directional"))
-            p.add(sc)
-            side = self.s.chart.price
-            for c in getattr(getattr(self.e, "runner", None), "week", None) or ():
-                if c.start < known or c.end > t:   # only price known at the idea's own moment (no look-ahead)
-                    continue
-                hi, lo, cl = (getattr(c, f"{side}_{f}", None) for f in ("high", "low", "close"))
-                if hi is None:
-                    hi, lo, cl = c.high, c.low, c.close
-                p.on_m5_close(c.start, c.end, hi, lo, cl, (), has_ticks=False)
-            a = p.assess(sc.identity)
-            st = a["movement_status"]
-            d = a.get("defining_evidence") or {}
-            return base | {"outcome": outcome_of(st), "movement_status": st,
-                           "why": f"own movement from {own.get('origin_source')} {origin} since "
-                                  f"{known.strftime('%H:%M')} ({own.get('setup')}): {st}"
-                                  + (f", {d.get('kind')}" if d.get("kind") else "")
-                                  + (f" ({'; '.join(left)})" if left else "")}
-        except Exception as ex:                         # noqa: BLE001
-            self._warn("the PMA validation's own movement", ex)
-            return base | {"outcome": "unresolved", "why": f"the strategy's own movement could not be judged ({ex})",
-                           "movement_status": None}
 
     # ---- the PMA's prices ---------------------------------------------------------------------------------------
 
@@ -550,8 +434,7 @@ class ProspectiveRecorder:
         except Exception as ex:                         # noqa: BLE001
             self._structure_failed(ex)
             return
-        if getattr(self, "directional", False):
-            self._start_warm(t, store)
+        self._start_warm(t, store)
 
     # ---- the 5-minute warm-up (owner, 21 December 2026: "initialise the shared 5-minute structure from existing
     # completed historical candles at startup"; PMA_DIRECTIONAL_ASSESSMENT only) ----------------------------------------
@@ -646,8 +529,6 @@ class ProspectiveRecorder:
         """P2: a live broker price to the shared market structure as it comes (Live.tick), in the same order and under
         the same rule as the PMA's own prices (only the bar forming after the last finished candle), then the
         directional assessment refreshed. A failure: no structure from then on, warned (never reaches trading)."""
-        if not getattr(self, "directional", False):
-            return
         ms = getattr(self, "_ms", None)
         if ms is None or getattr(self, "_ms_off", False) or bid is None or offer is None:
             return
@@ -666,8 +547,6 @@ class ProspectiveRecorder:
         return None if not last else last[1]
 
     def _refresh_direction(self, at: datetime) -> None:
-        if not getattr(self, "directional", False):
-            return
         ms = getattr(self, "_ms", None)
         if ms is None:
             self._direction = None
@@ -731,7 +610,7 @@ class ProspectiveRecorder:
 
     def fields(self, strategy: str, t: datetime, direction: str, entry, stop=None, target=None,
                reference: str | None = None, planner: Any = None) -> dict:
-        if not self.on or not switched_on(self.s, strategy):
+        if not switched_on(self.s, strategy):
             return {}
         from planner.prospective import BELONGS, attach, recorded_fields
         import dataclasses
@@ -747,7 +626,7 @@ class ProspectiveRecorder:
                                       strategy_pma=self._assess(self._by_ref.get(reference)) if reference else None)
             # an idea: the strategy's own stop and target are not known yet (the order sender sets them): None
             out = recorded_fields({}, att, True)
-            if getattr(self, "directional", False) and isinstance(out.get(FIELD), dict):
+            if isinstance(out.get(FIELD), dict):
                 out[FIELD] = dict(out[FIELD]) | {"pma_direction": self.directional_record(direction)}
             if structural_on(self.s) and isinstance(out.get(FIELD), dict):
                 out[FIELD] = dict(out[FIELD]) | {"structural_opportunity": self.structural_record(
@@ -805,7 +684,7 @@ class ProspectiveRecorder:
 
     def closed(self, reference: str, at: datetime, opened: dict) -> dict:
         """The closed record's field: the open's, with the strategy scenario's reading at the close; the scenario ends."""
-        if not self.on or FIELD not in opened:
+        if FIELD not in opened:
             return {}
         try:
             self._waiting = [w for w in self._waiting if w[0] != reference]
@@ -869,8 +748,7 @@ class ProspectiveRecorder:
                     "producer": PRODUCER_NAME,
                     "records": {sid: self._reading(sid) for sid in sorted(self.live)},
                     "trades": {ref: self._reading(sid) for ref, sid in sorted(self._by_ref.items())}}
-            if getattr(self, "directional", False):
-                body |= self._directional_body()
+            body |= self._directional_body()
             _write(assessment_folder(self.s) / PMA_FILE, body)
         except Exception as ex:                         # noqa: BLE001
             self._warn("the market-assessment PMA file", ex)
@@ -1019,9 +897,9 @@ def _write(path: Any, body: dict) -> None:
 
 
 def on(engine: Any) -> bool:
-    """Any PROSPECTIVE_RECORD_* switch on (the engine queues nothing otherwise)."""
+    """Whether the engine has a recorder (including its operational PMA)."""
     rec = getattr(engine, "prospective", None)
-    return rec is not None and rec.on
+    return rec is not None
 
 
 def snapshot(engine: Any) -> Any:
@@ -1034,7 +912,7 @@ def snapshot(engine: Any) -> Any:
 
 def refresh(engine: Any) -> None:
     rec = getattr(engine, "prospective", None)
-    if rec is not None and rec.on:
+    if rec is not None:
         rec.refresh()
 
 
@@ -1049,7 +927,7 @@ def fields(engine: Any, strategy: str, t: datetime, direction: str, entry, stop=
     """The extra keyword arguments for a record: {} while the strategy's switch is off. Never raises. `held`: the
     state taken at the decision (snapshot())."""
     rec = getattr(engine, "prospective", None)
-    if rec is None or not rec.on:
+    if rec is None:
         return {}
     try:
         return rec.fields(strategy, t, direction, entry, stop, target, reference, held)
@@ -1059,7 +937,7 @@ def fields(engine: Any, strategy: str, t: datetime, direction: str, entry, stop=
 
 def closed(engine: Any, reference: str, at: datetime, opened: dict) -> dict:
     rec = getattr(engine, "prospective", None)
-    if rec is None or not rec.on:
+    if rec is None:
         return {}
     try:
         return rec.closed(reference, at, opened)
@@ -1069,18 +947,18 @@ def closed(engine: Any, reference: str, at: datetime, opened: dict) -> dict:
 
 def candle(engine: Any, c: Any, held: Any = None) -> None:
     rec = getattr(engine, "prospective", None)
-    if rec is not None and rec.on:
+    if rec is not None:
         rec.on_candle(c, held)
 
 
 def publish(engine: Any, t: datetime) -> None:
     """MARKET_ASSESSMENT_PUBLISH, from the engine's flush (after the event's orders): pma.json when it is due."""
     rec = getattr(engine, "prospective", None)
-    if rec is not None and rec.on:
+    if rec is not None:
         rec.publish_pma(t)
 
 
 def price(engine: Any, t: datetime, p: Any, bid: Any = None, offer: Any = None) -> None:
     rec = getattr(engine, "prospective", None)
-    if rec is not None and rec.on:
+    if rec is not None:
         rec.on_price(t, p, bid, offer)

@@ -93,10 +93,6 @@ class OpportunityKeeper(Keeper):
         super().__init__(settings, store, planner, calendar)
         sw = getattr(settings, "switches", None)
         self.bidirectional = bool(getattr(sw, "stp_bidirectional", False))
-        self.intra_hour = bool(getattr(sw, "stp_intra_hour_planning", False))
-        self.no_reissue = bool(getattr(sw, "stp_no_reissue_after_destination", False))
-        self.wait_for_day = bool(getattr(sw, "stp_rollover_after_daily_candle", False))
-        self.sequential = bool(getattr(sw, "stp_sequential_movement", False))
 
     # ---- state ------------------------------------------------------------------------------------------------------
 
@@ -147,7 +143,7 @@ class OpportunityKeeper(Keeper):
                  "primary": (rec.get("destinations") or {}).get("primary", {}).get("price")}
         self.state["last_ended"] = ended
         self.state["ended_by_identity"][_key(rec["identity"])] = ended
-        if self.no_reissue and status == INVALIDATED and why.startswith("destination reached before entry") and \
+        if status == INVALIDATED and why.startswith("destination reached before entry") and \
                 not rec.get("ever_active") and ended["primary"] is not None:
             self.state.setdefault("reached_before_entry", []).append(
                 {"id": rec["id"], "trade": rec["trade"], "zone": {"low": rec["entry_zone"]["low"],
@@ -180,8 +176,6 @@ class OpportunityKeeper(Keeper):
         before entry" since the last 00:00 UK re-plan, in the same direction, with a zone overlapping this proposal's
         and the same primary destination. A new ID or an added session level (a new identity) is not a new
         opportunity; a different primary or a zone that does not overlap is."""
-        if not self.no_reissue:
-            return None
         primary = ((p.get("destinations") or {}).get("primary") or {}).get("price")
         if primary is None:
             return None
@@ -278,7 +272,7 @@ class OpportunityKeeper(Keeper):
                 # structured fields for the failed-passage test; the rule and the text are unchanged.
                 more = {"candle_start_utc": _iso(c.start), "candle_end_utc": _iso(c.end), "extreme": plain(ext),
                         "close": plain(close), "edge": plain(edge),
-                        "zone": [rec["entry_zone"]["low"], rec["entry_zone"]["high"]]} if self.sequential else {}
+                        "zone": [rec["entry_zone"]["low"], rec["entry_zone"]["high"]]}
                 self._note(rec, c.end, "wick sweep", f"the {uk_short(c.start)} hourly candle went to {plain(ext)}, "
                            f"beyond the zone edge {plain(edge)}, and closed back at {plain(close)} (recorded only)",
                            **more)
@@ -357,7 +351,7 @@ class OpportunityKeeper(Keeper):
         for p in plans:
             self._append({"time_utc": _iso(now), "event": "analysis", "id": None, "plan": summary(p)}
                          | ({"relation_to_h4": p["relation_to_h4"]} if p.get("relation_to_h4") else {})
-                         | ({"cadence": cadence} if self.intra_hour else {}))
+                         | {"cadence": cadence})
         if rollover:
             self.rollover(now, plans)
             self.state.pop("reached_before_entry", None)     # C-2: until midnight
@@ -448,15 +442,13 @@ class OpportunityKeeper(Keeper):
             outcome.setdefault(key, {"published": True, "status": "issued", "id": new["id"],
                                      "why": p.get("selection_reason") or ""} | ({"cadence": cadence} if intra else {}))
             self._in_zone_at_creation(new, now)
-        if self.intra_hour:
-            self.state["last_plans_cadence"] = {"cadence": cadence, "time_utc": _iso(now)}
+        self.state["last_plans_cadence"] = {"cadence": cadence, "time_utc": _iso(now)}
         for key, o in outcome.items():
             if key in self.state["last_plans"]:
                 self.state["last_plans"][key] = dict(self.state["last_plans"][key], outcome=o | {"time_utc": _iso(now)})
-        if self.sequential:                             # design fa2786e 11.2 (a): recorded only, from the outcomes above
-            from stp.movement import current_plans
-            ids, notes = current_plans(self.state, (self.state.get("current_ids") or {}).get("ids"))
-            self.state["current_ids"] = {"time_utc": _iso(now), "cadence": cadence, "ids": ids, "notes": notes}
+        from stp.movement import current_plans
+        ids, notes = current_plans(self.state, (self.state.get("current_ids") or {}).get("ids"))
+        self.state["current_ids"] = {"time_utc": _iso(now), "cadence": cadence, "ids": ids, "notes": notes}
         return plans
 
     # ---- the planning cadence (owner, 18 December 2026) --------------------------------------------------------------
@@ -548,7 +540,7 @@ class OpportunityKeeper(Keeper):
                         self.four_hour(c)
             if h4:
                 self.state["h4_checked_until"] = _iso(h4[-1].end)
-            waiting = self._day_candles_missing(now) if (rollover and self.wait_for_day) else None
+            waiting = self._day_candles_missing(now) if rollover else None
             if waiting:
                 self.state["hourly_checked_until"] = _iso(h1_end)
                 self._waiting_for_day(now, waiting)
@@ -558,9 +550,8 @@ class OpportunityKeeper(Keeper):
                 self.state["last_replan_uk_day"] = uk_day
                 self.state.pop("hourly_checked_until", None)
                 self.state.pop("day_wait", None)
-                if self.intra_hour:
-                    self.state["intra_hour_done_utc"] = _iso(self._boundary(now))
-        elif self.intra_hour and h1_end is not None and validated is not None and h1_end <= validated:
+                self.state["intra_hour_done_utc"] = _iso(self._boundary(now))
+        elif h1_end is not None and validated is not None and h1_end <= validated:
             b = self._boundary(now)                     # STP_INTRA_HOUR_PLANNING: once per boundary, the latest only
             done = parse_iso(self.state["intra_hour_done_utc"]) if self.state.get("intra_hour_done_utc") else None
             if b > validated and (done is None or b > done) and self._boundary_candle_stored(b):

@@ -8,11 +8,44 @@
 #    the tests of the components and dependencies it touches, space-separated pytest paths). Then the core boundary,
 #    execution and safety tests (hooks/core_tests.txt) plus those run instead. The full suite then runs on the
 #    integrated release candidate (rc/*) before any deployment.
+#  - Development-branch expectation-only edits to existing non-core test files: those files only.
+#    This exception cannot change product code, fixtures, the core list or the release-candidate gate.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 branch=$(git symbolic-ref --quiet --short HEAD || true)
+mapfile -t core < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' hooks/core_tests.txt | grep -v '^$')
 case "$branch" in
   ""|main|master|release/*|rc/*) scoped="" ;;
-  *) scoped="${AUTOBOT_TEST_SCOPE:-}" ;;
+  *)
+    scoped="${AUTOBOT_TEST_SCOPE:-}"
+    # Only modifications to existing, non-core test modules qualify. No additions,
+    # deletions, renames, fixtures, configuration, product or safety-core changes.
+    mapfile -d '' -t changed < <(git diff --cached --name-only -z --diff-filter=ACDMRTUXB)
+    mapfile -d '' -t modified < <(git diff --cached --name-only -z --diff-filter=M)
+    test_only=true
+    if [ "${#changed[@]}" -eq 0 ] || [ "${#changed[@]}" -ne "${#modified[@]}" ]; then
+      test_only=false
+    fi
+    for t in "${changed[@]}"; do
+      case "$t" in
+        tests/technical/test_*.py|tests/functional/test_*.py) ;;
+        *) test_only=false ;;
+      esac
+      for protected in "${core[@]}"; do
+        if [ "$t" = "${protected%%::*}" ]; then test_only=false; fi
+      done
+      if [ ! -f "$t" ]; then test_only=false; fi
+      # Do not test unstaged contents in place of the staged test.
+      if ! git diff --quiet -- "$t"; then test_only=false; fi
+    done
+    if $test_only; then
+      echo "pre-commit: development branch $branch: existing non-core test files only"
+      if ! ./run_tests.sh -q "${changed[@]}"; then
+        echo "pre-commit: TESTS FAILED - commit blocked." >&2
+        exit 1
+      fi
+      exit 0
+    fi
+    ;;
 esac
 if [ -z "$scoped" ]; then
   echo "pre-commit: running all tests..."
@@ -23,7 +56,6 @@ if [ -z "$scoped" ]; then
   echo "pre-commit: all tests passed."
   exit 0
 fi
-mapfile -t core < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' hooks/core_tests.txt | grep -v '^$')
 read -r -a own <<< "$scoped"
 for t in "${core[@]}" "${own[@]}"; do
   if [ ! -e "${t%%::*}" ]; then

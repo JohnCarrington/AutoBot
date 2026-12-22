@@ -58,26 +58,6 @@
   STP_PROJECTED_DESTINATIONS  on or off (OFF if left out; owner, 16 December 2026, 082760d R6, R4 folded in): the primary
                               and extended destinations are the most credible candidates (structural or projection),
                               not simply the nearest Major. Off: D-18/D-19 exactly as before
-  STP_INTRA_HOUR_PLANNING     on or off (OFF if left out; owner, 18 December 2026, stp_planning_cadence_spec_20261218):
-                              STP's planning also at each planner.intra_hour_every_minutes (15) boundary, on finished
-                              higher-timeframe candles; it only adds opportunities (never updates, supersedes or ends;
-                              nothing overlapping a tracked one of the same direction). Off: hourly only, as before
-  STP_NO_REISSUE_AFTER_DESTINATION  on or off (OFF if left out; owner, 18 December 2026): an opportunity ended
-                              "destination reached before entry" is not issued again (same direction, overlapping zone,
-                              same primary; a new ID or session level is not new) until the 00:00 UK re-plan
-  STP_ONE_ENTRY_PER_PHYSICAL_VISIT  on or off (OFF if left out; owner, 18 December 2026): one same-direction STP zone
-                              entry per physical visit of an overlapping zone, across recommendations; the opposite
-                              direction and the existing visit rules unchanged
-  STP_ROLLOVER_AFTER_DAILY_CANDLE  on or off (OFF if left out; owner, 18 December 2026): the 00:00 UK re-plan waits for
-                              the previous day's daily (and previous week's weekly) candle; no re-plan without them
-  STP_SEQUENTIAL_MOVEMENT     on or off (OFF if left out; owner, 18 December 2026: ID-1..ID-5, design fa2786e): STP
-                              holds one active structural movement; only its origin enters in its direction, an
-                              opposing plan only as its successor (terminal arrival), the first direction from the
-                              approach on finished 5-minute candles; completion close before the successor's entry.
-                              Needs STRATEGY_STP_STRUCTURAL and STP_STRUCTURAL_ZONE_ENTRY. Off: exactly as before
-  STP_SEQUENTIAL_FAILED_PASSAGE  on or off (OFF if left out; owner, 18 December 2026: ID-2): the planner's existing
-                              wick sweep on the current opposing obstacle plan concludes the movement (design 5.1-5.3).
-                              Only with STP_SEQUENTIAL_MOVEMENT on. Off: a movement ends only by terminal arrival
   EMERGING_LADDER_EXCLUDES_EMA_PULLBACK  on or off (OFF if left out; owner, 15 December 2026: PR-2 of
                               profit_retention_investigation_20261215.md): the EMA pullback is left out of the
                               emerging-trend ladder (EMERGING_LADDER), whatever state it opened in; its stop, take
@@ -179,7 +159,7 @@
                               replaces the analyser-state check in consolidation: consolidation refuses the 5m
                               bounce and the level reversal (strategies/common.py)
   OPPOSITE_POSITION_RULE      off, all, stp or pma (OFF if left out; owner's research brief, 3 December 2026; pma: owner,
-                              21 December 2026, P6, needs PMA_DIRECTIONAL_ASSESSMENT): safety rule 12
+                              21 December 2026, P6): safety rule 12
                               (safety/rules.py): "all" refuses a new entry opposite an open position (option A);
                               "stp" the same except entries STP Stage B authorised (option B)
   COUNTER_TREND_EMERGING      on or off (ON if left out; owner, 24 November 2026): rule 3 also applies when the analyser
@@ -256,9 +236,6 @@
                               layer's confirmed breakout from its range (ranging -> emerging trend, "breakout
                               confirmed", 2 closes), not the analyser's change; the analyser's state table is not
                               applied to the breakout; everything after the setup unchanged
-  SLOW_GRIND_RANGING_REFUSAL  on or off (off if left out; owner, 18 December 2026: admission corrections A): with
-                              TREND_STRATEGIES_INDEPENDENT, the slow grind gets the regime's existing refusal in RANGING
-                              again (A-1); nothing else of the regime's admission, no 4-hour check, no premise
   REJECTION_ARRIVED_REFUSAL   on or off (off if left out; owner, 18 December 2026: admission corrections B): in AT
                               BARRIER (the journey arrived at its destination) a rejection strategy's idea in the
                               journey's direction is refused as continuation is; against the journey, REVERSAL RISK and
@@ -291,10 +268,6 @@
   STP_AUTHORISES_ENTRIES      on or off (OFF if left out; OD-03/OD-29): the hourly bounce, 5m bounce and level reversal
                               trade only at a live STP opportunity in their direction (stp/authorise.py); refuses every
                               gated idea unless STP_OPPORTUNITIES and STP_BIDIRECTIONAL are also on
-  EMA_PULLBACK_TRADING_HOURS  on or off (off if left out; owner, 21 November 2026): new EMA pullback trades only
-                              within the trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL (UK clock), as the other
-                              strategies, and every open EMA pullback trade closed at hours.close_all_trades_at (20:30)
-                              UK every day, not only on Friday; the 21:55-22:15 rollover pause stays as it is
   EMA_PULLBACK_TP100_LOCK     on or off (off if left out; owner, 6 December 2026): an EMA pullback whose take profit is
                               TAKE_PROFIT_PIPS (100: a big-news day or a trend day in its direction) gets the slow
                               grind's profit lock (slow_grind.lock_from_pips 15, lock_at_pips 10): once 15 pips up,
@@ -313,21 +286,7 @@
   EMA_PULLBACK_RECHECK_AT_OPEN on or off (off if left out; owner, 25 November 2026): the full hourly check (step 0) is
                               run again when the entry price is reached, not only at the touch candle; if it fails
                               the setup is cancelled (strategies/ema_pullback/strategy.py, EmaPullback)
-  EMA_PULLBACK_INTRABAR       on or off (off if left out; owner, 17 December 2026, design 02f8fc9 approved "with both
-                              safeguards"): the EMA pullback is driven by every live tick: the first tick at or
-                              beyond the 5-minute 8 EMA arms a setup at once (once per candle and direction), the first
-                              tick reaching its entry opens it (the touch candle included), 20 minutes from the touch
-                              tick; refused when the triggering tick is over 3 s old or over 2 pips beyond the entry
-                              (strategies/ema_pullback/strategy.py, EmaPullback.on_tick; trading/engine.py, on_tick)
-  EMA_PULLBACK_CANCEL_ON_EMA21_CROSS on or off (off if left out; owner, 17 December 2026): a waiting EMA pullback
-                              setup is cancelled as soon as the price trades beyond the 5-minute 21 EMA against it
-                              (below for a buy, above for a sell), live on the price, not at a candle's close; a
-                              setup whose entry the price reached first still opens (strategies/ema_pullback/
-                              strategy.py, EmaPullback.on_live_price; trading/engine.py, live entries)
-  EMA_PULLBACK_ENTRY_PULLBACK_CANDLE on or off (off if left out; owner, 25 November 2026): the EMA pullback's entry is
-                              when a later candle trades beyond the touch candle (above its high for a buy, below its
-                              low for a sell), in place of 3 pips beyond the last 5 candles' high or low
-                              (strategies/ema_pullback/strategy.py)
+  EMA_PULLBACK_ENTRY_PULLBACK_CANDLE  retained legacy configuration key; no effect with the permanent intrabar entry.
   ANALYSER_TREND_HOLDS_TO_100EMA on or off (off if left out; owner, 25 November 2026): an emerging trend that started
                               from a breakout is cancelled only by one close back past the 5-minute 100 EMA (above it
                               for a down trend, below it for an up trend), not by 2 closes back inside the Bollinger
@@ -438,7 +397,6 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "TREND_STRATEGIES_INDEPENDENT": ("trend_strategies_independent", _on_off),
     "BREAKOUT_AT_BARRIER_REFUSAL": ("breakout_at_barrier_refusal", _on_off),
     "BREAKOUT_HOURLY_RANGE_SETUP": ("breakout_hourly_range_setup", _on_off),
-    "SLOW_GRIND_RANGING_REFUSAL": ("slow_grind_ranging_refusal", _on_off),
     "REJECTION_ARRIVED_REFUSAL": ("rejection_arrived_refusal", _on_off),
     "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": ("level_reversal_chase_limit_kept", _on_off),
     "LEVEL_REVERSAL_HOURLY_STRUCTURE": ("level_reversal_hourly_structure", _on_off),
@@ -450,7 +408,6 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_AUTHORISES_ENTRIES": ("stp_authorises_entries", _on_off),
     "ONE_SIGNAL_ONE_TRADE": ("one_signal_one_trade", _on_off),
     "PULLBACK_ENTRY": ("pullback_entry", _on_off),
-    "EMA_PULLBACK_TRADING_HOURS": ("ema_pullback_trading_hours", _on_off),
     "EMA_PULLBACK_ONE_AT_A_TIME": ("ema_pullback_one_at_a_time", _on_off),
     "EMA_PULLBACK_TP100_LOCK": ("ema_pullback_tp100_lock", _on_off),
     "EMA_PULLBACK_TREND_ONLY": ("ema_pullback_trend_only", _on_off),
@@ -458,8 +415,6 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "EMA_PULLBACK_RECHECK_AT_OPEN": ("ema_pullback_recheck_at_open", _on_off),
     "EMA_PULLBACK_NO_R3_S3": ("ema_pullback_no_r3_s3", _on_off),
     "EMA_PULLBACK_ENTRY_PULLBACK_CANDLE": ("ema_pullback_entry_pullback_candle", _on_off),
-    "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": ("ema_pullback_cancel_on_ema21_cross", _on_off),
-    "EMA_PULLBACK_INTRABAR": ("ema_pullback_intrabar", _on_off),
     "ANALYSER_TREND_HOLDS_TO_100EMA": ("analyser_trend_holds_to_100ema", _on_off),
     "EMA_PULLBACK_NO_HOURLY_GAP_MIN": ("ema_pullback_no_hourly_gap_min", _on_off),
     "HOURLY_CONTEXT": ("hourly_context", _on_off),
@@ -505,12 +460,6 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_DEMARK_TURN_CONFIRMATION": ("stp_demark_turn_confirmation", _on_off),
     "STP_PROJECTION_ZONES": ("stp_projection_zones", _on_off),
     "STP_PROJECTED_DESTINATIONS": ("stp_projected_destinations", _on_off),
-    "STP_INTRA_HOUR_PLANNING": ("stp_intra_hour_planning", _on_off),
-    "STP_NO_REISSUE_AFTER_DESTINATION": ("stp_no_reissue_after_destination", _on_off),
-    "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": ("stp_one_entry_per_physical_visit", _on_off),
-    "STP_ROLLOVER_AFTER_DAILY_CANDLE": ("stp_rollover_after_daily_candle", _on_off),
-    "STP_SEQUENTIAL_MOVEMENT": ("stp_sequential_movement", _on_off),
-    "STP_SEQUENTIAL_FAILED_PASSAGE": ("stp_sequential_failed_passage", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
     "EMERGING_LADDER_EXCLUDES_EMA_PULLBACK": ("emerging_ladder_excludes_ema_pullback", _on_off),
     "RANGE_TRADE_NO_ANALYSER_LEVEL_CLOSE": ("range_trade_no_analyser_level_close", _on_off),
@@ -525,12 +474,6 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PROSPECTIVE_RECORD_LSR": ("prospective_record_lsr", _on_off),
     "PROSPECTIVE_RECORD_STP_STRUCTURAL": ("prospective_record_stp_structural", _on_off),
     "MARKET_ASSESSMENT_PUBLISH": ("market_assessment_publish", _on_off),
-    "PMA_VALIDATION_SLOW_GRIND": ("pma_validation_slow_grind", _on_off),
-    "PMA_VALIDATION_RANGE_TRADE": ("pma_validation_range_trade", _on_off),
-    "PMA_VALIDATION_BREAKOUT": ("pma_validation_breakout", _on_off),
-    "PMA_VALIDATION_LEVEL_REVERSAL": ("pma_validation_level_reversal", _on_off),
-    "PMA_DIRECTIONAL_ASSESSMENT": ("pma_directional_assessment", _on_off),
-    "PMA_DIRECTIONAL_VALIDATION": ("pma_directional_validation", _on_off),
     "STRUCTURAL_OPPORTUNITY_RECORD": ("structural_opportunity_record", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
@@ -560,7 +503,7 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # December 2026: P-TREND-IND, C-1)
                             "TREND_STRATEGIES_INDEPENDENT": "off",
                             # admission corrections A, B, C (owner, 18 December 2026): each off if left out
-                            "BREAKOUT_AT_BARRIER_REFUSAL": "off", "SLOW_GRIND_RANGING_REFUSAL": "off",
+                            "BREAKOUT_AT_BARRIER_REFUSAL": "off",
                             "REJECTION_ARRIVED_REFUSAL": "off", "LEVEL_REVERSAL_CHASE_LIMIT_KEPT": "off",
                             # the breakout's setup from the hourly layer's range breakout: off if left out
                             "BREAKOUT_HOURLY_RANGE_SETUP": "off",
@@ -569,7 +512,7 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "LEVEL_REVERSAL_OWN_LEVEL_IN_RANGE": "off", "LEVEL_REVERSAL_OWN_LEVEL_REACH": "off",
                             # the breakout's and Asian range breakout's pullback entry (owner, 19 November 2026): ON
                             "PULLBACK_ENTRY": "off",
-                            "EMA_PULLBACK_TRADING_HOURS": "off", "EMA_PULLBACK_ONE_AT_A_TIME": "off",
+                            "EMA_PULLBACK_ONE_AT_A_TIME": "off",
                             # the slow grind's lock on an EMA pullback with take profit 100 (owner, 6 December 2026)
                             "EMA_PULLBACK_TP100_LOCK": "off",
                             # the EMA pullback's trend rules (owner, 25 November 2026): all OFF
@@ -637,18 +580,10 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_PROJECTION_ZONES": "off",
                             "STP_PROJECTED_DESTINATIONS": "off",
                             # STP planning cadence and visit corrections (owner, 18 December 2026): OFF
-                            "STP_INTRA_HOUR_PLANNING": "off",
-                            "STP_NO_REISSUE_AFTER_DESTINATION": "off",
-                            "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": "off",
-                            "STP_ROLLOVER_AFTER_DAILY_CANDLE": "off",
                             # STP sequential structural movement (owner, 18 December 2026: ID-1..ID-5): OFF
-                            "STP_SEQUENTIAL_MOVEMENT": "off",
-                            "STP_SEQUENTIAL_FAILED_PASSAGE": "off",
                             # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
                             # 2026): OFF
-                            "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",
                             # the EMA pullback's intrabar touch, arming and tick entry (owner, 17 December 2026): OFF
-                            "EMA_PULLBACK_INTRABAR": "off",
                             # Momentum's big-news no-opens window (owner, 15 December 2026: D-18 (b) opens only): OFF
                             "MOMENTUM_NEWS_NO_OPENS": "off",
                             # the EMA pullback left out of the emerging-trend ladder (owner, 15 December 2026: PR-2): OFF
@@ -672,10 +607,7 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "PROSPECTIVE_RECORD_STP_STRUCTURAL": "off",
                             # the dashboard's market-assessment files, display only (owner, 21 December 2026): OFF
                             "MARKET_ASSESSMENT_PUBLISH": "off",
-                            "PMA_VALIDATION_SLOW_GRIND": "off", "PMA_VALIDATION_RANGE_TRADE": "off",
-                            "PMA_VALIDATION_BREAKOUT": "off", "PMA_VALIDATION_LEVEL_REVERSAL": "off",
                             # the PMA's directional assessment, P1-P6 (owner, 21 December 2026): OFF
-                            "PMA_DIRECTIONAL_ASSESSMENT": "off", "PMA_DIRECTIONAL_VALIDATION": "off",
                             # the structural opportunity assessment, O1 record only (owner, 21 December 2026): OFF
                             "STRUCTURAL_OPPORTUNITY_RECORD": "off"}
 

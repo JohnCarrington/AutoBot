@@ -130,7 +130,7 @@ def test_one_switch_per_strategy_off_if_left_out_and_documented(pretend_switches
     s = load_settings(switches_from=pretend_switches).for_pair("GBPUSD")
     assert not pr.switched_on(s)
     rec = pr.ProspectiveRecorder(SimpleNamespace(s=s, replay=False))
-    assert rec.on is False and rec.pma is None
+    assert rec.pma is not None
     assert pr.fields(SimpleNamespace(prospective=rec), BREAKOUT, U(2026, 11, 4, 10), SELL, D("100")) == {}
 
 
@@ -189,14 +189,11 @@ def scenario(S, monkeypatch, tmp_path, switches=(), planner_file=True):
 
 
 def test_c_off_records_identical_with_and_without_a_record_and_never_consulted(S, monkeypatch, tmp_path):
-    monkeypatch.setattr(pr.ProspectiveRecorder, "fields", lambda *a, **k: pytest.fail("consulted while off"))
-    monkeypatch.setattr(pr.ProspectiveRecorder, "on_candle", lambda *a, **k: pytest.fail("fed while off"))
-    monkeypatch.setattr(pr.ProspectiveRecorder, "validation", lambda *a, **k: pytest.fail("validation read while off"))
     runs = {}
     for with_record in (True, False):
         s, e = scenario(S, monkeypatch, tmp_path / str(with_record), planner_file=with_record)
         runs[with_record] = records(e)
-        assert e.prospective.pma is None and getattr(e.runner, "pma_validation", None) is None   # LEVEL_2 unreachable
+        assert e.prospective.pma is not None and callable(e.runner.pma_validation)  # independent of recording
     assert same_run(sum(runs[True], [])) == same_run(sum(runs[False], []))
     decisions, trades, _ = runs[True]
     assert [d for d in decisions if d["kind"] == "idea"] and [t for t in trades if t["event"] == "closed"]
@@ -259,7 +256,7 @@ def test_d_on_only_the_field_is_added_and_it_holds_the_record_and_the_pma_readin
 def test_d_only_the_strategy_whose_switch_is_on_carries_the_field(S, monkeypatch, tmp_path):
     s, e = scenario(S, monkeypatch, tmp_path, switches=("EMA_PULLBACK", "SLOW_GRIND"))
     decisions, trades, orders = records(e)
-    assert e.prospective.on and e.prospective.pma is not None
+    assert e.prospective.pma is not None
     assert not any(FIELD in r for r in decisions + trades + orders)          # the ideas are breakouts
 
 

@@ -198,8 +198,8 @@ class Trading:
         # STP structural's direct zone entry (STP_STRUCTURAL_ZONE_ENTRY; owner, 14 December 2026): every tick, bound to
         # the recommendation's ID, one trade per visit (trading/stp_zone_entry.py). Live only; off: nothing is built
         # EMA_PULLBACK_INTRABAR (owner, 17 December 2026): live only, the tick log for the EMA pullback's start-up
-        # rebuild (strategies/ema_pullback/ticks.py; read only). Off, or a replay of candles: nothing is built
-        if replay_end is None and getattr(settings.switches, "ema_pullback_intrabar", False):
+        # rebuild (strategies/ema_pullback/ticks.py; read only). A candle replay supplies its own ticks.
+        if replay_end is None:
             from strategies.ema_pullback.ticks import TickLogSource
             self.runner.tick_source = TickLogSource.for_settings(settings)
         self.zone_entry = None
@@ -218,14 +218,11 @@ class Trading:
         # (no record built) and recorded only once the event's orders have all been sent (_recording_after)
         self._prospective_queue: list = []
         self._prospective_depth = 0
-        # PMA_VALIDATION_<STRATEGY> (owner, 21 December 2026; off if left out): the strategies' PMA validation step
-        # reads the recorder's PMA through this one narrow callable (LEVEL_2_DECISION_USE); all off: never set
-        if prospective.validation_on(settings):
-            self.runner.pma_validation = self.prospective.validation
-        # OPPOSITE_POSITION_RULE=pma (owner, 21 December 2026, P6; needs PMA_DIRECTIONAL_ASSESSMENT): safety rule 12
+        # Operational PMA admission reads the recorder's PMA through one narrow callable (LEVEL_2_DECISION_USE).
+        self.runner.pma_validation = self.prospective.validation
+        # OPPOSITE_POSITION_RULE=pma (owner, 21 December 2026, P6): safety rule 12
         # reads the PMA's directional assessment through this one narrow callable (a direction -> its verdict)
-        if (getattr(settings.switches, "opposite_position_rule", "off") == "pma"
-                and prospective.directional_on(settings)):
+        if getattr(settings.switches, "opposite_position_rule", "off") == "pma":
             self.sender.pma_verdict = self.prospective.directional_verdict
 
     # ---- start-up ------------------------------------------------------------------------------
@@ -1069,10 +1066,7 @@ class Trading:
 
     def on_tick(self, tick: Any) -> None:
         """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py)
-        and STP zone entry (trading/stp_zone_entry.py). Nothing while none of them is on."""
-        intrabar = getattr(self.s.switches, "ema_pullback_intrabar", False)
-        if self.ticks is None and self.zone_entry is None and not intrabar:
-            return
+        and STP zone entry (trading/stp_zone_entry.py), with the permanent EMA Pullback tick path."""
         with self._lock, self._recording_after():
             if not self.ready or tick is None:
                 return
@@ -1080,9 +1074,8 @@ class Trading:
                 self.ticks.on_tick(tick)
             if self.zone_entry is not None:
                 self.zone_entry.on_tick(tick)
-            if intrabar:
-                for idea, t in self.runner.pullback_tick(tick):
-                    self._pullback_entry(idea, t)
+            for idea, t in self.runner.pullback_tick(tick):
+                self._pullback_entry(idea, t)
 
     def _pullback_entry(self, idea: Any, tick: Any) -> Any:
         """EMA_PULLBACK_INTRABAR (owner, 17 December 2026, design 02f8fc9 "with both safeguards"): an EMA pullback idea
@@ -1213,10 +1206,6 @@ class Trading:
                 self._levels = (p.start, self.runner.levels_at(p.start, MemoStore(self.store)), version)
         elif self._levels is None or self._levels[0] != p.start:
             self._levels = (p.start, build(self.s, MemoStore(self.store), p.start))
-        if hasattr(self.runner, "live_price"):
-            # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026): the EMA pullback's immediate cancel on this
-            # price, before its entries are checked (nothing while the switch is off)
-            self.runner.live_price(p, tick.time, getattr(tick, self.s.chart.price))
         for idea in self.runner.peek(p, self._levels[1]):
             key = (idea.strategy, idea.direction, p.start)
             if not idea.allowed or key in self.fired:

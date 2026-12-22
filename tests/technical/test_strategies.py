@@ -45,11 +45,7 @@ class over:
 
 def changed(s, section, **values):
     """The settings with some values of one section changed."""
-    base = {k: v for k, v in vars(getattr(s, section)).items() if not k.startswith("_")}
-    base.update(values)
-    return SimpleNamespace(**{name: getattr(s, name) for name in
-                              ("chart", "market", "slow_grind", "ema_pullback", "switches", "bounce",
-                               "range_trade", "rejection", "reversal_watch", "levels")} | {section: SimpleNamespace(**base)})
+    return over(s, section, **values)
 
 
 def C(i, o, h, l, c, start=START, tf="5m", minutes=5):
@@ -91,25 +87,21 @@ def test_a_strategy_switched_off_has_no_ideas(S):
 
 
 # Section 2.2, every state against every strategy (a sell, with the state's direction down)
-@pytest.mark.parametrize("st,allowed", [
-    (RANGING, {RANGE_TRADE, BOLLINGER_BOUNCE}),    # the bounce: every state (owner, 15 November 2026)
-    (EMERGING, {EMA_PULLBACK, BOLLINGER_BOUNCE}),  # the slow grind: trend only (owner, 8 November 2026)
-    (TREND, {SLOW_GRIND, EMA_PULLBACK, BOLLINGER_BOUNCE}),
-    (POSSIBLE_REVERSAL, {BOLLINGER_BOUNCE}),
-    (CONSOLIDATION, {BOLLINGER_BOUNCE}),
-])
-def test_which_states_allow_which_strategies(S, st, allowed):
-    for name in (SLOW_GRIND, EMA_PULLBACK, BOLLINGER_BOUNCE, RANGE_TRADE):
+@pytest.mark.parametrize("st", [RANGING, EMERGING, TREND, POSSIBLE_REVERSAL, CONSOLIDATION])
+def test_analyser_state_does_not_override_operational_pma(S, st):
+    for name in (SLOW_GRIND, EMA_PULLBACK, RANGE_TRADE):
         i = check(S, "GBPUSD", cand(name, SELL), state(st, DOWN), PIVOT, EMA100)
-        assert i.allowed == (name in allowed), (st, name, i.blocked_by)
+        assert i.allowed, (st, name, i.blocked_by)
+        assert i.pma_validation["outcome"] == "unresolved"  # owner's admit policy
 
 
 @pytest.mark.parametrize("name,st", [(EMA_PULLBACK, EMERGING), (EMA_PULLBACK, TREND), (SLOW_GRIND, TREND)])
-def test_in_a_trend_only_the_trends_direction(S, name, st):
-    assert check(S, "GBPUSD", cand(name, SELL), state(st, DOWN), PIVOT, EMA100).allowed
-    against = check(S, "GBPUSD", cand(name, BUY, 120), state(st, DOWN), PIVOT, EMA100)
-    assert not against.allowed and "only in the trend's direction" in against.blocked_by
-    assert check(S, "GBPUSD", cand(name, BUY, 120), state(st, UP), PIVOT, EMA100).allowed
+def test_pma_not_analyser_direction_decides(S, name, st):
+    supported = lambda *a: {"basis": "PMA directional assessment", "outcome": "supported", "why": "test"}
+    contradicted = lambda *a: {"basis": "PMA directional assessment", "outcome": "contradicted", "why": "test"}
+    assert check(S, "GBPUSD", cand(name, BUY, 120), state(st, DOWN), PIVOT, EMA100, validate=supported).allowed
+    i = check(S, "GBPUSD", cand(name, SELL), state(st, DOWN), PIVOT, EMA100, validate=contradicted)
+    assert not i.allowed and "PMA_VALIDATION" in i.blocked_by
 
 
 @pytest.mark.parametrize("st,d", [(RANGING, NONE), (EMERGING, UP), (EMERGING, DOWN), (TREND, UP), (TREND, DOWN),
@@ -161,14 +153,12 @@ def test_range_trade_both_ways_when_ranging(S):
     (100, 110, None, False, False, "no clear direction"),    # no 100 EMA
 ])
 @pytest.mark.parametrize("name", [EMA_PULLBACK])        # not the slow grind since 8 November 2026
-def test_the_direction_rule_uses_the_entry_price(S, name, price, pivot, ema100, buy_ok, sell_ok, said):
+def test_the_direction_rule_is_display_only_for_ema_pullback(S, name, price, pivot, ema100, buy_ok, sell_ok, said):
     piv = D(pivot) if pivot is not None else None
     e = D(ema100) if ema100 is not None else None
     b = check(S, "GBPUSD", cand(name, BUY, price), state(TREND, UP), piv, e)
     s = check(S, "GBPUSD", cand(name, SELL, price), state(TREND, DOWN), piv, e)
-    assert (b.allowed, s.allowed, b.direction_rule) == (buy_ok, sell_ok, said)
-    if not buy_ok:
-        assert "the direction rule says" in b.blocked_by
+    assert b.allowed and s.allowed and b.direction_rule == said
 
 
 @pytest.mark.parametrize("price", [100, 105, 120])
@@ -199,13 +189,14 @@ def test_the_exceptions_do_not_lift_the_other_checks(S):
     assert "STRATEGY_RANGE_TRADE is off" in check(s, "GBPUSD", cand(RANGE_TRADE, BUY, 100), state(RANGING),
                                                   PIVOT, EMA100).blocked_by
     i = check(S, "GBPUSD", cand(RANGE_TRADE, BUY, 100), state(TREND, UP), PIVOT, EMA100)
-    assert not i.allowed and "does not allow range trade" in i.blocked_by and "direction rule" not in i.blocked_by
+    assert i.allowed and "direction rule" not in i.blocked_by
 
 
 def test_every_reason_for_blocking_is_given(S):
     s = changed(S, "switches", ema_pullback=False)
-    i = check(s, "GBPUSD", cand(EMA_PULLBACK, BUY, 100), state(CONSOLIDATION), PIVOT, EMA100)
-    assert i.blocked_by.count(";") == 2 and "consolidation" in i.blocked_by
+    v = lambda *a: {"basis": "PMA directional assessment", "outcome": "contradicted", "why": "test"}
+    i = check(s, "GBPUSD", cand(EMA_PULLBACK, BUY, 100), state(CONSOLIDATION), PIVOT, EMA100, validate=v)
+    assert "STRATEGY_EMA_PULLBACK is off" in i.blocked_by and "PMA_VALIDATION" in i.blocked_by
 
 
 # ---- 3.1 slow grind (rules 2-4; rule 1 removed by the owner) ---------------------------------
@@ -337,7 +328,7 @@ def pullback(s, candles, hourly=None, fast=FAST, slow=SLOW, early=D(90)):
 
 def test_ema_pullback_buy_entry_is_3_pips_above_the_five_highs_before_the_touch(S):
     (x,) = pullback(S, BEFORE + [TOUCH, C(6, 103.5, 109.5, 103.2, 109)])
-    assert (x.strategy, x.direction, x.entry_price, x.time) == (EMA_PULLBACK, BUY, D(109), C(6, 0, 0, 0, 0).start)
+    assert (x.strategy, x.direction, x.entry_price, x.time) == (EMA_PULLBACK, BUY, D(109), C(6, 0, 0, 0, 0).start + timedelta(seconds=150))
     assert x.steps[0].startswith("step 0") and "dropped to the 5-minute 8 EMA 103" in x.steps[1]
     assert x.steps[2].startswith("entry 109: 3 pips above the highest high of the 5 candles before the touch candle")
 
@@ -345,14 +336,14 @@ def test_ema_pullback_buy_entry_is_3_pips_above_the_five_highs_before_the_touch(
 def test_ema_pullback_entry_uses_the_five_candles_immediately_before_the_touch_candle(S):
     candles = BEFORE + [C(5, 104, 120, 97, 97.5),          # reaches the 8 EMA but closes below the 21: no setup
                         C(6, 99, 104, 98.5, 103),           # the touch candle
-                        C(7, 103, 124, 103.2, 123)]
+                        C(7, 104, 124, 103.2, 123)]
     (x,) = pullback(S, candles)
     assert x.entry_price == D(123)                        # candles 1-5: highest high 120 (candle 5), + 3
 
 
 def test_ema_pullback_price_may_cross_the_8_and_13_ema(S):
     touch = C(5, 104, 104.5, 99, 101)
-    assert [x.entry_price for x in pullback(S, BEFORE + [touch, C(6, 101, 110, 103.2, 109)])] == [D(109)]
+    assert [x.entry_price for x in pullback(S, BEFORE + [touch, C(6, 104, 110, 103.2, 109)])] == [D(109)]
 
 
 def test_ema_pullback_needs_the_touch(S):
@@ -379,7 +370,7 @@ def test_ema_pullback_expiry_and_entry_are_settings(S):
 
 def test_ema_pullback_a_candle_opening_past_the_entry_enters_at_its_open(S):
     (x,) = pullback(S, BEFORE + [TOUCH, C(6, 110, 111, 109.5, 110.5)])
-    assert x.entry_price == D(110)
+    assert x.entry_price == D(109) and x.context["intrabar"]["trigger_price"] == "110"
 
 
 def test_ema_pullback_every_touch_candle_starts_its_own_setup(S):
@@ -547,7 +538,7 @@ def test_replay_checks_at_entry_with_the_state_after_the_last_finished_candle(mo
     (i,) = fake_replay(monkeypatch, S, {0: (TREND, DOWN)})
     assert i.allowed and (i.state, i.state_direction) == (TREND, DOWN) and i.steps[-1].startswith("allowed at entry")
     (j,) = fake_replay(monkeypatch, S, {0: (TREND, DOWN), 3: (CONSOLIDATION, NONE)})
-    assert not j.allowed and "consolidation" in j.blocked_by
+    assert j.allowed and j.state == CONSOLIDATION  # display only; unresolved PMA admits
     (k,) = fake_replay(monkeypatch, S, {0: (TREND, DOWN), 4: (CONSOLIDATION, NONE)})
     assert k.allowed                                    # decided on the entry candle itself: too late to matter
 
@@ -570,11 +561,12 @@ OTHERS = (BOLLINGER_BOUNCE, RANGE_TRADE)      # the slow grind has its own rules
 
 
 @pytest.mark.parametrize("t", [U(2026, 11, 3, 3, 0), U(2026, 11, 3, 23, 0), U(2026, 11, 1, 22, 15), U(2026, 11, 5, 20, 25)])
-def test_the_ema_pullback_may_open_at_any_time_the_market_is_open(S, t):
+def test_the_ema_pullback_observes_common_trading_hours(S, t):
     """Any time the market is open except from 20:30 UK until the rollover ends at 22:15 UK (mandatory end-of-day
     closure, owner, 6 December 2026) and the Friday 20:30 cut."""
-    assert may_open(S, "GBPUSD", EMA_PULLBACK, t, []) == []
-    for name in OTHERS if not 6 <= t.hour * 60 + t.minute < 20 * 60 + 30 else ():   # 20:25 UK: inside their hours
+    in_hours = 6 * 60 <= t.hour * 60 + t.minute < 20 * 60 + 30
+    assert (not may_open(S, "GBPUSD", EMA_PULLBACK, t, [])) == in_hours
+    for name in OTHERS if not in_hours else ():   # 20:25 UK: inside their hours
         assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", name, t, [])
 
 
@@ -582,8 +574,9 @@ def test_the_ema_pullback_does_not_open_in_the_rollover(S):
     # 21:55 to 22:15 UK (GMT here, and BST on 21 October): no new EMA pullback (owner, 13 November 2026)
     for t in (U(2026, 11, 5, 21, 55), U(2026, 11, 5, 22, 0), U(2026, 11, 12, 22, 14), U(2026, 10, 21, 21, 0)):
         assert any("(the rollover)" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, [])), t
-    for t in (U(2026, 11, 5, 20, 25), U(2026, 11, 5, 22, 15), U(2026, 10, 21, 21, 15)):
-        assert may_open(S, "GBPUSD", EMA_PULLBACK, t, []) == [], t
+    assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 11, 5, 20, 25), []) == []
+    for t in (U(2026, 11, 5, 22, 15), U(2026, 10, 21, 21, 15)):
+        assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", EMA_PULLBACK, t, []), t
     # from 20:30 UK until the rollover ends: none (mandatory end-of-day closure, owner, 6 December 2026)
     for t in (U(2026, 11, 5, 20, 30), U(2026, 11, 5, 21, 50), U(2026, 10, 21, 19, 30)):
         assert any("until the rollover ends at 22:15 UK" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, [])), t
@@ -660,10 +653,10 @@ def test_no_ema_pullback_opens_after_20_30_uk_on_friday(S, t):
     assert any("after 20:30 UK on Friday" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, []))
 
 
-def test_the_ema_pullback_still_opens_on_friday_before_20_30_uk_and_thursday_night(S):
+def test_the_ema_pullback_opens_on_friday_before_20_30_uk_but_not_thursday_night(S):
     assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 10, 23, 19, 25), []) == []      # 20:25 BST
     assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 11, 6, 20, 25), []) == []      # 20:25 GMT
-    assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 11, 5, 22, 15), []) == []      # Thursday 22:15, after the rollover
+    assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 11, 5, 22, 15), [])      # Thursday 22:15, after the rollover
 
 
 # ---- the EMA pullback's take profit on big-news days (design section 4) ----------------------
@@ -856,17 +849,11 @@ from strategies.common import (counts_towards_most_at_once, profit_lock, stop_lo
                                take_profit_pips)
 
 
-def test_slow_grind_only_in_a_trend_in_the_trends_direction(S):
-    for kind in ("slow grind", "strong push"):
-        assert check(S, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(TREND, DOWN, kind), PIVOT, EMA100).allowed
-        assert check(S, "GBPUSD", cand(SLOW_GRIND, BUY, 120), state(TREND, UP, kind), PIVOT, EMA100).allowed
-    assert "only in the trend's direction" in check(S, "GBPUSD", cand(SLOW_GRIND, BUY, 120), state(TREND, DOWN),
-                                                     PIVOT, EMA100).blocked_by
-    for st in (EMERGING, RANGING, CONSOLIDATION, POSSIBLE_REVERSAL):
-        assert "does not allow slow grind" in check(S, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(st, DOWN),
-                                                    PIVOT, EMA100).blocked_by
-    from analyser.states import ALLOWED
-    assert "slow grind" in ALLOWED[TREND] and "slow grind" not in ALLOWED[EMERGING]
+def test_slow_grind_is_not_blanket_refused_by_analyser_state(S):
+    for st in (TREND, EMERGING, RANGING, CONSOLIDATION, POSSIBLE_REVERSAL):
+        for direction in (BUY, SELL):
+            i = check(S, "GBPUSD", cand(SLOW_GRIND, direction), state(st, DOWN), PIVOT, EMA100)
+            assert i.allowed and i.pma_validation["outcome"] == "unresolved"
 
 
 def test_slow_grind_has_no_direction_rule(S):

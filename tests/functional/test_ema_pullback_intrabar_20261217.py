@@ -22,12 +22,9 @@ T0 = BEFORE[-1].end                       # the forming candle after the five (t
 
 @pytest.fixture
 def ON(tmp_path, pretend_switches):
-    return ema_settings(tmp_path, pretend_switches, EMA_PULLBACK_INTRABAR="on", EMA_PULLBACK_CANCEL_ON_EMA21_CROSS="on")
+    return ema_settings(tmp_path, pretend_switches)
 
 
-@pytest.fixture
-def CLOSE_ONLY(tmp_path, pretend_switches):
-    return ema_settings(tmp_path, pretend_switches, EMA_PULLBACK_INTRABAR="on", EMA_PULLBACK_CANCEL_ON_EMA21_CROSS="off")
 
 
 def ready(s, hourly=None, live=True):
@@ -51,11 +48,6 @@ def ticks(p, *pts):
     return out
 
 
-def test_the_switch_is_off_if_left_out_of_env(pretend_switches):
-    from config.settings_loader import load_settings
-    s = load_settings(switches_from=pretend_switches)
-    assert s.switches.ema_pullback_intrabar is False
-    assert (s.ema_pullback.intrabar_max_quote_age_seconds, s.ema_pullback.intrabar_max_entry_slippage_pips) == (3, 2)
 
 
 def test_the_touch_tick_arms_at_once_and_the_touch_candle_itself_can_open(ON):
@@ -112,12 +104,6 @@ def test_an_unqualified_hourly_trend_arms_nothing(ON):
     assert p.setups == [] and "not qualified" in p.notes[-1][2]
 
 
-def test_with_the_immediate_cancel_off_a_tick_below_the_21_does_not_cancel_but_a_close_below_does(CLOSE_ONLY):
-    p = ready(CLOSE_ONLY)
-    ticks(p, (20, 103), (40, 97))
-    assert len(p.setups) == 1
-    p.on_candle(C(5, 104, 104.5, 97, "97.5"), FAST, D(98))               # closes below the 21 EMA 98
-    assert p.setups == [] and "cancelled" in p.notes[-1][2]
 
 
 def test_live_a_finished_candle_arms_and_sends_nothing(ON):
@@ -193,14 +179,6 @@ def test_the_sell_is_the_mirror_image(ON):
     assert p2.setups == []
 
 
-def test_off_the_candle_rules_are_unchanged(tmp_path, pretend_switches):
-    s = ema_settings(tmp_path, pretend_switches)
-    p = EmaPullback(s, Hourly())
-    out = []
-    for i, c in enumerate(BEFORE + [C(5, 104, 104.5, 102.5, 103.5), C(6, 104, D("109.5"), 103.8, 109)]):
-        out += p.on_candle(c, FAST if i >= 4 else D(90), SLOW)
-    (x,) = out
-    assert x.time == BEFORE[-1].end + timedelta(minutes=5)               # from the candle after the touch, as before
 
 
 # ---- the tick log source --------------------------------------------------------------------------------------------
@@ -300,15 +278,3 @@ def test_engine_one_try_per_direction_per_candle(E):
     e, ig = send(E, "100.4")
     e, ig = send(E, "100.4")
     assert len(ig.orders_sent()) == 1 and decisions(e, "idea not sent again")
-
-
-def test_engine_with_the_switch_off_ticks_do_not_reach_the_pullback(pretend_switches, tmp_path, monkeypatch):
-    from tests.technical import test_trading as tt
-    s = tt.S.__wrapped__(pretend_switches, tmp_path)
-    e, ig, tracker, clock, quote = tt.make(s, monkeypatch, tt.C, {}, trading_on=True)
-    e.start(tt.WED)
-    tt.feed(e, clock, tt.C[:2])
-    called = []
-    e.runner.pullback_tick = lambda tick: called.append(tick) or []
-    e.on_tick(tt.tick(tt.C[2].start + timedelta(seconds=5), 100))
-    assert called == []

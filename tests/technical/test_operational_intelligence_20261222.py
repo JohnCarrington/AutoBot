@@ -161,7 +161,7 @@ def test_the_breakout_beyond_the_edge_is_not_refused_as_reached():
 def test_the_ema_pullback_is_validated_by_the_pma_instead_of_the_analysers_table():
     from strategies.common import EMA_PULLBACK, pma_validated
     assert pma_validated(_settings(PMA_DIRECTIONAL_ASSESSMENT="on", PMA_DIRECTIONAL_VALIDATION="on"), EMA_PULLBACK)
-    assert not pma_validated(_settings(PMA_DIRECTIONAL_VALIDATION="off"), EMA_PULLBACK)
+    assert pma_validated(_settings(), EMA_PULLBACK)
 
 
 # ---- D/F/G: the continuous assessment of open trades ------------------------------------------------------------------
