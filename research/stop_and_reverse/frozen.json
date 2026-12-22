@@ -1,0 +1,56 @@
+{
+ "1 Directional Change": {
+  "setting": "DC 0.50xATR",
+  "hours": "07:00-20:30",
+  "tag": "_0700_2030",
+  "start": "fresh",
+  "dev_net_per_day": 1.21,
+  "positive": 7,
+  "tried": 96
+ },
+ "2 Williams hierarchy": {
+  "setting": "Williams break 1h r3",
+  "hours": "07:00-17:00",
+  "tag": "_0700_1700",
+  "start": "prevailing",
+  "dev_net_per_day": 1.68,
+  "positive": 2,
+  "tried": 108
+ },
+ "3 DC + Williams": {
+  "setting": "DC 30 + Williams 15m r1",
+  "hours": "00:00-20:30",
+  "tag": "",
+  "start": "fresh",
+  "dev_net_per_day": 1.43,
+  "positive": 6,
+  "tried": 180
+ },
+ "4 ATR trailing stop": {
+  "setting": "ATR trail 1h x8",
+  "hours": "00:00-20:30",
+  "tag": "",
+  "start": "fresh",
+  "dev_net_per_day": 1.2,
+  "positive": 4,
+  "tried": 90
+ },
+ "5 Supertrend": {
+  "setting": "Supertrend 1h x6",
+  "hours": "07:00-17:00",
+  "tag": "_0700_1700",
+  "start": "prevailing",
+  "dev_net_per_day": 0.39,
+  "positive": 1,
+  "tried": 72
+ },
+ "6 Parabolic SAR": {
+  "setting": "PSAR 1h 0.01",
+  "hours": "07:00-17:00",
+  "tag": "_0700_1700",
+  "start": "fresh",
+  "dev_net_per_day": -1.28,
+  "positive": 0,
+  "tried": 54
+ }
+}

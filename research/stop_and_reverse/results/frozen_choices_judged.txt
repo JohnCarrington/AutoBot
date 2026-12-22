@@ -1,0 +1,35 @@
+1 Directional Change -> DC 0.50xATR 07:00-20:30 fresh
+  2024       250 days | net   +301.5 |  +1.21/day (95% -3.0 to +5.4) | 1.6 trades/day | PF 1.073 | maxDD 731.9 | false 3/208 | captured 4.2% | days>=100 3 | losing days 99
+  2025       251 days | net   -836.0 |  -3.33/day (95% -8.0 to +1.1) | 1.5 trades/day | PF 0.832 | maxDD 1167.7 | false 8/186 | captured 0.2% | days>=100 2 | losing days 105
+  broker     5 days | net     +0.0 |  +0.00/day (95% +0.0 to +0.0) | 0.0 trades/day | PF 99.0 | maxDD 0.0 | false 0/0 | captured 0.0% | days>=100 0 | losing days 0
+2 Williams hierarchy -> Williams break 1h r3 07:00-17:00 prevailing
+  2024       256 days | net   +429.1 |  +1.68/day (95% -3.4 to +6.9) | 1.1 trades/day | PF 1.103 | maxDD 588.2 | false 8/26 | captured 1.8% | days>=100 2 | losing days 115
+  2025       255 days | net   -288.4 |  -1.13/day (95% -6.9 to +4.6) | 1.1 trades/day | PF 0.941 | maxDD 841.2 | false 4/22 | captured 1.1% | days>=100 2 | losing days 123
+  broker     5 days | net     +0.0 |  +0.00/day (95% +0.0 to +0.0) | 0.0 trades/day | PF 99.0 | maxDD 0.0 | false 0/0 | captured 0.0% | days>=100 0 | losing days 0
+3 DC + Williams -> DC 30 + Williams 15m r1 00:00-20:30 fresh
+  2024       227 days | net   +325.7 |  +1.43/day (95% -3.6 to +6.4) | 2.2 trades/day | PF 1.063 | maxDD 641.8 | false 7/295 | captured 4.8% | days>=100 3 | losing days 102
+  2025       226 days | net   -432.7 |  -1.91/day (95% -9.3 to +5.2) | 2.9 trades/day | PF 0.943 | maxDD 1216.6 | false 11/437 | captured 2.6% | days>=100 7 | losing days 105
+  broker     5 days | net    -49.5 |  -9.90/day (95% -33.7 to +18.4) | 2.2 trades/day | PF 0.616 | maxDD 162.5 | false 0/6 | captured 4.8% | days>=100 0 | losing days 3
+4 ATR trailing stop -> ATR trail 1h x8 00:00-20:30 fresh
+  2024       227 days | net   +271.6 |  +1.20/day (95% -1.4 to +3.8) | 0.3 trades/day | PF 1.333 | maxDD 229.9 | false 0/1 | captured 0.8% | days>=100 1 | losing days 32
+  2025       226 days | net   +313.3 |  +1.39/day (95% -1.7 to +4.6) | 0.2 trades/day | PF 1.373 | maxDD 282.6 | false 0/0 | captured 0.4% | days>=100 2 | losing days 24
+  broker     5 days | net    +37.6 |  +7.52/day (95% +0.0 to +22.6) | 0.2 trades/day | PF 99.0 | maxDD 41.4 | false 0/0 | captured 7.5% | days>=100 0 | losing days 0
+5 Supertrend -> Supertrend 1h x6 07:00-17:00 prevailing
+  2024       256 days | net    +98.6 |  +0.39/day (95% -4.9 to +5.6) | 1.1 trades/day | PF 1.022 | maxDD 573.0 | false 18/35 | captured 0.2% | days>=100 1 | losing days 128
+  2025       255 days | net   +169.0 |  +0.66/day (95% -5.3 to +6.5) | 1.1 trades/day | PF 1.034 | maxDD 800.0 | false 13/32 | captured 0.1% | days>=100 2 | losing days 116
+  broker     5 days | net    +41.8 |  +8.36/day (95% -3.8 to +20.9) | 0.8 trades/day | PF 4.455 | maxDD 79.0 | false 0/0 | captured 7.6% | days>=100 0 | losing days 1
+6 Parabolic SAR -> PSAR 1h 0.01 07:00-17:00 fresh
+  2024       256 days | net   -326.5 |  -1.28/day (95% -4.8 to +2.2) | 1.0 trades/day | PF 0.892 | maxDD 519.8 | false 20/83 | captured -1.5% | days>=100 1 | losing days 95
+  2025       255 days | net   -223.6 |  -0.88/day (95% -4.6 to +2.9) | 0.9 trades/day | PF 0.925 | maxDD 634.5 | false 10/63 | captured -0.6% | days>=100 2 | losing days 82
+  broker     5 days | net    -59.6 | -11.92/day (95% -24.2 to -1.7) | 0.8 trades/day | PF 0.032 | maxDD 92.5 | false 0/0 | captured -3.5% | days>=100 0 | losing days 3
+CORRECTED (primary): DC15+15m r1 | cap 0 | mat 45 | fail 0 | retest 10 | 07:00-17:00 prevailing
+  2024       256 days | net   +963.0 |  +3.76/day (95% +0.1 to +7.6) | 2.6 trades/day | PF 1.271 | maxDD 211.3 | false 328/413 | captured 7.3% | days>=100 2 | losing days 146
+  2025       255 days | net   -844.7 |  -3.31/day (95% -7.3 to +0.8) | 2.9 trades/day | PF 0.833 | maxDD 1043.7 | false 373/494 | captured 1.1% | days>=100 4 | losing days 158
+  broker     5 days | net     +5.3 |  +1.06/day (95% -14.4 to +20.4) | 1.6 trades/day | PF 1.125 | maxDD 79.2 | false 2/3 | captured -4.4% | days>=100 0 | losing days 3
+family DC15+15m r1 retest 0  ('2024', 'mean -4.58/day, positive 0 of 240') ('2025', 'mean -6.60/day, positive 0 of 240') ('broker', 'mean -1.64/day, positive 102 of 240')
+family DC15+15m r1 retest 5  ('2024', 'mean -2.52/day, positive 24 of 240') ('2025', 'mean -5.64/day, positive 0 of 240') ('broker', 'mean +4.27/day, positive 153 of 240')
+family DC15+15m r1 retest 10  ('2024', 'mean +0.27/day, positive 133 of 240') ('2025', 'mean -3.40/day, positive 7 of 240') ('broker', 'mean +0.15/day, positive 128 of 240')
+family 15m r2 retest 0  ('2024', 'mean -4.92/day, positive 1 of 240') ('2025', 'mean -11.17/day, positive 0 of 240') ('broker', 'mean -31.42/day, positive 0 of 240')
+family 15m r2 retest 5  ('2024', 'mean -3.39/day, positive 0 of 240') ('2025', 'mean -7.42/day, positive 0 of 240') ('broker', 'mean -14.07/day, positive 8 of 240')
+family 15m r2 retest 10  ('2024', 'mean -1.29/day, positive 37 of 240') ('2025', 'mean -5.32/day, positive 0 of 240') ('broker', 'mean -10.80/day, positive 20 of 240')
+correlation of 2024 and 2025 results across the 1,450 combinations: 0.64 | positive in both years: 0
