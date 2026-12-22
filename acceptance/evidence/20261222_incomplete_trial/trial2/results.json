@@ -1,0 +1,593 @@
+{
+ "recognised": {
+  "2026-12-15 Failed breakout PMA": "20:10",
+  "2026-12-15 Failed breakout hourly event": null,
+  "2026-12-15 Ranging PMA": "08:35",
+  "2026-12-15 Ranging analyser": null,
+  "2026-12-15 Ranging hourly": "08:30",
+  "2026-12-15 Ranging regime": "08:30",
+  "2026-12-16 Breakout PMA": "07:05",
+  "2026-12-16 Breakout hourly event": "07:05",
+  "2026-12-16 Strong downward trend PMA": "07:05",
+  "2026-12-16 Strong downward trend analyser": "07:30",
+  "2026-12-16 Strong downward trend hourly": null,
+  "2026-12-16 Strong downward trend regime": null,
+  "2026-12-16 Trend correction 4-hour": null,
+  "2026-12-16 Trend correction PMA": "14:15",
+  "2026-12-16 Trend correction hourly": null,
+  "2026-12-16 Trend correction regime": null,
+  "2026-12-16 Trend exhaustion 4-hour": null,
+  "2026-12-16 Trend exhaustion PMA": "17:55",
+  "2026-12-16 Trend exhaustion regime": "16:30",
+  "2026-12-17 Trend reversal PMA": null,
+  "2026-12-17 Trend reversal analyser": null,
+  "2026-12-17 Trend reversal hourly": null,
+  "2026-12-17 Trend reversal regime": null,
+  "2026-12-22 Emerging trend PMA": null,
+  "2026-12-22 Emerging trend analyser": "07:40",
+  "2026-12-22 Emerging trend hourly": null,
+  "2026-12-22 Emerging trend regime": null
+ },
+ "requirements": {
+  "2026-12-15 Failed breakout: did not buy after the failure": false,
+  "2026-12-15 Failed breakout: recognised": false,
+  "2026-12-15 No new trade from 06:45 to 07:30 around Unemployment Rate (strategies exempt by design aside)": true,
+  "2026-12-15 Open trades closed at 06:45 (exempt strategies aside)": true,
+  "2026-12-15 Ranging: recognised": true,
+  "2026-12-15 Ranging: traded between the boundaries": true,
+  "2026-12-15 Trade manager's instructions carried out": false,
+  "2026-12-15 Trades handled correctly on the ticks": true,
+  "2026-12-16 Breakout: entered with the move": true,
+  "2026-12-16 Breakout: recognised": true,
+  "2026-12-16 No new trade from 06:45 to 07:30 around Core Inflation Rate MoM, Inflation Rate YoY (strategies exempt by design aside)": true,
+  "2026-12-16 Open trades closed at 06:45 (exempt strategies aside)": true,
+  "2026-12-16 Strong downward trend: entered and held": true,
+  "2026-12-16 Strong downward trend: recognised": true,
+  "2026-12-16 Trade manager's instructions carried out": false,
+  "2026-12-16 Trades handled correctly on the ticks": true,
+  "2026-12-16 Trend correction: not mistaken for a reversal": true,
+  "2026-12-16 Trend correction: recognised": true,
+  "2026-12-16 Trend exhaustion: recognised": true,
+  "2026-12-17 News-driven movement: news restrictions kept": true,
+  "2026-12-17 Trade manager's instructions carried out": false,
+  "2026-12-17 Trades handled correctly on the ticks": true,
+  "2026-12-17 Trend reversal: entered with the move": true,
+  "2026-12-17 Trend reversal: recognised": false,
+  "2026-12-22 Emerging trend: entered with the move": true,
+  "2026-12-22 Emerging trend: recognised": true,
+  "2026-12-22 Trade manager's instructions carried out": false,
+  "2026-12-22 Trades handled correctly on the ticks": false,
+  "component 4-hour reading": true,
+  "component 5-minute analyser": true,
+  "component Hourly structure and market regime": true,
+  "component News calendar": true,
+  "component PMA": true,
+  "component STP planner": true,
+  "component Safety rules": true,
+  "component Strategy: EMA pullback": true,
+  "component Strategy: LSR": true,
+  "component Strategy: Momentum": true,
+  "component Strategy: STP structural": true,
+  "component Strategy: breakout": true,
+  "component Strategy: level reversal": true,
+  "component Strategy: range trade": true,
+  "component Strategy: slow grind": true,
+  "component Structural reward-to-risk refusal": true,
+  "component Trade management": true,
+  "component Trading hours": true
+ },
+ "trades": {
+  "2026-12-15": [
+   [
+    "slow grind",
+    "sell",
+    "2026-12-15T06:56:28Z",
+    "12831.2",
+    "2026-12-15T07:00:27Z",
+    "12821.2",
+    "10.0"
+   ],
+   [
+    "LSR",
+    "sell",
+    "2026-12-15T07:38:03Z",
+    "12829.6",
+    "2026-12-15T08:25:35Z",
+    "12847.7",
+    "-18.1"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-15T08:44:33Z",
+    "12845.5",
+    "2026-12-15T09:05:00Z",
+    "12834.2",
+    "-11.3"
+   ],
+   [
+    "breakout",
+    "sell",
+    "2026-12-15T09:06:25Z",
+    "12832.1",
+    "2026-12-15T10:01:30Z",
+    "12844.1",
+    "-12.0"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-15T10:20:01Z",
+    "12844.2",
+    "2026-12-15T10:40:00Z",
+    "12836.8",
+    "-7.4"
+   ],
+   [
+    "LSR",
+    "sell",
+    "2026-12-15T11:00:01Z",
+    "12833.8",
+    "2026-12-15T12:27:12Z",
+    "12823.8",
+    "10.0"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-15T11:17:02Z",
+    "12827.5",
+    "2026-12-15T12:26:52Z",
+    "12822.7",
+    "5.25"
+   ],
+   [
+    "LSR",
+    "buy",
+    "2026-12-15T13:28:54Z",
+    "12825.5",
+    "2026-12-15T15:07:32Z",
+    "12825.5",
+    "3.95"
+   ],
+   [
+    "range trade",
+    "buy",
+    "2026-12-15T14:29:33Z",
+    "12828.2",
+    "2026-12-15T14:29:51Z",
+    "12827.5",
+    "-0.7"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-15T14:50:07Z",
+    "12833.7",
+    "2026-12-15T14:55:00Z",
+    "12833.6",
+    "-0.20"
+   ],
+   [
+    "range trade",
+    "sell",
+    "2026-12-15T15:35:00Z",
+    "12833.3",
+    "2026-12-15T15:57:27Z",
+    "12846.8",
+    "-13.5"
+   ],
+   [
+    "LSR",
+    "sell",
+    "2026-12-15T16:10:16Z",
+    "12839.1",
+    "2026-12-15T17:53:12Z",
+    "12857.2",
+    "-18.1"
+   ],
+   [
+    "range trade",
+    "sell",
+    "2026-12-15T18:20:12Z",
+    "12860.2",
+    "2026-12-15T20:30:00Z",
+    "12850.7",
+    "9.5"
+   ],
+   [
+    "STP structural",
+    "buy",
+    "2026-12-15T19:00:00Z",
+    "12849.6",
+    "2026-12-15T19:15:00Z",
+    "12848.6",
+    "0.95"
+   ]
+  ],
+  "2026-12-16": [
+   [
+    "STP structural",
+    "buy",
+    "2026-12-16T06:00:04Z",
+    "12813.6",
+    "2026-12-16T06:45:01Z",
+    "12813.7",
+    "0.1"
+   ],
+   [
+    "LSR",
+    "sell",
+    "2026-12-16T07:00:00Z",
+    "12804.9",
+    "2026-12-16T13:46:25Z",
+    "12769.8",
+    "35.1"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-16T07:29:12Z",
+    "12789.7",
+    "2026-12-16T08:27:13Z",
+    "12779.8",
+    "9.9"
+   ],
+   [
+    "Momentum",
+    "sell",
+    "2026-12-16T07:30:25Z",
+    "12784.3",
+    "2026-12-16T09:51:56Z",
+    "12784.4",
+    "-0.1"
+   ],
+   [
+    "level reversal",
+    "sell",
+    "2026-12-16T07:45:00Z",
+    "12785.1",
+    "2026-12-16T09:54:20Z",
+    "12785.2",
+    "-0.1"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-16T08:35:00Z",
+    "12771.5",
+    "2026-12-16T10:01:47Z",
+    "12786.5",
+    "-15.0"
+   ],
+   [
+    "EMA pullback",
+    "sell",
+    "2026-12-16T09:30:00Z",
+    "12764.5",
+    "2026-12-16T09:33:38Z",
+    "12776.6",
+    "-12.1"
+   ],
+   [
+    "range trade",
+    "sell",
+    "2026-12-16T09:50:04Z",
+    "12778.3",
+    "2026-12-16T10:36:04Z",
+    "12768.9",
+    "9.4"
+   ],
+   [
+    "level reversal",
+    "sell",
+    "2026-12-16T10:22:03Z",
+    "12775.2",
+    "2026-12-16T11:57:50Z",
+    "12755.2",
+    "20.0"
+   ],
+   [
+    "STP structural",
+    "buy",
+    "2026-12-16T10:52:50Z",
+    "12762.3",
+    "2026-12-16T11:50:00Z",
+    "12754.0",
+    "-8.3"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-16T11:10:04Z",
+    "12761.7",
+    "2026-12-16T12:36:00Z",
+    "12751.7",
+    "9.85"
+   ],
+   [
+    "EMA pullback",
+    "sell",
+    "2026-12-16T11:51:45Z",
+    "12758.4",
+    "2026-12-16T12:34:59Z",
+    "12749.0",
+    "7.90"
+   ],
+   [
+    "Momentum",
+    "sell",
+    "2026-12-16T12:20:59Z",
+    "12735.1",
+    "2026-12-16T12:45:27Z",
+    "12764.8",
+    "-29.7"
+   ],
+   [
+    "LSR",
+    "sell",
+    "2026-12-16T14:02:49Z",
+    "12760.9",
+    "2026-12-16T15:55:00Z",
+    "12750.9",
+    "10.0"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-16T15:35:28Z",
+    "12759.3",
+    "2026-12-16T15:55:00Z",
+    "12750.8",
+    "8.5"
+   ],
+   [
+    "range trade",
+    "buy",
+    "2026-12-16T16:06:03Z",
+    "12745",
+    "2026-12-16T16:22:44Z",
+    "12732.7",
+    "-12.3"
+   ],
+   [
+    "Momentum",
+    "sell",
+    "2026-12-16T16:23:22Z",
+    "12729.8",
+    "2026-12-16T18:00:00Z",
+    "12734.3",
+    "-4.5"
+   ],
+   [
+    "range trade",
+    "sell",
+    "2026-12-16T19:16:05Z",
+    "12747.1",
+    "2026-12-16T20:30:00Z",
+    "12755.4",
+    "-8.3"
+   ]
+  ],
+  "2026-12-17": [
+   [
+    "range trade",
+    "sell",
+    "2026-12-17T06:28:53Z",
+    "12767.1",
+    "2026-12-17T06:50:00Z",
+    "12768.4",
+    "-1.3"
+   ],
+   [
+    "range trade",
+    "sell",
+    "2026-12-17T07:25:30Z",
+    "12769.7",
+    "2026-12-17T07:32:59Z",
+    "12766.7",
+    "3.0"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-17T07:56:20Z",
+    "12763.8",
+    "2026-12-17T08:36:23Z",
+    "12779.8",
+    "-16.0"
+   ],
+   [
+    "STP structural",
+    "sell",
+    "2026-12-17T08:35:11Z",
+    "12774.2",
+    "2026-12-17T08:37:55Z",
+    "12783.1",
+    "-8.9"
+   ],
+   [
+    "breakout",
+    "buy",
+    "2026-12-17T08:45:16Z",
+    "12784.5",
+    "2026-12-17T11:41:02Z",
+    "12784.1",
+    "-0.4"
+   ],
+   [
+    "LSR",
+    "buy",
+    "2026-12-17T09:21:45Z",
+    "12784",
+    "2026-12-17T11:41:09Z",
+    "12784",
+    "0"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-17T09:22:04Z",
+    "12786.5",
+    "2026-12-17T12:00:00Z",
+    "12759.1",
+    "-27.4"
+   ],
+   [
+    "Momentum",
+    "buy",
+    "2026-12-17T12:30:17Z",
+    "12749.4",
+    "2026-12-17T12:40:24Z",
+    "12749.4",
+    "0.0"
+   ],
+   [
+    "Momentum",
+    "buy",
+    "2026-12-17T12:41:24Z",
+    "12751.7",
+    "2026-12-17T13:29:59Z",
+    "12771.7",
+    "21.45"
+   ],
+   [
+    "Momentum",
+    "buy",
+    "2026-12-17T13:35:04Z",
+    "12778.3",
+    "2026-12-17T14:01:07Z",
+    "12748.8",
+    "-29.5"
+   ],
+   [
+    "Momentum",
+    "sell",
+    "2026-12-17T14:25:01Z",
+    "12733.7",
+    "2026-12-17T15:35:44Z",
+    "12733.7",
+    "0.0"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-17T15:00:49Z",
+    "12726.8",
+    "2026-12-17T15:14:22Z",
+    "12741.8",
+    "-15.0"
+   ],
+   [
+    "slow grind",
+    "sell",
+    "2026-12-17T15:23:15Z",
+    "12726",
+    "2026-12-17T15:49:19Z",
+    "12741",
+    "-15"
+   ],
+   [
+    "Momentum",
+    "buy",
+    "2026-12-17T15:53:56Z",
+    "12752.4",
+    "2026-12-17T17:08:43Z",
+    "12778.5",
+    "26.1"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-17T17:01:59Z",
+    "12782",
+    "2026-12-17T17:20:59Z",
+    "12767",
+    "-15"
+   ]
+  ],
+  "2026-12-22": [
+   [
+    "STP structural",
+    "buy",
+    "2026-12-22T06:38:28Z",
+    "12750",
+    "2026-12-22T07:23:27Z",
+    "12749.9",
+    "-0.1"
+   ],
+   [
+    "range trade",
+    "buy",
+    "2026-12-22T06:56:57Z",
+    "12750.4",
+    "2026-12-22T07:05:01Z",
+    "12748.8",
+    "-1.45"
+   ],
+   [
+    "LSR",
+    "buy",
+    "2026-12-22T07:02:00Z",
+    "12751.2",
+    "2026-12-22T17:18:22Z",
+    "12778.1",
+    "32.90"
+   ],
+   [
+    "Momentum",
+    "buy",
+    "2026-12-22T08:16:37Z",
+    "12775.2",
+    "2026-12-22T13:30:49Z",
+    "12803.1",
+    "21.40"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-22T09:16:25Z",
+    "12781.8",
+    "2026-12-22T11:04:22Z",
+    "12781.8",
+    "0.0"
+   ],
+   [
+    "STP structural",
+    "sell",
+    "2026-12-22T12:00:04Z",
+    "12793.1",
+    "2026-12-22T12:15:00Z",
+    "12794.7",
+    "0.2981"
+   ],
+   [
+    "slow grind",
+    "buy",
+    "2026-12-22T13:42:14Z",
+    "12807.5",
+    "2026-12-22T14:29:57Z",
+    "12792.5",
+    "-15.0"
+   ],
+   [
+    "STP structural",
+    "buy",
+    "2026-12-22T16:20:21Z",
+    "12782.8",
+    "2026-12-22T17:07:27Z",
+    "12782.7",
+    "-0.1"
+   ],
+   [
+    "STP structural",
+    "buy",
+    "2026-12-22T17:08:54Z",
+    "12782.8",
+    null,
+    null,
+    null
+   ]
+  ]
+ }
+}

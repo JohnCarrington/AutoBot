@@ -70,7 +70,9 @@ def fetches(logs: Path) -> list[tuple]:
 
 
 # a frozen copy (the live file is written over at every fetch, so two runs on different days would not read the same)
-CALENDAR = Path(__import__("os").environ.get("ACCEPTANCE_CALENDAR", "/opt/autobot/data/news/calendar.json"))
+# The recorded market: candles, ticks, calendar and the calendar's fetch times, laid out as production's own folders.
+INPUTS = Path(__import__("os").environ.get("ACCEPTANCE_INPUTS", "/opt/autobot"))
+CALENDAR = Path(__import__("os").environ.get("ACCEPTANCE_CALENDAR", INPUTS / "data/news/calendar.json"))
 
 
 class News:

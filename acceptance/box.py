@@ -5,7 +5,7 @@ import json, shutil, sys
 from datetime import datetime, time
 from pathlib import Path
 CODE = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(CODE))
-from acceptance.asof import CALENDAR, News
+from acceptance.asof import CALENDAR, INPUTS, News
 from config.switches import SWITCHES, read_switches
 from prices.model import parse_iso
 from prices.store import CandleStore
@@ -21,7 +21,7 @@ def build(box: Path, start: datetime) -> dict:
     if box.exists():
         shutil.rmtree(box)
     d = box / "data"; d.mkdir(parents=True); (box / "logs").mkdir()
-    src = CandleStore(PROD / "data/candles/GBPUSD", 10**6); dst = CandleStore(d / "candles/GBPUSD", 10**6)
+    src = CandleStore(INPUTS / "data/candles/GBPUSD", 10**6); dst = CandleStore(d / "candles/GBPUSD", 10**6)
     n = {}
     for tf in ("5m", "1h", "4h", "1d", "1w"):
         (dst.folder / tf).mkdir(parents=True, exist_ok=True)
@@ -36,10 +36,10 @@ def build(box: Path, start: datetime) -> dict:
         (dst.folder / "gaps.csv").write_text("\n".join([rows[0]] + [r for r in rows[1:]
                                              if r.split(",")[k] <= start.strftime("%Y-%m-%dT%H:%M:%SZ")]) + "\n")
     (d / "news").mkdir()
-    news = News(CALENDAR, PROD / "logs").at(start)
+    news = News(CALENDAR, INPUTS / "logs").at(start)
     (d / "news/calendar.json").write_text(json.dumps(news, indent=1, sort_keys=True) + "\n")
     t = d / "ticks/GBPUSD"; t.mkdir(parents=True); lim = int(start.timestamp() * 1000)
-    for f in sorted((PROD / "data/ticks/GBPUSD").glob("*.csv")):
+    for f in sorted((INPUTS / "data/ticks/GBPUSD").glob("*.csv")):
         if f.stem <= start.date().isoformat():
             rows = [x for x in f.open() if int(x.split(",")[0]) < lim]
             if rows:

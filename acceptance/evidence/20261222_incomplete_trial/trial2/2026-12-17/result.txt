@@ -1,0 +1,28 @@
+fast 2026-12-17 00:00 to 2026-12-18 00:00 UTC: ticks given 91619 of 91619, 5-minute candles 285, wall 624.8s, cpu 578.5s
+        1.1s  load
+       47.4s  start-up: past readings, in parallel
+        3.9s  start-up: candles, levels, states, context
+       29.2s  start-up: engine
+        8.8s  start-up: 5-minute structure warm-up
+        2.1s  start-up: planner
+       86.6s  every tick
+      310.0s  every second
+       51.6s  candles
+       80.7s  planner
+      531.9s  ticks loop, total
+  opened range trade sell 17 06:28:53 at 12767.1 ref AB261217062853-00000001
+  opened range trade sell 17 07:25:30 at 12769.7 ref AB261217072530-00000002
+  opened slow grind sell 17 07:56:20 at 12763.8 ref AB261217075620-00000003
+  opened STP structural sell 17 08:35:11 at 12774.2 ref AB261217083511-00000004
+  opened breakout buy 17 08:45:16 at 12784.5 ref AB261217084516-00000005
+  opened LSR buy 17 09:21:45 at 12784 ref AB261217092145-00000006
+  opened slow grind buy 17 09:22:04 at 12786.5 ref AB261217092204-00000007
+  opened Momentum buy 17 12:30:17 at 12749.4 ref AB261217123017-00000008
+  opened Momentum buy 17 12:41:24 at 12751.7 ref AB261217124124-00000009
+  opened Momentum buy 17 13:35:04 at 12778.3 ref AB261217133504-0000000a
+  opened Momentum sell 17 14:25:01 at 12733.7 ref AB261217142501-0000000b
+  opened slow grind sell 17 15:00:49 at 12726.8 ref AB261217150049-0000000c
+  opened slow grind sell 17 15:23:15 at 12726 ref AB261217152315-0000000d
+  opened Momentum buy 17 15:53:56 at 12752.4 ref AB261217155356-0000000e
+  opened slow grind buy 17 17:01:59 at 12782 ref AB261217170159-0000000f
+  slowest candles [('17 14:35', 7.63), ('17 15:00', 5.0), ('17 15:30', 4.99), ('17 14:45', 4.89), ('17 14:55', 4.71)]

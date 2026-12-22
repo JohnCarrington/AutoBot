@@ -1,0 +1,22 @@
+fast 2026-12-22 00:00 to 2026-12-23 00:00 UTC: ticks given 74599 of 74599, 5-minute candles 230, wall 419.2s, cpu 383.7s
+        1.1s  load
+       36.5s  start-up: past readings, in parallel
+        3.7s  start-up: candles, levels, states, context
+       17.8s  start-up: engine
+        9.9s  start-up: 5-minute structure warm-up
+        2.0s  start-up: planner
+       34.0s  every tick
+      207.7s  every second
+       38.1s  candles
+       65.7s  planner
+      347.9s  ticks loop, total
+  opened STP structural buy 22 06:38:28 at 12750 ref AB261222063828-00000001
+  opened range trade buy 22 06:56:57 at 12750.4 ref AB261222065657-00000002
+  opened LSR buy 22 07:02:00 at 12751.2 ref AB261222070200-00000003
+  opened Momentum buy 22 08:16:37 at 12775.2 ref AB261222081637-00000004
+  opened slow grind buy 22 09:16:25 at 12781.8 ref AB261222091625-00000005
+  opened STP structural sell 22 12:00:04 at 12793.1 ref AB261222120004-00000006
+  opened slow grind buy 22 13:42:14 at 12807.5 ref AB261222134214-00000007
+  opened STP structural buy 22 16:20:21 at 12782.8 ref AB261222162021-00000008
+  opened STP structural buy 22 17:08:54 at 12782.8 ref AB261222170854-00000009
+  slowest candles [('22 12:55', 4.41), ('22 13:00', 4.22), ('22 13:05', 4.17), ('22 12:30', 3.97), ('22 12:45', 3.89)]

@@ -1,0 +1,31 @@
+fast 2026-12-16 00:00 to 2026-12-17 00:00 UTC: ticks given 84264 of 84264, 5-minute candles 284, wall 743.7s, cpu 477.7s
+        1.1s  load
+      219.6s  start-up: past readings, in parallel
+        5.1s  start-up: candles, levels, states, context
+       30.9s  start-up: engine
+       11.3s  start-up: 5-minute structure warm-up
+        4.2s  start-up: planner
+       42.5s  every tick
+      282.4s  every second
+       54.7s  candles
+       88.4s  planner
+      470.9s  ticks loop, total
+  opened STP structural buy 16 06:00:04 at 12813.6 ref AB261216060004-00000001
+  opened LSR sell 16 07:00:00 at 12804.9 ref AB261216070000-00000002
+  opened slow grind sell 16 07:29:12 at 12789.7 ref AB261216072912-00000003
+  opened Momentum sell 16 07:30:25 at 12784.3 ref AB261216073025-00000004
+  opened level reversal sell 16 07:45:00 at 12785.1 ref AB261216074500-00000005
+  opened slow grind sell 16 08:35:00 at 12771.5 ref AB261216083500-00000006
+  opened EMA pullback sell 16 09:30:00 at 12764.5 ref AB261216093000-00000007
+  opened range trade sell 16 09:50:04 at 12778.3 ref AB261216095004-00000008
+  opened level reversal sell 16 10:22:03 at 12775.2 ref AB261216102203-00000009
+  opened STP structural buy 16 10:52:50 at 12762.3 ref AB261216105250-0000000a
+  opened slow grind sell 16 11:10:04 at 12761.7 ref AB261216111004-0000000b
+  opened EMA pullback sell 16 11:51:45 at 12758.4 ref AB261216115145-0000000c
+  opened Momentum sell 16 12:20:59 at 12735.1 ref AB261216122059-0000000d
+  opened LSR sell 16 14:02:49 at 12760.9 ref AB261216140249-0000000e
+  opened slow grind sell 16 15:35:28 at 12759.3 ref AB261216153528-0000000f
+  opened range trade buy 16 16:06:03 at 12745 ref AB261216160603-00000010
+  opened Momentum sell 16 16:23:22 at 12729.8 ref AB261216162322-00000011
+  opened range trade sell 16 19:16:05 at 12747.1 ref AB261216191605-00000012
+  slowest candles [('16 12:30', 5.43), ('16 14:30', 4.09), ('16 16:00', 3.93), ('16 14:35', 3.91), ('16 14:45', 3.83)]

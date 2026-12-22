@@ -22,7 +22,7 @@ if "--slow" not in flags:
     from acceptance import fast, pins; pins.check(); fast.install(s)
 if "--prof" in flags:
     from acceptance import sample; out.mkdir(parents=True, exist_ok=True); sample.start(out)
-P = Path("/opt/autobot"); news = asof.NewsWriter(asof.News(asof.CALENDAR, P / "logs"), s); news.tick()
+P = asof.INPUTS; news = asof.NewsWriter(asof.News(asof.CALENDAR, P / "logs"), s); news.tick()
 src, st = CandleStore(P / "data/candles/GBPUSD", 10**6), CandleStore(s.candles.folder, 10**6); late = timedelta(seconds=s.candles.wait_for_late_candle_seconds)
 new = []
 for i, tf in enumerate(("5m", "1h", "4h", "1d", "1w")):

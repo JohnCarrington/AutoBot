@@ -1,0 +1,32 @@
+--- time limit set to 50 s
+FAILED: over the time limit (50 s for the whole run); stopped by itself. Bottleneck: 2026-12-15 had got furthest behind (in 'start-up: past readings, in parallel', 0% of the day); its largest cost was 'load', 1 s.
+report: /dev/shm/fa/r1/report.md
+50.3s
+exit 2
+FAILED: over the time limit (50 s for the whole run); stopped by itself. Bottleneck: 2026-12-15 had got furthest behind (in 'start-up: past readings, in parallel', 0% of the day); its largest cost was 'load', 1 s.
+
+| Day | Was doing | Market time reached | Largest cost so far |
+|---|---|---|---|
+| 2026-12-15 | start-up: past readings, in parallel | 00:00 | load, 1 s |
+| 2026-12-16 | start-up: past readings, in parallel | 00:00 | load, 1 s |
+| 2026-12-17 | start-up: past readings, in parallel | 00:00 | load, 1 s |
+| 2026-12-22 | start-up: past readings, in parallel | 00:00 | load, 1 s |
+--- one line added to a frozen tick file
+NOT TESTED: the recorded market is not as it was frozen: 1 file(s), first data/ticks/GBPUSD/2026-12-16.csv
+report: /dev/shm/fa/r2/report.md
+1.3s
+exit 3
+--- planner.zones.count_tests changed (throwaway copy)
+NOT TESTED: the accelerator refused to run. production function changed since the same-behaviour proof: planner.zones.count_tests (changed). Nothing was replayed; this is not a pass.
+NOT TESTED: the accelerator refused to run. production function changed since the same-behaviour proof: planner.zones.count_tests (changed). Nothing was replayed; this is not a pass.
+report: /dev/shm/fa/r3/report.md
+0.8s
+exit 3
+--- a day that breaks (throwaway copy)
+NOT TESTED: the replay of 2026-12-15 broke: RuntimeError: a deliberate fault in a throwaway copy
+report: /dev/shm/fa/r4/report.md
+5.1s
+exit 3
+FAILED: over the time limit (40 s for the whole run); stopped by itself. Bottleneck: 2026-12-15 had got furthest behind (in 'start-up: past readings, in parallel', 0% of the day); its largest cost was 'start-up: past readings, in parallel (not finished)', 35 s.
+report: /dev/shm/fa/r1/report.md
+40.3s

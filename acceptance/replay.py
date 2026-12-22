@@ -121,12 +121,18 @@ class StructureUpdater(PlannerUpdater):                     # recording only, it
 
 
 pk.PlannerUpdater, sk.StructureUpdater = PlannerUpdater, StructureUpdater
-news = asof.NewsWriter(asof.News(asof.CALENDAR, Path("/opt/autobot/logs")), s); news.tick()
+news = asof.NewsWriter(asof.News(asof.CALENDAR, asof.INPUTS / "logs"), s); news.tick()
 spent = {}
+
+
+def progress(phase):                                        # where this day is, for the run that watches the time
+    (OUT / "progress.tmp").open("w").write(json.dumps({"phase": phase, "clock": CLOCK["t"].isoformat(), "spent": spent}))
+    os.replace(OUT / "progress.tmp", OUT / "progress.json")
 
 
 def clocked(name, f, *a):
     if PROF: sample.PHASE[0] = name
+    if name.startswith("start-up"): progress(name)
     t = time.perf_counter(); r = f(*a); spent[name] = spent.get(name, 0) + time.perf_counter() - t
     if name.startswith("start-up"): print(f"{name} {spent[name]:.1f}s", flush=True)
     return r
@@ -168,11 +174,11 @@ traced(e, "_place", "order", lambda r: True); traced(e.book, "decision", "decisi
 bd = e.book.decision
 e.book.decision = lambda *a, **k: (note("decision", (a, sorted(k.items(), key=str)), True), bd(*a, **k))[1]
 
-src = CandleStore(Path("/opt/autobot/data/candles/GBPUSD"), 10**6)
+src = CandleStore(asof.INPUTS / "data/candles/GBPUSD", 10**6)
 candles = {c.end: c for c in src.read_range("5m", start, end)}
 lo, hi = int(start.timestamp() * 1000), int(end.timestamp() * 1000); rows = []; d = start.date()
 while d <= end.date():
-    f = Path(f"/opt/autobot/data/ticks/GBPUSD/{d}.csv")
+    f = asof.INPUTS / f"data/ticks/GBPUSD/{d}.csv"
     if f.exists(): rows += [r for r in csv.reader(f.open()) if lo <= int(r[0]) < hi]
     d += timedelta(days=1)
 rows.sort(key=lambda r: int(r[0]))
@@ -196,7 +202,23 @@ def candle(at):
     if due:
         due.clear(); clocked("planner", planner, CLOCK["t"])
     trace.write(f"{at.isoformat()} ALL {roll.hexdigest()}\n"); trace.flush(); roll = hashlib.sha256()
+    if LIGHT: reading(at)
     n = time.perf_counter(); per[at.strftime("%d %H:%M")] = round(n - mark, 2); mark = n
+
+
+READ = (OUT / "readings.jsonl").open("w") if LIGHT else None
+
+
+def reading(at):
+    """What AutoBot itself has published at this candle, copied from its own files: looked at only, nothing is worked out."""
+    row = {"t": at.isoformat()}
+    for k, f in (("context", "market_context"), ("pma", "market_assessment")):
+        p = box / "data" / f / "GBPUSD" / ("current.json" if k == "context" else "pma.json")
+        d = json.loads(p.read_text()) if p.exists() else {}
+        row[k] = {x: d.get(x) for x in ("as_of_utc", "price", "daily", "h4", "hourly", "m5", "journey", "regime")} if k == "context" else d.get("direction")
+    p = box / "data/market_assessment/GBPUSD/current.json"
+    if p.exists(): row["frames"] = {tf: {x: v.get(x) for x in ("direction", "status", "phase")} for tf, v in json.loads(p.read_text())["structure"].items()}
+    READ.write(json.dumps(row) + "\n"); READ.flush(); progress("ticks")
 
 
 def second():
