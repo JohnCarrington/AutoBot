@@ -737,7 +737,17 @@ def test_only_the_engine_writes_it_and_nothing_deciding_imports_it():
     src = (ROOT / "trading/engine.py").read_text()
     for named in LEVEL_2_DECISION_USE["trading/engine.py"] + P6_DECISION_USE["trading/engine.py"]:   # the two named
         src = src.replace(named, "")                                                                  # decision reads
-    assert re.findall(r"self\.prospective\b(?!\s*=)", src) == [], "the engine reads its recorder"
+    # A-G approved on 22 December: operational evidence must advance before its dependent
+    # decision. The decision-only reads below are distinct from building/writing records.
+    for named in (
+        "self.prospective._decision_context = self.context_source(floor_5m(now))",
+        "self.prospective.drain_pending()",
+        "self.prospective._context()", "pr = self.prospective",
+        "self.prospective.on_price(", "self.prospective.direction_now()",
+        "self.prospective.record_candle(",
+    ):
+        src = src.replace(named, "")
+    assert re.findall(r"self\.prospective\b(?!\s*=)", src) == [], "unapproved recorder read"
 
 
 def test_no_record_is_built_before_any_order_of_the_event():
@@ -760,7 +770,7 @@ def test_no_record_is_built_before_any_order_of_the_event():
         if name == "_prospective_flush":
             assert {"fields", "price", "candle", "refresh"} <= used <= work, used
         elif name == "_prospective_later":
-            assert used == {"on", "snapshot"}, used
+            assert used == {"on", "snapshot", "DecisionSnapshot"}, used
         elif name == "__init__":
             assert used <= {"ProspectiveRecorder", "validation_on", "directional_on"}, used   # LEVEL_2_DECISION_USE
             # (PMA_VALIDATION) and P6_DECISION_USE (OPPOSITE_POSITION_RULE=pma)
@@ -772,8 +782,8 @@ def test_no_record_is_built_before_any_order_of_the_event():
                    "_recording_after" for i in items), name
     for name in ("_take_new_candles", "_opened", "_live_entries", "_tick_trade", "_pullback_entry", "on_price"):
         assert "_prospective_later" in [c.func.attr for c in calls(funcs[name])], name
-    assert sorted(c.func.attr for c in calls(funcs["_prospective_later"])) == ["_prospective_flush", "append", "on",
-                                                                                "snapshot"]
+    assert sorted(c.func.attr for c in calls(funcs["_prospective_later"])) == ["DecisionSnapshot", "_context", "_operational_pma", "_prospective_flush", "append",
+                                                                                "direction_now", "on", "snapshot"]
     fin = [c.func.attr for t in ast.walk(funcs["_recording_after"]) if isinstance(t, ast.Try)
            for b in t.finalbody for c in calls(b)]
     assert fin == ["_prospective_flush"]
