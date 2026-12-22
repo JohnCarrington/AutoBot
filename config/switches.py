@@ -531,6 +531,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "PMA_VALIDATION_LEVEL_REVERSAL": ("pma_validation_level_reversal", _on_off),
     "PMA_DIRECTIONAL_ASSESSMENT": ("pma_directional_assessment", _on_off),
     "PMA_DIRECTIONAL_VALIDATION": ("pma_directional_validation", _on_off),
+    "STRUCTURAL_OPPORTUNITY_RECORD": ("structural_opportunity_record", _on_off),
     "STP_SINGLE_TARGET_PROTECTION": ("stp_single_target_protection", _on_off),
     "STP_BREAK_EVEN_STEPPING": ("stp_break_even_stepping", _on_off),
     "TRADING": ("trading", _on_off),
@@ -674,7 +675,9 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "PMA_VALIDATION_SLOW_GRIND": "off", "PMA_VALIDATION_RANGE_TRADE": "off",
                             "PMA_VALIDATION_BREAKOUT": "off", "PMA_VALIDATION_LEVEL_REVERSAL": "off",
                             # the PMA's directional assessment, P1-P6 (owner, 21 December 2026): OFF
-                            "PMA_DIRECTIONAL_ASSESSMENT": "off", "PMA_DIRECTIONAL_VALIDATION": "off"}
+                            "PMA_DIRECTIONAL_ASSESSMENT": "off", "PMA_DIRECTIONAL_VALIDATION": "off",
+                            # the structural opportunity assessment, O1 record only (owner, 21 December 2026): OFF
+                            "STRUCTURAL_OPPORTUNITY_RECORD": "off"}
 
 
 def read_switches(path: Path) -> tuple[dict[str, Any], list[str]]:

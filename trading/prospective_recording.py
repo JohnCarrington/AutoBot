@@ -105,6 +105,16 @@ def directional_on(settings: Any) -> bool:
     return bool(getattr(getattr(settings, "switches", None), DIRECTIONAL_SWITCH, False))
 
 
+STRUCTURAL_SWITCH = "structural_opportunity_record"
+
+
+def structural_on(settings: Any) -> bool:
+    """STRUCTURAL_OPPORTUNITY_RECORD (owner, 21 December 2026, proposal 1377a18 O1: "Record only first at 0.5, Major
+    zones only, all strategies"; off if left out): every recorded strategy's prospective record carries the structural
+    opportunity assessment (pma/opportunity.py). Recording only: nothing reads it to admit, refuse, size or exit."""
+    return bool(getattr(getattr(settings, "switches", None), STRUCTURAL_SWITCH, False))
+
+
 def directional_validation_on(settings: Any) -> bool:
     """PMA_DIRECTIONAL_VALIDATION (P3; off if left out): the PMA validation step's verdict (for the strategies whose
     PMA_VALIDATION_<STRATEGY> is on) is the directional assessment's, not the single scenario's latest event.
@@ -685,7 +695,7 @@ class ProspectiveRecorder:
                reference: str | None = None, planner: Any = None) -> dict:
         if not self.on or not switched_on(self.s, strategy):
             return {}
-        from planner.prospective import attach, recorded_fields
+        from planner.prospective import BELONGS, attach, recorded_fields
         import dataclasses
         try:
             news = self.news_at(t)
@@ -701,10 +711,43 @@ class ProspectiveRecorder:
             out = recorded_fields({}, att, True)
             if getattr(self, "directional", False) and isinstance(out.get(FIELD), dict):
                 out[FIELD] = dict(out[FIELD]) | {"pma_direction": self.directional_record(direction)}
+            if structural_on(self.s) and isinstance(out.get(FIELD), dict):
+                out[FIELD] = dict(out[FIELD]) | {"structural_opportunity": self.structural_record(
+                    strategy, t, direction, entry, stop, target,
+                    att.record_destination if att.membership == BELONGS else None)}
             return out
         except Exception as ex:                         # noqa: BLE001
             self._warn("the prospective record", ex)
             return {FIELD: None}
+
+    def structural_record(self, strategy: str, t: datetime, direction: str, entry: Any, stop: Any = None,
+                          target: Any = None, stp_destination: Any = None) -> dict | None:
+        """O1 (record only): the idea's or trade's room to the first Major Market Intelligence zone ahead against the
+        strategy's own stop (pma/opportunity.py). An idea's stop and target are the strategy's own distances (its
+        stop when it is a distance; a stop set as a price at the order, stop_price()'s: the level reversal's, the
+        session sweep's, STP structural's and Momentum's, is known only at the open); a trade's are its own prices.
+        Never raises (recording only)."""
+        from pma.opportunity import assess
+        from strategies.common import (LEVEL_REVERSAL, MOMENTUM, SESSION_SWEEP, STP_STRUCTURAL, stop_loss_pips,
+                                       take_profit_pips)
+        try:
+            e = Decimal(str(entry))
+            ppp = Decimal(self.s.market.points_per_pip)
+            sign = 1 if direction in ("buy", "up") else -1
+            # the strategies whose stop is a price set at the order (stop_price()): known only at the open
+            if stop is None and strategy not in (LEVEL_REVERSAL, SESSION_SWEEP, STP_STRUCTURAL, MOMENTUM):
+                pips = stop_loss_pips(self.s, strategy)
+                stop = None if pips is None else e - sign * Decimal(pips) * ppp
+            if target is None and stop is not None and strategy != STP_STRUCTURAL:
+                tp = take_profit_pips(self.s, strategy, direction=direction)
+                target = None if tp is None else e + sign * Decimal(tp) * ppp
+            out = assess(direction, e, stop, target, self._context(), getattr(self, "_direction", None),
+                         stp_destination, ppp)
+            out["strategy"], out["at"] = strategy, t.isoformat()
+            return out
+        except Exception as ex:                         # noqa: BLE001
+            self._warn("the structural opportunity record", ex)
+            return None
 
     def directional_record(self, direction: str) -> dict | None:
         """The common PMA assessment on a record (D4: all eight strategies): the verdict for its direction, the movement
