@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from analyser.context import ContextBefore
-from analyser.regime import (ARRIVAL, CONTINUATION, EDGE, INVALIDATION, JOURNEY, REJECTION, REJECTION_EVENT,
+from analyser.regime import (ARRIVAL, CONTINUATION, EDGE, INVALIDATION, JOURNEY, PROTECT, REJECTION, REJECTION_EVENT,
                              management_event, premise)
 from prices.store import CandleStore
 from tests.functional.test_regime_admission_real_candles import BASE, ON
@@ -42,10 +42,12 @@ CASES = {
     "Fri 07:45 slow grind sell": (T(4, 7, 45), CONTINUATION, "sell", T(4, 8, 20), JOURNEY, [(T(4, 8, 15), ARRIVAL)]),
     "Tue 07:45 level reversal sell": (T(8, 7, 45), REJECTION, "sell", T(8, 10, 15), EDGE,
                                       [(T(8, 8, 35), ARRIVAL), (T(8, 8, 55), REJECTION_EVENT)]),
+    # decision E (owner, 22 December 2026): the journey turning RANGING protects the trade and hands it to the range's
+    # edges (before: M-4 closed it at that candle); on 7 Dec it is then rejected at the range top (M-3)
     "Fri 12:55 buy with the journey": (T(4, 12, 55), CONTINUATION, "buy", T(4, 13, 30), JOURNEY,
-                                       [(T(4, 13, 5), INVALIDATION)]),
+                                       [(T(4, 13, 5), PROTECT)]),
     "Mon 08:45 buy with the journey": (T(7, 8, 45), CONTINUATION, "buy", T(7, 9, 40), JOURNEY,
-                                       [(T(7, 9, 20), INVALIDATION)]),
+                                       [(T(7, 9, 20), PROTECT), (T(7, 9, 40), REJECTION_EVENT)]),
     # P5-FAC-7: no structural event before their own exits
     "Fri 07:10 Asian range breakout sell": (T(4, 7, 10), CONTINUATION, "sell", T(4, 7, 30), JOURNEY, []),
     "Fri 09:29 slow grind sell": (T(4, 9, 25), CONTINUATION, "sell", T(4, 11, 20), JOURNEY, []),

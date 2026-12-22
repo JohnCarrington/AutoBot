@@ -64,11 +64,12 @@ def test_the_live_refusals_are_reproduced_off_and_gone_on(contexts, t, strategy,
     assert range_admission(settings(True), strategy, side, D(price), c) == (None, TREND_NOT_APPLIED)
 
 
-def test_the_03_05_ema_pullback_premise_off_as_live_and_none_on(contexts):
+def test_the_03_05_ema_pullback_premise_the_same_off_and_on(contexts):
+    """Decision C (owner, 22 December 2026): the independence is admission only (before: no premise with it on)."""
     c = contexts[T(9, 3, 5)]
     p = trade_premise(settings(False), "EMA pullback", "buy", c)
     assert p["kind"] == "journey trade" and p["destination"]["low"] == "13027.6"
-    assert trade_premise(settings(True), "EMA pullback", "buy", c) is None
+    assert trade_premise(settings(True), "EMA pullback", "buy", c) == p
 
 
 def test_the_14_45_level_reversal_refusal_and_stp_structural_are_unchanged_on(contexts):
