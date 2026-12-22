@@ -33,20 +33,30 @@ def S():
     return load_settings(switches_from=p).for_pair("GBPUSD")
 
 
-def test_tuesday_07_45_level_reversal_refused_with_every_switch_on(S, store):
+@pytest.fixture(scope="module")
+def before_at(S, store):
+    from functools import cache
+
+    @cache
+    def get(t):
+        return ContextBefore(S, store)(t)
+    return get
+
+
+def test_tuesday_07_45_level_reversal_refused_with_every_switch_on(S, store, before_at):
     t0, strategy, side, prices = _tuesday_prices(store, 0)
     assert strategy == "level reversal"
-    ctx = ContextBefore(S, store)(t0)
+    ctx = before_at(t0)
     for price in prices:
         why, _ = range_admission(S, strategy, side, price, ctx)
         assert why and "chasing after the rejection" in why, (price, why)
 
 
 @pytest.mark.parametrize("k", [1, 2])
-def test_tuesday_07_45_and_09_22_stp_structural_permitted_with_every_switch_on(S, store, k):
+def test_tuesday_07_45_and_09_22_stp_structural_permitted_with_every_switch_on(S, store, before_at, k):
     t0, strategy, side, prices = _tuesday_prices(store, k)
     assert strategy == "STP structural"
-    ctx = ContextBefore(S, store)(t0)
+    ctx = before_at(t0)
     assert ctx is not None and ctx.regime.regime == "RANGING"
     for price in prices:
         assert range_admission(S, strategy, side, price, ctx) == (None, NOT_APPLIED)

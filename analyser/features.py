@@ -89,6 +89,70 @@ def _stack(e7, e13, e21) -> str | None:
     return None
 
 
+
+@dataclass(frozen=True)
+class ConsolidationFeatures:
+    """The common subset of features needed by the hourly compression check."""
+    width: Decimal | None
+    narrowing_for: int
+    closed_outside: bool
+    no_close_outside: bool
+    mid_slope: Decimal | None
+    avg_body: Decimal | None
+    colour_ratio: Decimal | None
+
+
+def _band_slope(candles: Sequence[Candle], bands: dict, i: int, attr: str, n: int, ppp: Decimal) -> Decimal | None:
+    b = bands.get(candles[i].start)
+    prev = candles[i - n] if i - n >= 0 else None
+    pb = bands.get(prev.start) if prev else None
+    if b is None or pb is None:
+        return None
+    return (getattr(b, attr) - getattr(pb, attr)) / n / ppp
+
+
+def _consolidation(candles, bands, i, m, g, ppp, out) -> ConsolidationFeatures:
+    """The single calculation used by both the full analyser and the hourly layer.
+
+    The prefix is the original ordered input, including its warm-up candles.
+    No continuation of indicator state or change to the arithmetic.
+    """
+    c = candles[i]
+    b = bands.get(c.start)
+    cl = g(c, "close")
+    width = (b.upper - b.lower) / ppp if b else None
+    prev = out[-1] if out else None
+    narrowing = (prev.narrowing_for + 1 if prev is not None and prev.width is not None and width is not None
+                 and width < prev.width else 0)
+    outside = b is not None and (cl > b.upper or cl < b.lower)
+    qn = m.consolidation_quiet_candles
+    window = out[i - qn + 1:] if i - qn + 1 >= 0 else []
+    no_outside = len(window) == qn - 1 and b is not None and not outside and \
+        not any(f.closed_outside for f in window)
+    quiet = candles[max(0, i - qn + 1):i + 1]
+    bodies = [abs(g(x, "close") - g(x, "open")) / ppp for x in quiet]
+    avg_body = sum(bodies) / len(bodies) if len(bodies) == qn else None
+    greens = sum(abs(g(x, "close") - g(x, "open")) for x in quiet if g(x, "close") > g(x, "open"))
+    reds = sum(abs(g(x, "close") - g(x, "open")) for x in quiet if g(x, "close") < g(x, "open"))
+    lo_side, hi_side = min(greens, reds), max(greens, reds)
+    colour_ratio = (hi_side / lo_side) if lo_side else (Decimal(1) if hi_side == 0 else None)
+    return ConsolidationFeatures(width, narrowing, outside, no_outside,
+                                 _band_slope(candles, bands, i, "middle", m.flat_slope_candles, ppp),
+                                 avg_body, colour_ratio)
+
+
+def compute_consolidation(candles: Sequence[Candle], settings: Any) -> list[ConsolidationFeatures]:
+    """Only the compression evidence, from the same candles and formulas as compute()."""
+    m, ind, side = settings.market_states, settings.indicators, settings.chart.price
+    ppp = Decimal(settings.market.points_per_pip)
+    g = lambda c, f: getattr(c, f"{side}_{f}")  # noqa: E731
+    bands = bollinger(candles, side, ind.bollinger_periods, ind.bollinger_std_devs)
+    out: list[ConsolidationFeatures] = []
+    for i in range(len(candles)):
+        out.append(_consolidation(candles, bands, i, m, g, ppp, out))
+    return out
+
+
 def compute(candles: Sequence[Candle], settings: Any) -> list[Features]:
     """Features for every candle in order (the early ones lack what needs history)."""
     m, ind, side = settings.market_states, settings.indicators, settings.chart.price
@@ -100,7 +164,6 @@ def compute(candles: Sequence[Candle], settings: Any) -> list[Features]:
     hist = macd(candles, side, ind.macd_fast_periods, ind.macd_slow_periods, ind.macd_signal_periods)
     rs = rsi(candles, side, ind.rsi_periods)
     out: list[Features] = []
-    closes = [g(c, "close") for c in candles]
     stacks: list[str | None] = []
     run = 0
     for i, c in enumerate(candles):
@@ -113,36 +176,16 @@ def compute(candles: Sequence[Candle], settings: Any) -> list[Features]:
         def back(n: int):
             return out[i - n] if i - n >= 0 and i - n < len(out) else None
 
-        def slope(attr: str, n: int) -> Decimal | None:
-            prev = candles[i - n] if i - n >= 0 else None
-            pb = bands.get(prev.start) if prev else None
-            if b is None or pb is None:
-                return None
-            return (getattr(b, attr) - getattr(pb, attr)) / n / ppp
 
         o, h, lo, cl = g(c, "open"), g(c, "high"), g(c, "low"), g(c, "close")
         reached_up = b is not None and h >= b.upper - near
         reached_dn = b is not None and lo <= b.lower + near
-        width = (b.upper - b.lower) / ppp if b else None
+        compression = _consolidation(candles, bands, i, m, g, ppp, out)
+        width = compression.width
         prev = out[-1] if out else None
-        narrowing = (prev.narrowing_for + 1 if prev is not None and prev.width is not None and width is not None
-                     and width < prev.width else 0)
-        outside = b is not None and (cl > b.upper or cl < b.lower)
         recent = out[max(0, i - m.ranging_both_bands_candles + 1):] if out else []
         both = (reached_up or any(f.reached_upper for f in recent)) and \
                (reached_dn or any(f.reached_lower for f in recent))
-        qn = m.consolidation_quiet_candles
-        window = out[i - qn + 1:] if i - qn + 1 >= 0 else []
-        no_outside = len(window) == qn - 1 and b is not None and not outside and \
-            not any(f.closed_outside for f in window)
-        bodies = [abs(g(x, "close") - g(x, "open")) / ppp for x in candles[max(0, i - qn + 1):i + 1]]
-        avg_body = sum(bodies) / len(bodies) if len(bodies) == qn else None
-        greens = sum(abs(g(x, "close") - g(x, "open")) for x in candles[max(0, i - qn + 1):i + 1]
-                     if g(x, "close") > g(x, "open"))
-        reds = sum(abs(g(x, "close") - g(x, "open")) for x in candles[max(0, i - qn + 1):i + 1]
-                   if g(x, "close") < g(x, "open"))
-        lo_side, hi_side = min(greens, reds), max(greens, reds)
-        colour_ratio = (hi_side / lo_side) if lo_side else (Decimal(1) if hi_side == 0 else None)
         rng = (h - lo) / ppp
         prev_ranges = [(g(x, "high") - g(x, "low")) / ppp for x in candles[max(0, i - m.spike_average_candles):i]]
         avg_range = sum(prev_ranges) / len(prev_ranges) if len(prev_ranges) == m.spike_average_candles else None
@@ -171,12 +214,12 @@ def compute(candles: Sequence[Candle], settings: Any) -> list[Features]:
                        and prev.ema100_side == side100 else (1 if side100 is not None else 0))
         out.append(Features(
             c, o, h, lo, cl, b.upper if b else None, b.middle if b else None, b.lower if b else None, width,
-            narrowing, outside, no_outside,
-            slope("middle", m.flat_slope_candles), slope("upper", m.flat_slope_candles),
-            slope("lower", m.flat_slope_candles), e7, e13, e21, e100, st, run, weave,
+            compression.narrowing_for, compression.closed_outside, compression.no_close_outside,
+            compression.mid_slope, _band_slope(candles, bands, i, "upper", m.flat_slope_candles, ppp),
+            _band_slope(candles, bands, i, "lower", m.flat_slope_candles, ppp), e7, e13, e21, e100, st, run, weave,
             (abs(e100 - e100b.ema100) / ppp) if (e100 is not None and e100b is not None and e100b.ema100 is not None)
             else None,
-            reached_up, reached_dn, both, avg_body, colour_ratio,
+            reached_up, reached_dn, both, compression.avg_body, compression.colour_ratio,
             abs(cl - o) / ppp, rng, spike, green_share, red_share, widening,
             (abs(e7 - e21) / ppp) if (e7 is not None and e21 is not None) else None,
             on_up, on_dn, mh.histogram if mh else None, rs.get(c.start), side100, side100_for))

@@ -247,6 +247,71 @@ def test_the_push_colour_is_measured_by_body_size_not_by_count(st):
     assert st.market_states.push_colour_body_percent == 70
 
 
+
+def test_hourly_compression_uses_exactly_the_analysers_consolidation_features(st):
+    from analyser.features import compute, compute_consolidation
+    from tests.technical.test_trade_manager import Over
+
+    rng = random.Random(42)
+    # Flat, narrowing, alternating, drifting and spiking prices; variable spread.
+    candles = []
+    price = D("11650")
+    for i in range(350):
+        body = D(0) if i < 40 else D(rng.randrange(-10, 11)) / 10
+        close = price + body
+        t = OPEN + i * FIVE
+        spread = D(1) + D(i % 3) / 10
+        candles.append(Candle("5m", t, t + FIVE, price + spread,
+                              max(price, close) + spread + 1, min(price, close) + spread - 1, close + spread,
+                              price, max(price, close) + 1, min(price, close) - 1, close))
+        price = close
+    for side in ("buy", "sell"):
+        s = Over(st, chart={"price": side})
+        m = StateMachine(s, OPEN)
+        for xs in ([], candles[:10], candles, candles[40:341]):
+            full, small = compute(xs, s), compute_consolidation(xs, s)
+            assert len(full) == len(small)
+            for a, b in zip(full, small):
+                assert dataclasses.asdict(b) == {k: getattr(a, k) for k in dataclasses.asdict(b)}
+                assert m.consolidation(a) == m.consolidation(b)
+
+
+
+def test_two_state_trackers_reuse_only_identical_immutable_feature_inputs(st, monkeypatch):
+    from decimal import localcontext
+    from analyser import market_state
+
+    candles = [F(i, c=11650 + (i % 11)).candle for i in range(180)]
+    calc = market_state.compute
+    calls = []
+    def counted(xs, settings):
+        calls.append(settings)
+        return calc(xs, settings)
+    market_state._feature_snapshot.cache_clear()
+    monkeypatch.setattr(market_state, "compute", counted)
+    try:
+        a = market_state._tracker_features(st, candles)
+        b = market_state._tracker_features(st, list(candles))
+        assert a is b and isinstance(a, tuple) and len(calls) == 1
+        assert a == tuple(calc(candles, st))
+        # Equal-by-value, but independently loaded and represented candle.
+        changed = [*candles[:-1], dataclasses.replace(candles[-1], sell_close=candles[-1].sell_close.quantize(D("0.00")))]
+        assert changed == candles and changed[-1] is not candles[-1]
+        c = market_state._tracker_features(st, changed)
+        assert len(calls) == 2 and c[-1].candle is changed[-1]
+        with localcontext() as ctx:
+            ctx.prec -= 1
+            assert market_state._tracker_features(st, changed) == tuple(calc(changed, st))
+        assert len(calls) == 3
+        from tests.technical.test_trade_manager import Over
+        other = Over(st, chart={"price": "buy"})
+        assert market_state._tracker_features(other, changed) == calc(changed, other)
+        assert len(calls) == 4
+        assert market_state._feature_snapshot.cache_info().currsize <= 2
+    finally:
+        market_state._feature_snapshot.cache_clear()
+
+
 def test_a_strong_push_needs_its_signs_for_2_candles_in_a_row(st):
     m = trend(st)
     assert run(m, [(3, push(3, 11636))]) == []

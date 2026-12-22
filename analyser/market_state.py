@@ -37,13 +37,15 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timezone
+from decimal import getcontext
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from analyser.features import Features, compute
 from analyser.indicators import last_candles
 from analyser.states import MarketState, StateChange, StateMachine
-from config.pairs import check_same_pair
+from config.pairs import PairSettings, check_same_pair
 from housekeeping.files import safe_write
 from levels.current import build
 from levels.rules import PIVOT
@@ -81,6 +83,27 @@ class MemoStore(CandleStore):
         if tf not in self._days:
             self._days[tf] = super().days(tf)
         return list(self._days[tf])
+
+
+@lru_cache(maxsize=2)
+def _feature_snapshot(settings, candles, identities, arithmetic):
+    """Share immutable full features, never a tracker, watcher or trading decision.
+
+    Holding the candle objects as well as their identities prevents an equivalent-looking
+    replacement (including differently represented Decimals) from reusing old features.
+    """
+    return tuple(compute(candles, settings))
+
+
+def _tracker_features(settings, candles):
+    # Live price-service and trading trackers use the same immutable PairSettings and
+    # parsed candle objects. Test/custom mutable settings keep the ordinary path.
+    if type(settings) is not PairSettings:
+        return compute(candles, settings)
+    ctx = getcontext()
+    arithmetic = (ctx.prec, ctx.rounding, ctx.Emin, ctx.Emax, ctx.clamp, ctx.capitals, tuple(ctx.traps.items()))
+    window = tuple(candles)
+    return _feature_snapshot(settings, window, tuple(map(id, window)), arithmetic)
 
 
 class StateTracker:
@@ -136,7 +159,7 @@ class StateTracker:
             self.run_started = self.clock()
             self.prior_live_through = self._prior_live_through() if self.record else None
         if len(week) > self.done:
-            feats = compute(warm + week, self.s)[len(warm):]
+            feats = _tracker_features(self.s, warm + week)[len(warm):]
             for c, f in zip(week[self.done:], feats[self.done:]):
                 self._step(memo, f)
             self.done = len(week)

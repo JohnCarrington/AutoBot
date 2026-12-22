@@ -65,7 +65,7 @@ from analyser.context_hourly import HourlyClassifier, HourlyView
 from analyser.journey import (DOWN, UP, H4JourneyLayer, H4JourneyTracker, JourneyLayer, JourneyTracker,
                               creation_index, h4_confirmed, h4_journey_layer, journey_layer)
 from analyser.regime import RANGING, RegimeLayer, RegimeTracker, cause_of, classify, regime_layer
-from analyser.features import compute
+from analyser.features import compute_consolidation
 from analyser.indicators import last_candles
 from analyser.states import StateMachine
 from prices.calendar import Boundaries, MarketHours
@@ -513,7 +513,7 @@ class ContextEngine:
         if new:
             view = self._view(as_of)
             warm = last_candles(self.store, "5m", new[0].start, FEATURE_WINDOW)
-            feats = compute(warm + new, self.s)[len(warm):]
+            feats = compute_consolidation(warm + new, self.s)[len(warm):]
             side = self.s.chart.price
             day_b = Boundaries(self.s.candles, self.hours)
             steps, extra = [], []

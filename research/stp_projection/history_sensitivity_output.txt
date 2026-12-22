@@ -1,4 +1,0 @@
-as_of compared: 191
-A vs B (no history), as_of with a difference: {'move_1h': 0, 'fib': 0, 'move_4h': 0, 'extent 1h q10..q90/from/E0': 0, 'extent 1h model features (exact)': 0, 'extent 1h other features (exact)': 0, 'extent 4h q10..q90/from/E0': 0, 'extent 4h model features (exact)': 0, 'extent 4h other features (exact)': 191, 'td 5m': 0, 'td 15m': 0, 'td 30m': 0, 'td 1h': 0}
-A vs C (history first before 18 Nov), as_of with a difference: {'move_1h': 0, 'fib': 0, 'move_4h': 0, 'extent 1h q10..q90/from/E0': 0, 'extent 1h model features (exact)': 104, 'extent 1h other features (exact)': 0, 'extent 4h q10..q90/from/E0': 0, 'extent 4h model features (exact)': 0, 'extent 4h other features (exact)': 0, 'td 5m': 0, 'td 15m': 0, 'td 30m': 0, 'td 1h': 0}
-timing A (history, mid off): first 2.67 s, median 1.48 s, max 2.79 s

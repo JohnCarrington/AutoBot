@@ -84,6 +84,19 @@ def store():
     return CandleStore(BASE.candles.folder, BASE.candles.compress_after_days)
 
 
+@pytest.fixture(scope="module")
+def before_at(store):
+    """Reuse a restart-style, as-of snapshot for repeat checks at the same time.
+    Each distinct time still gets its own reconstruction (not a later-state replay).
+    """
+    from functools import cache
+
+    @cache
+    def get(t):
+        return ContextBefore(S(), store)(t)
+    return get
+
+
 def candle_at(store, t):
     (c,) = [x for x in store.read_range("5m", t, t + FIVE) if x.start == t]
     return c
@@ -129,8 +142,8 @@ def test_rt_fac1_the_15_15_edge_entry_buy_is_admitted_at_its_executable_price(st
     assert any("timing only" in s and "RT-1" in s for s in i.steps)                              # 5m: emerging down
 
 
-def test_rt_fac1_its_premise_is_an_edge_trade_to_the_top_zone(store):
-    p = trade_premise(S(), RANGE_TRADE, "buy", ContextBefore(S(), store)(T(8, 15, 15)))
+def test_rt_fac1_its_premise_is_an_edge_trade_to_the_top_zone(before_at):
+    p = trade_premise(S(), RANGE_TRADE, "buy", before_at(T(8, 15, 15)))
     assert p["kind"] == EDGE and p["edge"] == "bottom"
     assert (p["destination"]["low"], p["destination"]["high"]) == ("13010.5", "13020.5")
 
@@ -245,18 +258,18 @@ def _tuesday_prices(store, k):
     return t0, strategy, side, {D(chart), D(exe) if exe else executable(store, t0, side, chart)}
 
 
-def test_rt_fac4_tuesday_07_45_level_reversal_sell_stays_refused_at_chart_and_executable_prices(store):
+def test_rt_fac4_tuesday_07_45_level_reversal_sell_stays_refused_at_chart_and_executable_prices(store, before_at):
     t0, strategy, side, prices = _tuesday_prices(store, 0)
-    ctx = ContextBefore(S(), store)(t0)
+    ctx = before_at(t0)
     for price in prices:
         why, _ = range_admission(S(), strategy, side, price, ctx)
         assert why and "chasing after the rejection" in why, (strategy, price, why)
 
 
 @pytest.mark.parametrize("k", [1, 2])
-def test_rt_fac4_rt_never_intervenes_on_tuesdays_stp_structural_entries(store, k):
+def test_rt_fac4_rt_never_intervenes_on_tuesdays_stp_structural_entries(store, before_at, k):
     t0, strategy, side, prices = _tuesday_prices(store, k)
-    ctx = ContextBefore(S(), store)(t0)
+    ctx = before_at(t0)
     for price in prices:
         assert range_admission(S(), strategy, side, price, ctx) == regime_admission(S(), strategy, side, price, ctx)
         assert range_admission(S(), strategy, side, price, ctx) == \
@@ -271,10 +284,10 @@ def _phase4_entries():
 
 
 @pytest.mark.parametrize("k", range(23))
-def test_rt_fac5_fac6_every_phase4_entry_of_4_to_8_december_keeps_its_approved_result(store, k):
+def test_rt_fac5_fac6_every_phase4_entry_of_4_to_8_december_keeps_its_approved_result(before_at, k):
     t, strategy, side, price, expect = _phase4_entries()[k]
     t0 = t - timedelta(minutes=t.minute % 5, seconds=t.second)
-    ctx = ContextBefore(S(), store)(t0)
+    ctx = before_at(t0)
     why, _ = range_admission(S(), strategy, side, D(price), ctx)
     if expect is None:
         assert why is None, (t, strategy, why)

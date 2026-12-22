@@ -120,7 +120,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Callable
 
-from analyser.features import Features
+from analyser.features import ConsolidationFeatures, Features
 from prices.model import plain, uk_short
 from rejection.watch import BOUNCE, CANCELLED, CONFIRMATION, EXPIRED, SELL, TRIGGER, in_watch_window
 
@@ -263,7 +263,7 @@ class StateMachine:
 
     # ---- conditions --------------------------------------------------------------------------
 
-    def consolidation(self, f: Features) -> tuple[bool, str]:
+    def consolidation(self, f: Features | ConsolidationFeatures) -> tuple[bool, str]:
         m = self.m
         narrow = f.width is not None and (f.width <= m.narrow_band_max_pips or f.narrowing_for >= m.narrowing_candles)
         ok = (narrow and f.mid_slope is not None
