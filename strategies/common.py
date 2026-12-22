@@ -47,6 +47,7 @@ SESSION_STRATEGIES = (ASIAN_RANGE_BREAKOUT, SESSION_SWEEP, NEW_YORK_OPEN_REVERSA
 # The Structural Trade Planner as an independent strategy (owner, 7 December 2026; design stp_strategy_design_20261207,
 # revision 3; strategies/stp_structural): its own trades at STP's own zones, with no authority over any other strategy.
 STP_STRUCTURAL = "STP structural"
+DIRECT_MOVEMENT = "direct price movement"
 # The tick strategies (owner, 11 December 2026; strategies/tick): recognised on every received tick, never on candles,
 # each with its own trading hours, and managed on every tick by their own researched exits, with no take profit. Not
 # governed by the analyser's state, the direction rule, the market regime, the level-rejection close or another
@@ -81,7 +82,7 @@ OWN_HOURS = (EMA_PULLBACK, BREAKOUT)
 # LSR and Momentum too (owner, 11 December 2026: D-18 (a), "to match the research", which had no news rule).
 NEWS_ALLOWED = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND) + TICK_STRATEGIES
 # Not closed on a rejection at a level (owner, 7 and 8 November 2026).
-NO_LEVEL_CLOSE = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE, STP_STRUCTURAL) + SESSION_STRATEGIES \
+NO_LEVEL_CLOSE = (DIRECT_MOVEMENT, EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE, STP_STRUCTURAL) + SESSION_STRATEGIES \
     + TICK_STRATEGIES
 # The direction rule (section 2.3) does not apply to these (owner, 7 and 8 November 2026).
 NO_DIRECTION_RULE = (RANGE_TRADE, BOLLINGER_BOUNCE, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE_5M,
@@ -123,7 +124,7 @@ REJECTION_STRATEGIES = (RANGE_TRADE, LEVEL_REVERSAL, BOLLINGER_BOUNCE, BOLLINGER
 # regime admission (Phase 4), no structural trade management (Phase 5), no exhaustion rule (Phase 6) and no range
 # trading correction. It keeps its own recommendation, rejection confirmation, entry zone, invalidation, stop, target
 # and trade management, and the account-wide risk, news and trading-hours controls; it has no authority over others.
-INDEPENDENT_OF_MARKET_INTELLIGENCE = (STP_STRUCTURAL,) + TICK_STRATEGIES    # the tick strategies: owner, 11 Dec 2026
+INDEPENDENT_OF_MARKET_INTELLIGENCE = (STP_STRUCTURAL, DIRECT_MOVEMENT) + TICK_STRATEGIES    # the tick strategies: owner, 11 Dec 2026
 NOT_APPLIED = ("not applied: STP structural is independent of the Market Intelligence programme (owner, 8 December "
                "2026; P4-Q1 superseded)")
 # TREND_STRATEGIES_INDEPENDENT (owner, 9 December 2026: P-TREND-IND, C-1; off if left out): the trend-continuation
@@ -536,7 +537,7 @@ def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = Non
     On a trend day (analyser/trend_day.py, design 2.4; owner, 8 November 2026), an EMA pullback or slow
     grind trade in the trend day's direction gets TAKE_PROFIT_PIPS too: give `direction` (buy or sell)
     and `trend_day` (the day's check: "down", "up" or None)."""
-    if strategy in TICK_STRATEGIES:                     # no take profit (as researched; owner, 11 December 2026)
+    if strategy == DIRECT_MOVEMENT or strategy in TICK_STRATEGIES:  # no fixed take profit (as researched; owner, 11 December 2026)
         return None
     if strategy == BREAKOUT:
         return settings.breakout.take_profit_pips

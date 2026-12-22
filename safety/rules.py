@@ -306,7 +306,11 @@ def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: Acc
         reasons.append("the pause switch is on: no new trades")
     if not idea.allowed:
         reasons.append(f"the idea was blocked: {idea.blocked_by}")
-    if not getattr(settings.switches, SWITCH[idea.strategy]):
+    from strategies.common import DIRECT_MOVEMENT
+    if idea.strategy == DIRECT_MOVEMENT:
+        if settings.account.account_type != "demo" or settings.market.pair != "GBPUSD":
+            reasons.append("direct price movement is authorised only for GBPUSD on IG DEMO")
+    elif not getattr(settings.switches, SWITCH[idea.strategy]):
         reasons.append(f"its switch STRATEGY_{SWITCH[idea.strategy].upper()} is off")
     reasons += may_open(settings, settings.market.pair, idea.strategy, now, calendar)
     reasons += _limits(settings, order, open_trades)

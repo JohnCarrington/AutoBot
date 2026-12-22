@@ -61,7 +61,7 @@ from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
 from prices.model import Candle, plain
-from strategies.common import (SESSION_STRATEGIES, STP_STRUCTURAL, TICK_STRATEGIES, most_trail_candles,
+from strategies.common import (DIRECT_MOVEMENT, SESSION_STRATEGIES, STP_STRUCTURAL, TICK_STRATEGIES, most_trail_candles,
                                opens_at_next_candle)
 from strategies import entry_filters
 from stp.gate import gated as stp_gated
@@ -214,6 +214,12 @@ class Trading:
         # PROSPECTIVE_RECORD_<strategy> (owner, 20 December 2026: F-14..F-17, recording only; off if left out): STP's
         # prospective-movement record and the PMA's reading on that strategy's records. All off: nothing built
         self.prospective = prospective.ProspectiveRecorder(self)
+        # Owner 22 Dec: operational alongside the existing strategies on IG DEMO.
+        self.direct_movement = None
+        if (trading_on and replay_end is None and settings.market.pair == "GBPUSD"
+                and getattr(getattr(settings, "account", None), "account_type", None) == "demo"):
+            from trading.direct_movement import LiveMovement
+            self.direct_movement = LiveMovement(self)
         # its per-event queue: what each idea, trade open, candle and price needs for the record, taken at the moment
         # (no record built) and recorded only once the event's orders have all been sent (_recording_after)
         self._prospective_queue: list = []
@@ -401,6 +407,8 @@ class Trading:
             self._take_gone()
             self._after_bars()
             self._take_corrections()
+            if getattr(self, "direct_movement", None) is not None:
+                self.direct_movement.boundary = None  # a delayed IG candle can arrive after the next tick
 
     def _take_new_candles(self) -> None:
         hist = self.tracker.history
@@ -508,7 +516,7 @@ class Trading:
         pace = "" if verdict.pips_per_hour is None else f" ({verdict.pips_per_hour.quantize(Decimal('0.1'))} pips an hour)"
         why = f"a Bollinger bounce {idea.direction} opened at {verdict.level}, price moving slowly{pace}"
         for mt in list(self.manager.trades.values()):
-            if mt.strategy == STP_STRUCTURAL:
+            if mt.strategy in (STP_STRUCTURAL, DIRECT_MOVEMENT):
                 continue                                    # D-9 (owner, 7 December 2026): not another strategy's to close
             if mt.strategy in TICK_STRATEGIES:
                 continue                                    # their own exits only (owner, 11 December 2026)
@@ -736,7 +744,7 @@ class Trading:
             from strategies.common import STP_STRUCTURAL
             done = self.__dict__.setdefault("_movement_done", set())
             for t in list(self.manager.trades.values()):
-                if not t.open or t.strategy == STP_STRUCTURAL:
+                if not t.open or t.strategy in (STP_STRUCTURAL, DIRECT_MOVEMENT):
                     continue
                 price = self._close_price(t, now)
                 for action, why in pr.movement_action(t, price):
@@ -1071,7 +1079,8 @@ class Trading:
         """Every tick the stream delivers, in order (prices/feed.py): the tick strategies (trading/tick_strategies.py)
         and STP zone entry (trading/stp_zone_entry.py). Nothing while none of them is on."""
         intrabar = getattr(self.s.switches, "ema_pullback_intrabar", False)
-        if self.ticks is None and self.zone_entry is None and not intrabar:
+        direct = getattr(self, "direct_movement", None)
+        if self.ticks is None and self.zone_entry is None and not intrabar and direct is None:
             return
         with self._lock, self._recording_after():
             if not self.ready or tick is None:
@@ -1083,6 +1092,8 @@ class Trading:
             if intrabar:
                 for idea, t in self.runner.pullback_tick(tick):
                     self._pullback_entry(idea, t)
+            if direct is not None:
+                direct.on_tick(tick)
 
     def _pullback_entry(self, idea: Any, tick: Any) -> Any:
         """EMA_PULLBACK_INTRABAR (owner, 17 December 2026, design 02f8fc9 "with both safeguards"): an EMA pullback idea

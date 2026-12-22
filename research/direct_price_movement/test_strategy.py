@@ -113,12 +113,11 @@ class TestStrategy(unittest.TestCase):
     def test_each_higher_timeframe_influences_entry_without_blanket_veto(self):
         settings = self.settings
         for tf in ("1h", "4h", "1d", "1w"):
-            # Only RSI corroborates: enough with no contrary structure, not enough
-            # against the particular higher-timeframe direction.
+            # Neither higher-timeframe direction nor an indicator alone vetoes a cross.
             s = strat(settings, chart(settings,hist=-1))
             assert s.on_tick(tick(13001), lambda: {}, entry_allowed=True)
             s = strat(settings, chart(settings,hist=-1))
-            assert s.on_tick(tick(13001), lambda: context(**{tf: DOWN}), entry_allowed=True) is None
+            assert s.on_tick(tick(13001), lambda: context(**{tf: DOWN}), entry_allowed=True)
             s = strat(settings)
             a = s.on_tick(tick(13001), lambda: context(**{tf: DOWN}), entry_allowed=True)
             assert a and tf in a.opposing_frames
@@ -134,7 +133,7 @@ class TestStrategy(unittest.TestCase):
     def test_long_candle_does_not_chase(self):
         settings = self.settings
         s = strat(settings)
-        s.pace.tick(tick(12997))
+        s.pace.tick(tick(12990))
         assert s.on_tick(tick(13001,10), lambda: {}, entry_allowed=True) is None
         assert "extended" in s.last_reason
 
@@ -178,9 +177,11 @@ class TestStrategy(unittest.TestCase):
         s.hourly.at = chart(settings,r=40,hist=-1).at
         intact = {"5m":{"direction":UP,"protected":{"price":"12996"},"phase":"continuation"}}
         assert s.on_tick(tick(12999,1),lambda: intact,entry_allowed=False) is None
-        # The structural protecting swing breaks only on a later tick.
-        a = s.on_tick(tick(12995,2),lambda: intact,entry_allowed=False)
-        assert a.kind == "close" and a.reason == "structure failed and hourly momentum weakening"
+        # An intrabar break is not enough. A completed candle confirms the loss.
+        assert s.on_tick(tick(12995,2),lambda: intact,entry_allowed=False) is None
+        s.close_m5(candle(T, 13001, 12995))
+        a = s.on_tick(tick(12995, at=T+timedelta(minutes=5)),lambda: intact,entry_allowed=False)
+        assert a.kind == "close" and "protected M5 swing" in a.reason
         assert s.position.direction == UP
         s.closed()
         assert s.position is None
@@ -210,6 +211,84 @@ class TestStrategy(unittest.TestCase):
         s.pace.open = target
         a = s.on_tick(tick(target,1),lambda: {},entry_allowed=True)
         assert a and a.reason.startswith("EMA pullback")
+
+
+    def test_failed_level_passage_both_ways_and_ten_pip_success(self):
+        for direction in (UP, DOWN):
+            for penetration in (D(9), D(10)):
+                s = strat(self.settings)
+                k = 1 if direction == UP else -1
+                s.signals.side = DOWN if direction == UP else UP
+                a = s.on_tick(tick(13000+k), lambda: {}, entry_allowed=True)
+                assert a and a.direction == direction
+                s.filled(a, D(13000+k))
+                barrier = D(13005 if k==1 else 12995)
+                s.levels = {"R1" if k==1 else "S1": barrier}
+                s.on_tick(tick(barrier+k*penetration,1), lambda: {},entry_allowed=True)
+                s.on_tick(tick(barrier-k,2),lambda: {},entry_allowed=True)
+                s.close_m5(candle(T,barrier+k*2,barrier-k))
+                a = s.on_tick(tick(barrier-k,at=T+timedelta(minutes=5)),lambda:{},entry_allowed=True)
+                assert (a is not None and a.kind=="close") == (penetration<10)
+
+    def test_macd_contraction_watches_but_does_not_close(self):
+        s = strat(self.settings,chart(self.settings,hist=3,old_hist=2))
+        a=s.on_tick(tick(13001),lambda:{},entry_allowed=True)
+        s.filled(a,D(13002))
+        s.on_tick(tick(13003,1),lambda:{},entry_allowed=True)
+        s.hourly.at=chart(self.settings,hist=2,old_hist=3).at
+        assert s.on_tick(tick(13002,2),lambda:{},entry_allowed=True) is None
+        assert "H1" in s.position.reversal_watch
+
+    def test_native_sender_safety_and_management_plan(self):
+        from safety.rules import AccountFunds, decide, order_for
+        from strategies.common import DIRECT_MOVEMENT, Idea
+        from trade_manager.manager import TradeManager, plan
+        settings = load_settings(switches_from=".env.example").for_pair("GBPUSD")
+        idea = Idea("GBPUSD",DIRECT_MOVEMENT,"buy",T,D(13001),"price movement","up",None,
+                    "price movement",["EMA21 cross"])
+        order = order_for(settings,idea)
+        funds = AccountFunds(D(1000000),T)
+        # Existing sender safety, no new strategy switch or bypass.
+        assert decide(settings,order,[],funds,T,False,calendar=[]).allowed
+        assert not decide(settings,order,[],funds,T,True,calendar=[]).allowed
+        assert not decide(settings,order,[],funds,T.replace(hour=2),False,calendar=[]).allowed
+        mt = plan(settings,"test",DIRECT_MOVEMENT,"buy",T,D(13001),D(13001),order.stop_pips,[])
+        assert mt.take_profit_pips is None and not mt.ladder and not mt.level_close
+        assert mt.stop_pips == D(settings.switches.stop_loss_pips)
+        assert mt.close_at.time() == settings.hours.close_all_trades_at
+        mt.direct_state = {"protected":"12990","attempts":{"R1":["13005","4"]}}
+        assert TradeManager._snapshot(mt)["direct_state"] == mt.direct_state
+
+    def test_live_adapter_sends_actual_idea_and_uses_confirmed_fill(self):
+        from unittest.mock import Mock
+        from trading.direct_movement import LiveMovement
+        from strategies.common import DIRECT_MOVEMENT
+        settings=self.settings
+        s=strat(settings)
+        s.hourly.chart=NS(hour_of=lambda t:(s.hourly.candles[-1].end,t))
+        s.hourly.candles=[candle(T-timedelta(hours=1),13000,13000,"1h")]
+        result=NS(ok=True,reference="demo-order",level=D(13003))
+        sender=NS(place=Mock(return_value=result),trades={})
+        manager=NS(trades={})
+        engine=NS(s=settings,now=lambda:T,sender=sender,manager=manager,
+                  prospective=NS(warm_status=lambda:{"state":"ready"}),
+                  _paused=lambda:False,calendar=[],_opened=Mock())
+        def opened(idea,r,at,td):
+            sender.trades[r.reference]=NS(recovery={"tick":idea.context["tick"]})
+            manager.trades[r.reference]=NS(reference=r.reference,open=True,strategy=DIRECT_MOVEMENT,
+                     direction=idea.direction,fill=r.level,stop_level=None,stop_pips=D(15),direct_state=None)
+        engine._opened.side_effect=opened
+        live=LiveMovement(engine)
+        live.strategy=s
+        live.boundary=T
+        live.shared=context(**{"1h":UP})
+        live._refresh=lambda tick:None
+        live._on_tick(tick(13001))
+        assert sender.place.call_count == 1
+        assert sender.place.call_args.args[0].strategy == DIRECT_MOVEMENT
+        assert live.strategy.position.entry == D(13003)
+        live._on_tick(tick(12999,1))
+        assert sender.place.call_count == 1
 
     def test_replay_holds_position_across_opposite_cross(self):
         from unittest.mock import patch

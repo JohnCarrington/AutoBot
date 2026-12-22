@@ -231,6 +231,8 @@ class ManagedTrade:
     protect: dict | None = None             # R1 step 2, armed once the step with "protect" is done: {"level", "target",
                                             # "beyond_pips", "armed_at", "last_hour", "done"}; saved and restored
 
+    direct_state: dict | None = None  # direct movement lifecycle, saved with existing open-trade state
+
     @property
     def open(self) -> bool:
         return self.state in (HOLD, HALF_CLOSE)
@@ -316,7 +318,8 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     for k in ("take_profit_pips", "half_at_pips", "break_even_after"):
         if exits and k in exits:
             setattr(t, k, None if exits[k] is None else Decimal(str(exits[k])))
-    if (exits and exits.get("ladder") is False) or strategy in TICK_STRATEGIES:
+    from strategies.common import DIRECT_MOVEMENT
+    if (exits and exits.get("ladder") is False) or strategy in TICK_STRATEGIES or strategy == DIRECT_MOVEMENT:
         t.ladder = False                                # the tick strategies: their own exits only
     if strategy == EMA_PULLBACK and switch_on(settings, "emerging_ladder_excludes_ema_pullback"):
         t.ladder = False                                # PR-2 (owner, 15 December 2026): no ladder for the EMA pullback
@@ -579,7 +582,8 @@ class TradeManager:
             | ({"best_chart": str(t.best_chart)} if t.best_chart is not None else {}) \
             | ({"lock_eligible_from": t.lock_eligible_from.isoformat()} if t.lock_eligible_from is not None else {}) \
             | ({"parts": dict(t.parts_done)} if t.parts_done else {}) \
-            | ({"protect": dict(t.protect)} if t.protect else {})
+            | ({"protect": dict(t.protect)} if t.protect else {}) \
+            | ({"direct_state": t.direct_state} if t.direct_state else {})
 
     def save_state(self) -> None:
         """Save each open trade's best pips so far, half close and watching (only when something changed)."""
@@ -618,6 +622,7 @@ class TradeManager:
         t.watching = bool(saved["watching"])
         t.stop_moves = list(saved.get("stop_moves") or [])
         t.premise = saved.get("premise")
+        t.direct_state = saved.get("direct_state")
         if saved.get("best_chart") is not None:
             t.best_chart = Decimal(saved["best_chart"])
         if saved.get("parts"):                          # R1: each part step done (or skipped) is never asked again
