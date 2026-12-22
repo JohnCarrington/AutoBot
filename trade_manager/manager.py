@@ -1240,18 +1240,23 @@ class TradeManager:
         self._structure_break_even(t, why)
         return True
 
-    def reduce(self, reference: str, why: str, price: Decimal, at: datetime) -> None:
+    def reduce(self, reference: str, why: str, price: Decimal, at: datetime) -> bool:
         """Decision D: REDUCE, M-2's existing action at the destination: half closed (never twice) and the stop to
-        break-even."""
+        break-even. True only when the reduction has completed (or the position is no longer open).
+        A declined action remains eligible while its premise is valid; follow the existing broker retry time."""
         t = self.trades.get(reference)
         if t is None or not t.open:
-            return
+            return True
         if not ((price < t.fill) if t.direction == SELL else (price > t.fill)):
             self._record(t, Decision(HOLD, why=why + " (not in profit: left to its stop)"))
-            return
+            return False
         if not t.half_done:
+            retry_at = getattr(t, "half_retry_at", None)
+            if retry_at is not None and at < retry_at:
+                return False
             self._structure_half(t, price, why, at)
         self._structure_break_even(t, why)
+        return not t.open or t.half_done
 
     def _structure_half(self, t: ManagedTrade, price: Decimal, why: str, at: datetime) -> None:
         """M-2's half close, through the order sender's half close as step()'s own (counted only once IG confirms

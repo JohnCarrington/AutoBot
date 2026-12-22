@@ -150,4 +150,6 @@ def available(a: dict) -> dict:
     reward, to = min(cands, key=lambda x: x[0])
     rr = _rr(reward, risk)
     return {"reward_pips": str(reward), "reward_to": to, "risk_pips": a.get("risk_pips"),
-            "rr": None if rr is None else str(rr), "below_reference": None if rr is None else rr < REFERENCE_MIN_RR}
+            "rr": None if rr is None else str(rr),
+            # The display ratio is rounded; the admission threshold must not be.
+            "below_reference": None if rr is None else reward < risk * REFERENCE_MIN_RR}

@@ -746,8 +746,8 @@ class Trading:
                         if self.manager.protect(t.reference, "movement: " + why, price):
                             done.add((t.reference, action))
                     elif action == "reduce":
-                        self.manager.reduce(t.reference, "movement: " + why, price, now)
-                        done.add((t.reference, action))
+                        if self.manager.reduce(t.reference, "movement: " + why, price, now):
+                            done.add((t.reference, action))
         except Exception as ex:                         # noqa: BLE001 - management never stops the trade's own exits
             log.warning("Movement management: %s (the trades keep their own exits)", ex)
 

@@ -428,11 +428,12 @@ class ProspectiveRecorder:
     def _structural_refusal(self, strategy: str, direction: str, entry: Any, own: dict | None) -> str | None:
         """Decisions A(ii) and B (owner, 22 December 2026), inside the one validation step: the idea is contradicted
         when (ii) it continues into a range edge Market Intelligence's latest edge event has already reached (a
-        breakout beyond the edge is not: its price is outside the range), or (B) the reward the structure leaves it
+        genuine Breakout setup beyond the edge is not a rotation), including a continuation idea beyond the
+        destination while the hourly classifier still reads ranging, or (B) the reward the structure leaves it
         (pma/opportunity.py available: the nearest Major zone, range edge, opposing protected level or its own
         target) against its own stop is below the 0.5 reference. STP structural keeps its own minimum (1). None: no
         refusal (also when unknown). Never raises."""
-        from strategies.common import STP_STRUCTURAL
+        from strategies.common import BREAKOUT, STP_STRUCTURAL
         if strategy == STP_STRUCTURAL:
             return None
         try:
@@ -441,6 +442,12 @@ class ProspectiveRecorder:
             mi = self._context()
             e = Decimal(str(entry))
             rd = self._range_destination(mi, direction, e, ppp)
+            # Crossing the destination does not give a rotation fresh room. A quote outside an
+            # hourly range is not confirmation of its breakout. Preserve Breakout's own setup
+            # (confirmed by the hourly layer) and trades directed back towards the range.
+            if rd and rd.get("beyond") == rd["destination_edge"] and strategy != BREAKOUT:
+                return (f"the movement is beyond its range {rd['destination_edge']} destination "
+                        f"{rd['destination']}, but the hourly breakout is not confirmed")
             if rd and rd.get("reached"):
                 le = rd["last_edge"]
                 return (f"the movement's destination, the range {rd['destination_edge']} {rd['destination']}, is "
@@ -453,7 +460,7 @@ class ProspectiveRecorder:
             got = available(assess(direction, e, stop, target, mi, getattr(self, "_direction", None), None, ppp, rd))
             if got["below_reference"]:
                 return (f"available reward {got['reward_pips']} pips to {got['reward_to']} against its stop "
-                        f"{got['risk_pips']} pips: R:R {got['rr']}, below the 0.5 reference")
+                        f"{got['risk_pips']} pips: below the 0.5 reference (rounded R:R {got['rr']})")
         except Exception as ex:                         # noqa: BLE001
             self._warn("the structural opportunity check", ex)
         return None
