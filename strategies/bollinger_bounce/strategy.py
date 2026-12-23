@@ -56,6 +56,9 @@ class BollingerBounce:
         self.beyond = Decimal(str(b.pierce_beyond_pips)) * self.ppp
         self.within = int(b.confirmation_within_candles)
         self.max_spread = Decimal(settings.rejection.max_spread_pips) * self.ppp
+        # the pierce candle's furthest point goes with the idea only for the live-zone switches (23 December 2026)
+        from stp.live_zones import bounce_on, first_direction_only
+        self.live_zones = bounce_on(settings) or first_direction_only(settings)
         self.chart = HourlyChart(settings)
         self.waiting: list[Setup] = []
         self.due: list[Setup] = []           # confirmed: they open at the next candle's open
@@ -92,7 +95,9 @@ class BollingerBounce:
             steps = st.steps + [f"{uk_short(c.start)} opens at this candle's open, {plain(c.sell_open)} (sell price)"]
             out.append(Candidate(BOLLINGER_BOUNCE, st.direction, c.start, c.sell_open, steps,
                                  signal_context(st.direction, st.rejection.start, st.furthest,
-                                                st.rejection.sell_close)))
+                                                st.rejection.sell_close)
+                                 | ({"pierce_extreme": st.rejection.sell_high if st.direction == SELL
+                                     else st.rejection.sell_low} if self.live_zones else {})))
         self.due = []
         spike = spread(c) > self.max_spread
         for st in list(self.waiting):                               # 5. cancel, 3. confirm, or expire

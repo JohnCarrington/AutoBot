@@ -68,6 +68,15 @@
   STP_ONE_ENTRY_PER_PHYSICAL_VISIT  on or off (OFF if left out; owner, 18 December 2026): one same-direction STP zone
                               entry per physical visit of an overlapping zone, across recommendations; the opposite
                               direction and the existing visit rules unchanged
+  STP_FIRST_DIRECTION_ONLY    on or off (OFF if left out; owner, 23 December 2026): STP zone entry never opens a plan
+                              labelled "countertrend reversal"; the first-direction trade is closed there only by a
+                              Bollinger bounce or level reversal opening the reversal, or by its own exits; the movement
+                              ends when it closes (stp/live_zones.py)
+  BOLLINGER_BOUNCE_PLANNER_ZONES  on or off (OFF if left out; owner, 23 December 2026): the hourly Bollinger bounce
+                              opens only at a live planner zone of a plan labelled "countertrend reversal" in its
+                              direction. It does not switch the bounce on (STRATEGY_BOLLINGER_BOUNCE does)
+  LEVEL_REVERSAL_PLANNER_ZONES  on or off (OFF if left out; owner, 23 December 2026): the live planner zones' edges and
+                              fixed levels are extra levels for the level reversal only
   STP_ROLLOVER_AFTER_DAILY_CANDLE  on or off (OFF if left out; owner, 18 December 2026): the 00:00 UK re-plan waits for
                               the previous day's daily (and previous week's weekly) candle; no re-plan without them
   STP_SEQUENTIAL_MOVEMENT     on or off (OFF if left out; owner, 18 December 2026: ID-1..ID-5, design fa2786e): STP
@@ -509,6 +518,9 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_NO_REISSUE_AFTER_DESTINATION": ("stp_no_reissue_after_destination", _on_off),
     "STP_ONE_ENTRY_PER_PHYSICAL_VISIT": ("stp_one_entry_per_physical_visit", _on_off),
     "STP_ROLLOVER_AFTER_DAILY_CANDLE": ("stp_rollover_after_daily_candle", _on_off),
+    "STP_FIRST_DIRECTION_ONLY": ("stp_first_direction_only", _on_off),
+    "BOLLINGER_BOUNCE_PLANNER_ZONES": ("bollinger_bounce_planner_zones", _on_off),
+    "LEVEL_REVERSAL_PLANNER_ZONES": ("level_reversal_planner_zones", _on_off),
     "STP_SEQUENTIAL_MOVEMENT": ("stp_sequential_movement", _on_off),
     "STP_SEQUENTIAL_FAILED_PASSAGE": ("stp_sequential_failed_passage", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
@@ -644,6 +656,11 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             # STP sequential structural movement (owner, 18 December 2026: ID-1..ID-5): OFF
                             "STP_SEQUENTIAL_MOVEMENT": "off",
                             "STP_SEQUENTIAL_FAILED_PASSAGE": "off",
+                            # STP structural in the first direction only; the hourly bounce only at planner zones; the
+                            # planner's zones as extra level reversal levels (owner, 23 December 2026): all OFF
+                            "STP_FIRST_DIRECTION_ONLY": "off",
+                            "BOLLINGER_BOUNCE_PLANNER_ZONES": "off",
+                            "LEVEL_REVERSAL_PLANNER_ZONES": "off",
                             # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
                             # 2026): OFF
                             "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",

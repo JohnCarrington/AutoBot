@@ -40,7 +40,7 @@ from prices.store import CandleStore
 from rejection.watch import RejectionWatcher
 from strategies.bollinger_bounce.strategy import BollingerBounce
 from strategies.bollinger_bounce_5m.strategy import candidates as bounce_5m_candidates
-from strategies.common import RANGE_TRADE, Idea, check, pma_validation_on
+from strategies.common import BOLLINGER_BOUNCE, LEVEL_REVERSAL, RANGE_TRADE, Idea, check, pma_validation_on
 from strategies.ema_pullback.strategy import EmaPullback, HourlyTrendReader
 from strategies.range_trade.strategy import candidates as range_candidates, edge_entry
 from strategies.slow_grind.strategy import SlowGrind
@@ -101,6 +101,11 @@ class StrategyRunner:
         # strategies' level list (stp/levels.py); None while it is off, and then nothing is read or added
         from stp.source import source_for
         self.stp = source_for(settings)
+        # BOLLINGER_BOUNCE_PLANNER_ZONES, LEVEL_REVERSAL_PLANNER_ZONES (owner, 23 December 2026; off if left out): STP's
+        # live file (stp/live_zones.py); None while both are off, and then nothing is read
+        from stp.live_zones import source_for as live_zones_source
+        self.live_zones = live_zones_source(settings)
+        self._bounce_verdicts: dict = {}
         # STRATEGY_STP_STRUCTURAL (owner, 7 December 2026): STP's own trades, with its own watcher at the live STP
         # zones only (strategies/stp_structural); None while it is off, and then nothing is read
         from strategies.stp_structural.strategy import source_for as stp_structural_source
@@ -142,6 +147,43 @@ class StrategyRunner:
         """What changes when STP's file changes (the engine renews its levels for the forming candle then)."""
         return None if self.stp is None else self.stp.version()
 
+    def _zone_reversals(self, c: Any, band: Any, levels: Any, found: list, copy: bool) -> list:
+        """LEVEL_REVERSAL_PLANNER_ZONES: the level reversal's ideas at the live STP zones' levels, from a watcher and
+        a reader of their own (copies of them for the forming candle), without one the level reversal already has
+        (`found`) at that time in that direction. Nothing while the switch is off."""
+        if self.zone_watcher is None:
+            return []
+        from stp.live_zones import zone_levels
+        watcher, reader = (fork(self.zone_watcher), fork(self.zone_reversal)) if copy else (self.zone_watcher,
+                                                                                         self.zone_reversal)
+        events = watcher.on_candle(c, band, zone_levels(self.s, levels, self.live_zones.state_at(c.start), c.start))
+        have = {(x.time, x.direction) for x in found if x.strategy == LEVEL_REVERSAL}
+        return [x for x in reader.on_candle(c, watcher, events) if (x.time, x.direction) not in have]
+
+    def _at_live_zone(self, cand: Any, idea: Idea, start: datetime) -> Idea:
+        """BOLLINGER_BOUNCE_PLANNER_ZONES: an hourly Bollinger bounce not at a live STP zone is refused, with the
+        reason added to any other. Judged once, at the first look at the candle it opens in."""
+        if self.live_zones is None or cand.strategy != BOLLINGER_BOUNCE:
+            return idea
+        from prices.model import parse_iso
+        from stp.live_zones import bounce_on, bounce_zone
+        if not bounce_on(self.s):
+            return idea
+        key = (start, cand.direction, cand.context["rejection_candle"])
+        got = self._bounce_verdicts.get(key)
+        if got is None:
+            got = self._bounce_verdicts[key] = bounce_zone(
+                self.s, self.live_zones.state_at(start), cand.direction, cand.context["pierce_extreme"],
+                parse_iso(cand.context["rejection_candle"]), start)
+        o, why = got
+        if o is None:
+            idea.allowed = False
+            idea.blocked_by = "; ".join(x for x in (idea.blocked_by, f"BOLLINGER_BOUNCE_PLANNER_ZONES: {why}") if x)
+        else:
+            idea.context["stp_zone_plan"] = o["id"]
+            idea.steps.append(f"{why} (BOLLINGER_BOUNCE_PLANNER_ZONES)")
+        return idea
+
     def _fresh(self) -> None:
         """A new view of the candle store for this call, as the analyser takes for each of its calls."""
         self.memo = MemoStore(self.store)
@@ -159,6 +201,12 @@ class StrategyRunner:
         self.watcher = RejectionWatcher(s, design_only=True)
         self.breakout = Breakout(s)
         self.reversal = LevelReversal(s)
+        self.zone_watcher = self.zone_reversal = None
+        from stp.live_zones import level_reversal_on
+        if self.live_zones is not None and level_reversal_on(s):
+            self.zone_watcher = RejectionWatcher(s, design_only=True)
+            self.zone_reversal = LevelReversal(s, zones_only=True)
+        self._bounce_verdicts = {}
         # LEVEL_REVERSAL_CHASE_LIMIT_KEPT (owner, 18 December 2026: admission corrections C; off if left out)
         self.chase = ChaseLimits(s)
         self.bounce = BollingerBounce(s)
@@ -317,7 +365,8 @@ class StrategyRunner:
         bounce = fork(self.bounce)
         sessions = [fork(x) for x in self.sessions]
         stp_structural = self.stp_structural.fork() if self.stp_structural is not None else None
-        events = watcher.on_candle(partial, band, levels if levels is not None else self.levels_at(partial.start))
+        lv = levels if levels is not None else self.levels_at(partial.start)
+        events = watcher.on_candle(partial, band, lv)
         # (no analyser change and no hourly break on a forming candle: a breakout setup is made only at a candle's close)
         cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start), None)
                  + grind.on_candle(partial, sg_ema.get(partial.start))
@@ -329,12 +378,13 @@ class StrategyRunner:
                  + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
                  + (stp_structural.on_candle(partial) if stp_structural is not None else [])
                  + self._edge_entries(partial))
+        cands += self._zone_reversals(partial, band, lv, cands, copy=True)
         st = self.state_after(len(self.week) - 1)
         e100 = ema100.get(self.week[-1].start)
         ctx = self.context_before(partial.start) if cands else None
-        return [self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False),
-                                             e100, ctx, validate=self.pma_validation))
-                for cand in cands]
+        return [self._at_live_zone(cand, self.chase.apply(cand, check(
+                    s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100, ctx,
+                    validate=self.pma_validation)), partial.start) for cand in cands]
 
     def _edge_entries(self, c: Any) -> list:
         """EDGE_ENTRY (range trading correction RT-2; off if left out): the range trade's idea at the open of the
@@ -382,7 +432,8 @@ class StrategyRunner:
             changes = self.tracker.changes
             change_at = {ch.time: (k, ch) for k, ch in enumerate(changes)}
             band = Band(c.start, f.middle, f.upper, f.lower) if f.upper is not None else None
-            events = self.watcher.on_candle(c, band, self.levels_at(c.start))
+            lv = self.levels_at(c.start)
+            events = self.watcher.on_candle(c, band, lv)
             kc = change_at.get(c.start)
             since = changes[kc[0] - 1].time if kc and kc[0] > 0 else None
             hourly = self.hourly_range.at(c) if self.hourly_range is not None else None
@@ -396,6 +447,7 @@ class StrategyRunner:
                      + [x for strat in self.sessions for x in _session_candle(strat, c, fast, slow)]
                      + (self.stp_structural.on_candle(c) if self.stp_structural is not None else [])
                      + self._edge_entries(c))
+            cands += self._zone_reversals(c, band, lv, cands, copy=False)
             if before_check is not None:
                 before_check(c)
             if cands:
@@ -405,6 +457,7 @@ class StrategyRunner:
                 for cand in cands:
                     idea = self.chase.apply(cand, check(s, s.market.pair, cand, st, self.pivot_at(c.start), e100, ctx,
                                                              validate=self.pma_validation))
+                    idea = self._at_live_zone(cand, idea, c.start)
                     self.chase.note(cand, idea, ctx)    # LEVEL_REVERSAL_CHASE_LIMIT_KEPT: kept from finished candles
                     out.append(idea)
             self.done = i + 1

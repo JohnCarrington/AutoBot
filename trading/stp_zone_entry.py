@@ -86,6 +86,15 @@ from typing import Any
 
 from strategies.common import STP_STRUCTURAL
 
+# STP_FIRST_DIRECTION_ONLY (owner, 23 December 2026; off if left out; stp/live_zones.py): "STP structural should work
+# in the first direction and the reversal should require the Bollinger bounce strategy or level reversal strategy."
+#   * a plan labelled "countertrend reversal" by STP at this moment is never entered, and so never concludes the
+#     movement: neither by terminal arrival nor by a failed passage at it;
+#   * when a Bollinger bounce or a level reversal opens with its setup at the zone of a live plan in its direction, the
+#     open STP structural trades the other way are closed (an exception to D-9, 7 December 2026, for this only);
+#   * the movement ends when its STP structural trade closes, so the next plan can be selected (I1-I4, unchanged).
+# Any other plan (with the 4-hour direction, or without a label) and its handover: unchanged.
+
 log = logging.getLogger("autobot.trading.stp_zone_entry")
 UTC = timezone.utc
 KIND = "STP zone entry"
@@ -95,6 +104,7 @@ PUBLISHED, AWAITING, INSIDE, REFUSED, SUSPENDED = ("published", "awaiting zone e
 PENDING, OPEN, CONSUMED, REVISIT, ENDED = ("order pending", "position open", "visit consumed",
                                            "awaiting independent revisit", "ended")
 ACCEPTED = "order accepted"
+NOT_FIRST = "not the first direction"              # STP_FIRST_DIRECTION_ONLY: a "countertrend reversal" plan
 MOVEMENT = "not an entry of the movement"          # STP_SEQUENTIAL_MOVEMENT: superseded / aligned / opposing non-successor
 
 
@@ -186,6 +196,8 @@ class ZoneEntry:
         self._visit_ended: dict[str, bool] = {}  # STP_ONE_ENTRY_PER_PHYSICAL_VISIT: trade key -> its visit ended
         self.last_state: dict | None = None
         self.seq, self.fp = sequential(self.s)
+        from stp.live_zones import first_direction_only
+        self.first_only = first_direction_only(self.s)  # STP_FIRST_DIRECTION_ONLY
         self.mv: dict | None = None             # STP_SEQUENTIAL_MOVEMENT: the active movement M
         self.mvx: dict = {"current": {"SELL": None, "BUY": None}, "history": [], "swept": [], "pending": None,
                           "h1_through": None}
@@ -312,7 +324,11 @@ class ZoneEntry:
         live = [b for b in self.book.values() if not b.get("ended") and b.get("status") in AUTHORISING]
         opps = {o["id"]: o for o in (state or {}).get("opportunities") or [] if isinstance(o, dict) and "id" in o}
         role: dict = {}
+        if self.first_only:
+            live = self._first_direction(live, opps, now)
         if self.seq:
+            if self.first_only:
+                self._mv_trade_closed(now)
             if fresh and isinstance(state.get("opportunities"), list):
                 self._mv_file(state, now)
                 self._mv_hourly(now)
@@ -415,6 +431,93 @@ class ZoneEntry:
                 break                                   # a terminal arrival is the only order on its tick
         self._save()
 
+    # ---- STP_FIRST_DIRECTION_ONLY (owner, 23 December 2026) ---------------------------------------------------
+
+    def _first_direction(self, live: list, opps: dict, now: datetime) -> list:
+        """The recommendations without those labelled "countertrend reversal" now: never entered by STP structural."""
+        from stp.live_zones import COUNTERTREND, countertrend
+        out = []
+        for b in live:
+            if countertrend(opps.get(b["id"])):
+                self._note(b["id"], now, NOT_FIRST, f"labelled \"{COUNTERTREND}\" by STP: not opened by STP "
+                           "structural; the reversal is a Bollinger bounce's or a level reversal's "
+                           "(STP_FIRST_DIRECTION_ONLY)", None)
+                continue
+            out.append(b)
+        return out
+
+    def _movement_trades(self) -> list:
+        """The open STP structural trades in the movement's direction."""
+        d = self.mv["dir"].lower()
+        return [mt for mt in self.e.manager.trades.values()
+                if mt.open and mt.strategy == STP_STRUCTURAL and mt.direction == d]
+
+    def _mv_trade_closed(self, now: datetime) -> None:
+        """The movement ends when its STP structural trade closes. A movement that has not had a trade yet is left as it
+        is; an order in its direction the broker has not yet settled keeps it."""
+        M = self.mv
+        if M is None:
+            return
+        if self._movement_trades():
+            if not M.get("traded"):
+                M["traded"] = True
+                self._dirty = True
+            return
+        if not M.get("traded") or any(u.get("strategy") == STP_STRUCTURAL and u.get("direction") == M["dir"].lower()
+                                      for u in self.e.sender.unresolved.values()):
+            return
+        self._mv_rec(now, "ended", origin=M["origin"], direction=M["dir"],
+                     why="its STP structural trade has closed (STP_FIRST_DIRECTION_ONLY)")
+        self.mv = None
+        self.mvx["classes"] = {}
+        self._dirty = True
+
+    def _mv_traded_before(self) -> None:
+        """At start-up: a saved movement whose own trade opened after it began has had its trade, open or closed."""
+        M = self.mv
+        if M is None or M.get("traded"):
+            return
+        since = _parse(M.get("initiated_utc"))          # to the second: the order record's own precision
+        since = None if since is None else since.replace(microsecond=0)
+        for t in self.e.sender.trades.values():
+            plan = (t.recovery or {}).get("stp_plan") or {}
+            if plan.get("opportunity") == M["origin"] and since is not None and t.opened_at >= since:
+                M["traded"] = True
+                self._dirty = True
+                return
+
+    def reversal_opened(self, idea: Any, r: Any, at: datetime) -> None:
+        """A trade has just opened (trading/engine.py _opened): a Bollinger bounce or a level reversal whose setup turned
+        at the zone of a live plan in its direction closes the open STP structural trades the other way. A problem here
+        never touches the trade that opened."""
+        if not self.first_only:
+            return
+        try:
+            from stp.live_zones import reversal_zone, setup_point
+            if setup_point(idea) is None:
+                return
+            now = self.e.now()
+            held = [mt for mt in self.e.manager.trades.values()
+                    if mt.open and mt.strategy == STP_STRUCTURAL and mt.direction != idea.direction]
+            o = reversal_zone(self.s, idea, self.source.current(), now) if held else None
+            if o is None:
+                return
+            # as the pace and target rule's closes: a sell opens at the bid, where a buy closes; a buy at the offer
+            price = _d(idea.entry_price) if idea.direction == "sell" else _d(self.e.sender.trades[r.reference].level)
+            why = (f"the reversal opened: {idea.strategy} {idea.direction} {r.reference} at the "
+                   f"{o['trade']} zone {o['entry_zone']['low']}-{o['entry_zone']['high']} of {o['id']}")
+            for mt in held:
+                done = self.e.manager.close_now(mt.reference, price, why, at)
+                self.e.book.decision(KIND, now, event="closed by the reversal", trade=mt.reference,
+                                     direction=mt.direction, opportunity=o["id"], by=r.reference, done=done is not None,
+                                     why=why)
+            self.e._after_bars()
+        except Exception as ex:                         # noqa: BLE001
+            log.exception("The STP structural trade was not closed for the reversal that opened.")
+            self.e.alerts.problem("stp-reversal-close", f"A {idea.strategy} opened but the STP structural trade the other "
+                                  f"way could not be checked or closed ({type(ex).__name__}: {ex}); it keeps its own "
+                                  f"stop, target and management.")
+
     # ---- STP_SEQUENTIAL_MOVEMENT (owner, 18 December 2026: ID-1..ID-5; design fa2786e) -------------------------
 
     def _mv_rec(self, now: datetime, event: str, **k: Any) -> None:
@@ -444,6 +547,8 @@ class ZoneEntry:
                                                       "until the first-direction rule selects (section 7)") if dirs
                              else "first activation: no movement until the first-direction rule selects (section 7)",
                              open_trades=[x.get("key") for x in plans])
+        if self.first_only:
+            self._mv_traded_before()
         if state is not None and isinstance(state.get("opportunities"), list):
             self._mv_file(state, now)
 
@@ -464,6 +569,7 @@ class ZoneEntry:
         changes, and the failed-passage test on each new wick sweep (section 5)."""
         from stp.movement import (ADVANCING, AT_DESTINATION, BREAK_PENDING, classify, current_at, current_plans,
                                   failed_passage, outcome_time, sweep_fields)
+        from stp.live_zones import countertrend
         x = self.mvx
         t = outcome_time(state)
         ci = state.get("current_ids") or {}
@@ -530,7 +636,10 @@ class ZoneEntry:
                 ok, why = failed_passage(M, o["trade"], i, start, _parse(M["initiated_utc"]),
                                          current_at(x["history"], end, _parse), zone, o.get("status"), AUTHORISING)
                 self._mv_rec(now, "wick sweep", qualifies=ok and self.fp, failed_passage_switch=self.fp, **ev, **why)
-                if ok and self.fp:
+                if ok and self.fp and self.first_only and countertrend(o):
+                    self._mv_rec(now, "failed passage not used", opportunity=i, why="labelled \"countertrend reversal\": "
+                                 "the first-direction trade and the movement are kept (STP_FIRST_DIRECTION_ONLY)")
+                elif ok and self.fp:
                     self._mv_conclude(now, "failed passage", o, ev | why,
                                       f"failed passage at {i} (candle {_iso(start)})")
         x["swept"] = swept[-500:]
@@ -908,6 +1017,8 @@ class ZoneEntry:
             log.info("STP zone entry %s %s not opened: %s", d, o["id"], "; ".join(r.reasons or [r.what]))
             return r
         self.retry_after.pop(key, None)
+        if self.first_only and self.mv is not None and self.mv["origin"] == o["id"]:
+            self.mv["traded"] = True                    # STP_FIRST_DIRECTION_ONLY: the movement ends when it closes
         self._dirty = True
         self.e._opened(idea, r, self.e.now(), None)
         self._note(b["id"], now, OPEN, f"opened {r.reference} at {r.level} (visit {key}, version {b['version']})", key,

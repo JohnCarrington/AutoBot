@@ -48,7 +48,10 @@ KEEP_CANDLES = 300          # more than any setup lasts (pierce, reversal and co
 
 
 class LevelReversal:
-    def __init__(self, settings: Any):
+    def __init__(self, settings: Any, zones_only: bool = False):
+        """zones_only (LEVEL_REVERSAL_PLANNER_ZONES; owner, 23 December 2026): a second reader of the same rules whose
+        only levels are the live STP zones' (stp_zone); the first one's setups are unchanged."""
+        self.zones_only = zones_only
         self.s = settings
         self.lr = settings.level_reversal
         self.side = settings.chart.price
@@ -67,7 +70,9 @@ class LevelReversal:
         """The level's name if it is one this strategy trades, else None. A live STP zone's level counts while
         STP_AUTHORISES_ENTRIES is on (OD-28: alongside level_reversal.level_types, which are unchanged)."""
         if what == STP_ZONE:
-            return f"STP zone level {plain(price)}" if self.stp else None
+            return f"STP zone level {plain(price)}" if self.stp or self.zones_only else None
+        if self.zones_only:
+            return None
         if what not in self.lr.level_types:
             return None
         if what == ROUND_NUMBER:

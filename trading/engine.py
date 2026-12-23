@@ -979,6 +979,8 @@ class Trading:
         self._prospective_later("open", opened_at, idea.strategy, idea.direction,
                                 r.level if self._operational_pma() else idea.entry_price, rec["stop_price"],
                                 rec["take_profit_price"], r.reference)
+        if self.zone_entry is not None:                     # STP_FIRST_DIRECTION_ONLY: off, nothing
+            self.zone_entry.reversal_opened(idea, r, opened_at)
 
     def _opened_message(self, rec: dict) -> Any:
         from alerts.trades import TradeOpened
