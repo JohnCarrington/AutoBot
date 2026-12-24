@@ -48,6 +48,9 @@ SESSION_STRATEGIES = (ASIAN_RANGE_BREAKOUT, SESSION_SWEEP, NEW_YORK_OPEN_REVERSA
 # revision 3; strategies/stp_structural): its own trades at STP's own zones, with no authority over any other strategy.
 STP_STRUCTURAL = "STP structural"
 DIRECT_MOVEMENT = "direct price movement"
+# The models of a portfolio profile (trading/campaign.py), replay only: the names their orders carry.
+LONG, INTRADAY_EMA, INTRADAY_SG = "long campaign", "confirmed EMA pullback", "confirmed slow grind"
+PORTFOLIO_STRATEGIES = (LONG, INTRADAY_EMA, INTRADAY_SG)
 # The tick strategies (owner, 11 December 2026; strategies/tick): recognised on every received tick, never on candles,
 # each with its own trading hours, and managed on every tick by their own researched exits, with no take profit. Not
 # governed by the analyser's state, the direction rule, the market regime, the level-rejection close or another

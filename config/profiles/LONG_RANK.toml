@@ -1,0 +1,6 @@
+# D: every pair, chosen by currency strength.
+execution_allowlist = ["GBPUSD", "EURUSD", "USDJPY", "AUDUSD", "NZDUSD", "USDCAD", "USDCHF", "EURGBP", "EURJPY", "GBPJPY", "AUDJPY", "GBPCHF", "AUDNZD", "EURCHF", "CADJPY", "EURAUD", "EURCAD", "GBPAUD", "GBPCAD", "GBPNZD", "EURNZD", "NZDJPY", "CHFJPY", "AUDCAD", "AUDCHF", "NZDCAD", "NZDCHF", "CADCHF"]
+[campaign]
+early_route = "strength"
+[strength]
+rank = true

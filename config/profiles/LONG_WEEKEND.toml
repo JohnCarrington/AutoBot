@@ -1,0 +1,4 @@
+# C, holding over weekends. Offline comparison only.
+[campaign]
+early_route = "usd"
+hold_weekend = true

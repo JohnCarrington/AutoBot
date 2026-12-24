@@ -258,6 +258,11 @@ The settings live in `config/settings.toml`, except a few **switches**, which li
 | `housekeeping.log_keep_files` | How many old log files are kept for each log. Older ones are deleted. | 20 |
 | `housekeeping.log_max_age_days` | Old log files older than this are deleted. | 30 days |
 | `housekeeping.min_free_disk_mb` | Write a warning if free disk space falls below this. | 2048 MB |
+| `collection.enabled` | Collect the market data of the other major pairs: every finished 5-minute candle of each pair in the registry, stored and built into the bigger candles, whether or not anything trades. | `true` |
+| `collection.registry` | The pair registry: what the broker says about each of the 28 pairs. Written by `python -m ig.instruments`. A pair that is not in it, or whose details do not agree, is not collected; no file means only the pairs in `[pairs]`. | `/opt/autobot/data/pairs/registry.json` |
+| `collection.max_subscriptions` | The broker's limit of streaming subscriptions on one connection. | 40 |
+| `collection.reserved_subscriptions` | How many of those are left free for the account and trade channels. | 2 |
+| `collection.queue_size` | Updates of the other pairs that may wait to be written. Beyond this an update is lost, counted, told to the owner, and that pair's data is marked not complete. | 50000 |
 | `history.folder` | Where the history door keeps its records: the points ledger, IG's last figures, the daily record and the block marker. | `/opt/autobot/data/history` |
 | `history.weekly_budget_points` | The bot's own budget for IG historical prices: the most points it may use in any 7 days (one point per candle). IG's own allowance is 10,000 a week for the whole account, so this one budget is shared by every pair. It may not be set above 8,000 (IG's 10,000 less the 2,000 floor in `history.min_ig_allowance_remaining`). Raised from 4,000 to 7,000 by Johnny on 7 November 2026, for the long history fill. | 7000 points |
 | `history.min_ig_allowance_remaining` | Safety floor: a history request is refused if IG's last reported remaining allowance, less the request, would fall below this. | 2000 points |

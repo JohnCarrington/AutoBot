@@ -193,6 +193,28 @@
     return c;
   }
 
+  function portfolioCard(d) {
+    const sec = d.portfolio || {}, c = card("Other pairs and the portfolio profile", sec.source);
+    if (!sec.available) return unavailable(c, sec);
+    const col = sec.data.collection, p = sec.data.profile;
+    if (col) {
+      c.appendChild(kv([["Collected", Object.keys(col.pairs || {}).length + " pairs, " + (col.subscriptions === null ? "–" : col.subscriptions) + " of " + col.limit + " subscriptions"],
+                        ["Written", col.age_minutes + " min ago"]]));
+      c.appendChild(table(["Pair", "Last candle", "Ticks for", "Lost", "Not whole"], Object.entries(col.pairs || {}).map(([n, x]) =>
+        [n, when(x.last_candle), (x.ticks_for || []).join(", ") || "–", String(x.lost), x.incomplete || "–"])));
+    }
+    if (p) {
+      c.appendChild(kv([["Profile", p.profile + " (" + p.mode + ")"], ["Account", "£" + p.equity + ", highest £" + p.highest],
+                        ["New trades", p.halted ? "stopped: " + p.halted : p.day_stopped ? "stopped until tomorrow (daily loss)" : "allowed"], ["Written", p.age_minutes + " min ago"]]));
+      c.appendChild(table(["Position", "Opened", "Entry", "Stop", "Protected by", "On (D / H4 / H1)"], (p.positions || []).map(x =>
+        [x.pair + " " + nice(x.direction) + " " + x.strategy, when(x.opened), x.entry, x.stop, x.protection.ref, [x.premise.daily, x.premise.h4, x.premise.h1].map(nice).join(" / ")])));
+      c.appendChild(table(["Currency", "Risk £", "Exposure £"], Object.entries(p.currencies || {}).map(([n, x]) =>
+        [n, x.risk_gbp + " of " + p.limits.currency_risk_gbp, x.exposure_gbp + " of " + p.limits.currency_exposure_gbp])));
+      c.appendChild(table(["Refused", "What", "Why"], (p.refused || []).map(x => [when(x.t), x.pair + " " + nice(x.direction) + " " + x.kind, x.reasons.join("; ")])));
+    }
+    return c;
+  }
+
   // ---- page ----------------------------------------------------------------------------------------------------
   function render() {
     const d = S.data, root = S.root;
@@ -207,7 +229,7 @@
     const grid = el("div", "ma-grid");
     structureCards(d).forEach(c => grid.appendChild(c));
     S.cards = {pma: pmaCard(d), anticipated: anticipatedCard(d)};
-    add(grid, S.cards.pma, S.cards.anticipated, stpCard(d), newsCard(d), miCard(d));
+    add(grid, S.cards.pma, S.cards.anticipated, stpCard(d), newsCard(d), miCard(d), portfolioCard(d));
     wrap.appendChild(grid);
     root.appendChild(wrap);
   }

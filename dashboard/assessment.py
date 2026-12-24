@@ -317,6 +317,26 @@ def market_intelligence(settings: Any) -> dict:
                                        "NOT the shared assessment")
 
 
+# ---- the other pairs' market data and the portfolio profile (multi-currency specification, 24 December 2026) --------
+
+def portfolio(settings: Any, now: datetime) -> dict:
+    """The collection of the 28 pairs (prices/collector.py) and, when a portfolio profile runs, its positions, room and
+    refusals (trading/portfolio_runtime.py Runtime.view). Reads two files; shows what they say and how old they are."""
+    base = Path(settings.dashboard.status_folder)
+    out = {}
+    for name, file in (("collection", "collection.json"), ("profile", "portfolio.json")):
+        d = _json(base / file)
+        if not isinstance(d, dict) or d.get("schema") != 1:
+            out[name] = None
+            continue
+        at = _parse(d.get("written_utc"))
+        out[name] = d | {"age_minutes": None if at is None else int((now - at).total_seconds() // 60)}
+    if out["collection"] is None and out["profile"] is None:
+        return _section(False, why="no other pair is collected and no portfolio profile is running")
+    return _section(True, out, source="the price service's own status and the portfolio profile's record: GBPUSD only may trade "
+                                      "unless a profile says otherwise")
+
+
 # ---- the overview -----------------------------------------------------------------------------------------------
 
 def _guard(name: str, f, *a) -> dict:
@@ -339,4 +359,5 @@ def overview(settings: Any, now: datetime, store: Any = None) -> dict:
             "anticipated": _guard("the anticipated movements", anticipated, st, readings),
             "stp": _guard("STP's movement", sequential, settings, st, zone_entry_state(settings)),
             "news": _guard("the news", news, settings, now, snap, store),
+            "portfolio": _guard("the portfolio", portfolio, settings, now),
             "market_intelligence": _guard("Market Intelligence", market_intelligence, settings)}

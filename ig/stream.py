@@ -26,6 +26,9 @@ The rules:
 Callers get prices through on_tick(epic, fields) and on_candle(epic, fields),
 as plain dictionaries of what IG sent, with the epic they came from (so each
 pair's prices go to that pair's store only). The prices part turns them into ticks and candles.
+Collected pairs (multi-currency specification, 24 December 2026; prices/collector.py): the epics in `candles_only` get their
+5-minute candle alone, on the same connection; their ticks are subscribed only while something needs them (want_ticks,
+drop_ticks). One the broker refuses, or that is quiet, never touches the other prices.
 on_new_connection() is called each time a new connection is opened (first
 connect, reconnect, re-login), before anything from it arrives: IG sends only
 the tick price that changed, so the prices part starts fresh on each one.
@@ -101,6 +104,14 @@ class CandleUpdate:
     fields: dict
 
 
+@dataclass(frozen=True)
+class UpdatesLost:
+    """The broker's server dropped updates of an item it could not deliver."""
+    epic: str
+    item: str
+    count: int
+
+
 class Transport(Protocol):
     subscriptions_requested: int
 
@@ -118,6 +129,7 @@ class StreamStats:
     relogins: int = 0
     ticks: int = 0
     candle_updates: int = 0
+    lost: int = 0                   # updates the broker's server said it dropped
     waits: list = field(default_factory=list)
 
 
@@ -130,14 +142,22 @@ class PriceStream:
                  now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
                  wait: Callable[[float], None] | None = None,
                  warn: Callable[[str], None] | None = None,
-                 on_quiet: Callable[[str], None] = lambda message: None, observed: tuple[str, ...] = ()):
+                 on_quiet: Callable[[str], None] = lambda message: None, observed: tuple[str, ...] = (),
+                 candles_only: tuple[str, ...] = (), on_lost: Callable[[str, int], None] = lambda epic, n: None,
+                 on_unavailable: Callable[[str, str], None] = lambda epic, why: None):
         self.client = client
         if isinstance(epics, str) or not epics or len(set(epics)) != len(epics):
             raise ValueError("PriceStream needs a list of different epics, one per pair")
         self.epics = tuple(epics)
         # Pairs only watched, never traded (EUR/USD, USD/JPY): one IG refuses, or that is quiet, never touches the
         # traded pair's stream
-        self.observed = frozenset(observed)
+        self.candles_only = tuple(candles_only)
+        if set(self.candles_only) & set(self.epics) or len(set(self.candles_only)) != len(self.candles_only):
+            raise ValueError("a collected pair's epic is given twice")
+        self.tick_epics: list[str] = []                 # the collected pairs whose ticks are wanted now
+        self.on_lost, self.on_unavailable = on_lost, on_unavailable
+        self.known = frozenset(self.epics) | frozenset(self.candles_only)
+        self.observed = frozenset(observed) | frozenset(self.candles_only)
         self.waits = tuple(stream_settings.reconnect_waits_seconds)
         self.quiet_after = timedelta(seconds=stream_settings.no_prices_warning_seconds)
         self.healthy_after = timedelta(minutes=stream_settings.healthy_after_minutes)
@@ -181,7 +201,34 @@ class PriceStream:
             self.last_price_at = self.now()
         self.stats.connects += 1
         t.open(endpoint, user, password, self.epics, lambda ev, g=gen: self.events.put((g, ev)))
+        for epic in self.candles_only:
+            t.subscribe(candle_item(epic), epic)
+        for epic in self.tick_epics:
+            t.subscribe(tick_item(epic), epic)
         self.stats.subscriptions += getattr(t, "subscriptions_requested", 0)
+
+    @property
+    def in_use(self) -> int:
+        """Subscriptions held on the connection."""
+        return 2 * len(self.epics) + len(self.candles_only) + len(self.tick_epics)
+
+    def want_ticks(self, epic: str) -> bool:
+        """Subscribe to a collected pair's ticks. True if they are (or were already) asked for. The caller keeps the limit."""
+        if epic in self.epics or epic in self.tick_epics:
+            return True
+        if epic not in self.candles_only:
+            return False
+        self.tick_epics.append(epic)
+        if self.transport is not None:
+            self.transport.subscribe(tick_item(epic), epic)
+            self.stats.subscriptions += 1
+        return True
+
+    def drop_ticks(self, epic: str) -> None:
+        if epic in self.tick_epics:
+            self.tick_epics.remove(epic)
+            if self.transport is not None:
+                self.transport.unsubscribe(tick_item(epic))
 
     def _close(self) -> None:
         if self.transport is not None:
@@ -230,7 +277,7 @@ class PriceStream:
             log.info("Subscribed to %s.", ev.item)
         elif isinstance(ev, TickUpdate):
             self.stats.ticks += 1
-            if ev.epic not in self.epics:
+            if ev.epic not in self.known:
                 log.warning("Ignored a tick for %s, which this stream did not ask for.", ev.epic)
                 return
             if ev.epic not in self.observed:
@@ -238,18 +285,26 @@ class PriceStream:
             self.on_tick(ev.epic, ev.fields)
         elif isinstance(ev, CandleUpdate):
             self.stats.candle_updates += 1
-            if ev.epic not in self.epics:
+            if ev.epic not in self.known:
                 log.warning("Ignored a candle for %s, which this stream did not ask for.", ev.epic)
                 return
             if ev.epic not in self.observed:
                 self._price_arrived(now)
             self.on_candle(ev.epic, ev.fields)
+        elif isinstance(ev, UpdatesLost):
+            self.stats.lost += ev.count
+            self.warn(f"The broker's server dropped {ev.count} update(s) of {ev.item}.")
+            self.on_lost(ev.epic, ev.count)
         elif isinstance(ev, Dropped):
             self._reconnect(ev.why)
         elif isinstance(ev, SubscriptionFailed):
             if any(ev.item in (tick_item(e), candle_item(e)) for e in self.observed):
                 self.warn(f"IG refused the subscription to {ev.item}, a pair that is only watched: error {ev.code} {ev.why}. "
                           "The other prices go on without it.")
+                epic = next(e for e in self.observed if ev.item in (tick_item(e), candle_item(e)))
+                if ev.item == tick_item(epic) and epic in self.tick_epics:
+                    self.tick_epics.remove(epic)
+                self.on_unavailable(epic, f"{ev.item}: error {ev.code} {ev.why}")
                 return
             self._reconnect(f"IG refused the subscription to {ev.item}: error {ev.code} {ev.why}")
         elif isinstance(ev, Refused):
@@ -331,6 +386,7 @@ class LightstreamerTransport:
     def __init__(self) -> None:
         self.subscriptions_requested = 0
         self._client = None
+        self._subs: dict[str, Any] = {}                 # item -> its subscription
         self._closing = False
         self._server_error = threading.Event()
 
@@ -375,25 +431,44 @@ class LightstreamerTransport:
                 values = {f: update.getValue(f) for f in self.fields}
                 emit(self.kind(self.epic, values))
 
+            def onItemLostUpdates(self, name, pos, lost):
+                emit(UpdatesLost(self.epic, self.item, int(lost)))
+
         client = LightstreamerClient(endpoint, None)
         client.connectionDetails.setUser(user)
         client.connectionDetails.setPassword(password)
         client.addListener(_Client())
 
+        def subscribe(item: str, epic: str) -> None:
+            if item == tick_item(epic):
+                sub = ticks = Subscription("DISTINCT", [item], list(TICK_FIELDS))
+                ticks.setRequestedSnapshot("no")
+                ticks.addListener(_Sub(epic, item, TICK_FIELDS, TickUpdate))
+            else:
+                sub = candles = Subscription("MERGE", [item], list(CANDLE_FIELDS))
+                candles.setRequestedSnapshot("yes")  # the current candle's values so far
+                candles.addListener(_Sub(epic, item, CANDLE_FIELDS, CandleUpdate))
+            self._subs[item] = sub
+            client.subscribe(sub)
+            self.subscriptions_requested += 1
+
         # Two subscriptions per pair, each for one item, so every update is
         # known to belong to its epic.
+        self._client, self._subscribe = client, subscribe
         for epic in epics:
-            ticks = Subscription("DISTINCT", [tick_item(epic)], list(TICK_FIELDS))
-            ticks.setRequestedSnapshot("no")
-            ticks.addListener(_Sub(epic, tick_item(epic), TICK_FIELDS, TickUpdate))
-            candles = Subscription("MERGE", [candle_item(epic)], list(CANDLE_FIELDS))
-            candles.setRequestedSnapshot("yes")  # the current candle's values so far
-            candles.addListener(_Sub(epic, candle_item(epic), CANDLE_FIELDS, CandleUpdate))
-            client.subscribe(ticks)
-            client.subscribe(candles)
-        self.subscriptions_requested = 2 * len(epics)
-        self._client = client
+            subscribe(tick_item(epic), epic)
+            subscribe(candle_item(epic), epic)
         client.connect()
+
+    def subscribe(self, item: str, epic: str) -> None:
+        """One more item on the open connection (the library sends it once connected)."""
+        if item not in self._subs:
+            self._subscribe(item, epic)
+
+    def unsubscribe(self, item: str) -> None:
+        sub = self._subs.pop(item, None)
+        if sub is not None and self._client is not None:
+            self._client.unsubscribe(sub)
 
     def close(self) -> None:
         self._closing = True

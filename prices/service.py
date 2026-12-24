@@ -33,6 +33,8 @@ What it does:
      extra (a) asks for a restart: the service stops as on SIGTERM (stream stopped, logged out) and exits
      with code 75, so systemd starts it again after 30 seconds. The owner's check of IG's records
      (orders/ig_records.py): read-only, nothing unless its request file is there.
+  3f. The other major pairs' market data (prices/collector.py; [collection]): every finished 5-minute candle of each pair in
+     the pair registry, on a thread of its own, whatever trading does. No registry file: nothing more than before.
   4. On SIGTERM or SIGINT (systemctl stop): stops the stream, logs out of IG
      and exits with code 0.
 
@@ -48,6 +50,7 @@ import signal
 import sys
 import threading
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Callable
 
 from alerts.telegram import Alerts
@@ -99,6 +102,7 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
     for ps in observed:
         feeds[ps.market.epic] = _observed_feed(ps, now, problem)
     any_feed = next(iter(feeds.values()))
+    collector = _collector(settings, now, problem)
     stream: PriceStream | None = None
 
     def on_signal(signum, frame):
@@ -184,25 +188,41 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
                            f.ticks, f.carried_forward, f.bad_ticks, len(f.stored), f.describe_last_tick())
             log.info("Stream connections %d, drops %d, re-logins %d.",
                      stream.stats.connects, stream.stats.drops, stream.stats.relogins)
+            if collector is not None:
+                log.info("Other pairs: %s", collector.status())
+                collector.write_status(Path(settings.dashboard.status_folder) / "collection.json", now())
 
     def new_connection() -> None:
         for f in feeds.values():
             f.new_connection()
+        if collector is not None:
+            collector.new_connection()
+
+    def on_tick(epic: str, fields: dict) -> None:
+        (feeds[epic].on_tick(fields) if epic in feeds else collector.on_tick(epic, fields))
+
+    def on_candle(epic: str, fields: dict) -> None:
+        (feeds[epic].on_candle(fields) if epic in feeds else collector.on_candle(epic, fields))
 
     try:
         if stop.is_set():
             return 0
         client.connect()
+        if collector is not None:
+            collector.start()
         if hasattr(settings, "trade_manager") and hasattr(settings, "switches"):
             trading["engine"] = _start_trading(first, feed, client, alerts, now, settings.switches.trading)
             _tick_hook(trading, feed, alerts)
         stream = PriceStream(client, tuple(feeds), settings.stream, transport_factory,
-                             on_tick=lambda epic, fields: feeds[epic].on_tick(fields),
-                             on_candle=lambda epic, fields: feeds[epic].on_candle(fields),
+                             on_tick=on_tick, on_candle=on_candle,
                              on_new_connection=new_connection,
                              market_open_since=any_feed.market_open_since, now=now, warn=any_feed.warn,
                              on_quiet=lambda m: alerts.problem("stream-quiet", m),
-                             **({"observed": tuple(ps.market.epic for ps in observed)} if observed else {}))
+                             **({"observed": tuple(ps.market.epic for ps in observed)} if observed else {}),
+                             **({"candles_only": collector.epics, "on_lost": collector.on_lost,
+                                 "on_unavailable": collector.on_unavailable} if collector is not None else {}))
+        if collector is not None:
+            collector.stream = stream
         if stop.is_set():
             stream.request_stop()
         stream.start()
@@ -226,6 +246,8 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
     finally:
         if stream:
             stream.stop()
+        if collector is not None:
+            collector.stop()                                # what has arrived is written first
         for f in feeds.values():
             if getattr(f, "tick_log", None) is not None:
                 try:
@@ -345,6 +367,29 @@ def _tick_logged(ps: Any, feed: PriceFeed, on_problem: Callable[[str], None]) ->
     if hasattr(ps, "tick_strategies"):
         from prices.tick_log import feed_log_for
         feed.tick_log, feed.on_tick_log_problem = feed_log_for(ps), on_problem
+
+
+def _collector(settings: Any, now: Callable[[], datetime], problem: Callable[[str], None]) -> Any:
+    """The other major pairs (prices/collector.py), or None. A problem here never stops the price service."""
+    from prices.collector import Collector, confirmed
+    try:
+        pairs, why = confirmed(settings)
+        for name, w in why.items():
+            log.warning("%s is not collected: %s.", name, w)
+        if not pairs:
+            return None
+        room = int(settings.collection.max_subscriptions) - int(settings.collection.reserved_subscriptions) \
+            - 2 * (len(settings.pairs_on()) + len(_observed(settings)))
+        if len(pairs) > room:
+            problem(f"only {max(room, 0)} of {len(pairs)} other pairs fit in the broker's subscription limit; not collected: "
+                    f"{', '.join(p.name for p in pairs[max(room, 0):])}")
+            pairs = pairs[:max(room, 0)]
+        log.info("Collecting %d other pair(s): %s.", len(pairs), ", ".join(p.name for p in pairs))
+        return Collector(settings, pairs, lambda ps: _observed_feed(ps, now, problem), problem=problem, now=now) if pairs else None
+    except Exception as e:                      # noqa: BLE001
+        log.exception("The other pairs are not collected.")
+        problem(f"the other pairs are not collected ({type(e).__name__}: {e})")
+        return None
 
 
 def _observed(settings: Any) -> list:

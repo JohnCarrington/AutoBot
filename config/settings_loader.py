@@ -697,6 +697,13 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "log_max_age_days": _whole_number(1, 3650),
         "min_free_disk_mb": _whole_number(100, 1_000_000),
     },
+    "collection": {
+        "enabled": _yes_no,
+        "registry": _absolute_folder,
+        "max_subscriptions": _whole_number(1, 1000),
+        "reserved_subscriptions": _whole_number(0, 100),
+        "queue_size": _whole_number(100, 10_000_000),
+    },
     "history": {
         "folder": _absolute_folder,
         # "well below IG's 10,000"

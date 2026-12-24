@@ -193,6 +193,11 @@ class PriceFeed:
             problems.append("UTM missing or unreadable")
         if problems:
             self.bad_ticks += 1
+            if self.tick_log is not None and hasattr(self.tick_log, "unread"):
+                try:
+                    self.tick_log.unread(dict(fields), "; ".join(problems))
+                except Exception as e:                  # noqa: BLE001 - never holds the prices up
+                    self.log.info("The unread update could not be kept (%s).", e)
             # Show exactly what IG sent (prices and time are not secret), so the
             # reason can be found. Nothing is guessed.
             self.log.info("Tick skipped (%s). IG sent: BID (sell)=%r OFR (buy)=%r UTM=%r",
@@ -206,16 +211,17 @@ class PriceFeed:
             self.first_tick = tick
         self.last_tick = tick
         if self.tick_log is not None:
-            self._log_tick(tick)
+            sent = "".join(k for k, n in (("B", "BID"), ("O", "OFR")) if str(fields.get(n) or "").strip())
+            self._log_tick(tick, sent)
         if self.on_each_tick is not None:
             self.on_each_tick(tick)
 
-    def _log_tick(self, tick: Tick) -> None:
+    def _log_tick(self, tick: Tick, sent: str = "BO") -> None:
         hour = (tick.time.date(), tick.time.hour)
         if self.tick_log_problem == hour:
             return
         try:
-            self.tick_log.append(tick)
+            self.tick_log.append(tick, sent)
             self.tick_log_problem = None
         except Exception as e:                          # noqa: BLE001 - a full disk never stops the prices
             told, self.tick_log_problem = self.tick_log_problem is not None, hour

@@ -1,0 +1,4 @@
+# F: C and E together.
+models = ["long", "intraday"]
+[campaign]
+early_route = "usd"

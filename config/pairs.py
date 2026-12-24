@@ -27,6 +27,11 @@ from typing import Any
 
 PAIR_NAME = re.compile(r"^[A-Z]{6}$")
 
+# The eight currencies in the market's own quoting order: the 28 pairs are each earlier one against each later one, so no pair
+# is ever held twice, once each way round (multi-currency specification of 24 December 2026, section 3.1).
+CURRENCIES = ("EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "JPY")
+MAJOR_PAIRS = tuple(a + b for i, a in enumerate(CURRENCIES) for b in CURRENCIES[i + 1:])
+
 
 @dataclass(frozen=True)
 class Pair:
@@ -44,6 +49,11 @@ class Pair:
     def real_price(self, ig_points: Decimal) -> Decimal:
         """IG's price in points -> the real exchange rate (e.g. 13354.4 -> 1.33544)."""
         return Decimal(ig_points) / self.price_scale
+
+
+def normal_pip(name: str) -> Decimal:
+    """What one pip of a pair is by market convention; the broker's own answer must agree with it (ig/instruments.py)."""
+    return Decimal("0.01") if name.endswith("JPY") else Decimal("0.0001")
 
 
 def pip_size(v: Any) -> Decimal:

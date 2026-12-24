@@ -1,0 +1,4 @@
+# C, flat every evening. Offline comparison only.
+[campaign]
+early_route = "usd"
+hold_overnight = false

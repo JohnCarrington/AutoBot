@@ -1,0 +1,4 @@
+# The native triggers without the movement filter, at the same sizes.
+models = ["intraday"]
+[intraday]
+confirmed_movement_only = false

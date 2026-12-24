@@ -736,6 +736,21 @@ log_keep_files = 20
 log_max_age_days = 30
 min_free_disk_mb = 2048
 
+[collection]
+# Market data of the 28 major pairs (multi-currency specification, 24 December 2026): every finished 5-minute candle of each
+# pair the broker has confirmed is stored and built into the bigger candles, whether or not anything trades. The pairs come
+# from the registry file, which "python -m ig.instruments" writes from the broker's own answers; a pair that is not in it, or
+# whose details did not agree, is not collected. No file: only the pairs above, exactly as before.
+enabled = true
+registry = "/opt/autobot/data/pairs/registry.json"
+# The broker's limit of streaming subscriptions on one connection, and how many of them are left free (account and trade
+# channels). The candles come first, then the ticks of open positions, then the ticks of setups that may trade.
+max_subscriptions = 40
+reserved_subscriptions = 2
+# Updates that may wait to be written. More than this: the update is lost, counted, told to the owner, and the pair's data is
+# marked not complete.
+queue_size = 50000
+
 [history]
 # The ONLY door to IG's historical prices is ig/history.py. These are its limits.
 folder = "/opt/autobot/data/history"

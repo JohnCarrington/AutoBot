@@ -1,0 +1,65 @@
+# Every key of a portfolio profile, with the specification's proposed values (section 10). Policy P: proposed, for replay only.
+# Not a trading configuration: the live service never reads this folder.
+profile = "base"
+mode = "REPLAY"
+models = ["long"]
+execution_allowlist = ["GBPUSD"]
+observation_currencies = ["EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "JPY"]
+
+[campaign]
+h1_channel_bars = 24
+slow_distance_multiplier = 2
+slow_distance_min_pips = 15
+slow_distance_max_pips = 400
+confirm_closes = 2
+retreat_fraction = 0.5
+early_route = "off"             # off, usd (EUR/USD and USD/JPY agree at both closes) or strength (D5 and H4 at both closes)
+cross_all = false               # the dollar comparison for every signal, not only the early one
+protection_buffer_pips = 1
+hold_overnight = true
+hold_weekend = false
+news_policy = "FLATTEN_RELEVANT"
+weekly_opposition_allowed = false
+known_room_min_rr = 1.0
+
+[intraday]
+triggers = ["ema pullback", "slow grind"]
+confirmed_movement_only = true  # false: the native triggers alone, for comparison
+movement_exit = false
+h1_strength = false
+known_room_min_rr = 0.5
+
+[strength]
+rank = false
+daily_observations = 5
+h4_observations = 6
+h1_observations = 6
+weight_history = 60
+top_bottom_rank = 3
+exclude_target_edge = true
+
+[risk]
+start_equity_gbp = 10000
+per_trade_equity_fraction = 0.0025
+total_stop_risk_fraction = 0.01
+per_currency_risk_fraction = 0.005
+gross_notional_multiple = 3
+currency_gross_notional_multiple = 1.5
+min_free_margin_fraction = 0.5
+max_positions = 4
+max_positions_per_pair = 1
+daily_loss_halt_fraction = 0.01
+drawdown_halt_fraction = 0.10
+quote_age_max_s = 3
+adverse_trigger_slippage_max_pips = 2
+spread_max_pips = 3
+spread_max_h1_atr_fraction = 0.10
+slippage_allowance_pips = 1     # part of the money risk of a trade beyond its stop
+
+[session]
+timezone = "Europe/London"
+new_trades_from = "06:00"
+new_trades_until = "20:30"
+friday_before_broker_close_minutes = 30
+news_before_minutes = 15
+news_after_minutes = 30

@@ -1,0 +1,5 @@
+# D on GBP/USD only: the same strength filter.
+[campaign]
+early_route = "strength"
+[strength]
+rank = true

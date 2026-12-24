@@ -1,0 +1,4 @@
+# C, holding protected campaigns through big releases. Offline comparison only.
+[campaign]
+early_route = "usd"
+news_policy = "HOLD"

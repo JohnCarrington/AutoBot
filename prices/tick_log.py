@@ -2,14 +2,18 @@
 2026, specification v1.15 section 8: every quote of every subscribed pair, kept).
 
 One segment per pair and UTC hour: <folder>/<PAIR>/<YYYY-MM-DD>T<HH>.csv, one line per received tick, exactly as the price
-stream gave it: the broker's time in milliseconds (UTM), the bid (sell), the offer (buy) and the time it was received, in
-milliseconds. Written in arrival order (a repeated quote is written again), buffered and flushed at least once a second (a
+stream gave it: the broker's time in milliseconds (UTM), the bid (sell), the offer (buy), the time it was received, in
+milliseconds, the pair's running number (kept over restarts: a number missing is a line missing) and which prices the broker
+sent with it (B, O or BO; the other one is the last it had sent). Written in arrival order (a repeated quote is written again), buffered and flushed at least once a second (a
 crash loses at most the last second).
 
 When an hour is over its segment is SEALED: its SHA-256, size and number of lines go to <folder>/<PAIR>/segments.jsonl, it is
 compressed to .csv.gz, read back, checked against that SHA-256, and only then is the uncompressed copy removed. A segment left
 open by a stop or a crash is sealed at the next start. A tick that arrives for a sealed hour goes to a further part of that
 hour (T<HH>.2.csv). NOTHING IS EVER DELETED: there is no age limit; the disk is watched by the store's free-space check.
+
+An update that could not be read as a tick is kept as the broker sent it, in <PAIR>/unread-<YYYY-MM>.jsonl. verify() reads every
+sealed segment back against segments.jsonl; prices/archive.py copies them elsewhere.
 
 Every reader goes through lines(): the segments and the older one-file-a-day logs (<YYYY-MM-DD>.csv) read the same."""
 
@@ -33,6 +37,7 @@ log = logging.getLogger("autobot.prices.tick_log")
 UTC = timezone.utc
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 MS = timedelta(milliseconds=1)
+SCHEMA = 2                                      # 1: time, bid, offer, received; 2: and the running number and the sides sent
 SEGMENT = re.compile(r"^(\d{4}-\d\d-\d\d)T(\d\d)(?:\.(\d+))?\.csv(\.gz)?$")
 
 
@@ -70,6 +75,51 @@ def lines(folder: Path, day: date, first_hour: int = 0, last_hour: int = 23) -> 
                     continue
 
 
+def manifest(folder: Path) -> list[dict]:
+    """The record of the sealed segments of one pair's folder, oldest first."""
+    f = Path(folder) / "segments.jsonl"
+    if not f.exists():
+        return []
+    return [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+
+
+def extent(raw: bytes) -> dict:
+    """The first and last time and running number of a segment, and how many numbers are missing inside it."""
+    rows = [p for p in (x.split(b",") for x in raw.split(b"\n")[:-1]) if len(p) >= 4 and p[0].isdigit()]
+    seq = [int(p[4]) for p in rows if len(p) >= 6 and p[4].isdigit()]
+    out: dict = {"first_ms": int(rows[0][0]), "last_ms": int(rows[-1][0])} if rows else {}
+    if seq:
+        out |= {"first_seq": seq[0], "last_seq": seq[-1], "missing_seq": seq[-1] - seq[0] + 1 - len(seq)}
+    return out
+
+
+def verify(folder: Path) -> list[str]:
+    """Every sealed segment of one pair against its record: what is wrong, or nothing. Reads only."""
+    folder, bad, last = Path(folder), [], None
+    known = {r["segment"]: r for r in manifest(folder)}
+    for name, r in known.items():
+        gz = folder / (name + ".gz")
+        try:
+            raw = gzip.decompress(gz.read_bytes())
+        except (OSError, EOFError, ValueError) as e:
+            bad.append(f"{gz.name}: cannot be read ({type(e).__name__}: {e})")
+            continue
+        if hashlib.sha256(raw).hexdigest() != r["sha256"]:
+            bad.append(f"{gz.name}: not the segment that was sealed")
+        elif raw.count(b"\n") != r["ticks"]:
+            bad.append(f"{gz.name}: {raw.count(b'\n')} lines, {r['ticks']} sealed")
+        if r.get("missing_seq"):
+            bad.append(f"{name}: {r['missing_seq']} running number(s) missing inside it")
+        if r.get("first_seq") is not None:
+            if last is not None and r["first_seq"] != last + 1:
+                bad.append(f"{name}: starts at number {r['first_seq']}; the one before ended at {last}")
+            last = r["last_seq"]
+    for f in folder.glob("*T*.csv.gz"):
+        if SEGMENT.match(f.name) and f.name.removesuffix(".gz") not in known:
+            bad.append(f"{f.name}: no record of its sealing")
+    return bad
+
+
 class TickLog:
     def __init__(self, folder: Path | str, pair: str, *, flush_every: float = 1.0, clock=_time.monotonic,
                  received=lambda: datetime.now(UTC)):
@@ -81,14 +131,34 @@ class TickLog:
         self._path: Path | None = None
         self._hour: tuple[date, int] | None = None
         self._flushed = clock()
+        self._seq: int | None = None                    # the last running number written; read back at the first tick
 
-    def append(self, tick: Tick) -> None:
+    def _last_seq(self) -> int:
+        """The last number written before now: from the open segment, else from the sealed ones."""
+        best = 0
+        for f in self.folder.glob("*T*.csv"):
+            if SEGMENT.match(f.name):
+                best = max([best] + [int(p[4]) for p in (x.split(",") for x in f.read_text().split("\n")[:-1])
+                                     if len(p) >= 6 and p[4].isdigit()])
+        for r in manifest(self.folder):
+            best = max(best, r.get("last_seq") or 0)
+        return best
+
+    def unread(self, fields: dict, why: str) -> None:
+        """An update that is not a usable tick, exactly as it came."""
+        at = self.received()
+        self.folder.mkdir(parents=True, exist_ok=True)
+        with (self.folder / f"unread-{at:%Y-%m}.jsonl").open("a") as h:
+            h.write(json.dumps({"received_ms": (at - EPOCH) // MS, "why": why, "fields": fields}, default=str) + "\n")
+
+    def append(self, tick: Tick, sent: str = "BO") -> None:
         t = tick.time.astimezone(UTC)
         hour = (t.date(), t.hour)
         if hour != self._hour:
             self._open(hour)
         self._f.write(f"{(tick.time - EPOCH) // MS},{plain(tick.sell)},{plain(tick.buy)},"
-                      f"{(self.received() - EPOCH) // MS}\n")
+                      f"{(self.received() - EPOCH) // MS},{self._seq + 1},{sent}\n")
+        self._seq += 1
         if self.clock() - self._flushed >= self.flush_every:
             self.flush()
 
@@ -105,6 +175,8 @@ class TickLog:
     def _open(self, hour: tuple[date, int]) -> None:
         self.close()
         self.folder.mkdir(parents=True, exist_ok=True)
+        if self._seq is None:
+            self._seq = self._last_seq()
         name, part = f"{hour[0].isoformat()}T{hour[1]:02d}", 1
         while (self.folder / f"{name}{'' if part == 1 else f'.{part}'}.csv.gz").exists():
             part += 1                                   # sealed already: never written to again
@@ -140,6 +212,7 @@ class TickLog:
                     tmp.replace(gz)
                 with (self.folder / "segments.jsonl").open("a") as h:
                     h.write(json.dumps({"segment": f.name, "sha256": sha, "bytes": len(raw), "ticks": raw.count(b"\n"),
+                                        **extent(raw), "schema": SCHEMA, "source": "broker price stream",
                                         "compressed_bytes": gz.stat().st_size,
                                         "sealed_utc": self.received().strftime("%Y-%m-%dT%H:%M:%SZ")}) + "\n")
                 f.unlink()                              # the same bytes, in the checked compressed copy

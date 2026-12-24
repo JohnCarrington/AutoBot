@@ -1,0 +1,4 @@
+# E, held to its structure instead of a fixed profit.
+models = ["intraday"]
+[intraday]
+movement_exit = true

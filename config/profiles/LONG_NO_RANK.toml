@@ -1,0 +1,4 @@
+# D without the strength filter: the same pairs and signals, in the pairs' name order.
+execution_allowlist = ["GBPUSD", "EURUSD", "USDJPY", "AUDUSD", "NZDUSD", "USDCAD", "USDCHF", "EURGBP", "EURJPY", "GBPJPY", "AUDJPY", "GBPCHF", "AUDNZD", "EURCHF", "CADJPY", "EURAUD", "EURCAD", "GBPAUD", "GBPCAD", "GBPNZD", "EURNZD", "NZDJPY", "CHFJPY", "AUDCAD", "AUDCHF", "NZDCAD", "NZDCHF", "CADCHF"]
+[campaign]
+early_route = "off"

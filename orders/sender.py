@@ -88,7 +88,7 @@ from typing import Any, Callable
 
 from ig.errors import IGRequestError
 from safety.refusals import min_stop_pips, on_refusal
-from safety.rules import AccountFunds, OpenTrade, decide, order_for
+from safety.rules import AccountFunds, OpenTrade, decide, order_for, portfolio_order
 from strategies.common import STP_STRUCTURAL, stop_price, take_profit_pips
 
 # The strategies the trade manager closes by half (trade_manager.manager.band_close_share): the range trade, and Step 3's
@@ -899,7 +899,8 @@ class OrderSender:
         """The stop as a distance in IG's points. The level reversal's and the session sweep's stop price becomes the
         distance from the current price (the bid for a sell, the offer for a buy: the price it opens at) at the
         moment of sending."""
-        sp = stop_price(self.s, idea)
+        held = portfolio_order(idea)                        # a portfolio profile: its structural stop price
+        sp = Decimal(held["stop"]) if held is not None else stop_price(self.s, idea)
         if sp is None:
             return (order.stop_pips * self.ppp), ""
         q = q if q is not None else self.quote()           # STP structural: the quote its entry zone was checked on
@@ -1253,6 +1254,8 @@ class OrderSender:
                 if tp is None:
                     self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
                     return Result(False, "safety refused", reasons=[why])
+            elif portfolio_order(idea) is not None:         # none for a campaign: its structure ends it
+                tp = idea.context["portfolio"]["target_pips"]
             else:
                 tp = take_profit_pips(self.s, idea.strategy, now, self.pair, calendar, direction=idea.direction,
                                       trend_day=trend_day)

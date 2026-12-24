@@ -37,7 +37,7 @@ def test_an_hour_is_sealed_when_the_next_begins_and_reads_back_exactly(tmp_path)
     raw = gzip.decompress((f / "2026-12-22T09.csv.gz").read_bytes())
     row = json.loads((f / "segments.jsonl").read_text())
     assert row["sha256"] == hashlib.sha256(raw).hexdigest() and row["ticks"] == 3 and row["segment"] == "2026-12-22T09.csv"
-    assert raw.decode().splitlines()[0] == "1797933598000,12780.5,12781.5,1797933598250"
+    assert raw.decode().splitlines()[0] == "1797933598000,12780.5,12781.5,1797933598250,1,BO"   # number, sides sent: 24 Dec 2026
     assert [(x.time, x.sell, x.buy) for x in log.read(T0)] == [(x.time, x.sell, x.buy) for x in (tick(0), tick(0), tick(1, "12780.6"),
                                                                                              tick(2, "12780.7"))]
 
@@ -142,7 +142,7 @@ def test_the_feed_keeps_every_tick_whichever_strategy_is_on_and_a_full_disk_neve
     told = []
     feed.tick_log_problem, feed.pair, feed.on_tick_log_problem, feed.warn = None, "EURUSD", told.append, lambda m: None
 
-    def full(_):
+    def full(*_):
         raise OSError("No space left on device")
     feed.tick_log = N(append=full)
     for s in (0, 1, 3, 4):

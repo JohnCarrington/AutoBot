@@ -104,10 +104,47 @@ class Order:
         return Decimal(self.stop_pips) * Decimal(self.size_gbp_per_pip)
 
 
+def portfolio_order(idea: Any) -> dict | None:
+    """The reserved order of a portfolio profile (trading/portfolio_runtime.py; multi-currency specification, 24 December
+    2026), or None: every other strategy."""
+    from strategies.common import PORTFOLIO_STRATEGIES
+    return (idea.context or {}).get("portfolio") if idea.strategy in PORTFOLIO_STRATEGIES else None
+
+
+def _portfolio(settings: Any, order: Order, open_trades: list, funds: Any, now: datetime, paused: bool) -> list[str]:
+    """The safety rules of a portfolio profile's order. Its limits, hours and news were decided in one place
+    (trading/portfolio.py); what is checked here is that this is that order, that a profile was loaded at all, and the rules
+    no profile can change: the pause, the demo account, the most open at once, and known funds."""
+    p, held, out = getattr(settings, "portfolio_profile", None), order.idea.context["portfolio"], []
+    if p is None or held.get("profile") != p.sha256:
+        return ["no portfolio profile is loaded: a portfolio strategy never trades without one"]
+    if p.top.mode != "REPLAY":
+        out.append("a portfolio profile is for replay only")
+    if settings.account.account_type != "demo":
+        out.append("a portfolio profile is never used on a real account")
+    if settings.market.pair not in p.top.execution_allowlist or order.idea.pair != settings.market.pair:
+        out.append(f"{order.idea.pair} is only observed, or is not this order sender's pair")
+    if paused:
+        out.append("the pause switch is on: no new trades")
+    if order.size_gbp_per_pip <= 0 or order.size_gbp_per_pip > Decimal(settings.trade.size_gbp_per_pip):
+        out.append(f"the size is £{order.size_gbp_per_pip} a pip: it must be over £0 and at most £{settings.trade.size_gbp_per_pip}")
+    if len(open_trades) >= settings.limits.max_open_trades:
+        out.append(f"{len(open_trades)} trades open or being opened: at most {settings.limits.max_open_trades} at once")
+    if open_trades:
+        out.append(f"{settings.market.pair} already has a trade open or being opened")
+    if funds is None:
+        out.append("the account's available funds are not known")
+    return out
+
+
 def order_for(settings: Any, idea: Any) -> Order:
     """The order for an idea with the bot's own size and stop: the strategy's stop in pips
     (strategies.common.stop_loss_pips), or, for the level reversal, the distance from the entry price
     to its stop price (both chart prices)."""
+    held = portfolio_order(idea)
+    if held is not None:                            # a portfolio profile's own size and structural stop
+        return Order(idea, Decimal(held["size"]), abs(Decimal(idea.entry_price) - Decimal(held["stop"]))
+                     / Decimal(settings.market.points_per_pip))
     sp = stop_price(settings, idea)
     if sp is not None:
         stop = abs(Decimal(idea.entry_price) - Decimal(sp)) / Decimal(settings.market.points_per_pip)
@@ -295,6 +332,12 @@ def decide(settings: Any, order: Order, open_trades: list[OpenTrade], funds: Acc
     (a direction -> the PMA's directional verdict; the engine's recorder). `used_once_a_day`: the once-a-day keys of the trades
     already opened (rule 10)."""
     idea = order.idea
+    from strategies.common import PORTFOLIO_STRATEGIES
+    if idea.strategy in PORTFOLIO_STRATEGIES:
+        if portfolio_order(idea) is None:
+            return Decision(False, ["a portfolio strategy's order has no reservation"])
+        got = _portfolio(settings, order, open_trades, funds, now, paused)
+        return Decision(not got, got)
     reasons: list[str] = []
     if paused:
         reasons.append("the pause switch is on: no new trades")
