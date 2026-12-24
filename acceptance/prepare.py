@@ -76,7 +76,9 @@ def prepare(settings, store, start, workers) -> dict:
         except (ImportError, TypeError): pass
         t = time.perf_counter(); calls = [(settings, store, m, None) for m in marks]
         for c, (v, files) in zip(calls, answers(name, calls, workers)):
-            if files is not None: reuse.put(name, c, v, files)
+            if files is not None:
+                reuse.put(name, c, v, files)
+                if name in reuse.GIVEN: reuse.GIVEN[name].append((c, v, files))      # kept for later runs too (kept_answers.py)
         print(f"{len(calls)} hourly readings prepared in {time.perf_counter() - t:.1f}s", flush=True)
     if marks: reuse.FIRST[name] = hours
     return count

@@ -20,7 +20,8 @@ def arg(name, default):
 
 KEPT = {}; WANT = 300                                     # the target; LIMIT is the hard end
 BOX = {d: Path(f"/dev/shm/acc-{(os.getpid() * 100 + i) % 10**8:08d}") for i, d in enumerate(DAYS)}      # each day's own folder: d the replay's sandbox, p the planner's, k what it keeps (names of one length: kept_answers.py)
-LENGTH = {d: (d.startswith("2025"), d) for d in DAYS}      # the longest replays first
+LONGEST = ("2025-12-03", "2025-09-24", "2026-12-17", "2026-12-16", "2026-12-22", "2026-12-15", "2026-12-23", "2026-12-21")    # begun first, by the recorded prices they hold
+LENGTH = {d: (LONGEST.index(d) if d in LONGEST else len(LONGEST), d) for d in DAYS}
 limit = min(LIMIT, float(arg("--limit", LIMIT)))
 INPUTS = Path(os.environ.get("ACCEPTANCE_INPUTS", Path.home() / "research/acceptance_v115")).resolve()
 out = Path(arg("--out", Path.home() / "research/acceptance_v115_runs" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))).resolve()
@@ -44,6 +45,7 @@ def clean():
 
 def finish(first: str, code: int, body: str = ""):
     stop_all(); clean()
+    if code >= 2 and notes: body += "\n" + "\n".join(f"- {n}" for n in notes) + "\n"      # a finished report has them already
     (out / "report.md").write_text(first + "\n\n" + body); print(first); print("report:", out / "report.md"); print(f"{used():.1f}s"); sys.exit(code)
 
 

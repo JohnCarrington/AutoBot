@@ -312,6 +312,30 @@ def _date(self, n):
 Asked.__getattribute__ = _date
 
 
+def unwatched(a, files) -> bool:
+    """It was given a store of candles and no file was seen to be read: nothing would tell when the answer is out of date."""
+    return not files and any([hasattr(x, "read_day") for x in a])
+
+
+def remembering() -> None:
+    """Production's stores that keep a day file in memory for one candle (MemoStore) or while it is unchanged (StatMemoStore)
+    answer without opening it: the file is noted all the same, so that an answer made from it ends when the file changes."""
+    for module, name in (("analyser.market_state", "MemoStore"), ("market_structure.htf", "StatMemoStore")):
+        o = getattr(importlib.import_module(module), name, None)
+        if o is None: MISSING.append(f"{module}:{name}"); continue
+        day, days = o.__dict__["read_day"], o.__dict__["days"]
+
+        def read_day(self, tf, d, _f=day):
+            if Watch.stack:
+                for p in (self._plain(tf, d), self._gz(tf, d), self.folder / tf): looked(p)
+            return _f(self, tf, d)
+
+        def days_(self, tf, _f=days):
+            if Watch.stack: looked(self.folder / tf)
+            return _f(self, tf)
+        o.read_day, o.days = read_day, days_
+
+
 def between(name, f):
     """Way 4: a function that only compares the times it is given (are they before or after a release?). Its answer holds for
     every time that lies between the same two of the things it was compared with."""
@@ -341,7 +365,7 @@ def between(name, f):
             d = object.__getattribute__(b[i], "__dict__"); seen = d.get("with_", [])
             if "other" in d or any(type(o) is not datetime or o.tzinfo is None for o in seen): return False, None
             limits.append((i, a[i] if any(o == a[i] for o in seen) else None, max((o for o in seen if o < a[i]), default=None), min((o for o in seen if o > a[i]), default=None)))
-        if files is None: return True, v
+        if files is None or unwatched(a, files): return True, v
         table.setdefault(key, []).insert(0, [[x if type(x) is tuple else x[:] for x in lists], limits, [None, copied(v), files, SEEN.n]]); del table[key][16:]
         return True, v
     return g
@@ -387,7 +411,7 @@ def kept(name, f, keep=20000):
             return g(*a, **k)
         if got is None:
             t = time.perf_counter(); v, files = run(f, a, k); st["real_s"] += time.perf_counter() - t
-            if files is not None:
+            if files is not None and not unwatched(a, files):
                 if len(table) > keep: table.clear()
                 if name in GIVEN: GIVEN[name].append((a, v, files))
                 table.setdefault(key, []).insert(0, [[x if type(x) is tuple else x[:] for x in lists], copied(v), files, SEEN.n]); del table[key][3:]
@@ -607,6 +631,7 @@ def install(settings=None) -> None:
         if Watch.stack: looked(p)
         return stat(p, *a, **k)
     os.stat = stat_
+    remembering()
     for names, make in ((KEPT, kept), (SMALL, small)):
         for module, name in names:
             label = f"{module}:{name}"

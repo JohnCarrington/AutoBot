@@ -13,7 +13,7 @@ CODE = Path(__file__).resolve().parents[1]
 CALCULATES = ("analyser", "levels", "planner", "prices", "market_structure", "structure_watch", "news", "config", "rejection")
 FILES = ("strategies/common.py", "deploy/rebuild_v115.env.example", "acceptance/reuse.py", "acceptance/prepare.py", "acceptance/planner_ahead.py", "acceptance/box.py", "acceptance/asof.py")
 NOT_READ = {f"market_structure/{n}.py" for n in ("lifecycle", "dominant", "channel", "cross", "h4_direction")}   # the authority's: nothing kept calls them
-NAMES = ("analyser.context:higher_layers", "analyser.features:compute")
+NAMES = ("analyser.context:higher_layers", "analyser.features:compute", "levels.current:build")
 TOKEN = 8                                                   # /dev/shm/acc-00000000: every run's folder name has this length
 
 
