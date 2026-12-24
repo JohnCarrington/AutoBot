@@ -110,6 +110,17 @@ MISSING_RULES = {
 }
 
 
+def raw_fact(ob, c, side: str) -> dict:
+    """The shared 5-minute structure at a finished candle, as plain facts (market_structure/lifecycle.py M5Fact)."""
+    out = {"at": c.end, "start": c.start, "close": getattr(c, f"{side}_close"), "phase": ob.phases.now("5m")}
+    leg = ob.ctx.frames["5m"].leg
+    if leg is not None:
+        out |= {"direction": leg.direction, "invalidated": leg.invalidated, "established": leg.established,
+                "origin": leg.origin.price, "protected": leg.protected.price, "extreme": leg.extreme,
+                "progressed": leg.extreme_known is not None and leg.extreme_known > leg.established}
+    return out
+
+
 class ReadOnlyStore(CandleStore):
     """The existing CandleStore, read only: every write path refuses (replays and checks; no read cache here, so a
     day file still being written is always read as it stands)."""
@@ -961,6 +972,7 @@ class Live:
         self.ob.d1_by_end, self.ob.w1_by_end = {}, {}
         self.ob.marks_higher = higher
         self.clock = start
+        self.past: list = []
 
     @classmethod
     def warmed(cls, clock, *, settings, store, evidence=True, higher=False):
@@ -971,13 +983,15 @@ class Live:
         hourly layer rebuilds from), is built there exactly as Live(anchor), and is stepped through every completed
         5-minute candle stored from the anchor up to the clock, as bars (no ticks: nothing is observed inside a past
         bar). So the 5-minute leg, its protected swing and phase are known at the first live close instead of
-        forming from nothing after each restart. For a long-lived consumer to call before its first candle."""
+        forming from nothing after each restart. For a long-lived consumer to call before its first candle. `past`
+        keeps the 5-minute structure after each past candle, for the movement's lifecycle (market_structure/lifecycle.py)."""
         from analyser.context import ContextEngine
         anchor = ContextEngine(settings, store).anchor_for(clock)
         live = cls(anchor, settings=settings, store=store, evidence=evidence, higher=higher)
         for c in sorted(store.read_range("5m", anchor, clock), key=lambda x: x.start):
             if anchor <= c.start and c.end <= clock:
                 live.step(c)
+                live.past.append(raw_fact(live.ob, c, settings.chart.price))
         live.clock = max(live.clock, clock)
         live.warmed_from = anchor
         return live

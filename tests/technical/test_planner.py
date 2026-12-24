@@ -547,6 +547,9 @@ def test_no_trading_part_uses_the_planner_and_there_is_no_authorisation_switch_y
     # (tests/technical/test_prospective_record.py, test (a)); trading/prospective_recording.py copies it onto records
     # and decides nothing (tests/functional/test_prospective_recording_20261220.py).
     reads_as_context |= {"trading/prospective_recording.py"}
+    # Specification v1.15 sections 5.3 and 5.5 (owner, 23 December 2026): the one shared assessment owns the plans' roles and
+    # reads the hourly swings with the planner's own function; the planner's label decides nothing there.
+    reads_as_context |= {"trading/authority.py"}
     for folder in ("strategies", "trading", "orders", "trade_manager", "safety", "rejection", "analyser", "levels"):
         for f in (ROOT / folder).rglob("*.py"):
             src = f.read_text()
@@ -599,7 +602,11 @@ def test_with_observation_off_the_price_service_never_imports_the_planner():
     code = ("import sys; import prices.service, trading.engine, strategies.common, trade_manager.manager, "
             "orders.sender, safety.rules; print(sorted(m for m in sys.modules if m.split('.')[0] == 'planner'))")
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    assert out.strip() == "[]"
+    # specification v1.15: the shared assessment always reads the 1-hour and 4-hour structure with the planner's own pure
+    # functions, so those modules are loaded; the planner itself (its keeper, plans, files and process) is not.
+    got = set(eval(out))
+    assert "planner.structure" in got
+    assert not got & {"planner.keeper", "planner.opportunities", "planner.__main__", "planner.panel", "planner.prospective"}, got
 
 
 def test_a_planner_that_cannot_write_its_files_fails_alone(tmp_path, monkeypatch):

@@ -79,7 +79,7 @@ def test_the_kind_of_take_profit(S):
 def opened(**kw):
     base = dict(pair="GBPUSD", direction="sell", size_gbp_per_pip=D("10"), strategy="Bollinger bounce",
                 market_state="trend up", open_price=D("13394.5"), stop_loss=D("13400.5"), take_profit=D("13294.5"),
-                opened_utc=U(2026, 11, 4, 10, 20, 5), price_scale=10000, reference="AB261104102005-1a2b3c4d",
+                opened_utc=U(2026, 11, 4, 10, 20, 5), price_scale=10000, reference="ABR261104102005-1a2b3c4d",
                 stop_pips=D("6"), take_profit_pips=D("100"), take_profit_kind="normal",
                 reason="bounce: pierced S2 13398.1 at 10:05, reversal 10:10, confirmed 10:15, broke it 10:20")
     return TradeOpened(**(base | kw))
@@ -89,7 +89,7 @@ def test_the_trade_opened_message_has_everything():
     lines = opened_text(opened(epic="CS.D.GBPUSD.TODAY.IP")).splitlines()
     assert lines == ["[AutoBot] 🎯 TRADE OPENED",
                      "<b>Time:</b> Wed 04 Nov 10:20 GMT",
-                     "<b>Deal ref:</b> AB261104102005-1a2b3c4d",
+                     "<b>Deal ref:</b> ABR261104102005-1a2b3c4d",
                      "<b>Epic:</b> CS.D.GBPUSD.TODAY.IP",
                      "<b>Strategy:</b> Bollinger bounce",
                      "<b>Dir:</b> SELL | <b>Size:</b> £10/pip",
@@ -114,7 +114,7 @@ def test_the_trade_closed_message_has_everything():
     assert closed_text(c).splitlines() == [
         "[AutoBot] 🟢 TRADE CLOSED",
         "<b>Opened:</b> Wed 04 Nov 10:20 GMT",
-        "<b>Deal ref:</b> AB261104102005-1a2b3c4d",
+        "<b>Deal ref:</b> ABR261104102005-1a2b3c4d",
         "<b>Epic:</b> GBPUSD",
         "<b>Strategy:</b> Bollinger bounce",
         "<b>Dir:</b> SELL | <b>Size:</b> £10/pip",

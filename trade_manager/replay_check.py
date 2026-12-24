@@ -26,7 +26,7 @@ from prices.calendar import MarketHours
 from prices.model import parse_iso
 from prices.store import CandleStore
 from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SLOW_GRIND,
-                               counts_towards_most_at_once, may_open, stop_loss_pips, stop_price)
+                               may_open, stop_loss_pips, stop_price)
 from strategies.replay import run
 from trade_manager.manager import Bar, Rejection, plan, step
 
@@ -104,8 +104,7 @@ def main() -> int:
             mine = [x for x in mine if x[0].direction == i.direction]
         if i.strategy != EMA_PULLBACK and mine:
             continue
-        if counts_towards_most_at_once(i.strategy) and \
-                len([x for x in taken if counts_towards_most_at_once(x[0].strategy) and x[2] > i.time]) >= s.limits.max_open_trades:
+        if len([x for x in taken if x[2] > i.time]) >= s.limits.max_open_trades:
             continue
         t, closed = manage(i)
         taken.append((i, t, closed))

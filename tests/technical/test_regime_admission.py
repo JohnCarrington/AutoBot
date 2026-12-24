@@ -15,7 +15,7 @@ from analyser.regime import CONTINUATION, REJECTION, EdgeEvent, admission
 from config.settings_loader import load_settings
 from strategies.tick import TICK_STRATEGIES
 from strategies import common
-from strategies.common import (CONTINUATION_STRATEGIES, INDEPENDENT_OF_MARKET_INTELLIGENCE, LEVEL_REVERSAL, NOT_APPLIED,
+from strategies.common import (CONTINUATION_STRATEGIES, DIRECT_MOVEMENT, INDEPENDENT_OF_MARKET_INTELLIGENCE, LEVEL_REVERSAL, NOT_APPLIED,
                                REJECTION_STRATEGIES, STP_STRUCTURAL, SWITCH, Candidate, allowed,
                                check)
 from tests.technical.test_trade_manager import Over
@@ -160,7 +160,7 @@ def test_every_strategy_but_stp_structural_is_in_exactly_one_group():
     LSR and Momentum (owner, 11 December 2026: "Do not impose existing candle-based recognition, directional or exit
     logic on these strategies") are independent too: their own tick recognition only."""
     names = set(SWITCH) - set(INDEPENDENT_OF_MARKET_INTELLIGENCE)
-    assert INDEPENDENT_OF_MARKET_INTELLIGENCE == (STP_STRUCTURAL, *TICK_STRATEGIES)
+    assert INDEPENDENT_OF_MARKET_INTELLIGENCE == (STP_STRUCTURAL, DIRECT_MOVEMENT, *TICK_STRATEGIES)
     assert set(CONTINUATION_STRATEGIES) | set(REJECTION_STRATEGIES) == names
     assert not set(CONTINUATION_STRATEGIES) & set(REJECTION_STRATEGIES)
 

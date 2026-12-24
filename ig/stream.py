@@ -130,11 +130,14 @@ class PriceStream:
                  now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
                  wait: Callable[[float], None] | None = None,
                  warn: Callable[[str], None] | None = None,
-                 on_quiet: Callable[[str], None] = lambda message: None):
+                 on_quiet: Callable[[str], None] = lambda message: None, observed: tuple[str, ...] = ()):
         self.client = client
         if isinstance(epics, str) or not epics or len(set(epics)) != len(epics):
             raise ValueError("PriceStream needs a list of different epics, one per pair")
         self.epics = tuple(epics)
+        # Pairs only watched, never traded (EUR/USD, USD/JPY): one IG refuses, or that is quiet, never touches the
+        # traded pair's stream
+        self.observed = frozenset(observed)
         self.waits = tuple(stream_settings.reconnect_waits_seconds)
         self.quiet_after = timedelta(seconds=stream_settings.no_prices_warning_seconds)
         self.healthy_after = timedelta(minutes=stream_settings.healthy_after_minutes)
@@ -230,18 +233,24 @@ class PriceStream:
             if ev.epic not in self.epics:
                 log.warning("Ignored a tick for %s, which this stream did not ask for.", ev.epic)
                 return
-            self._price_arrived(now)
+            if ev.epic not in self.observed:
+                self._price_arrived(now)
             self.on_tick(ev.epic, ev.fields)
         elif isinstance(ev, CandleUpdate):
             self.stats.candle_updates += 1
             if ev.epic not in self.epics:
                 log.warning("Ignored a candle for %s, which this stream did not ask for.", ev.epic)
                 return
-            self._price_arrived(now)
+            if ev.epic not in self.observed:
+                self._price_arrived(now)
             self.on_candle(ev.epic, ev.fields)
         elif isinstance(ev, Dropped):
             self._reconnect(ev.why)
         elif isinstance(ev, SubscriptionFailed):
+            if any(ev.item in (tick_item(e), candle_item(e)) for e in self.observed):
+                self.warn(f"IG refused the subscription to {ev.item}, a pair that is only watched: error {ev.code} {ev.why}. "
+                          "The other prices go on without it.")
+                return
             self._reconnect(f"IG refused the subscription to {ev.item}: error {ev.code} {ev.why}")
         elif isinstance(ev, Refused):
             self._refused(ev)

@@ -35,12 +35,12 @@ def decision(S, strategy, t, open_trades=()):
 
 
 @pytest.mark.parametrize("hh,mm", [(11, 45), (12, 0), (12, 15), (12, 29)])      # GMT: UK time = UTC
-def test_no_new_bounce_range_trade_or_level_reversal_in_the_boe_window_but_an_ema_pullback(S, hh, mm):
+def test_no_strategy_opens_in_the_boe_window(S, hh, mm):
     t = datetime(2026, 11, 5, hh, mm, tzinfo=UTC)
-    for strategy in (BOLLINGER_BOUNCE, RANGE_TRADE, LEVEL_REVERSAL):
+    # no exemption: the EMA pullback too (owner, 24 December 2026, specification v1.15 section 5.4)
+    for strategy in (BOLLINGER_BOUNCE, RANGE_TRADE, LEVEL_REVERSAL, EMA_PULLBACK, SLOW_GRIND, BREAKOUT):
         d = decision(S, strategy, t)
         assert not d.allowed and any("big-news window" in r and "BoE" in r for r in d.reasons), (strategy, d.reasons)
-    assert decision(S, EMA_PULLBACK, t).allowed
 
 
 @pytest.mark.parametrize("hh,mm", [(11, 40), (12, 30)])
@@ -52,12 +52,10 @@ def test_just_outside_the_boe_window_they_may_open_again(S, hh, mm):
 
 def test_no_ema_pullback_at_20_45_uk_on_friday_6_november(S):
     d = decision(S, EMA_PULLBACK, datetime(2026, 11, 6, 20, 45, tzinfo=UTC))
-    assert d.reasons == ["after 20:30 UK on Friday: no EMA pullback trade is held over the weekend",
-                         "from 20:30 UK (every trade closed) until the rollover ends at 22:15 UK: no new EMA pullback "
-                         "trade"]                         # mandatory end-of-day closure (owner, 6 December 2026)
+    assert not d.allowed and d.reasons == ["outside the trading hours 06:00 to 20:30 UK"]     # one rule for every strategy
 
 
-def test_an_eighth_trade_is_refused_when_7_that_count_are_open_but_an_ema_pullback_is_allowed(S):
+def test_an_eighth_trade_is_refused_when_7_are_open_an_ema_pullback_too(S):
     t = datetime(2026, 11, 4, 10, 0, tzinfo=UTC)
     ago = t - timedelta(hours=1)
     seven = [OpenTrade(BOLLINGER_BOUNCE, BUY, ago, D(6), D(10)), OpenTrade(BOLLINGER_BOUNCE, SELL, ago, D(6), D(10)),
@@ -65,8 +63,8 @@ def test_an_eighth_trade_is_refused_when_7_that_count_are_open_but_an_ema_pullba
             OpenTrade(SLOW_GRIND, BUY, ago, D(15), D(10)), OpenTrade(LSR, BUY, ago, D(18), D(10)),
             OpenTrade(MOMENTUM, BUY, ago, D(30), D(10))]                   # the most at once: 7 (owner, 13 December 2026)
     d = decision(S, LEVEL_REVERSAL, t, seven)
-    assert d.reasons == ["7 trades open that count towards the most at once (7; EMA pullback trades not counted)"]
-    assert decision(S, EMA_PULLBACK, t, seven).allowed
+    assert d.reasons == ["7 trades open or being opened: at most 7 at once"]
+    assert not decision(S, EMA_PULLBACK, t, seven).allowed
     assert decision(S, LEVEL_REVERSAL, t, seven[:6]).allowed
 
 

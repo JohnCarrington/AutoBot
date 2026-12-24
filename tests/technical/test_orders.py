@@ -11,7 +11,7 @@ import pytest
 from config.settings_loader import load_settings
 from ig.errors import IGRequestError
 from orders.sender import NotReady, OrderSender
-from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL,
+from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, DIRECT_MOVEMENT, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL,
                                SLOW_GRIND, Idea)
 
 U = lambda *a: datetime(*a, tzinfo=timezone.utc)  # noqa: E731
@@ -292,7 +292,7 @@ def test_the_level_reversals_stop_price_becomes_a_distance_when_sent(S):
 def test_the_level_reversal_needs_a_current_price_on_the_right_side_of_its_stop(S):
     sender, ig, *_ = make(S, quote=None)
     r = sender.place(idea(LEVEL_REVERSAL), calendar=[])
-    assert r.reasons == ["no current price to turn the level reversal's stop price into a distance"] and not ig.orders_sent()
+    assert r.reasons == ["no executable quote: the spread and the opportunity cannot be checked"] and not ig.orders_sent()
     sender, ig, *_ = make(S, quote=(D("13412.0"), D("13413.5")))
     r = sender.place(idea(LEVEL_REVERSAL, SELL, context={"stop_price": D("13410.0")}), calendar=[])
     assert "already past the level reversal's stop price" in r.reasons[0] and not ig.orders_sent()
@@ -334,7 +334,7 @@ def test_its_own_deal_reference_is_recorded_before_sending(S):
 
 
 def test_references_are_unique(S):
-    sender, ig, *_ = make(S)
+    sender, ig, *_ = make(Over(S, limits=vars(S.limits) | {"max_open_trades": 20}))      # room for all 20 at once
     refs = {sender.place(idea(EMA_PULLBACK), calendar=[]).reference for _ in range(20)}
     assert len(refs) == 20
 
@@ -572,15 +572,38 @@ def test_an_unclear_half_close_finds_the_rest_under_its_new_deal_id(S):
     assert sender.trades[r.reference].status == "open"
 
 
-def test_only_the_range_trade_and_the_bounce_5m_close_by_half(S):
-    """The hourly-band Bollinger bounce no longer closes half at the opposite band (owner, 15 November 2026); Step 3's
-    bounce (Bollinger bounce 5m) does again (owner, 7 December 2026: tests/technical/test_bounce_half_close_20261207.py)."""
-    for strategy in (BREAKOUT, BOLLINGER_BOUNCE):
+@pytest.mark.parametrize("strategy", (BREAKOUT, BOLLINGER_BOUNCE, RANGE_TRADE, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL))
+def test_an_authorised_half_close_is_sent_for_every_strategy_and_only_once(S, strategy):
+    """Specification v1.15 section 6: the sender's strategy-name list refused half closes the manager had authorised."""
+    sender, ig, *_ = make(S)
+    r = sender.place(idea(strategy), calendar=[])
+    c = sender.close(r.reference, half=True)
+    assert c.ok and c.what == "half closed" and len(closes(ig)) == 1
+    again = sender.close(r.reference, half=True)
+    assert not again.ok and "already closed by half" in again.reasons[0] and len(closes(ig)) == 1
+
+
+@pytest.mark.parametrize("strategy", (BREAKOUT, BOLLINGER_BOUNCE, RANGE_TRADE, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL,
+                                      DIRECT_MOVEMENT))
+@pytest.mark.parametrize("spread,ok", [("3", True), ("3.1", False), ("-0.5", False)])
+def test_the_common_spread_limit_at_sending(S, strategy, spread, ok):
+    """Specification v1.15 section 5: at most 3 pips, the limit itself allowed, every strategy."""
+    sender, ig, *_ = make(S, quote=(D("13400.0"), D("13400.0") + D(spread)))
+    r = sender.place(idea(strategy), calendar=[])
+    assert r.ok is ok, r.reasons
+    assert len(ig.orders_sent()) == (1 if ok else 0)
+    if not ok:
+        assert "spread is 3.1 pips, over 3" in r.reasons[0] or "quote is crossed" in r.reasons[0]
+
+
+def test_every_order_carries_a_stop_and_a_take_profit(S):
+    for strategy in (BREAKOUT, BOLLINGER_BOUNCE, RANGE_TRADE, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL, DIRECT_MOVEMENT):
         sender, ig, *_ = make(S)
-        r = sender.place(idea(strategy), calendar=[])
-        c = sender.close(r.reference, half=True)
-        assert not c.ok and "only a range trade or a Bollinger bounce 5m is closed by half" in c.reasons[0]
-        assert not closes(ig)
+        assert sender.place(idea(strategy), calendar=[]).ok
+        body = ig.orders_sent()[0][3]
+        assert body["stopDistance"] > 0 and body["limitDistance"] > 0 and body["forceOpen"] is True, strategy
+    assert (body["stopDistance"], body["limitDistance"]) == \
+        (float(S.switches.stop_loss_pips), float(S.switches.take_profit_pips))       # the direct price movement
 
 
 def test_it_never_closes_a_position_it_did_not_open(S):
@@ -647,7 +670,8 @@ def test_with_the_real_ig_client_the_close_sends_the_delete_header_and_no_login(
     )
     client = IGClient(S.ig, CREDS, http=fake, sleep=lambda s: None)
     client._cst, client._security_token, client.account_active = "CST", "XST", True   # the price service's session
-    sender = OrderSender(S, client, FakeAlerts(), now=lambda: WED, sleep=lambda s: None)
+    sender = OrderSender(S, client, FakeAlerts(), now=lambda: WED, sleep=lambda s: None,
+                         quote=lambda: (D("13400.0"), D("13401.5")))
     sender.start()
     fake.replies += [R(200, {"dealStatus": "ACCEPTED", "dealId": "DI1", "level": 13400.5}),          # the confirmation
                      R(200, {"accounts": [{"accountId": CREDS.account_id, "balance": {"available": 19000.0}}]})]
@@ -1054,3 +1078,30 @@ def test_with_one_signal_one_trade_off_both_strategies_may_open_on_one_signal(S)
     sig = {"signal": "sell 2026-11-04T09:55:00Z"}
     assert sender.place(idea(BOLLINGER_BOUNCE, SELL, context=dict(sig)), calendar=[]).ok
     assert sender.place(idea(LEVEL_REVERSAL, SELL, context=dict(sig, stop_price=D("13410.0"))), calendar=[]).ok
+
+
+# ---- specification v1.15 section 9.3: the numbers of .env, and nothing else, reach the order ------------------------
+
+@pytest.mark.parametrize("strategy,changes,want", [                              # want: stop and target in pips, stake
+    (EMA_PULLBACK, {}, (12, 30, 10)), (SLOW_GRIND, {}, (15, 20, 10)), (RANGE_TRADE, {}, (6, 100, 10)), (DIRECT_MOVEMENT, {}, (6, 100, 10)),
+    (EMA_PULLBACK, {"STOP_LOSS_PIPS_EMA_PULLBACK": 14, "TAKE_PROFIT_PIPS_EMA_PULLBACK": 41}, (14, 41, 10)),
+    (SLOW_GRIND, {"STOP_LOSS_PIPS_SLOW_GRIND": 17, "TAKE_PROFIT_PIPS_SLOW_GRIND": 26, "SIZE_GBP_PER_PIP": 7}, (17, 26, 7)),
+    (RANGE_TRADE, {"STOP_LOSS_PIPS": 13, "TAKE_PROFIT_PIPS": 90}, (13, 90, 10)),
+    (DIRECT_MOVEMENT, {"STOP_LOSS_PIPS": 13, "TAKE_PROFIT_PIPS": 90, "SIZE_GBP_PER_PIP": 3}, (13, 90, 3)),
+    (LEVEL_REVERSAL, {"TAKE_PROFIT_PIPS_LEVEL_REVERSAL": 33}, (None, 33, 10)),
+])
+def test_the_env_numbers_are_the_orders_stop_target_and_stake(pretend_switches, tmp_path, strategy, changes, want):
+    lines = [x for x in pretend_switches.read_text().splitlines() if x.split("=")[0] not in changes]
+    env = tmp_path / "other.env"
+    env.write_text("\n".join(lines + [f"{k}={v}" for k, v in changes.items()]) + "\n")
+    s = load_settings(switches_from=env).for_pair("GBPUSD")
+    s = Over(s, switches={k: True for k in ("slow_grind", "ema_pullback", "range_trade", "level_reversal")},
+             orders={"folder": tmp_path / "orders"}, safety={"folder": tmp_path / "safety"})
+    sender, ig, *_ = make(s)
+    r = sender.place(idea(strategy))
+    assert r.what == "opened", r
+    ((_, _, _, sent, *_),) = ig.orders_sent()
+    stop, target, stake = want
+    assert D(str(sent["size"])) == stake, r
+    assert stop is None or D(str(sent["stopDistance"])) == stop
+    assert D(str(sent["limitDistance"])) == target

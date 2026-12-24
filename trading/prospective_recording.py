@@ -69,6 +69,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
+from market_structure.htf import raw_fact
+
 log = logging.getLogger("autobot.trading.prospective_recording")
 UTC = timezone.utc
 FIELD = "prospective"
@@ -640,6 +642,7 @@ class ProspectiveRecorder:
         for x in sorted(w.st.read_range("5m", w.clock, until), key=lambda x: x.start):
             if x.start >= w.clock and x.end <= until:
                 w.step(x)
+                w.past.append(raw_fact(w.ob, x, self.s.chart.price))
         self._ms, self._warm, self._warm_state = w, None, "ready"
         self._quoted_start = None                       # c's prices went to the start-up structure: c is a bar here
 

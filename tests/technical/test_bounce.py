@@ -181,7 +181,8 @@ def test_the_live_copy_changes_nothing(S):
 
 # ---- the shared checks and the safety rules: nothing else holds it back -------------------------------
 
-def test_the_bounce_is_not_held_back_by_the_most_at_once(S):
+def test_the_bounce_counts_towards_the_seven_trades_at_once_like_every_strategy(S):
+    """Specification v1.15 section 5.4: at most seven together, no strategy left out (before 23 December 2026: the bounce was)."""
     from safety.rules import OpenTrade
     from safety.rules import _limits
     idea = SimpleNamespace(strategy=BOLLINGER_BOUNCE, direction=SELL, state="trend", state_direction="up",
@@ -189,7 +190,9 @@ def test_the_bounce_is_not_held_back_by_the_most_at_once(S):
     order = SimpleNamespace(idea=idea)
     others = [OpenTrade(s, BUY, WED, D(12), D(10)) for s in (RANGE_TRADE, LEVEL_REVERSAL, "slow grind", "breakout",
                                                               EMA_PULLBACK, EMA_PULLBACK)]
-    assert _limits(S, order, others + [OpenTrade(BOLLINGER_BOUNCE, BUY, WED, D(12), D(10))]) == []
+    six, seventh = others, OpenTrade(BOLLINGER_BOUNCE, BUY, WED, D(12), D(10))
+    assert _limits(S, order, six) == []
+    assert _limits(S, order, six + [seventh]) == ["7 trades open or being opened: at most 7 at once"]
     got = _limits(S, order, [OpenTrade(BOLLINGER_BOUNCE, SELL, WED, D(12), D(10))])
     assert got and "at most 1 each way" in got[0]
 

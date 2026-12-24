@@ -434,13 +434,14 @@ class ZoneEntry:
     # ---- STP_FIRST_DIRECTION_ONLY (owner, 23 December 2026) ---------------------------------------------------
 
     def _first_direction(self, live: list, opps: dict, now: datetime) -> list:
-        """The recommendations without those labelled "countertrend reversal" now: never entered by STP structural."""
-        from stp.live_zones import COUNTERTREND, countertrend
+        """The recommendations STP structural owns now: those in the first direction (stp/live_zones.py first_direction)."""
+        from stp.live_zones import first_direction
         out = []
         for b in live:
-            if countertrend(opps.get(b["id"])):
-                self._note(b["id"], now, NOT_FIRST, f"labelled \"{COUNTERTREND}\" by STP: not opened by STP "
-                           "structural; the reversal is a Bollinger bounce's or a level reversal's "
+            o = opps.get(b["id"])
+            if o is not None and not first_direction(o):
+                self._note(b["id"], now, NOT_FIRST, f"{o.get('shared_role') or o.get('opportunity')}: not opened by STP "
+                           "structural; a reversal is a Bollinger bounce's or a level reversal's "
                            "(STP_FIRST_DIRECTION_ONLY)", None)
                 continue
             out.append(b)
@@ -958,9 +959,21 @@ class ZoneEntry:
         if safety:
             self._note(b["id"], now, REFUSED, "; ".join(safety), key)
             return None
+        why = self._not_yet(idea)
+        if why:                                         # asked again on the next tick: the visit is not used
+            self._note(b["id"], now, REFUSED, why, key)
+            return None
         if before_place is not None and not before_place():
             return None
         return self._send(b, o, key, d, name, price, tick, now, idea, paused)
+
+    def _not_yet(self, idea: Any) -> str | None:
+        """The shared assessment's reason this zone is not entered on this tick (the order sender asks it again)."""
+        a, q = getattr(self.e, "authority", None), self.e.sender.quote()
+        if a is None or not q:
+            return None
+        entry = _d(q[1] if idea.direction == "buy" else q[0])
+        return a(idea, self.e.now(), q, abs(entry - idea.context["stop_price"]), None)
 
     def _idea(self, b: dict, o: dict, key: str, d: str, name: str, price: Decimal, tick: Any, now: datetime) -> Any:
         """The order idea with its frozen plan, or None (recorded) when STP's stop buffer cannot be measured."""
@@ -995,6 +1008,7 @@ class ZoneEntry:
 
     def _send(self, b: dict, o: dict, key: str, d: str, name: str, price: Decimal, tick: Any, now: datetime,
               idea: Any, paused: Any) -> Any:
+        from trading.authority import journal
         from trading.engine import recovery_of
         from trading.opportunity import fields as opportunity_fields
         self._note(b["id"], now, INSIDE, f"the {name} {price} inside the zone: order sent (visit {key}, version "
@@ -1007,6 +1021,7 @@ class ZoneEntry:
         self.e.book.decision("order", self.e.now(), strategy=STP_STRUCTURAL, direction=d, result=r.what,
                              reference=r.reference, reasons=r.reasons, level=r.level, stp_key=key, opportunity=o["id"],
                              version=b["version"])
+        journal(self.e.book, idea, self.e.now())
         if not r.ok:
             if key not in self._used_keys():            # a refusal never uses the key; an unclear order does
                 retry = self.e.now() + timedelta(seconds=int(self.s.orders.close_retry_seconds))

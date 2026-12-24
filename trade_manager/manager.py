@@ -88,7 +88,7 @@ from typing import Any
 
 from analyser.states import EMERGING, switch_on
 from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL, TICK_STRATEGIES,
-                               closed_before_big_news, closed_on_level_rejection, forced_close_at, profit_lock,
+                               closed_on_level_rejection, forced_close_at, profit_lock,
                                take_profit_pips, trail)
 from zoneinfo import ZoneInfo
 UK_TZ = ZoneInfo("Europe/London")
@@ -304,11 +304,10 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     why = f"{settings.hours.close_all_trades_at:%H:%M} UK close"
     if strategy in TICK_STRATEGIES and close_at < forced_close_at(settings, LEVEL_REVERSAL, opened_at):
         why = f"the {strategy} close ({close_at.astimezone(UK_TZ):%H:%M} UK)"
-    if closed_before_big_news(strategy):
-        windows = big_news_windows(settings, pair, opened_at, close_at + timedelta(minutes=1), calendar)
-        news = [w.close_open_trades_at for w in windows if w.close_open_trades_at > opened_at]
-        if news and min(news) < close_at:
-            close_at, why = min(news), "closed 15 minutes before big news"
+    windows = big_news_windows(settings, pair, opened_at, close_at + timedelta(minutes=1), calendar)
+    news = [w.close_open_trades_at for w in windows if w.close_open_trades_at > opened_at]     # every strategy
+    if news and min(news) < close_at:
+        close_at, why = min(news), "closed 15 minutes before big news"
     t = ManagedTrade(reference, strategy, direction, opened_at, Decimal(entry_price), Decimal(fill), Decimal(stop_pips),
                      None if tp is None else Decimal(tp), close_at, why, profit_lock(settings, strategy, tp), closed_on_level_rejection(strategy, settings),
                      band_close_share(settings, strategy), day_news_direction(settings, pair, opened_at, calendar),

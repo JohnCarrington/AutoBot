@@ -332,7 +332,7 @@ def test_no_trading_effect_through_the_real_engine_on_real_candles(tmp_path, end
 # ---- the tick strategies (Momentum) -------------------------------------------------------------------------------
 
 def test_a_tick_strategy_idea_and_trade_carry_it_and_nothing_else_changes(tmp_path, monkeypatch):
-    """Momentum's 05:30 buy on Wednesday 9 December (tests/functional/test_tick_strategies_live.py) with it off and on:
+    """Momentum's first buy on Wednesday 9 December (tests/functional/test_tick_strategies_live.py) with it off and on:
     the same orders and trades; on, its idea record and its trade record have the field."""
     import tests.functional.test_tick_strategies_live as tl
     monkeypatch.setattr(context_module, "published_before", lambda s, t: fake_context(t - timedelta(minutes=5)))
@@ -351,7 +351,7 @@ def test_a_tick_strategy_idea_and_trade_carry_it_and_nothing_else_changes(tmp_pa
         assert not any(FIELD in r for r in runs[False][n])
     [i] = [d for d in runs[True]["decisions"] if d["kind"] == "idea"]
     assert i["tick"] is True and i["strategy"] == "Momentum" and i[FIELD]["regime"]["regime"] == "RANGING"
-    assert i[FIELD]["context_candle_end_utc"] == "2026-12-09T05:30:00Z"
+    assert i[FIELD]["context_candle_end_utc"] == "2026-12-09T06:00:00Z"        # the example since every strategy keeps the entry hours (23 December 2026)
     [t] = [t for t in runs[True]["trades"] if t["event"] == "opened"]
     assert t[FIELD]["journey"]["direction"] == "down"
 
@@ -403,7 +403,7 @@ def test_nothing_outside_the_recorder_reads_the_field():
     hits = []
     for p in root.rglob("*.py"):
         rel = p.relative_to(root)
-        if rel.parts[0] in (".venv", "tests", "research") or "worktrees" in rel.parts:
+        if rel.parts[0] in (".venv", "tests", "acceptance", "research") or "worktrees" in rel.parts:
             continue
         if FIELD in p.read_text(errors="ignore") and rel != Path("config/switches.py"):
             hits.append(str(rel))
@@ -422,7 +422,7 @@ def test_admission_execution_safety_and_management_never_consume_the_recording()
     users = {}
     for p in root.rglob("*.py"):
         rel = p.relative_to(root)
-        if rel.parts[0] in (".venv", "tests", "research") or "worktrees" in rel.parts or rel == Path("trading/opportunity.py"):
+        if rel.parts[0] in (".venv", "tests", "acceptance", "research") or "worktrees" in rel.parts or rel == Path("trading/opportunity.py"):
             continue
         for n in ast.walk(ast.parse(p.read_text(errors="ignore"))):
             if isinstance(n, ast.ImportFrom) and n.module == "trading.opportunity":

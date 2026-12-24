@@ -405,7 +405,8 @@ def test_T24_the_5m_bounce_gets_a_sell_from_an_stp_zone_level_alone():
 def test_T25_level_reversal_at_an_stp_level_is_kept_up_to_the_far_edge_plus_3_pips_with_its_own_stop(zone, kept):
     from levels.current import LevelList
     from strategies.level_reversal.strategy import LevelReversal
-    s = Over(PS, switches=SW(stp_authorises_entries=True, level_reversal=True))
+    s = Over(PS, switches=SW(stp_authorises_entries=True, level_reversal=True),
+             level_reversal=section(PS.level_reversal, stop_beyond_furthest_pips=6, take_profit_pips=20))     # from .env since 23 December 2026
     lv = with_stp(LevelList(NOW, NOW, None, None, [], []), {"opportunities": [opp("SELL", zone, levels=[])]})
     lr = LevelReversal(s)
     from rejection.watch import RejectionWatcher
@@ -416,7 +417,7 @@ def test_T25_level_reversal_at_an_stp_level_is_kept_up_to_the_far_edge_plus_3_pi
     sells = [c for c in got if c.direction == "sell"]
     assert bool(sells) == kept
     for c in sells:
-        assert c.context["stop_price"] == c.context["furthest"] + D(PS.level_reversal.stop_beyond_furthest_pips)
+        assert c.context["stop_price"] == c.context["furthest"] + D(s.level_reversal.stop_beyond_furthest_pips)
         assert "rejection_candle" in c.context
 
 

@@ -37,6 +37,16 @@ def no_real_network(monkeypatch):
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", guarded_send)
 
 
+@pytest.fixture(autouse=True)
+def shared_assessment(request, monkeypatch):
+    """The shared movement assessment (trading/authority.py) is always there on live prices and refuses every order until it
+    has its history. The tests of the other parts were written without it and give no history, so they run without it;
+    a test marked `shared_assessment` runs the engine as it is."""
+    if request.node.get_closest_marker("shared_assessment") is None:
+        from trading import authority
+        monkeypatch.setattr(authority, "mandatory", lambda engine: False)
+
+
 # The switches normally come from the real .env, next to the IG secrets. Tests
 # never read the real .env: every test uses this pretend file instead
 # (GBPUSD only, 06:00 to 20:30, every strategy on except the three session strategies (their own tests switch
@@ -76,6 +86,21 @@ TRADING=off
 STOP_LOSS_PIPS=6
 STOP_LOSS_PIPS_EMA_PULLBACK=12
 TAKE_PROFIT_PIPS=100
+SIZE_GBP_PER_PIP=10
+CLOSE_ALL_TRADES_AT=20:30
+TAKE_PROFIT_PIPS_EMA_PULLBACK=30
+STOP_LOSS_PIPS_SLOW_GRIND=15
+TAKE_PROFIT_PIPS_SLOW_GRIND=20
+STOP_LOSS_PIPS_BREAKOUT=12
+TAKE_PROFIT_PIPS_BREAKOUT=50
+STOP_LOSS_PIPS_ASIAN_RANGE_BREAKOUT=12
+STOP_LOSS_PIPS_NEW_YORK_OPEN_REVERSAL=12
+MIN_STOP_PIPS_SESSION_SWEEP=12
+STOP_BEYOND_FURTHEST_PIPS_SESSION_SWEEP=1
+STOP_BEYOND_FURTHEST_PIPS_LEVEL_REVERSAL=6
+TAKE_PROFIT_PIPS_LEVEL_REVERSAL=20
+STOP_LOSS_PIPS_LSR=18
+INITIAL_TRAIL_PIPS_MOMENTUM=30
 """
 
 

@@ -7,6 +7,8 @@ counted twice; the bar's own close is unchanged when no price came. Made-up cand
 from datetime import timedelta
 from decimal import Decimal as D
 
+from types import SimpleNamespace
+
 import pytest
 
 from market_structure import htf as H
@@ -115,19 +117,21 @@ def test_warmed_starts_at_the_hourly_layers_anchor_and_steps_every_completed_sto
 
     def init(self, start, **k):
         built.append(start)
-        self.clock = start
+        self.clock, self.past, self.ob = start, [], None
 
     monkeypatch.setattr(H.Live, "__init__", init)
     monkeypatch.setattr(H.Live, "step", lambda self, c, *a, **k: (stepped.append(c.start), setattr(self, "clock", c.end)))
+    monkeypatch.setattr(H, "raw_fact", lambda ob, c, side: c.start)                   # what the lifecycle is given of each
     live = H.Live.warmed(clock, settings=S, store=Store())
     assert built == [anchor] and live.warmed_from == anchor and live.clock == clock
     assert stepped == [clock - timedelta(minutes=10), clock - timedelta(minutes=5)]   # in order, completed only
+    assert live.past == stepped
 
 
 class _MS:
     def __init__(self, clock, name):
         self.clock, self.name, self.closed, self.stepped = clock, name, [], []
-        self.st = self
+        self.st, self.past, self.ob = self, [], None
 
     def read_range(self, tf, a, b):
         return [candle("5m", a + timedelta(minutes=5 * i), a + timedelta(minutes=5 * (i + 1)))
@@ -148,10 +152,13 @@ def _recorder(cold, warm=None, error=None):
     rec = ProspectiveRecorder.__new__(ProspectiveRecorder)
     rec._ms, rec._ms_off, rec._quoted_start, rec.directional = cold, False, None, True
     rec._warm, rec._warm_state, rec._warm_error = warm, "warming", error
+    rec.s = SimpleNamespace(chart=SimpleNamespace(price="sell"))
     return rec
 
 
-def test_the_warmed_structure_is_caught_up_and_takes_over_at_a_finished_candle():
+def test_the_warmed_structure_is_caught_up_and_takes_over_at_a_finished_candle(monkeypatch):
+    import trading.prospective_recording as pr
+    monkeypatch.setattr(pr, "raw_fact", lambda ob, c, side: c.start)
     t0 = T(2026, 12, 21, 12, 25)
     cold, warm = _MS(t0, "cold"), _MS(t0, "warm")
     rec = _recorder(cold)
@@ -164,6 +171,7 @@ def test_the_warmed_structure_is_caught_up_and_takes_over_at_a_finished_candle()
     rec._quoted_start = c3.start
     rec.structure_events(c3)
     assert warm.stepped == [t0, t0 + timedelta(minutes=5)]     # the candles finished since its clock, before c3
+    assert warm.past == warm.stepped                           # the lifecycle hears of them too
     assert warm.closed == [(c3.start, False)]                  # c3's prices went to the start-up one: a bar here
     assert rec._ms is warm and rec.warm_status()["state"] == "ready"
 

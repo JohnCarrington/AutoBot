@@ -70,9 +70,11 @@ def test_record_only_nothing_deciding_reads_it():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2]
     users = sorted(str(p.relative_to(root)) for p in root.rglob("*.py")
-                   if p.parts[len(root.parts)] not in ("tests", "research", ".venv", "data")
+                   if p.parts[len(root.parts)] not in ("tests", "research", ".venv", "data", "acceptance")
                    and "pma.opportunity" in p.read_text(errors="ignore"))
-    assert users == ["trading/prospective_recording.py"]
+    # trading/authority.py is the one decision at the order (specification v1.15 sections 3 to 5, owner, 24 December 2026);
+    # acceptance/ is the replay harness and decides nothing
+    assert users == ["trading/authority.py", "trading/prospective_recording.py"]
     for f in ("safety/rules.py", "strategies/common.py", "orders/sender.py", "trading/engine.py"):
         assert "structural_opportunity" not in (root / f).read_text()
 

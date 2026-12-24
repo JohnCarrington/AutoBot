@@ -98,7 +98,7 @@ def test_rt1_a_continuation_strategy_keeps_the_state_table_and_a1_in_ranging(S, 
     assert reasons == allowed(on(S, False, False, False), strategy, "buy", D("12985.8"), CONSOLIDATING, None, None,
                               T1515, c)[0]                          # exactly as before (the session ones unchecked)
     assert any("moves within the range are not a trend" in r for r in reasons), (strategy, reasons)
-    if strategy != "Asian range breakout":                          # a session strategy: never state-checked
+    if strategy not in ("Asian range breakout", "slow grind"):      # never state-checked (slow grind: owner, 23 December 2026)
         assert any("analyser's state is consolidation" in r for r in reasons), (strategy, reasons)
 
 

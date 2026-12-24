@@ -38,7 +38,7 @@ Implementation: strategies/direct_movement.py, trading/direct_movement.py
 and the limited native engine, feed, order safety and manager integration.
 
 Focused checks:
-    python -m unittest research.direct_price_movement.test_strategy -q
+    python -m unittest tests.technical.test_direct_price_movement -q
 
 The replay remains available for actual historical ticks (replay.py).
 The tests use synthetic inputs and an injected sender; they do not prove

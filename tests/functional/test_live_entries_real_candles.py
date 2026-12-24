@@ -9,6 +9,7 @@ import pytest
 from analyser.market_state import MemoStore, StateTracker
 from config.settings_loader import load_settings
 from prices.store import CandleStore
+from strategies.common import SWITCH
 from strategies.replay import StrategyRunner
 
 SETTINGS = load_settings().for_pair("GBPUSD")
@@ -36,7 +37,8 @@ def test_the_live_check_gives_the_same_ideas_as_the_finished_candle_and_changes_
         live = sorted(key(i) for i in runner.peek(c))           # the whole candle, before the strategies take it
         again = sorted(key(i) for i in runner.peek(c))          # peeking twice changes nothing
         tracker.advance(c.end)
-        done = sorted(key(i) for cc, i in runner.step() if cc.start == c.start)
+        # the live check asks only the strategies that are on (v1.15): one that is off can open nothing
+        done = sorted(key(i) for cc, i in runner.step() if cc.start == c.start and getattr(s.switches, SWITCH[i.strategy]))
         assert live == again == done, c.start
         seen += len(done)
     assert seen > 0                                             # the morning has ideas to compare

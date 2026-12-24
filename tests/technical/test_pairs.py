@@ -54,6 +54,7 @@ epic = "{JPY_EPIC}"
 pip_size = "0.01"
 price_scale = 1000
 """
+WATCHED = re.compile(r"\[pairs\.(?:EURUSD|USDJPY)\]\n(?:(?!\[).*\n)*")     # the real settings' watched pairs are left out here
 SWITCHES = """PAIRS_ON={pairs}
 NEW_TRADES_FROM=06:00
 NEW_TRADES_UNTIL=20:30
@@ -71,12 +72,28 @@ TRADING=off
 STOP_LOSS_PIPS=6
 STOP_LOSS_PIPS_EMA_PULLBACK=12
 TAKE_PROFIT_PIPS=100
+SIZE_GBP_PER_PIP=10
+CLOSE_ALL_TRADES_AT=20:30
+TAKE_PROFIT_PIPS_EMA_PULLBACK=30
+STOP_LOSS_PIPS_SLOW_GRIND=15
+TAKE_PROFIT_PIPS_SLOW_GRIND=20
+STOP_LOSS_PIPS_BREAKOUT=12
+TAKE_PROFIT_PIPS_BREAKOUT=50
+STOP_LOSS_PIPS_ASIAN_RANGE_BREAKOUT=12
+STOP_LOSS_PIPS_NEW_YORK_OPEN_REVERSAL=12
+MIN_STOP_PIPS_SESSION_SWEEP=12
+STOP_BEYOND_FURTHEST_PIPS_SESSION_SWEEP=1
+STOP_BEYOND_FURTHEST_PIPS_LEVEL_REVERSAL=6
+TAKE_PROFIT_PIPS_LEVEL_REVERSAL=20
+STOP_LOSS_PIPS_LSR=18
+INITIAL_TRAIL_PIPS_MOMENTUM=30
 TREND_ENDS_IN_CONSOLIDATION=off
 """
 
 
 def pretend(tmp_path, pairs_on="EURUSD,EURJPY"):
-    text = DEFAULT_PATH.read_text()
+    text = WATCHED.sub("", DEFAULT_PATH.read_text())
+    assert "EURUSD]" not in text and "[market_hours]" in text
     text = re.sub(r'^folder = "/opt/autobot/data/(\w+)"', lambda m: f'folder = "{tmp_path}/data/{m.group(1)}"',
                   text, flags=re.M)
     toml = tmp_path / "settings.toml"

@@ -91,8 +91,8 @@ def test_ig_is_the_only_part_that_talks_to_ig():
     Telegram only and never holds IG's address."""
     for f in ROOT.rglob("*.py"):
         rel = f.relative_to(ROOT)
-        if rel.parts[0] in ("ig", "tests", ".venv"):
-            continue
+        if rel.parts[0] in ("ig", "tests", ".venv", "acceptance"):      # acceptance/ is the replay harness: it only BLOCKS
+            continue                                                   # the network (acceptance/guard.py)
         text = f.read_text()
         if rel == TELEGRAM_SENDER:
             assert "ig.com" not in text and "telegram_url" in text, rel

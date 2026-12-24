@@ -23,7 +23,9 @@ LEGACY = {"analyser/context.py", "analyser/context_hourly.py", "analyser/journey
 # The shared market structure (market_structure/htf.py, roadmap 7.3 and F-15: "planner/structure.py as the core the
 # shared module reuses", register C-11) reads the planner's own structure rules, and only these; never the projection
 # package or the prospective-movement record (it is producer-only, roadmap 7.4).
-SHARED_STRUCTURE = {"market_structure/htf.py": {"planner.structure", "planner.assess", "planner.measure"}}
+SHARED_STRUCTURE = {"market_structure/htf.py": {"planner.structure", "planner.assess", "planner.measure"},
+                    # the shared swing rule only: no plan, zone or state
+                    "trading/authority.py": {"planner.structure"}}
 
 PLAN = {
     "id": "STP-GBPUSD-20261218-1000-13", "created_utc": "2026-12-18T10:00:03Z", "trade": "SELL",
@@ -60,7 +62,7 @@ def _imports(tree):
 def _sources():
     for f in ROOT.rglob("*.py"):
         rel = f.relative_to(ROOT).as_posix()
-        if rel.startswith(("tests/", "research/", "docs/", ".venv/", "data/")) or "/." in rel:
+        if rel.startswith(("tests/", "research/", "docs/", ".venv/", "data/", "acceptance/")) or "/." in rel:
             continue
         try:
             yield rel, ast.parse(f.read_text())

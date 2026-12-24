@@ -34,6 +34,7 @@ class Pair:
     epic: str
     pip_size: Decimal
     price_scale: int
+    observe_only: bool = False          # prices are collected; it can never be traded
 
     @property
     def points_per_pip(self) -> Decimal:

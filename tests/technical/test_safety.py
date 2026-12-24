@@ -9,8 +9,8 @@ import pytest
 
 from config.settings_loader import load_settings
 from safety.rules import AccountFunds, OpenTrade, Order, decide, order_for
-from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, EMA_PULLBACK, LEVEL_REVERSAL, LSR, MOMENTUM, RANGE_TRADE,
-                               SELL, SLOW_GRIND, Idea)
+from strategies.common import (BOLLINGER_BOUNCE, BREAKOUT, BUY, DIRECT_MOVEMENT, EMA_PULLBACK, LEVEL_REVERSAL, LSR, MOMENTUM, RANGE_TRADE,
+                               SELL, SLOW_GRIND, STP_STRUCTURAL, Idea)
 
 U = lambda *a: datetime(*a, tzinfo=timezone.utc)  # noqa: E731
 WED = U(2026, 11, 4, 10, 0)                         # Wednesday 10:00 UK (GMT), no news
@@ -39,7 +39,8 @@ def S(pretend_switches):
 
 
 def idea(strategy, direction=SELL, t=WED, price="13400.0", allowed=True, blocked="", context=None):
-    ctx = context if context is not None else ({"stop_price": D("13410.0")} if strategy == LEVEL_REVERSAL else {})
+    ctx = context if context is not None else (
+        {"stop_price": D("13410.0")} if strategy in (LEVEL_REVERSAL, STP_STRUCTURAL) else {})
     return Idea("GBPUSD", strategy, direction, t, D(price), "trend", "down", None, "sell side", ["made up"],
                 allowed, blocked, ctx)
 
@@ -98,7 +99,7 @@ def test_the_switch_is_checked_again_even_for_an_allowed_idea(S, strategy, switc
     (BOLLINGER_BOUNCE, U(2026, 11, 4, 20, 30), False), (RANGE_TRADE, U(2026, 11, 4, 20, 25), True),
     (RANGE_TRADE, U(2026, 11, 4, 22, 0), False), (LEVEL_REVERSAL, U(2026, 11, 4, 5, 0), False),
     (BREAKOUT, U(2026, 11, 4, 21, 0), False), (BREAKOUT, U(2026, 11, 4, 20, 25), True),
-    (EMA_PULLBACK, U(2026, 11, 4, 3, 0), True), (EMA_PULLBACK, U(2026, 11, 4, 23, 0), True),
+    (EMA_PULLBACK, U(2026, 11, 4, 3, 0), False), (EMA_PULLBACK, U(2026, 11, 4, 23, 0), False),   # owner, 23 December 2026
     # the slow grind keeps the common trading hours (owner, 22 December 2026; before: open overnight)
     (SLOW_GRIND, U(2026, 11, 4, 3, 0), False), (SLOW_GRIND, U(2026, 11, 4, 20, 30), False),
     (SLOW_GRIND, U(2026, 11, 4, 23, 55), False), (SLOW_GRIND, U(2026, 11, 5, 0, 0), False),
@@ -109,18 +110,32 @@ def test_each_strategys_hours(S, strategy, t, ok):
     assert d.allowed is ok, d.reasons
 
 
-def test_big_news_stops_the_bounce_range_trade_and_level_reversal_only(S):
-    t = U(2026, 11, 5, 11, 50)                       # BoE at 12:00: no new trades 11:45 to 12:30
-    for strategy in (BOLLINGER_BOUNCE, RANGE_TRADE, LEVEL_REVERSAL):
-        d = go(S, idea(strategy, t=t), calendar=BOE_CAL)
-        assert any("big-news window: BoE Interest Rate Decision" in r for r in d.reasons), strategy
-    for strategy in (EMA_PULLBACK, BREAKOUT, SLOW_GRIND):
-        assert go(S, idea(strategy, t=t), calendar=BOE_CAL).allowed, strategy
+@pytest.mark.parametrize("a,b", [((6, 0), (20, 30)), ((8, 15), (12, 0)), ((7, 30), (18, 45))])
+@pytest.mark.parametrize("day,uk_ahead", [((2026, 11, 4), 0), ((2026, 10, 14), 1)])            # winter; summer time
+def test_the_configured_hours_bind_every_strategy_to_the_second(S, a, b, day, uk_ahead):
+    """NEW_TRADES_FROM is inside, NEW_TRADES_UNTIL is outside, in UK time, for every strategy and every setting."""
+    from datetime import time, timedelta
+    s = Over(S, switches=vars(S.switches) | {"new_trades_from": time(*a), "new_trades_until": time(*b)})
+    start, end = (U(*day, *x) - timedelta(hours=uk_ahead) for x in (a, b))
+    second = timedelta(seconds=1)
+    for t, inside in ((start - second, False), (start, True), (end - second, True), (end, False)):
+        for strategy in ALL + (DIRECT_MOVEMENT, STP_STRUCTURAL):
+            d = go(s, idea(strategy, t=t))
+            assert not any("outside the trading hours" in r for r in d.reasons) is inside, (strategy, t, d.reasons)
+
+
+def test_big_news_stops_every_strategy(S):
+    """Specification v1.15 section 5: no exemption."""
+    for t, stopped in ((U(2026, 11, 5, 11, 44, 59), False), (U(2026, 11, 5, 11, 45), True), (U(2026, 11, 5, 12, 29, 59), True),
+                       (U(2026, 11, 5, 12, 30), False)):          # BoE at 12:00
+        for strategy in ALL + (DIRECT_MOVEMENT, STP_STRUCTURAL):
+            d = go(S, idea(strategy, t=t), calendar=BOE_CAL)
+            assert any("big-news window: BoE Interest Rate Decision" in r for r in d.reasons) is stopped, (strategy, t)
 
 
 @pytest.mark.parametrize("t", [U(2026, 11, 6, 20, 30), U(2026, 11, 6, 21, 50), U(2026, 10, 23, 19, 30)])  # last: BST
 def test_no_ema_pullback_after_20_30_uk_on_friday(S, t):
-    assert any("after 20:30 UK on Friday" in r for r in go(S, idea(EMA_PULLBACK, t=t)).reasons)
+    assert any("outside the trading hours" in r for r in go(S, idea(EMA_PULLBACK, t=t)).reasons)
 
 
 def test_nothing_opens_while_the_market_is_closed(S):
@@ -152,8 +167,10 @@ def test_the_bounce_is_not_held_back_by_the_most_at_once(S):
     assert go(S, idea(BOLLINGER_BOUNCE, SELL), full).allowed
 
 
-def test_the_ema_pullback_has_no_limit_of_its_own(S):
-    assert go(S, idea(EMA_PULLBACK), [opened(EMA_PULLBACK) for _ in range(12)]).allowed
+def test_the_ema_pullback_has_no_limit_of_its_own_but_the_common_one(S):
+    assert go(S, idea(EMA_PULLBACK), [opened(EMA_PULLBACK) for _ in range(6)]).allowed
+    assert go(S, idea(EMA_PULLBACK), [opened(EMA_PULLBACK) for _ in range(7)]).reasons == \
+        ["7 trades open or being opened: at most 7 at once"]
 
 
 # the most at once: 7 (owner, 13 December 2026; 5 before)
@@ -161,20 +178,22 @@ SEVEN = [opened(BOLLINGER_BOUNCE, BUY), opened(BOLLINGER_BOUNCE, SELL), opened(R
          opened(SLOW_GRIND), opened(LSR), opened(MOMENTUM)]
 
 
-def test_an_eighth_counted_trade_is_refused_but_an_ema_pullback_is_not(S):
-    d = go(S, idea(LEVEL_REVERSAL), SEVEN)
-    assert d.reasons == ["7 trades open that count towards the most at once (7; EMA pullback trades not counted)"]
-    assert go(S, idea(EMA_PULLBACK), SEVEN).allowed
+def test_an_eighth_trade_of_any_strategy_is_refused(S):
+    """Specification v1.15 section 5: a hard seven in all, without exemption."""
+    for strategy in ALL + (DIRECT_MOVEMENT, STP_STRUCTURAL):
+        assert "7 trades open or being opened: at most 7 at once" in go(S, idea(strategy), SEVEN).reasons, strategy
     assert go(S, idea(LEVEL_REVERSAL), SEVEN[:6]).allowed                  # 6 open: a seventh is allowed
 
 
-def test_ema_pullback_trades_do_not_count_towards_the_7(S):
-    assert go(S, idea(LEVEL_REVERSAL), SEVEN[:6] + [opened(EMA_PULLBACK) for _ in range(6)]).allowed
+def test_every_strategys_trades_count_towards_the_7(S):
+    for held in (EMA_PULLBACK, STP_STRUCTURAL, DIRECT_MOVEMENT):
+        assert go(S, idea(LEVEL_REVERSAL), SEVEN[:5] + [opened(held)]).allowed, held
+        assert not go(S, idea(LEVEL_REVERSAL), SEVEN[:5] + [opened(held), opened(held)]).allowed, held
 
 
 def test_the_most_at_once_is_a_setting(S):
     s = Over(S, limits=vars(S.limits) | {"max_open_trades": 2})
-    assert "2 trades open that count towards the most at once (2; EMA pullback trades not counted)" in \
+    assert "2 trades open or being opened: at most 2 at once" in \
         go(s, idea(LEVEL_REVERSAL), SEVEN[:2]).reasons
     assert S.limits.max_open_trades == 7
 
@@ -215,7 +234,7 @@ def test_total_risk_is_every_open_trades_stop_times_size_plus_the_new_one(S):
 
 def test_the_owners_total_risk_limit_is_never_reached(S):
     assert S.safety.max_total_risk_gbp == 100000
-    many = [opened(EMA_PULLBACK, stop="12") for _ in range(40)] + SEVEN[:4]      # £5,040
+    many = [opened(EMA_PULLBACK, stop="12") for _ in range(2)] + SEVEN[:4]       # six open: the most with room for one
     assert go(S, idea(LEVEL_REVERSAL), many).allowed
 
 

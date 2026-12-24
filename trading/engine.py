@@ -56,7 +56,7 @@ from analyser.trend_day import trend_day_at
 from orders.sender import OrderSender, Result
 from records.book import Book, daily_text
 from trading.opportunity import OpportunityRecorder, fields as opportunity_fields
-from trading import prospective_recording as prospective
+from trading import authority, prospective_recording as prospective
 from trading.reasons import level_note, one_line, take_profit_kind
 from levels.current import build
 from prices.calendar import floor_5m
@@ -185,8 +185,13 @@ class Trading:
                  sleep: Callable[[float], None] | None = None):
         """`replay_end`: a replay (the replay check): the hourly trend read once up to it, each new trade run on
         the candle it opened in, as the research. `calendar`: the economic calendar (None: the one on disk)."""
-        self.s, self.store, self.alerts, self.now = settings, store, alerts, now
         self.trading_on, self.calendar, self.replay = trading_on, calendar, replay_end is not None
+        # The one movement and opportunity decision for every strategy (specification v1.15; trading/authority.py).
+        # Always there on live prices: no switch, and nothing in .env, can leave it out
+        shared = authority.mandatory(self)
+        if shared:
+            settings = authority.operational(settings)
+        self.s, self.store, self.alerts, self.now = settings, store, alerts, now
         # The analyser and the strategies each read the store afresh on every call (never a copy kept from
         # start-up; owner, 11 November 2026)
         self.tracker = StateTracker(settings, store)
@@ -228,6 +233,7 @@ class Trading:
         self._lock = threading.RLock()
         self._last_tick = None
         self.opened: list[tuple[Any, Any]] = []            # (idea, trade manager's trade), for checks
+        self._asked: Any = None                             # what the last live check was asked on (_live_entries)
         self.fired: set = set()                             # (strategy, direction, candle start) sent live
         self.partial: Candle | None = None                  # the 5-minute candle forming now, from the live prices
         self._levels: tuple | None = None                   # (candle start, its levels), for the live check
@@ -257,9 +263,10 @@ class Trading:
         # PROSPECTIVE_RECORD_<strategy> (owner, 20 December 2026: F-14..F-17, recording only; off if left out): STP's
         # prospective-movement record and the PMA's reading on that strategy's records. All off: nothing built
         self.prospective = prospective.ProspectiveRecorder(self)
-        # Owner 22 Dec: operational alongside the existing strategies on IG DEMO.
+        # Owner 22 Dec: operational alongside the existing strategies on IG DEMO. With TRADING off it runs the same way on
+        # paper, like every other strategy (nothing is sent to IG): a replay runs exactly what the live service runs.
         self.direct_movement = None
-        if (trading_on and replay_end is None and settings.market.pair == "GBPUSD"
+        if (replay_end is None and settings.market.pair == "GBPUSD"
                 and getattr(getattr(settings, "account", None), "account_type", None) == "demo"):
             from trading.direct_movement import LiveMovement
             self.direct_movement = LiveMovement(self)
@@ -276,7 +283,16 @@ class Trading:
         if (getattr(settings.switches, "opposite_position_rule", "off") == "pma"
                 and prospective.directional_on(settings)):
             self.sender.pma_verdict = self.prospective.directional_verdict
-        if self._operational_pma() and not self.replay:
+        self.authority = None
+        if shared:
+            self.authority = authority.Authority(self)
+            self.sender.movement_validation = self.authority
+            self.runner.pma_validation = authority.at_the_order
+            if self.runner.live_zones is not None:
+                self.runner.live_zones = authority.Owned(self.runner.live_zones, self.authority)
+            if self.zone_entry is not None:
+                self.zone_entry.source = authority.Owned(self.zone_entry.source, self.authority)
+        elif self._operational_pma() and not self.replay:
             self.sender.movement_validation = _ExecutionAssessment(self)
 
     # ---- start-up ------------------------------------------------------------------------------
@@ -324,6 +340,8 @@ class Trading:
                     self.book.decision("EMA pullback start-up", now, strategy="EMA pullback", why=note)
                 n = most_trail_candles(self.s)              # the last finished candles, for the trails
                 self.manager.recent = [Bar.of(h[0].candle) for h in self.tracker.history[-n:]]
+            if self.authority is not None:
+                self.authority.start(now)
             self._changes_seen = len(self.tracker.changes)
             if self.ticks is not None:
                 self.ticks.start(now)                       # warmed up from the tick log; their open trades' exits
@@ -667,13 +685,11 @@ class Trading:
         return r
 
     def _after_execution_assessment(self, idea: Any) -> None:
-        assessment = (getattr(idea, "context", None) or {}).get("execution_assessment")
-        if not self._operational_pma() or assessment is None:
+        if not self._operational_pma():
             return
         at = self.now()
-        self.book.decision("movement assessment at send", at, strategy=idea.strategy,
-                           direction=idea.direction, **assessment)
-        if assessment["passed"]:
+        assessment = authority.journal(self.book, idea, at)
+        if assessment is not None and assessment["passed"]:
             self._movement(at, opposite=idea.direction)
 
     def _place_stp_structural(self, idea: Any, td: str | None) -> Any:
@@ -1143,12 +1159,16 @@ class Trading:
         pr = self.prospective
         pr._decision_context = self.context_source(c.end) if self.context_source is not None else None
         pr.on_candle(c, decision=True)
+        if self.authority is not None:
+            self.authority.candle(c)
 
     def _assess_tick(self, tick: Any) -> None:
         last = getattr(self, "_pma_tick", None)
         if tick is last or (last is not None and tick.time < last.time):
             return
         self._pma_tick = tick
+        if self.authority is not None:
+            self.authority.clock(tick.time)             # the daily close comes before a tick at the same moment
         self.prospective.on_price(tick.time, getattr(tick, self.s.chart.price, None),
                                   getattr(tick, "sell", None), getattr(tick, "buy", None))
 
@@ -1342,6 +1362,13 @@ class Trading:
             # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS (owner, 17 December 2026): the EMA pullback's immediate cancel on this
             # price, before its entries are checked (nothing while the switch is off)
             self.runner.live_price(p, tick.time, getattr(tick, self.s.chart.price))
+        if hasattr(self.runner, "could_open"):
+            # what the strategies could open on, asked on every price; the ideas are worked out only when that is new
+            asked = self.runner.could_open(p, self._levels[1])
+            if asked is None or asked == self._asked:
+                return
+        else:
+            asked = None
         for idea in self.runner.peek(p, self._levels[1]):
             key = (idea.strategy, idea.direction, p.start)
             from strategies.common import pma_validated
@@ -1378,6 +1405,7 @@ class Trading:
                          idea.entry_price)
             finally:                                        # after the send, or after none (recording only)
                 self._prospective_later("idea", tick.time, idea.strategy, idea.direction, idea.entry_price)
+        self._asked, self._asked_levels = asked, self._levels[1]        # (the levels kept: the answer names them by id)
 
     # ---- PROSPECTIVE_RECORD_<strategy>: after every order of the event (recording only) ----------------------
 
@@ -1449,7 +1477,7 @@ class Trading:
     def status(self, now: datetime) -> dict:
         """What the dashboard shows (written to its status file)."""
         from analyser.states import ALLOWED, TREND, switch_on
-        from strategies.common import EMA_PULLBACK, SWITCH
+        from strategies.common import DIRECT_MOVEMENT, EMA_PULLBACK, SWITCH
         tick = self._last_tick
         ppp = Decimal(self.s.market.points_per_pip)
         m = getattr(self.tracker, "machine", None)
@@ -1465,6 +1493,9 @@ class Trading:
         for u in self.sender.unresolved_orders():
             warnings.append(f"Order {u['reference']} ({u.get('strategy')} {u.get('direction')}) sent but not yet "
                             "accounted for by IG: counted as an open trade until IG's records settle it")
+        shared = self.authority.as_dict() if self.authority is not None else None
+        if shared is not None and not shared["ready"]:
+            warnings.append("No new trades yet, waiting for: " + ", ".join(shared["waiting_for"]))
         allowed = list(ALLOWED.get(st.state, ())) if st is not None else []
         if st is not None and st.state != TREND and switch_on(self.s, "ema_pullback_trend_only"):
             allowed = [a for a in allowed if a != EMA_PULLBACK]   # trend only (EMA_PULLBACK_TREND_ONLY, 25 Nov 2026)
@@ -1476,6 +1507,18 @@ class Trading:
             allowed += [f"{n} (every tick, own hours)" for n in self.ticks.names]
         by_name = {n.lower(): n for n in SWITCH}
         switches = {name: bool(getattr(self.s.switches, key, False)) for name, key in SWITCH.items()}
+        shown = None if st is None else {"state": st.state, "direction": st.direction, "trend_type": st.trend_type,
+                                         "since_utc": st.since.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        eligible = [{"name": a, "switched_on": switches.get(by_name.get(a.split(" (")[0].lower().replace(
+            "bollinger band bounce", "bollinger bounce"), ""), True)} for a in allowed]
+        if shared is not None:                              # the one assessment every order is judged by, not the old table
+            shown = self.authority.display(now)
+            if self.direct_movement is not None:
+                switches[DIRECT_MOVEMENT] = True
+            uk = now.astimezone(self.s.hours.timezone).time()
+            entries = (shared["ready"] and self.trading_on and not self._paused()
+                       and self.s.switches.new_trades_from <= uk < self.s.switches.new_trades_until)
+            eligible = [{"name": n, "switched_on": True} for n, on in switches.items() if on] if entries else []
         trades = []
         for ref, t in self.manager.trades.items():
             if not t.open:
@@ -1494,11 +1537,8 @@ class Trading:
         today = self.book.today(now)
         return {"generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "pair": self.s.market.pair,
                 "trading_on": self.trading_on, "paused": self._paused(),
-                "analyser": None if st is None else {"state": st.state, "direction": st.direction,
-                                                    "trend_type": st.trend_type,
-                                                    "since_utc": st.since.strftime("%Y-%m-%dT%H:%M:%SZ")},
-                "strategies_allowed": [{"name": a, "switched_on": switches.get(by_name.get(a.split(" (")[0].lower().replace(
-                    "bollinger band bounce", "bollinger bounce"), ""), True)} for a in allowed],
+                "analyser": shown,
+                "strategies_allowed": eligible,
                 "price": None if tick is None else {"bid": str(tick.sell), "offer": str(tick.buy),
                                                     "time_utc": tick.time.strftime("%Y-%m-%dT%H:%M:%SZ")},
                 "open_trades": trades,
@@ -1507,7 +1547,7 @@ class Trading:
                 "stp_zone_entry": None if self.zone_entry is None else self.zone_entry.status(),
                 "today": {"trades": today.trades, "wins": today.wins, "losses": today.losses,
                           "pips": str(today.pips), "gbp": str(today.gbp)},
-                "warnings": warnings}
+                "warnings": warnings} | ({} if shared is None else {"movement_assessment": shared})
 
     def write_status(self, now: datetime, force: bool = False) -> None:
         import json
@@ -1520,5 +1560,5 @@ class Trading:
         folder = Path(self.s.dashboard.status_folder) / self.s.market.pair
         folder.mkdir(parents=True, exist_ok=True)
         tmp = folder / "status.json.tmp"
-        tmp.write_text(json.dumps(self.status(now), indent=1) + "\n")
+        tmp.write_text(json.dumps(self.status(now), indent=1, default=str) + "\n")
         tmp.replace(folder / "status.json")

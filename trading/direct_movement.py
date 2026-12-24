@@ -16,6 +16,8 @@ from prices.calendar import floor_5m
 from prices.model import parse_iso
 from strategies.common import DIRECT_MOVEMENT, Idea, stop_loss_pips
 from strategies.direct_movement import Context, HourlyReading, Position, Strategy, UP, DOWN, sign
+from trading.authority import journal
+from trading.movement_management import MovementManagement
 
 log = logging.getLogger("autobot.trading.direct_movement")
 
@@ -30,6 +32,9 @@ class LiveMovement:
         self.ref = None
         self.warned = False
         self.context = None
+        self.crossed = None                             # the direction of an EMA21 crossing on this tick
+        self.said, self.said_at = set(), None
+        self.managed = MovementManagement(engine)       # the EMA pullback and P4, on the same levels and structure
 
     def _refresh(self, tick):
         at = floor_5m(tick.time)
@@ -42,19 +47,26 @@ class LiveMovement:
             st = Strategy(s, hourly, stop_pips=stop_loss_pips(s, DIRECT_MOVEMENT),
                           entry_from=s.switches.new_trades_from, entry_until=s.switches.new_trades_until)
             st.warm(last_candles(e.store, "5m", at, s.indicators.history_candles))
+            if getattr(e, "authority", None) is not None:
+                st.crossing = self._crossing
             self.strategy = st
         else:
             st = self.strategy
             old = st.signals.candles[-1].end
             for c in sorted(e.store.read_range("5m", old, at), key=lambda c: c.start):
                 if old <= c.start and c.end <= at:
+                    self.managed.candle(c, st.levels, st.signals.ema200, st.ppp)
                     st.close_m5(c)
+                    if st.failed_passage is not None and getattr(e, "authority", None) is not None:
+                        e.authority.trade_failed(c.end, *st.failed_passage)
+                    st.failed_passage = None
             if st.hourly.candles and at >= st.hourly.candles[-1].end + timedelta(hours=1):
                 for c in sorted(e.store.read_range("1h", st.hourly.candles[-1].end, at), key=lambda c: c.start):
                     if c.start > st.hourly.candles[-1].start and c.end <= at:
                         st.close_h1(c)
         # The shared structure is maintained by AutoBot's existing observer.
         self.shared = e.prospective.structure_assessment() or {}
+        self.managed.structure()
         self.context = e.context_source(at) if e.context_source is not None else None
         levels = {}
         try:
@@ -119,14 +131,32 @@ class LiveMovement:
                 log.exception("Direct movement error; existing strategies and broker protection remain active")
                 self.warned = True
 
+    def _crossing(self, tick, d):
+        self.crossed = d
+        return self.e.authority.crossing(tick.time, d, tick.sell, tick.buy, floor_5m(tick.time))
+
+    def _say(self, tick, why):
+        """An actual EMA21 crossing that opened nothing, with the reason: once per reason, direction and 5-minute candle."""
+        d, at = "buy" if self.crossed == UP else "sell", self.boundary
+        key = (at, d, "".join(c for c in why if not c.isdigit()))
+        if self.said_at != at:
+            self.said, self.said_at = set(), at
+        if key not in self.said:
+            self.said.add(key)
+            self.e.book.decision("idea", tick.time, strategy=DIRECT_MOVEMENT, direction=d,
+                                 entry_price=tick.buy if d == "buy" else tick.sell, allowed=False, blocked_by=why,
+                                 state="EMA21 crossing", live=True)
+
     def _on_tick(self, tick):
         e, s = self.e, self.s
+        self.crossed = None
         self._refresh(tick)
         st = self.strategy
         t = self._sync()
         # No entry from stale warm-up context. Existing positions remain managed
         # from their broker stop/destination and observed price passage.
-        warm = e.prospective.warm_status().get("state") == "ready"
+        a = getattr(e, "authority", None)
+        warm = e.prospective.warm_status().get("state") == "ready" if a is None else not a.missing()
         complete = (bool(st.signals.candles) and st.signals.candles[-1].end == self.boundary
                     and bool(st.hourly.candles)
                     and st.hourly.candles[-1].end == st.hourly.chart.hour_of(tick.time)[0])
@@ -135,8 +165,9 @@ class LiveMovement:
                    and age <= float(s.ema_pullback.intrabar_max_quote_age_seconds))
         if not st.signals.candles or not st.hourly.candles:
             return
-        action = st.on_tick(tick, lambda: self.shared, entry_allowed=allowed,
-                            observe_levels=st.signals.candles[-1].end == self.boundary)
+        current = st.signals.candles[-1].end == self.boundary
+        self.managed.tick(tick, st.signals.last_price, st.levels, st.signals.ema200, st.ppp, self.shared, observe=current)
+        action = st.on_tick(tick, lambda: self.shared, entry_allowed=allowed, observe_levels=current)
         if t is not None and st.position is not None:
             p = st.position
             # Existing manager saves this with its open-trade state, not a new file.
@@ -145,6 +176,8 @@ class LiveMovement:
                               "peaks": {k:str(v) for k,v in p.histogram_peaks.items()},
                               "pending_close": st.pending_close}
         if action is None:
+            if self.crossed is not None and t is None:
+                self._say(tick, st.last_reason if allowed else "not ready, paused or an old quote")
             return
         if action.kind == "close" and t is not None:
             # Stop / scheduled or news close is handled by the existing manager.
@@ -167,9 +200,12 @@ class LiveMovement:
                    "higher_directions": ctx.directions, "m5_direction": ctx.m5_direction}
         idea = Idea(s.market.pair, DIRECT_MOVEMENT, direction, tick.time, entry,
                     "range rotation" if action.destination is not None else "price movement",
-                    action.direction, None, "price movement", [action.reason], context={"tick": details})
+                    action.direction, None, "price movement", [action.reason], context={"tick": details, "direct_basis": action.basis})
         r = e.sender.place(idea, paused=e._paused(), trend_day=None, calendar=e.calendar, day=None,
                            recovery=self._recovery(idea))
+        e.book.decision("order", e.now(), strategy=DIRECT_MOVEMENT, direction=direction, result=r.what,
+                        reference=r.reference, reasons=r.reasons, level=r.level)
+        journal(e.book, idea, e.now())
         if r.ok:
             e._opened(idea, r, e.now(), None)
             self._sync()

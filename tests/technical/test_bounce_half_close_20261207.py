@@ -91,12 +91,12 @@ def test_ig_refusing_a_bounce_half_close_keeps_the_whole_trade_and_alerts(S):
 
 
 @pytest.mark.parametrize("strategy", (BOLLINGER_BOUNCE, BREAKOUT, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL))
-def test_every_other_strategy_but_the_range_trade_is_still_refused_a_half_close(S, strategy):
+def test_every_other_strategys_authorised_half_close_is_sent_once(S, strategy):
+    """Specification v1.15 section 6 (before: refused by the sender's strategy-name list)."""
     sender, ig, *_ = make(S)
     r = sender.place(idea(strategy), calendar=[])
     c = sender.close(r.reference, half=True)
-    assert not c.ok and "closed by half" in c.reasons[0] and not closes(ig)
-    assert sender.trades[r.reference].size == D("10")
+    assert c.ok and len(closes(ig)) == 1 and sender.trades[r.reference].size == D("5")
 
 
 def test_the_range_trade_still_closes_by_half_once(S):

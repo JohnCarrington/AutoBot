@@ -283,11 +283,9 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "candle_timeframes": _timeframes,
     },
     "trade": {
-        "size_gbp_per_pip": _whole_number(1, 1000),
     },
     "hours": {
         "timezone": _timezone,
-        "close_all_trades_at": _clock_time,
         "hold_overnight": _must_be(False),
     },
     "news": {
@@ -349,6 +347,7 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
     },
     "safety": {
         "big_friday_move_pips": _whole_number(1, 1000),
+        "max_entry_spread_pips": _decimal_number("0.1", "100"),
         "max_total_risk_gbp": _whole_number(1, 10_000_000),
         "margin_per_trade_gbp": _whole_number(0, 10_000_000),
         "ig_stop_refusal_reasons": _names,
@@ -456,8 +455,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
     "slow_grind": {
         "min_pause_candles": _whole_number(1, 100),
         "ema_periods": _whole_number(2, 200),
-        "stop_loss_pips": _whole_number(1, 100),
-        "take_profit_pips": _whole_number(1, 1000),
         "lock_from_pips": _whole_number(1, 1000),
         "lock_at_pips": _whole_number(0, 1000),
         "week_open_no_new_trades_minutes": _whole_number(0, 1440),
@@ -468,7 +465,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "setup_expires_after_minutes": _whole_number(1, 1440),
         "entry_beyond_pips": _whole_number(0, 100),
         "entry_lookback_candles": _whole_number(1, 100),
-        "take_profit_pips": _whole_number(1, 1000),
         "fast_ema_periods": _whole_number(2, 200),
         "mid_ema_periods": _whole_number(2, 200),
         "slow_ema_periods": _whole_number(2, 200),
@@ -517,7 +513,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "range_until": _clock_time,
         "breakout_from": _clock_time,
         "breakout_until": _clock_time,
-        "stop_loss_pips": _whole_number(1, 100),
         "trail_from_pips": _decimal_number("0", "1000"),
         "trail_candles": _whole_number(1, 50),
     },
@@ -528,8 +523,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "london_range_until": _clock_time,
         "beyond_pips": _decimal_number("0", "100"),
         "confirmation_within_candles": _whole_number(1, 50),
-        "stop_beyond_furthest_pips": _decimal_number("0", "100"),
-        "min_stop_pips": _whole_number(1, 100),
         "trail_from_pips": _decimal_number("0", "1000"),
         "trail_candles": _whole_number(1, 50),
     },
@@ -547,7 +540,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "entries_until_winter": _clock_time,
         "close_at_summer": _clock_time,
         "close_at_winter": _clock_time,
-        "initial_stop_pips": _whole_number(1, 100),
         "protect_at_pips": _decimal_number("0", "1000"),
         "protect_lock_pips": _decimal_number("0", "1000"),
         "trail_pips": _decimal_number("1", "1000"),
@@ -564,7 +556,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "entries_until_winter": _clock_time,
         "close_at_summer": _clock_time,
         "close_at_winter": _clock_time,
-        "initial_trail_pips": _whole_number(1, 100),
         "tight_trail_pips": _decimal_number("1", "1000"),
         "tighten_at_pips": _decimal_number("0", "1000"),
     },
@@ -573,7 +564,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
     },
     "tick_strategies": {
         "log_folder": _absolute_folder,
-        "log_keep_days": _whole_number(1, 3650),
         "warm_up_hours": _whole_number(1, 24),
         "max_gap_seconds": _whole_number(1, 3600),
         "backstop_min_improvement_pips": _decimal_number("0", "1000"),
@@ -587,7 +577,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "window_until": _clock_time,
         "confirmation_within_candles": _whole_number(1, 50),
         "no_trade_if_big_news_at": _clock_time,
-        "stop_loss_pips": _whole_number(1, 100),
         "trail_from_pips": _decimal_number("0", "1000"),
         "trail_candles": _whole_number(1, 50),
     },
@@ -596,8 +585,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
     },
     "breakout": {
         "trigger_within_candles": _whole_number(1, 50),
-        "stop_loss_pips": _whole_number(0, 100),
-        "take_profit_pips": _whole_number(0, 1000),
     },
     "level_reversal": {
         "level_types": _level_reversal_types,
@@ -605,8 +592,6 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "allowance_pips_r2": _whole_number(0, 100),
         "allowance_pips_s2": _whole_number(0, 100),
         "allowance_pips_round_number": _whole_number(0, 100),
-        "stop_beyond_furthest_pips": _whole_number(1, 100),
-        "take_profit_pips": _whole_number(1, 1000),
     },
     "trend_day": {
         "level_above": _one_of("R1", "R2", "R3"),
@@ -815,8 +800,12 @@ def _check_pairs(raw: Any, problems: list[str]) -> dict[str, Pair]:
             problems.append(f"[pairs.{name}] must be a section.")
             continue
         for key in given:
-            if key not in PAIR_SCHEMA:
+            if key not in PAIR_SCHEMA and key != "observe_only":
                 problems.append(f"Unknown setting [pairs.{name}] {key}.")
+        given = dict(given)
+        watch = given.pop("observe_only", False)         # optional: EUR/USD and USD/JPY
+        if not isinstance(watch, bool):
+            problems.append(f"Invalid setting [pairs.{name}] observe_only: must be true or false.")
         got: dict[str, Any] = {}
         for key, check in PAIR_SCHEMA.items():
             if key not in given:
@@ -827,7 +816,7 @@ def _check_pairs(raw: Any, problems: list[str]) -> dict[str, Pair]:
             except ValueError as e:
                 problems.append(f"Invalid setting [pairs.{name}] {key}: {e}.")
         if len(got) == len(PAIR_SCHEMA):
-            pair = Pair(name, got["epic"], got["pip_size"], got["price_scale"])
+            pair = Pair(name, got["epic"], got["pip_size"], got["price_scale"], watch is True)
             if pair.points_per_pip <= 0:
                 problems.append(f"[pairs.{name}]: pip_size x price_scale must be above 0.")
             pairs[name] = pair
@@ -842,14 +831,14 @@ def _check_switches(sw: dict[str, Any], v: dict[str, dict[str, Any]], pairs: dic
     if unknown:
         raise SettingsError(f"Switch PAIRS_ON in {where} names {', '.join(unknown)}, which has no "
                             "[pairs.<PAIR>] section in settings.toml.")
+    watched = [p for p in sw["pairs_on"] if pairs[p].observe_only]
+    if watched:
+        raise SettingsError(f"Switch PAIRS_ON in {where} names {', '.join(watched)}, which is only watched and can "
+                            "never be traded (observe_only in settings.toml).")
     if sw["new_trades_from"] >= sw["new_trades_until"]:
         raise SettingsError(f"Switch NEW_TRADES_FROM in {where} must be earlier than NEW_TRADES_UNTIL.")
     if v["hours"]["close_all_trades_at"] < sw["new_trades_until"]:
-        raise SettingsError(f"Setting [hours] close_all_trades_at must not be earlier than the switch "
-                            f"NEW_TRADES_UNTIL in {where}.")
-    if sw["breakout"] and not (v["breakout"]["stop_loss_pips"] and v["breakout"]["take_profit_pips"]):
-        raise SettingsError(f"Switch STRATEGY_BREAKOUT in {where} is on, but breakout.stop_loss_pips and "
-                            "breakout.take_profit_pips are not both chosen (0 means not chosen) in settings.toml.")
+        raise SettingsError(f"CLOSE_ALL_TRADES_AT must not be earlier than NEW_TRADES_UNTIL in {where}.")
 
 
 def _check_together(v: dict[str, dict[str, Any]]) -> None:
@@ -987,6 +976,9 @@ def load_settings(path: str | Path | None = None, *, switches_from: str | Path |
         switches, sw_problems = read_switches(Path(switches_from))
         if sw_problems:
             raise SettingsError(f"The switches have {len(sw_problems)} problem(s):\n  - " + "\n  - ".join(sw_problems))
+        for name in [n for n in switches if "." in n]:      # .env numeric values with their own settings section
+            section, key = name.split(".")
+            checked[section][key] = switches.pop(name)
         _check_switches(switches, checked, pairs, Path(switches_from))
     return Settings(checked, pairs, switches)
 

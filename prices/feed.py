@@ -100,6 +100,11 @@ class PriceFeed:
         # Every checked tick, in arrival order, for the tick strategies (owner, 11 December 2026; set by the price service
         # only while LSR or Momentum is on; None: nothing more is done with a tick than before).
         self.on_each_tick: Callable[[Tick], None] | None = None
+        # The pair's tick log (prices/tick_log.py): every checked tick, before anything reads it. A problem writing it is
+        # told once and tried again at the next hour; it never holds the prices up.
+        self.tick_log: Any = None
+        self.tick_log_problem: tuple | None = None
+        self.on_tick_log_problem: Callable[[str], None] = lambda message: None
 
     def warn(self, message: str) -> None:
         self.warnings.append(message)
@@ -200,8 +205,24 @@ class PriceFeed:
         if self.first_tick is None:
             self.first_tick = tick
         self.last_tick = tick
+        if self.tick_log is not None:
+            self._log_tick(tick)
         if self.on_each_tick is not None:
             self.on_each_tick(tick)
+
+    def _log_tick(self, tick: Tick) -> None:
+        hour = (tick.time.date(), tick.time.hour)
+        if self.tick_log_problem == hour:
+            return
+        try:
+            self.tick_log.append(tick)
+            self.tick_log_problem = None
+        except Exception as e:                          # noqa: BLE001 - a full disk never stops the prices
+            told, self.tick_log_problem = self.tick_log_problem is not None, hour
+            if not told:
+                self.warn(f"The ticks could not be recorded ({type(e).__name__}: {e}); tried again at the next hour.")
+                self.on_tick_log_problem(f"{self.pair}: the ticks could not be recorded ({type(e).__name__}: {e}); tried "
+                                         "again at the next hour")
 
     def on_candle(self, fields: dict) -> None:
         if str(fields.get("CONS_END") or "").strip() != "1":

@@ -15,8 +15,8 @@ from prices.model import Candle
 from safety.rules import AccountFunds, OpenTrade, decide, order_for
 from strategies.asian_range_breakout.strategy import AsianRangeBreakout
 from strategies.common import (ASIAN_RANGE_BREAKOUT, BUY, EMA_PULLBACK, NEW_YORK_OPEN_REVERSAL, SELL, SESSION_STRATEGIES,
-                               SESSION_SWEEP, Candidate, Idea, check, closed_before_big_news, closed_on_level_rejection,
-                               counts_towards_most_at_once, forced_close_at, may_open, stop_loss_pips, stop_price,
+                               SESSION_SWEEP, Candidate, Idea, check, closed_on_level_rejection,
+                               forced_close_at, may_open, stop_loss_pips, stop_price,
                                take_profit_pips, trail)
 from strategies.new_york_open_reversal.strategy import NewYorkOpenReversal
 from strategies.session_sweep.strategy import SessionSweep
@@ -292,8 +292,7 @@ def test_exits_hours_and_news(S, name):
     assert take_profit_pips(S, name) == 100
     assert trail(S, name) == (D(12), 3)
     assert forced_close_at(S, name, U(2026, 11, 4, 10, 0)) == U(2026, 11, 4, 20, 30)
-    assert closed_before_big_news(name) and not closed_on_level_rejection(name)
-    assert counts_towards_most_at_once(name)
+    assert not closed_on_level_rejection(name)
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", name, U(2026, 11, 4, 20, 30), [])
     assert may_open(S, "GBPUSD", name, U(2026, 11, 4, 6, 0), []) == []
 

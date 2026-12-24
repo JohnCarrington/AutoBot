@@ -126,6 +126,7 @@ class Engine:
     from trading.engine import Trading as _T
     _opened = _T._opened
     _paused = _T._paused
+    _operational_pma = _T._operational_pma              # _opened reads it (7fd5056); no recorder here: False
     _prospective_later = _T._prospective_later          # _opened queues the prospective record (f70476e); no
     _prospective_flush = _T._prospective_flush          # recorder here, so prospective.on is false and nothing is queued
 

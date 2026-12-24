@@ -137,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--date")
     ap.add_argument("--markdown")
     a = ap.parse_args(argv)
-    s = load_settings().for_pair(a.pair)
+    from config.env_file import env_path
+    s = load_settings(switches_from=env_path()).for_pair(a.pair)
     store = CandleStore(s.candles.folder, s.candles.compress_after_days)
     if a.command == "show":
         at = _t(a.at) if a.at else datetime.now(UTC)

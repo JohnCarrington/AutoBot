@@ -71,7 +71,7 @@ class _ForcedStopSender(OrderSender):
     """Extra (c) only: the order sender with its stop distance replaced by a forced one (IG's points)."""
     forced_stop_points: Decimal = Decimal(0)
 
-    def _stop_distance(self, idea, order):
+    def _stop_distance(self, idea, order, q=None):
         return self.forced_stop_points, ""
 
 

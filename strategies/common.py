@@ -7,8 +7,8 @@ only, owner 7 November 2026):
   1. its switch in .env is on (STRATEGY_SLOW_GRIND, ...);
   2. the analyser's current state allows the strategy (section 2.2): ranging ->
      range trade; emerging trend and trend -> EMA pullback and breakout IN THE
-     TREND'S DIRECTION ONLY; trend only -> slow grind, IN THE TREND'S DIRECTION
-     ONLY (owner, 8 November 2026); consolidation -> none. The Bollinger
+     TREND'S DIRECTION ONLY; slow grind -> any state (owner, 23 December 2026);
+     consolidation -> none of the others. The Bollinger
      bounce is not checked against the state: it opens in every state, either
      way (owner, 15 November 2026: "it opens without hindrance"); nor are the three session strategies, the Asian
      range breakout, the session sweep and the New York open reversal (owner, 16 November 2026: "like the bounce");
@@ -51,9 +51,8 @@ DIRECT_MOVEMENT = "direct price movement"
 # The tick strategies (owner, 11 December 2026; strategies/tick): recognised on every received tick, never on candles,
 # each with its own trading hours, and managed on every tick by their own researched exits, with no take profit. Not
 # governed by the analyser's state, the direction rule, the market regime, the level-rejection close or another
-# strategy's close-against, nor by the big-news window and close (NEWS_ALLOWED, as researched); they keep the account-
-# wide safety rules (the pause switch, the switch, the market's hours, the per-strategy and most-at-once limits, size,
-# risk and funds).
+# strategy's close-against; the common hours, news, spread, limits, size, risk and funds rules apply to them as to every
+# strategy.
 from strategies.tick import LSR, MOMENTUM, TICK_STRATEGIES   # noqa: E402
 SWITCH = {SLOW_GRIND: "slow_grind", EMA_PULLBACK: "ema_pullback", BOLLINGER_BOUNCE: "bollinger_bounce",
           RANGE_TRADE: "range_trade", BREAKOUT: "breakout", LEVEL_REVERSAL: "level_reversal",
@@ -75,12 +74,6 @@ def opens_at_next_candle(settings: Any, strategy: str) -> bool:
     if strategy in OPEN_AT_NEXT_CANDLE:
         return True
     return strategy == BREAKOUT and bool(getattr(getattr(settings, "switches", None), "pullback_entry", False))
-# Held overnight and closed at 20:30 UK on Friday only (owner, 7 November 2026); every other
-# strategy is closed at 20:30 UK every day.
-OWN_HOURS = (EMA_PULLBACK, BREAKOUT)
-# May open in a big-news window and not closed before big news (owner, 7 and 8 November 2026).
-# LSR and Momentum too (owner, 11 December 2026: D-18 (a), "to match the research", which had no news rule).
-NEWS_ALLOWED = (EMA_PULLBACK, BREAKOUT, SLOW_GRIND) + TICK_STRATEGIES
 # Not closed on a rejection at a level (owner, 7 and 8 November 2026).
 NO_LEVEL_CLOSE = (DIRECT_MOVEMENT, EMA_PULLBACK, BREAKOUT, SLOW_GRIND, LEVEL_REVERSAL, BOLLINGER_BOUNCE, STP_STRUCTURAL) + SESSION_STRATEGIES \
     + TICK_STRATEGIES
@@ -91,7 +84,9 @@ BUY, SELL = "buy", "sell"
 # Section 2.2: which states allow which strategy: "any" direction, only in the trend's direction
 # ("trend"), or only against it ("against").
 ALLOWED_IN = {
-    SLOW_GRIND: {TREND: "trend"},                      # trend only (owner, 8 November 2026)
+    # any state, either way (owner, 23 December 2026: "slow grind should be the first implementation of slow grind and
+    # can start from anywhere"): only its own directional trigger decides
+    SLOW_GRIND: {RANGING: "any", EMERGING: "any", TREND: "any", POSSIBLE_REVERSAL: "any", CONSOLIDATION: "any"},
     EMA_PULLBACK: {EMERGING: "trend", TREND: "trend"},
     # the Bollinger bounce: every state, either way (owner, 15 November 2026); not checked
     BOLLINGER_BOUNCE: {RANGING: "any", EMERGING: "any", TREND: "any", POSSIBLE_REVERSAL: "any", CONSOLIDATION: "any"},
@@ -300,84 +295,18 @@ class Idea:
 # part and the trade manager. The EMA pullback has its own rules (owner, 7 November 2026).
 
 def may_open(settings: Any, pair: str, strategy: str, t: datetime, calendar: list | None = None) -> list[str]:
-    """Every reason a new trade of this strategy may not open at t (empty: hours and news allow it).
-    EMA pullback: any time the market is open, big-news windows included, except after
-    hours.close_all_trades_at (20:30) UK on Friday, so none is held over the weekend (owner,
-    7 November 2026), and from ema_pullback.rollover_no_new_trades_from (21:55) to
-    ema_pullback.rollover_no_new_trades_until (22:15) UK, the rollover (owner, 13 November 2026); while
-    EMA_PULLBACK_TRADING_HOURS is on, also only within the trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL UK
-    (trading_hours_reasons, as every other strategy; owner, 21 November 2026).
-    Slow grind (owner, 8 November 2026; since 22 December 2026 also the common trading hours): any time the
-    market is open, big-news windows included,
-    except from hours.close_all_trades_at (20:30) to midnight UK every day, in the first
-    slow_grind.week_open_no_new_trades_minutes (15) after the week opens, and from
-    slow_grind.rollover_no_new_trades_from (21:55) to slow_grind.rollover_no_new_trades_until (22:15) UK.
-    Breakout: UK time from NEW_TRADES_FROM to NEW_TRADES_UNTIL; big-news windows allowed.
-    Every other strategy: UK time from NEW_TRADES_FROM to NEW_TRADES_UNTIL, and not in a big-news
-    no-new-trades window. The New York open reversal also not on a day with big news for the pair released at
-    new_york_open_reversal.no_trade_if_big_news_at (13:30) UK (owner, 16 November 2026)."""
-    from zoneinfo import ZoneInfo
+    """Every reason a new trade may not open at t (empty: hours and news allow it). One rule for every strategy, with
+    no exemption (owner, 23 December 2026): the market is open; UK time from NEW_TRADES_FROM up to NEW_TRADES_UNTIL;
+    not in a big-news window (15 minutes before a big release up to 30 minutes after it). LSR and Momentum also stop
+    at their own earlier close, and the New York open reversal does not trade on a day with big news at 13:30 UK."""
     from news.calendar import no_new_trades
     from prices.calendar import MarketHours
     reasons = []
-    hours = MarketHours(settings.market_hours)
-    if not hours.is_open(t):
+    if not MarketHours(settings.market_hours).is_open(t):
         reasons.append("the market is closed")
-    tz = settings.hours.timezone
-    if strategy == SLOW_GRIND:
-        from datetime import timedelta
-        sg = settings.slow_grind
-        lt = t.astimezone(ZoneInfo(tz) if isinstance(tz, str) else tz).time()
-        if lt >= settings.hours.close_all_trades_at:
-            reasons.append(f"from {settings.hours.close_all_trades_at:%H:%M} UK to midnight: no new {strategy} trade")
-        if sg.rollover_no_new_trades_from <= lt < sg.rollover_no_new_trades_until:
-            reasons.append(f"from {sg.rollover_no_new_trades_from:%H:%M} to {sg.rollover_no_new_trades_until:%H:%M} UK "
-                           f"(the rollover): no new {strategy} trade")
-        if hours.is_open(t):
-            opened = hours.session(t)[0]
-            if t < opened + timedelta(minutes=sg.week_open_no_new_trades_minutes):
-                reasons.append(f"in the first {sg.week_open_no_new_trades_minutes} minutes after the week opened: "
-                               f"no new {strategy} trade")
-        # the common trading hours NEW_TRADES_FROM to NEW_TRADES_UNTIL UK as well (owner, 22 December 2026: "Slow
-        # Grind and EMA Pullback must respect the existing .env trading hours of 06:00-20:30 UK time. Use the
-        # existing common trading-hours mechanism"); its own rules above stay; big news stays allowed
-        reasons += trading_hours_reasons(settings, t)
-        return reasons
-    if strategy == EMA_PULLBACK:
-        lt = t.astimezone(ZoneInfo(tz) if isinstance(tz, str) else tz)
-        if lt.weekday() == 4 and lt.time() >= settings.hours.close_all_trades_at:
-            reasons.append(f"after {settings.hours.close_all_trades_at:%H:%M} UK on Friday: "
-                           f"no {strategy} trade is held over the weekend")
-        ep = settings.ema_pullback
-        if ep.rollover_no_new_trades_from <= lt.time() < ep.rollover_no_new_trades_until:
-            reasons.append(f"from {ep.rollover_no_new_trades_from:%H:%M} to {ep.rollover_no_new_trades_until:%H:%M} UK "
-                           f"(the rollover): no new {strategy} trade")
-        if settings.hours.close_all_trades_at <= lt.time() < ep.rollover_no_new_trades_until:
-            # mandatory end-of-day closure (owner, 6 December 2026): a trade opened from the 20:30 UK close until the
-            # rollover ends would be held over the rollover; from 22:15 UK it opens as in Step 3 and is closed at 20:30
-            reasons.append(f"from {settings.hours.close_all_trades_at:%H:%M} UK (every trade closed) until the "
-                           f"rollover ends at {ep.rollover_no_new_trades_until:%H:%M} UK: no new {strategy} trade")
-        if switch_on(settings, "ema_pullback_trading_hours"):     # the other strategies' trading hours (21 Nov 2026)
-            reasons += trading_hours_reasons(settings, t)
-        return reasons
+    reasons += trading_hours_reasons(settings, t)
     if strategy in TICK_STRATEGIES:
-        # their own trading hours (strategies/tick): the universal NEW_TRADES window does not apply (owner, 11 December
-        # 2026); the entry window itself is the strategy's recognition, so here only: no new trade at or after its close.
-        # No big-news window (NEWS_ALLOWED; owner, 11 December 2026: D-18 (a), as researched), except Momentum's while
-        # MOMENTUM_NEWS_NO_OPENS is on (owner, 15 December 2026: D-18 (b), the no-opens part only; incident report
-        # momentum_news_spike_incident_20261215.md): the existing big-news window refuses a new Momentum trade.
-        # Momentum stays in NEWS_ALLOWED, so an open Momentum trade is not closed before big news; LSR is unchanged.
         reasons += tick_hours_reasons(settings, strategy, t)
-        if strategy == MOMENTUM and switch_on(settings, "momentum_news_no_opens"):
-            windows = no_new_trades(settings, pair, t, calendar)
-            if windows:
-                reasons.append("in a big-news window: " + ", ".join(sorted({w.event for w in windows}))
-                               + f" (MOMENTUM_NEWS_NO_OPENS): no new {strategy} trade")
-        return reasons
-    else:
-        reasons += trading_hours_reasons(settings, t)
-    if strategy == BREAKOUT:
-        return reasons
     windows = no_new_trades(settings, pair, t, calendar)
     if windows:
         reasons.append("in a big-news window: " + ", ".join(sorted({w.event for w in windows})))
@@ -425,28 +354,22 @@ def tick_hours_reasons(settings: Any, strategy: str, t: datetime) -> list[str]:
 
 
 def forced_close_at(settings: Any, strategy: str, opened: datetime) -> datetime:
-    """When a trade opened at `opened` is closed by the clock: hours.close_all_trades_at (20:30) UK,
-    the first one after it opened; for the breakout, the first FRIDAY 20:30 UK after it opened, as in Step 3 and in
-    production. (A slow grind trade never opens between 20:30 and midnight UK, so it is always closed at 20:30 the day
-    it opened.) The EMA pullback is closed at 20:30 UK every day, as every other strategy: the mandatory end-of-day
-    closure (production's since 21 November 2026, kept by the owner's restoration of Step 3, 6 December 2026)."""
+    """When a trade opened at `opened` is closed by the clock: the first CLOSE_ALL_TRADES_AT (20:30) UK after it, for
+    every strategy; LSR and Momentum at their own close when that is earlier."""
     from datetime import datetime as dt, timedelta, timezone
     from zoneinfo import ZoneInfo
-    if strategy in TICK_STRATEGIES:
-        # their own close (owner, 11 December 2026), or the 20:30 UK close if that came first (the safety net)
-        own_close = tick_close_at(settings, strategy, opened).astimezone(timezone.utc)
-        if own_close > opened:
-            return min(own_close, forced_close_at(settings, LEVEL_REVERSAL, opened))
     tz = settings.hours.timezone
     uk = ZoneInfo(tz) if isinstance(tz, str) else tz
     lt = opened.astimezone(uk)
-    own = strategy == BREAKOUT
-    for k in range(0, 8):
-        day = lt.date() + timedelta(days=k)
-        cut = dt.combine(day, settings.hours.close_all_trades_at, tzinfo=uk)
-        if cut > lt and (not own or day.weekday() == 4):
-            return cut.astimezone(timezone.utc)
-    raise AssertionError("no close found within a week")
+    cut = dt.combine(lt.date(), settings.hours.close_all_trades_at, tzinfo=uk)
+    if cut <= lt:
+        cut = dt.combine(lt.date() + timedelta(days=1), settings.hours.close_all_trades_at, tzinfo=uk)
+    cut = cut.astimezone(timezone.utc)
+    if strategy in TICK_STRATEGIES:
+        own_close = tick_close_at(settings, strategy, opened).astimezone(timezone.utc)
+        if own_close > opened:
+            return min(own_close, cut)
+    return cut
 
 
 def trail(settings: Any, strategy: str) -> tuple[Decimal, int] | None:
@@ -480,12 +403,6 @@ def big_news_at(settings: Any, pair: str, t: datetime, at: Any, calendar: list |
     end = dt.combine(day + timedelta(days=1), tm(0, 0), tzinfo=uk).astimezone(timezone.utc)
     return any(w.release_utc.astimezone(uk).time().replace(second=0, microsecond=0) == at
                for w in big_news_windows(settings, pair, start, end, calendar))
-
-
-def closed_before_big_news(strategy: str) -> bool:
-    """Open trades are closed 15 minutes before big news, except the EMA pullback's, the breakout's
-    and the slow grind's."""
-    return strategy not in NEWS_ALLOWED
 
 
 def closed_on_level_rejection(strategy: str, settings: Any = None) -> bool:
@@ -531,7 +448,8 @@ def big_news_day(settings: Any, pair: str, t: datetime, calendar: list | None = 
 
 def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = None, pair: str | None = None,
                      calendar: list | None = None, direction: str | None = None, trend_day: str | None = None) -> int | None:
-    """Design section 4: every strategy uses TAKE_PROFIT_PIPS (100), except
+    """Every order carries a take profit (owner, 23 December 2026). Every strategy uses TAKE_PROFIT_PIPS (100; for the
+    direct price movement and the tick strategies a broker safety limit, never an exit rule of their own), except
     - the EMA pullback: its own ema_pullback.take_profit_pips (30) (owner, 7 November 2026);
     - the slow grind: its own slow_grind.take_profit_pips (20) (owner, 8 November 2026);
       each of these two gets TAKE_PROFIT_PIPS instead for a trade opened on a UK day with big news
@@ -541,8 +459,6 @@ def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = Non
     On a trend day (analyser/trend_day.py, design 2.4; owner, 8 November 2026), an EMA pullback or slow
     grind trade in the trend day's direction gets TAKE_PROFIT_PIPS too: give `direction` (buy or sell)
     and `trend_day` (the day's check: "down", "up" or None)."""
-    if strategy == DIRECT_MOVEMENT or strategy in TICK_STRATEGIES:  # no fixed take profit (as researched; owner, 11 December 2026)
-        return None
     if strategy == BREAKOUT:
         return settings.breakout.take_profit_pips
     if strategy == LEVEL_REVERSAL:
@@ -554,12 +470,6 @@ def take_profit_pips(settings: Any, strategy: str, opened: datetime | None = Non
     if opened is not None and pair is not None and big_news_day(settings, pair, opened, calendar):
         return settings.switches.take_profit_pips
     return settings.ema_pullback.take_profit_pips if strategy == EMA_PULLBACK else settings.slow_grind.take_profit_pips
-
-
-def counts_towards_most_at_once(strategy: str) -> bool:
-    """Section 6: "most at once: 5" counts every open trade except the EMA pullback's and STP structural's (D-10,
-    7 December 2026: an STP trade never takes a place another strategy could use, and is not held back by them)."""
-    return strategy not in (EMA_PULLBACK, STP_STRUCTURAL)
 
 
 def stop_loss_pips(settings: Any, strategy: str) -> int:

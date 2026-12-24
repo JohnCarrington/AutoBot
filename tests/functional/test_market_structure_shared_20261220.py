@@ -64,7 +64,7 @@ def retired_module():
 
 PKG = ROOT / "market_structure"
 NATIVE = {"analyser", "planner", "prices", "structure_watch"}
-STDLIB = {"__future__", "bisect", "csv", "dataclasses", "datetime", "decimal", "json", "logging", "types", "typing"}
+STDLIB = {"__future__", "bisect", "collections", "csv", "dataclasses", "datetime", "decimal", "json", "logging", "types", "typing"}
 
 
 def _imports(p):

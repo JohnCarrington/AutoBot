@@ -233,6 +233,7 @@ def _r3_engine(s, store, monkeypatch, authorised):
     monkeypatch.setattr(eng, "day_directions", lambda *a, **k: None)
     e = SimpleNamespace(s=s, store=store, now=lambda: AT_R3, replay=False, partial=None, _last_tick=None,
                         runner=SimpleNamespace(stp=None), calendar=None, _paused=lambda: False, _trend_on=lambda: False,
+                        _after_execution_assessment=lambda idea: None,
                         trend_watch=SimpleNamespace(direction_at=lambda t: None),
                         book=SimpleNamespace(decision=lambda kind, t, **k: book.append((kind, k))),
                         sender=SimpleNamespace(place=lambda idea, **k: sent.append(idea) or SimpleNamespace(ok=True, what="opened", reference="R3", reasons=[], level=None)))

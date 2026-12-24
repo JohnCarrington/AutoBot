@@ -284,6 +284,7 @@ class Action:
     stop: D | None = None
     destination: D | None = None
     opposing_frames: tuple = ()
+    basis: str | None = None        # what let an entry through: break, rotation, ordinary, or the native pullback
 
 
 @dataclass
@@ -298,6 +299,60 @@ class Position:
     protected: D | None = None
     histogram_peaks: dict = field(default_factory=dict)
     reversal_watch: tuple = ()
+
+    # The movement rules of an open position (specification v1.15 section 6): the direct model's and the EMA pullback's.
+
+    def observe(self, bid, previous, levels, ema200, ppp):
+        """One price: how far it went past each level it was before, up to 10 pips."""
+        s = sign(self.direction)
+        levels = dict(levels)
+        if ema200 is not None:
+            levels["M5 EMA200"] = ema200
+        for name, value in levels.items():
+            if name in self.cleared:
+                continue
+            depth = s * (bid-value)
+            old = self.attempts.get(name)
+            if old is None:
+                if depth <= 0 or previous is None or s*(previous-value) > 0:
+                    continue
+                anchor, peak = value, depth
+            else:
+                anchor, peak = old
+                # Freeze the price of the level at the attempted crossing.
+                peak = max(peak, s*(bid-anchor))
+            if peak >= 10*ppp:
+                self.cleared.add(name)
+                self.attempts.pop(name, None)
+            else:
+                self.attempts[name] = (anchor, peak)
+
+    def finished(self, candle, levels, ema200, ppp):
+        """One finished 5-minute candle: (why the position must close or None, how its movement failed or None: the
+        direction, the level or protected swing, and the furthest price past a level; None for a broken swing)."""
+        s = sign(self.direction)
+        why = failed = None
+        reversal = s * (candle.sell_close-candle.sell_open) < 0
+        for name, (level_, depth) in list(self.attempts.items()):
+            if s * (candle.sell_close-level_) < 0:
+                if reversal and ZERO < depth < 10*ppp:
+                    why = f"failed passage at {name} ({depth/ppp} pips beyond)"
+                    failed = (self.direction, name, level_ + s*depth)
+                del self.attempts[name]
+        for name in list(self.cleared):
+            value = ema200 if name == "M5 EMA200" else levels.get(name)
+            if value is None or s*(candle.sell_close-value) < 0:
+                self.cleared.remove(name)
+        if self.protected is not None and s*(candle.sell_close-self.protected) < 0:
+            why = why or "completed candle broke protected M5 swing"
+            failed = failed or (self.direction, f"protected M5 swing {self.protected}", None)
+        return why, failed
+
+    def follow(self, ctx):
+        """The 5-minute structure's protected swing, once it is the position's way: tightened, never loosened."""
+        if ctx.m5_direction == self.direction and ctx.m5_protected is not None:
+            if self.protected is None or sign(self.direction)*(ctx.m5_protected-self.protected) > 0:
+                self.protected = ctx.m5_protected
 
 
 class Strategy:
@@ -324,6 +379,10 @@ class Strategy:
         self.pending_close = None
         self.last_tick = None
         self.last_reason = "warming up"
+        # E2.1 (specification v1.15): (tick, direction, executable price) -> (allowed, why, basis, destination), asked at
+        # every actual EMA21 crossing, also while a trade is open (trading/authority.py crossing); None: not asked
+        self.crossing = None
+        self.failed_passage = None                      # how the last position's movement failed (Position.finished)
 
     def warm(self, candles):
         candles = list(candles)
@@ -336,54 +395,20 @@ class Strategy:
         # Use the level in effect during this candle, before updating EMA200.
         p = self.position
         if p is not None:
-            s = sign(p.direction)
-            reversal = s * (candle.sell_close-candle.sell_open) < 0
-            for name, (level_, depth) in list(p.attempts.items()):
-                if s * (candle.sell_close-level_) < 0:
-                    if reversal and ZERO < depth < 10*self.ppp:
-                        self.pending_close = f"failed passage at {name} ({depth/self.ppp} pips beyond)"
-                    del p.attempts[name]
-            for name in list(p.cleared):
-                value = self.signals.ema200 if name == "M5 EMA200" else self.levels.get(name)
-                if value is None or s*(candle.sell_close-value) < 0:
-                    p.cleared.remove(name)
-            if p.protected is not None and s*(candle.sell_close-p.protected) < 0:
-                self.pending_close = self.pending_close or "completed candle broke protected M5 swing"
+            why, failed = p.finished(candle, self.levels, self.signals.ema200, self.ppp)
+            if why and (failed and failed[2] is not None or not self.pending_close):
+                self.pending_close = why
+            self.failed_passage = failed or self.failed_passage
         self.pace.close(candle)
         self.signals.close(candle)
         if self.lower is not None:
             self.lower.close(candle)
 
-    def _observe_levels(self, tick, previous):
-        p = self.position
-        s = sign(p.direction)
-        levels = dict(self.levels)
-        if self.signals.ema200 is not None:
-            levels["M5 EMA200"] = self.signals.ema200
-        for name, value in levels.items():
-            if name in p.cleared:
-                continue
-            depth = s * (tick.sell-value)
-            old = p.attempts.get(name)
-            if old is None:
-                if depth <= 0 or previous is None or s*(previous-value) > 0:
-                    continue
-                anchor, peak = value, depth
-            else:
-                anchor, peak = old
-                # Freeze the price of the level at the attempted crossing.
-                peak = max(peak, s*(tick.sell-anchor))
-            if peak >= 10*self.ppp:
-                p.cleared.add(name)
-                p.attempts.pop(name, None)
-            else:
-                p.attempts[name] = (anchor, peak)
-
     def close_h1(self, candle):
         self.hourly.close(candle)
         self.signals.close_hour()
 
-    def _entry(self, tick, d, trigger, shared, allowed):
+    def _entry(self, tick, d, trigger, shared, allowed, gate=None):
         clock = tick.time.astimezone(self.s.hours.timezone).time()
         if not self.hours.is_open(tick.time) or not self.entry_from <= clock < self.entry_until or not allowed:
             self.last_reason = "outside trading hours or mandatory safety refusal"
@@ -402,7 +427,12 @@ class Strategy:
             self.last_reason = "chasing an extended five-minute candle"
             return None
         ctx = Context.read(shared())
+        if gate is not None and not gate[0]:
+            self.last_reason = gate[1]
+            return None
         destination = ctx.destination(d, tick.sell)
+        if gate is not None and gate[3] is not None:    # a rotation: its own range's far edge, the nearer if both
+            destination = gate[3] if destination is None else (min if d == UP else max)(gate[3], destination)
         if destination is not None and s * (destination - executable) <= self.near:
             self.last_reason = "hourly range rotation has arrived"
             return None
@@ -421,7 +451,9 @@ class Strategy:
             distance, name = min(ahead)
             context += f"; {name} {distance/self.ppp:.1f} pips ahead"
         self.last_reason = context
-        return Action("enter", d, trigger + "; " + context, executable - s * self.stop_distance, destination, opposition)
+        basis = "pullback" if gate is None else gate[2]
+        return Action("enter", d, trigger + "; " + context + (f"; {gate[1]}" if gate else ""),
+                      executable - s * self.stop_distance, destination, opposition, basis)
 
     def on_tick(self, tick: Tick, shared: Callable[[], dict], *, entry_allowed: bool, force_close=False, observe_levels=True):
         if self.last_tick is not None and tick.time < self.last_tick:
@@ -429,6 +461,9 @@ class Strategy:
         self.last_tick = tick.time
         previous = self.signals.last_price
         d, trigger = self.signals.tick(tick)
+        gate = None
+        if self.crossing is not None and trigger == "EMA21 price cross":
+            gate = self.crossing(tick, d)
         self.pace.tick(tick)
         clock = tick.time.astimezone(self.s.hours.timezone).time()
         p = self.position
@@ -447,7 +482,7 @@ class Strategy:
             if self.pending_close:
                 return Action("close", p.direction, self.pending_close)
             if observe_levels:
-                self._observe_levels(tick, previous)
+                p.observe(tick.sell, previous, self.levels, self.signals.ema200, self.ppp)
             _, h1 = self.hourly.at(tick.time, tick.sell)
             _, m5 = self.lower.at(tick.time, tick.sell) if self.lower else (None, None)
             watch = []
@@ -460,14 +495,11 @@ class Strategy:
                 if peak > 0 and value < peak:
                     watch.append(tf)
             p.reversal_watch = tuple(watch)
-            ctx = Context.read(shared())
-            if ctx.m5_direction == p.direction and ctx.m5_protected is not None:
-                if p.protected is None or s*(ctx.m5_protected-p.protected)>0:
-                    p.protected = ctx.m5_protected
+            p.follow(Context.read(shared()))
             # MACD contraction and an EMA cross alone do not close a position.
             # A completed candle breaks the protected swing, or a passage fails.
             return None
-        return None if d is None else self._entry(tick, d, trigger, shared, entry_allowed and not force_close)
+        return None if d is None else self._entry(tick, d, trigger, shared, entry_allowed and not force_close, gate)
 
     def filled(self, action, price):
         if action.kind != "enter" or self.position is not None:

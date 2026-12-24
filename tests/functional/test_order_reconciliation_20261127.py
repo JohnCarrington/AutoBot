@@ -20,7 +20,7 @@ from tests.technical import test_trading as tt
 from tests.technical.test_trading import S  # noqa: F401  (orders, records and trade manager folders)
 
 T0 = U(2026, 11, 25, 18, 2, 3)
-REF_FMT = "AB261125180203-7c0f9742"
+REF_FMT = "ABR261125180203-7c0f9742"
 
 
 class LateIG(PretendIG):
@@ -150,7 +150,7 @@ def test_an_order_ig_has_no_record_of_is_held_until_igs_own_records_settle_it(S)
 
 
 def test_a_position_with_an_autobot_reference_not_in_the_records_is_escalated_not_adopted(S):
-    ig = PretendIG(positions=[{"position": {"dealId": "DIX1", "dealReference": "AB261125999999-deadbeef",
+    ig = PretendIG(positions=[{"position": {"dealId": "DIX1", "dealReference": "ABR261125999999-deadbeef",
                                             "direction": "BUY", "size": 10.0, "level": 13100.0}, "market": {"epic": EPIC}},
                               {"position": {"dealId": "DIX2", "dealReference": "BYHAND1", "direction": "SELL",
                                             "size": 1.0, "level": 13100.0}, "market": {"epic": EPIC}}])

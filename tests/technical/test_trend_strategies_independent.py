@@ -101,15 +101,15 @@ def test_on_the_refusals_the_programme_gave_before_are_gone(S):
 
 # ---- 3. on: their own checks still apply -----------------------------------------------------------------------------
 
-def test_on_the_5_minute_state_table_still_refuses_slow_grind_outside_trend(S):
-    """S-0: slow grind still needs the 5-minute state "trend" in its direction; the strategy's own switch still counts."""
+def test_on_slow_grind_may_start_in_any_5_minute_state_and_its_own_switch_still_counts(S):
+    """Owner, 23 December 2026 (specification v1.15 E4): "can start from anywhere". Before (S-0): the state "trend" only."""
     s = every_switch(S)
     emerging_up = SimpleNamespace(state="emerging trend", direction="up", trend_type=None)
     reasons, _ = allowed(s, SLOW_GRIND, "buy", D("13008.4"), emerging_up, None, None, None, ctx())
-    assert reasons == ["the analyser's state is emerging trend, which does not allow slow grind"]
+    assert reasons == []
     trend_down = SimpleNamespace(state="trend", direction="down", trend_type=None)
     reasons, _ = allowed(s, SLOW_GRIND, "buy", D("13008.4"), trend_down, None, None, None, ctx())
-    assert reasons == ["the trend is down: slow grind only in the trend's direction"]
+    assert reasons == []                                    # against the trend: the shared assessment decides, at the order
     off = Over(s, switches={**vars(s.switches), "slow_grind": False})
     reasons, _ = allowed(off, SLOW_GRIND, "sell", D("12990"), trend_down, None, None, None, ctx())
     assert "its switch STRATEGY_SLOW_GRIND is off" in reasons

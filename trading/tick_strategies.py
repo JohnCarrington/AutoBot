@@ -137,7 +137,8 @@ class TickStrategies:
             return
         ts = ns_of(tick.time)
         self._now_ts = ts
-        self._log(lambda: self.log.append(tick), tick.time)
+        if not self.log.fed:                            # in the price service the feed has written it already
+            self._log(lambda: self.log.append(tick), tick.time)
         if self._first_live:
             self._first_live = False
             gap = None if self._last_logged is None else (ts - self._last_logged) / NS

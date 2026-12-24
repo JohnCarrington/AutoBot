@@ -405,7 +405,7 @@ def test_only_the_planner_and_stp_structural_import_the_projection_package():
     bad = []
     for f in root.rglob("*.py"):
         rel = f.relative_to(root).as_posix()
-        if rel.startswith(("tests/", "research/", "docs/", ".venv/")) or "/." in rel:
+        if rel.startswith(("tests/", "acceptance/", "research/", "docs/", ".venv/")) or "/." in rel:
             continue
         try:
             tree = ast.parse(f.read_text())

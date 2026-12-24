@@ -10,7 +10,7 @@ account_type = "demo"
 candle_timeframes = ["tick", "5m", "1h", "4h", "1d", "1w"]
 
 [trade]
-size_gbp_per_pip = 10
+# size_gbp_per_pip: SIZE_GBP_PER_PIP in .env (config/switches.py).
 # The stop loss (6 pips) and take profit sent to IG (100 pips) are switches in
 # .env: STOP_LOSS_PIPS and TAKE_PROFIT_PIPS (config/switches.py).
 
@@ -18,7 +18,7 @@ size_gbp_per_pip = 10
 # The trading hours themselves (new trades from 06:00 until 20:30) are switches
 # in .env: NEW_TRADES_FROM and NEW_TRADES_UNTIL (config/switches.py).
 timezone = "Europe/London"
-close_all_trades_at = "20:30"
+# close_all_trades_at: CLOSE_ALL_TRADES_AT in .env (config/switches.py).
 hold_overnight = false
 
 [news]
@@ -65,8 +65,8 @@ country_currencies = ["GB=GBP", "UK=GBP", "US=USD", "EU=EUR", "EMU=EUR", "JP=JPY
 max_open_trades_per_strategy = 1
 # The first build's bounce (Bollinger bounce 5m): this many more open in the opposite direction (as on 9 November 2026).
 bollinger_bounce_extra_opposite_direction_trades = 1
-# Most trades open at once (design 6: 5; 7 from 13 December 2026, owner: with LSR and Momentum), not counting the
-# EMA pullback's and STP structural's.
+# Most trades open at once: a hard limit counting every strategy's trades and every order sent and not yet settled
+# (owner, 23 December 2026).
 max_open_trades = 7
 
 [orders]
@@ -77,7 +77,7 @@ folder = "/opt/autobot/data/orders"
 expiry = "DFB"
 currency = "GBP"
 # Each deal reference the bot makes starts with this (letters only); IG allows 30 characters.
-deal_reference_prefix = "AB"
+deal_reference_prefix = "ABR"
 # When IG times out or its answer is unclear, how many times to check with IG (the deal
 # reference, then the open positions) before giving up, and the wait between checks. The
 # order is never sent again. STARTING VALUES.
@@ -142,6 +142,9 @@ big_friday_move_pips = 80
 # Total risk across all open trades (each trade's stop distance x its size), at most this
 # (owner, 8 November 2026: set so it is never reached).
 max_total_risk_gbp = 100000
+# No new trade while IG's offer minus bid is over this at the moment of sending (this many pips is allowed); every
+# strategy (owner, 23 December 2026). Closes and stop moves never read it.
+max_entry_spread_pips = 3
 # A new trade needs the account's available funds (IG's account details, read at start-up and
 # whenever a trade opens or closes) to be at least the margin for one trade at £10 a pip
 # (owner, 8 November 2026).
@@ -228,8 +231,8 @@ min_pause_candles = 2
 ema_periods = 21
 # Its own stop loss and take profit, sent to IG (design 4). On a UK day with big news for the
 # pair the take profit is TAKE_PROFIT_PIPS (100) in .env instead.
-stop_loss_pips = 15
-take_profit_pips = 20
+# stop_loss_pips: STOP_LOSS_PIPS_SLOW_GRIND in .env (config/switches.py).
+# take_profit_pips: TAKE_PROFIT_PIPS_SLOW_GRIND in .env (config/switches.py).
 # Profit lock (design 4): once a trade has been lock_from_pips in profit, it is closed if price
 # comes back to lock_at_pips in profit.
 lock_from_pips = 15
@@ -244,7 +247,7 @@ rollover_no_new_trades_until = "22:15"
 [ema_pullback]
 # The EMA pullback's own take profit, sent to IG (owner, 7 November 2026; every other
 # strategy uses TAKE_PROFIT_PIPS in .env).
-take_profit_pips = 30
+# take_profit_pips: TAKE_PROFIT_PIPS_EMA_PULLBACK in .env (config/switches.py).
 setup_expires_after_minutes = 20
 entry_beyond_pips = 3
 entry_lookback_candles = 5
@@ -289,8 +292,8 @@ trigger_within_candles = 3
 # Its stop loss and take profit in pips (owner, 7 November 2026). 0 would mean
 # "not chosen": the bot refuses to start with STRATEGY_BREAKOUT on while either is 0.
 # Stop 12 (owner, 10 November 2026; Step 3, restored 6 December 2026: the 19 November rebuild had put back 6).
-stop_loss_pips = 12
-take_profit_pips = 50
+# stop_loss_pips: STOP_LOSS_PIPS_BREAKOUT in .env (config/switches.py).
+# take_profit_pips: TAKE_PROFIT_PIPS_BREAKOUT in .env (config/switches.py).
 
 [pullback_entry]
 # The breakout's and the Asian range breakout's pullback entry (owner, approved 19 November 2026), while the switch
@@ -352,7 +355,7 @@ range_until = "07:00"
 # Asian low (a sell); the trade opens at the next candle's open. One trade each way per day.
 breakout_from = "07:00"
 breakout_until = "10:00"
-stop_loss_pips = 12
+# stop_loss_pips: STOP_LOSS_PIPS_ASIAN_RANGE_BREAKOUT in .env (config/switches.py).
 # The trail: once this many pips in profit, after each finished 5-minute candle the stop is moved at IG to a
 # tenth of a pip beyond the last trail_candles candles (as the Bollinger bounce's).
 trail_from_pips = 12
@@ -372,8 +375,8 @@ london_range_until = "12:00"
 beyond_pips = 3
 confirmation_within_candles = 3
 # The stop: stop_beyond_furthest_pips beyond the sweep's furthest point, and at least min_stop_pips from the entry.
-stop_beyond_furthest_pips = 1
-min_stop_pips = 12
+# stop_beyond_furthest_pips: STOP_BEYOND_FURTHEST_PIPS_SESSION_SWEEP in .env (config/switches.py).
+# min_stop_pips: MIN_STOP_PIPS_SESSION_SWEEP in .env (config/switches.py).
 trail_from_pips = 12
 trail_candles = 3
 
@@ -391,7 +394,7 @@ window_until = "15:00"
 confirmation_within_candles = 3
 # No New York open reversal on a day with big news for the pair released at this UK time.
 no_trade_if_big_news_at = "13:30"
-stop_loss_pips = 12
+# stop_loss_pips: STOP_LOSS_PIPS_NEW_YORK_OPEN_REVERSAL in .env (config/switches.py).
 trail_from_pips = 12
 trail_candles = 3
 
@@ -419,7 +422,7 @@ close_at_winter = "19:55"
 # Its trade management on every tick (no take profit): closed at initial_stop_pips down (also its stop at the broker);
 # once protect_at_pips up, closed if back to protect_lock_pips up (the broker's stop moved there); closed once
 # trail_pips back from the best price. broker_min_stop_pips: the research's check before protecting (always met).
-initial_stop_pips = 18
+# initial_stop_pips: STOP_LOSS_PIPS_LSR in .env (config/switches.py).
 protect_at_pips = 20
 protect_lock_pips = 10
 trail_pips = 35
@@ -446,18 +449,18 @@ close_at_winter = "18:00"
 # The non-latching ratchet on every tick (no initial stop, no take profit): closed once the price is initial_trail_pips
 # back from the best price since entry, tight_trail_pips while the profit is at least tighten_at_pips (worked out again
 # on every tick). Its stop at the broker starts at the initial trail's level.
-initial_trail_pips = 30
+# initial_trail_pips: INITIAL_TRAIL_PIPS_MOMENTUM in .env (config/switches.py).
 tight_trail_pips = 10
 tighten_at_pips = 20
 
 [tick_strategies]
 # What LSR and Momentum need around them (owner, 11 December 2026). Only while either switch is on.
-# Every received tick is logged to log_folder/<PAIR>/<UTC date>.csv (time ms, bid, offer), kept log_keep_days. After a
+# Every received tick of every subscribed pair is logged to log_folder/<PAIR>/ (prices/tick_log.py: one segment per UTC
+# hour, sealed and compressed when the hour is over, never deleted), whichever strategies are on. After a
 # restart the strategies are warmed up from the last warm_up_hours of the log (their windows, cooldowns and open trades'
 # exits); if the log stops more than max_gap_seconds before the first live tick, a strategy waits until its own window
 # is filled with live ticks before it signals again.
 log_folder = "/opt/autobot/data/ticks"
-log_keep_days = 90
 warm_up_hours = 2
 max_gap_seconds = 120
 # The broker's stop is a backstop for the bot's own tick exits: moved to the protection level at once, and after the
@@ -479,8 +482,8 @@ allowance_pips_s2 = 12
 allowance_pips_round_number = 5
 # The stop: this many pips beyond the furthest point price reached; the take profit, in
 # pips from the entry.
-stop_beyond_furthest_pips = 6
-take_profit_pips = 20
+# stop_beyond_furthest_pips: STOP_BEYOND_FURTHEST_PIPS_LEVEL_REVERSAL in .env (config/switches.py).
+# take_profit_pips: TAKE_PROFIT_PIPS_LEVEL_REVERSAL in .env (config/switches.py).
 
 [range_trade]
 # Closed in full at the opposite band (owner, 11 November 2026; Step 3, restored 6 December 2026).
@@ -655,6 +658,21 @@ request_timeout_seconds = 30
 epic = "CS.D.GBPUSD.TODAY.IP"
 pip_size = "0.0001"
 price_scale = 10000
+
+# Only watched, for the direction of the US dollar (owner, specification v1.15 section 7; market_structure/cross.py): their
+# ticks and candles are kept, no order can be sent for them, and PAIRS_ON may not name them. The epics follow GBP/USD's
+# form and MUST be confirmed with one market search each before the first live start (docs/SETTINGS.md).
+[pairs.EURUSD]
+epic = "CS.D.EURUSD.TODAY.IP"
+pip_size = "0.0001"
+price_scale = 10000
+observe_only = true
+
+[pairs.USDJPY]
+epic = "CS.D.USDJPY.TODAY.IP"
+pip_size = "0.01"
+price_scale = 100
+observe_only = true
 
 [market_hours]
 # IG's trading hours for GBPUSD. Set from two sources (docs/SETTINGS.md):

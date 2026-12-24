@@ -313,6 +313,35 @@ def test_the_status_is_written_every_few_seconds_not_every_price(S, monkeypatch)
     assert json.loads(f.read_text())["generated_utc"] != first
 
 
+class Shared:
+    """The one shared assessment, as far as the status reads it."""
+    ready, waiting = True, []
+    def start(self, now): pass
+    def candle(self, c): pass
+    def clock(self, t): pass
+    def as_dict(self): return {"ready": self.ready, "waiting_for": self.waiting}
+    def display(self, now): return {"state": "trend", "direction": "up", "trend_type": None, "since_utc": "2026-12-22T08:00:00Z"}
+
+
+def test_the_status_shows_the_shared_assessment_and_only_strategies_that_may_open_now(S, monkeypatch):
+    s = Over(S, switches={"trading": True, "breakout": False})
+    e, ig, tracker, clock, quote = make(s, monkeypatch, C, {})
+    e.start(C[0].start)
+    e.authority, e.trading_on = Shared(), True
+    noon, night = C[2].start.replace(hour=12), C[2].start.replace(hour=22)
+    st = e.status(noon)
+    names = [x["name"] for x in st["strategies_allowed"]]
+    assert st["analyser"]["direction"] == "up" and st["movement_assessment"]["ready"]
+    assert "EMA pullback" in names and "breakout" not in names and all(x["switched_on"] for x in st["strategies_allowed"])
+    assert e.status(night)["strategies_allowed"] == []                                  # outside the entry hours
+    monkeypatch.setattr(e, "_paused", lambda: True)
+    assert e.status(noon)["strategies_allowed"] == []                                   # paused
+    monkeypatch.setattr(e, "_paused", lambda: False)
+    e.authority.ready, e.authority.waiting = False, ["the H1 channel"]
+    st = e.status(noon)
+    assert st["strategies_allowed"] == [] and any("waiting for: the H1 channel" in w for w in st["warnings"])
+
+
 def test_the_status_warns_about_a_missing_price_and_unknown_funds(S, monkeypatch):
     e, ig, tracker, clock, quote = make(S, monkeypatch, C, {})
     e.start(C[0].start)

@@ -493,6 +493,8 @@ def test_two_tick_strategies_on_one_tick_both_sent_before_any_record(tmp_path, m
             s = base(t, **kw)
             s.switches.prospective_record_momentum = on
             s.switches.prospective_record_lsr = on
+            from datetime import time as clock_time
+            s.switches.new_trades_from = clock_time(0)       # the stored ticks are at 04:40; the hours are not tested here
             return s
         settings.base = base
         monkeypatch.setattr(tl, "settings", settings)
@@ -720,8 +722,9 @@ def test_only_the_engine_writes_it_and_nothing_deciding_imports_it():
     users = {}
     for p in ROOT.rglob("*.py"):
         rel = p.relative_to(ROOT)
-        if rel.parts[0] in (".venv", "tests", "research") or "worktrees" in rel.parts \
-                or rel == Path("trading/prospective_recording.py"):
+        # acceptance/ is the replay harness; trading/authority.py is the one decision at the order (specification v1.15)
+        if rel.parts[0] in (".venv", "tests", "research", "acceptance") or "worktrees" in rel.parts \
+                or rel in (Path("trading/prospective_recording.py"), Path("trading/authority.py")):
             continue
         tree = ast.parse(p.read_text(errors="ignore"))
         for n in ast.walk(tree):

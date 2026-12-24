@@ -92,10 +92,11 @@ def test_m1_an_edge_event_before_the_open_is_not_an_arrival_and_a_premise_trade_
 
 def test_no_switch_and_only_the_recorder_reads_the_pma():
     import pathlib
+    import re
     from config.switches import SWITCHES
     assert not [k for k in SWITCHES if "ROTATION" in k or "RANGE_DESTINATION" in k]
     root = pathlib.Path(__file__).resolve().parents[2]
     for f in ("safety/rules.py", "strategies/common.py", "orders/sender.py", "trading/engine.py",
               "trade_manager/manager.py", "analyser/regime.py"):
         text = (root / f).read_text()
-        assert "from pma" not in text and "import pma" not in text      # the recorder is the one reader
+        assert not re.search(r"^\s*(from pma[. ]|import pma\b(?!_))", text, re.M)   # read through the one assessment only

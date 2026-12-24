@@ -126,7 +126,7 @@ def main():
     class MemoReadOnly(StatMemoStore, ReadOnlyStore):
         pass
     st = MemoReadOnly(ReadOnlyStore(a.store, s.candles.compress_after_days))
-    log = TickLog(a.tick_folder, s.market.pair, s.tick_strategies.log_keep_days)
+    log = TickLog(a.tick_folder, s.market.pair)
     result = run(s, st, log.read(a.start, a.end), a.start, a.end, windows,
                  stop_pips=a.stop_pips)
     print(json.dumps(result, indent=2))

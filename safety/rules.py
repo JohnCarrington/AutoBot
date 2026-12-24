@@ -11,10 +11,9 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
   4. the strategy's own hours, news rules and Friday rules (strategies.common.may_open);
   5. trades open at once: the strategy's own limit (limits.max_open_trades_per_strategy, 1; the
      Bollinger bounce 1 in each direction, owner, 15 November 2026; the EMA pullback no limit, or the same
-     limit while EMA_PULLBACK_ONE_AT_A_TIME is on, owner, 21 November 2026), and at
-     most limits.max_open_trades (5) in total not counting the EMA pullback's
-     (strategies.common.counts_towards_most_at_once); the Bollinger bounce is not held back by that total;
-     the three session strategies (owner, 16 November 2026) as the bounce: 1 in each direction, not held back;
+     limit while EMA_PULLBACK_ONE_AT_A_TIME is on, owner, 21 November 2026; the three session strategies 1 in
+     each direction), and at most limits.max_open_trades (7) in all, a hard limit for every strategy without
+     exception: every open trade and every order sent and not yet settled counts (owner, 23 December 2026);
   6. the size is trade.size_gbp_per_pip (£10 a pip); except (owner, 16 December 2026: 082760d decision C, C4-b) an STP
      structural order whose frozen plan has "r2" while STP_TDST_STOP is on: its constant-money-risk stake (the order
      sender's _r2_order) may be smaller, more than 0 and not above trade.size_gbp_per_pip. Every other order unchanged;
@@ -46,8 +45,7 @@ It gives EVERY reason it refuses (an empty list: the order may go out):
      (not given, or failed): refused as "all". The reason carries the PMA's why. Higher-timeframe direction never
      decides it (pma/direction.py).
  STP structural (owner, 7 December 2026; D-10): at most limits.max_open_trades_per_strategy (1) open each way; its
-     trades are not counted in the most at once (5), so they never hold back another strategy; left out of rule 12 both
-     ways. Rules 9 and 11 never apply to it (it is not a reversal trade and carries no shared signal key).
+     trades count towards the most at once like every other; left out of rule 12 both ways. Rules 9 and 11 never apply to it (it is not a reversal trade and carries no shared signal key).
  10. once a day (owner, 16 November 2026): the Asian range breakout one trade each way per day, the session sweep
      one trade per level per day, the New York open reversal one trade a day: counted from the trades that opened
      (the idea's context "once_a_day", kept with each trade in the order record).
@@ -64,7 +62,7 @@ from typing import Any
 
 from analyser.states import EMERGING, POSSIBLE_REVERSAL, STRONG_PUSH, TREND
 from strategies.common import (BOLLINGER_BOUNCE_5M, EMA_PULLBACK, LEVEL_REVERSAL, NEW_YORK_OPEN_REVERSAL, SESSION_SWEEP,
-                               STP_STRUCTURAL, SWITCH, WITHOUT_HINDRANCE, counts_towards_most_at_once, may_open, stop_loss_pips, stop_price)
+                               STP_STRUCTURAL, SWITCH, WITHOUT_HINDRANCE, may_open, stop_loss_pips, stop_price)
 
 
 @dataclass(frozen=True)
@@ -149,13 +147,9 @@ def _limits(settings: Any, order: Order, open_trades: list[OpenTrade]) -> list[s
         elif len(mine) >= lim.max_open_trades_per_strategy:
             out.append(f"{idea.strategy} already has {len(mine)} trade(s) open "
                        f"(at most {lim.max_open_trades_per_strategy})")
-    # the Bollinger bounce and the session strategies are not held back by the most at once (owner, 15 and 16 November
-    # 2026: nothing else blocks them); their open trades still count towards it for the other strategies
-    if counts_towards_most_at_once(idea.strategy) and idea.strategy not in WITHOUT_HINDRANCE:
-        counted = [t for t in open_trades if counts_towards_most_at_once(t.strategy)]
-        if len(counted) >= lim.max_open_trades:
-            out.append(f"{len(counted)} trades open that count towards the most at once ({lim.max_open_trades}; "
-                       f"EMA pullback trades not counted)")
+    # a hard limit for every strategy (owner, 23 December 2026); open_trades includes the orders sent and not yet settled
+    if len(open_trades) >= lim.max_open_trades:
+        out.append(f"{len(open_trades)} trades open or being opened: at most {lim.max_open_trades} at once")
     return out
 
 

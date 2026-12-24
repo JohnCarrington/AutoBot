@@ -92,11 +92,11 @@ def test_a_strategy_switched_off_has_no_ideas(S):
 
 # Section 2.2, every state against every strategy (a sell, with the state's direction down)
 @pytest.mark.parametrize("st,allowed", [
-    (RANGING, {RANGE_TRADE, BOLLINGER_BOUNCE}),    # the bounce: every state (owner, 15 November 2026)
-    (EMERGING, {EMA_PULLBACK, BOLLINGER_BOUNCE}),  # the slow grind: trend only (owner, 8 November 2026)
+    (RANGING, {RANGE_TRADE, BOLLINGER_BOUNCE, SLOW_GRIND}),    # the bounce: every state (owner, 15 November 2026)
+    (EMERGING, {EMA_PULLBACK, BOLLINGER_BOUNCE, SLOW_GRIND}),  # the slow grind: any state (owner, 23 December 2026)
     (TREND, {SLOW_GRIND, EMA_PULLBACK, BOLLINGER_BOUNCE}),
-    (POSSIBLE_REVERSAL, {BOLLINGER_BOUNCE}),
-    (CONSOLIDATION, {BOLLINGER_BOUNCE}),
+    (POSSIBLE_REVERSAL, {BOLLINGER_BOUNCE, SLOW_GRIND}),
+    (CONSOLIDATION, {BOLLINGER_BOUNCE, SLOW_GRIND}),
 ])
 def test_which_states_allow_which_strategies(S, st, allowed):
     for name in (SLOW_GRIND, EMA_PULLBACK, BOLLINGER_BOUNCE, RANGE_TRADE):
@@ -104,7 +104,7 @@ def test_which_states_allow_which_strategies(S, st, allowed):
         assert i.allowed == (name in allowed), (st, name, i.blocked_by)
 
 
-@pytest.mark.parametrize("name,st", [(EMA_PULLBACK, EMERGING), (EMA_PULLBACK, TREND), (SLOW_GRIND, TREND)])
+@pytest.mark.parametrize("name,st", [(EMA_PULLBACK, EMERGING), (EMA_PULLBACK, TREND)])
 def test_in_a_trend_only_the_trends_direction(S, name, st):
     assert check(S, "GBPUSD", cand(name, SELL), state(st, DOWN), PIVOT, EMA100).allowed
     against = check(S, "GBPUSD", cand(name, BUY, 120), state(st, DOWN), PIVOT, EMA100)
@@ -547,7 +547,7 @@ def test_replay_checks_at_entry_with_the_state_after_the_last_finished_candle(mo
     (i,) = fake_replay(monkeypatch, S, {0: (TREND, DOWN)})
     assert i.allowed and (i.state, i.state_direction) == (TREND, DOWN) and i.steps[-1].startswith("allowed at entry")
     (j,) = fake_replay(monkeypatch, S, {0: (TREND, DOWN), 3: (CONSOLIDATION, NONE)})
-    assert not j.allowed and "consolidation" in j.blocked_by
+    assert j.allowed and j.state == CONSOLIDATION       # the slow grind may start from any state (23 December 2026)
     (k,) = fake_replay(monkeypatch, S, {0: (TREND, DOWN), 4: (CONSOLIDATION, NONE)})
     assert k.allowed                                    # decided on the entry candle itself: too late to matter
 
@@ -561,7 +561,7 @@ def test_replay_does_not_check_when_a_setup_starts(monkeypatch, S):
 
 from datetime import datetime, timezone  # noqa: E402
 
-from strategies.common import closed_before_big_news, closed_on_level_rejection, forced_close_at, may_open  # noqa: E402
+from strategies.common import closed_on_level_rejection, forced_close_at, may_open  # noqa: E402
 
 U = lambda *a: datetime(*a, tzinfo=timezone.utc)  # noqa: E731
 BOE_CAL = [{"time_utc": "2026-11-05T12:00:00Z", "country": "GB", "event": "BoE Interest Rate Decision",
@@ -569,24 +569,18 @@ BOE_CAL = [{"time_utc": "2026-11-05T12:00:00Z", "country": "GB", "event": "BoE I
 OTHERS = (BOLLINGER_BOUNCE, RANGE_TRADE)      # the slow grind has its own rules since 8 November 2026
 
 
-@pytest.mark.parametrize("t", [U(2026, 11, 3, 3, 0), U(2026, 11, 3, 23, 0), U(2026, 11, 1, 22, 15), U(2026, 11, 5, 20, 25)])
-def test_the_ema_pullback_may_open_at_any_time_the_market_is_open(S, t):
-    """Any time the market is open except from 20:30 UK until the rollover ends at 22:15 UK (mandatory end-of-day
-    closure, owner, 6 December 2026) and the Friday 20:30 cut."""
+@pytest.mark.parametrize("t", [U(2026, 11, 3, 6, 0), U(2026, 11, 5, 12, 0), U(2026, 11, 5, 20, 25)])
+def test_the_ema_pullback_keeps_the_common_hours(S, t):
+    """The common trading hours, as every strategy (owner, 23 December 2026)."""
     assert may_open(S, "GBPUSD", EMA_PULLBACK, t, []) == []
-    for name in OTHERS if not 6 <= t.hour * 60 + t.minute < 20 * 60 + 30 else ():   # 20:25 UK: inside their hours
-        assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", name, t, [])
+    for closed in (U(2026, 11, 3, 3, 0), U(2026, 11, 3, 23, 0), U(2026, 11, 1, 22, 15), U(2026, 11, 3, 20, 30)):
+        assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", EMA_PULLBACK, closed, [])
 
 
-def test_the_ema_pullback_does_not_open_in_the_rollover(S):
-    # 21:55 to 22:15 UK (GMT here, and BST on 21 October): no new EMA pullback (owner, 13 November 2026)
-    for t in (U(2026, 11, 5, 21, 55), U(2026, 11, 5, 22, 0), U(2026, 11, 12, 22, 14), U(2026, 10, 21, 21, 0)):
-        assert any("(the rollover)" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, [])), t
-    for t in (U(2026, 11, 5, 20, 25), U(2026, 11, 5, 22, 15), U(2026, 10, 21, 21, 15)):
-        assert may_open(S, "GBPUSD", EMA_PULLBACK, t, []) == [], t
-    # from 20:30 UK until the rollover ends: none (mandatory end-of-day closure, owner, 6 December 2026)
-    for t in (U(2026, 11, 5, 20, 30), U(2026, 11, 5, 21, 50), U(2026, 10, 21, 19, 30)):
-        assert any("until the rollover ends at 22:15 UK" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, [])), t
+def test_no_strategy_opens_from_20_30_uk_through_the_rollover(S):
+    for t in (U(2026, 11, 5, 20, 30), U(2026, 11, 5, 21, 55), U(2026, 11, 12, 22, 14), U(2026, 10, 21, 19, 30)):
+        for name in (EMA_PULLBACK, SLOW_GRIND) + OTHERS:
+            assert any("outside the trading hours" in r for r in may_open(S, "GBPUSD", name, t, [])), (name, t)
 
 
 @pytest.mark.parametrize("t", [U(2026, 11, 7, 12, 0), U(2026, 11, 1, 20, 0), U(2026, 11, 6, 22, 0)])
@@ -604,13 +598,10 @@ def test_the_other_strategies_open_from_06_00_until_20_30_uk_only(S):
         assert may_open(S, "GBPUSD", name, U(2026, 10, 21, 5, 0), []) == []          # BST: 06:00 UK
 
 
-def test_the_big_news_window_stops_every_strategy_but_the_ema_pullback(S):
+def test_the_big_news_window_stops_every_strategy(S):
     t = U(2026, 11, 5, 11, 50)                      # BoE at 12:00: no new trades 11:45 to 12:30
-    assert may_open(S, "GBPUSD", EMA_PULLBACK, t, BOE_CAL) == []
-    for name in OTHERS:
+    for name in OTHERS + (EMA_PULLBACK, SLOW_GRIND, BREAKOUT):
         assert any("big-news window" in r for r in may_open(S, "GBPUSD", name, t, BOE_CAL))
-    assert closed_before_big_news(EMA_PULLBACK) is False and closed_before_big_news(SLOW_GRIND) is False
-    assert all(closed_before_big_news(n) for n in OTHERS)
 
 
 def test_the_other_strategies_are_closed_at_20_30_uk_every_day(S):
@@ -648,22 +639,15 @@ def test_the_ema_pullback_has_its_own_take_profit(S):
         assert take_profit_pips(S, name) == 100
 
 
-def test_ema_pullback_trades_do_not_count_towards_most_at_once(S):
-    from strategies.common import counts_towards_most_at_once
-    assert counts_towards_most_at_once(EMA_PULLBACK) is False
-    assert all(counts_towards_most_at_once(n) for n in OTHERS)
-
-
 @pytest.mark.parametrize("t", [U(2026, 11, 6, 20, 30), U(2026, 11, 6, 20, 45), U(2026, 11, 6, 21, 55),
                                U(2026, 10, 23, 19, 30), U(2026, 10, 23, 20, 45)])     # GMT, then BST (19:30 UTC = 20:30 UK)
 def test_no_ema_pullback_opens_after_20_30_uk_on_friday(S, t):
-    assert any("after 20:30 UK on Friday" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, []))
+    assert any("outside the trading hours" in r for r in may_open(S, "GBPUSD", EMA_PULLBACK, t, []))
 
 
-def test_the_ema_pullback_still_opens_on_friday_before_20_30_uk_and_thursday_night(S):
+def test_the_ema_pullback_still_opens_on_friday_before_20_30_uk(S):
     assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 10, 23, 19, 25), []) == []      # 20:25 BST
     assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 11, 6, 20, 25), []) == []      # 20:25 GMT
-    assert may_open(S, "GBPUSD", EMA_PULLBACK, U(2026, 11, 5, 22, 15), []) == []      # Thursday 22:15, after the rollover
 
 
 # ---- the EMA pullback's take profit on big-news days (design section 4) ----------------------
@@ -814,16 +798,14 @@ def test_breakout_states_and_no_direction_rule(S):
 
 
 def test_breakout_hours_news_friday_and_exits(S):
-    from strategies.common import closed_before_big_news, counts_towards_most_at_once, stop_loss_pips, take_profit_pips
+    from strategies.common import stop_loss_pips, take_profit_pips
     assert may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 6, 0), []) == []
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 5, 55), [])
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 20, 30), [])
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 3, 22, 0), [])
-    assert may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 5, 11, 50), BOE_CAL) == []          # big news: may open
-    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 6, 20, 30)   # held to Friday 20:30
-    assert closed_before_big_news(BREAKOUT) is False
+    assert may_open(S, "GBPUSD", BREAKOUT, U(2026, 11, 5, 11, 50), BOE_CAL) != []          # big news: none
+    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 3, 20, 30)   # every day
     assert closed_on_level_rejection(BREAKOUT) is False                                       # no level close
-    assert counts_towards_most_at_once(BREAKOUT) is True
     assert (stop_loss_pips(S, BREAKOUT), take_profit_pips(S, BREAKOUT, U(2026, 11, 5, 9, 0), "GBPUSD", BOE_CAL)) == (12, 50)
 
 
@@ -852,21 +834,16 @@ def test_the_replay_gives_the_breakout_the_analysers_breakout(monkeypatch, S):
 
 from datetime import time as _time  # noqa: E402
 
-from strategies.common import (counts_towards_most_at_once, profit_lock, stop_loss_pips,  # noqa: E402
+from strategies.common import (profit_lock, stop_loss_pips,  # noqa: E402
                                take_profit_pips)
 
 
-def test_slow_grind_only_in_a_trend_in_the_trends_direction(S):
-    for kind in ("slow grind", "strong push"):
-        assert check(S, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(TREND, DOWN, kind), PIVOT, EMA100).allowed
-        assert check(S, "GBPUSD", cand(SLOW_GRIND, BUY, 120), state(TREND, UP, kind), PIVOT, EMA100).allowed
-    assert "only in the trend's direction" in check(S, "GBPUSD", cand(SLOW_GRIND, BUY, 120), state(TREND, DOWN),
-                                                     PIVOT, EMA100).blocked_by
-    for st in (EMERGING, RANGING, CONSOLIDATION, POSSIBLE_REVERSAL):
-        assert "does not allow slow grind" in check(S, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(st, DOWN),
-                                                    PIVOT, EMA100).blocked_by
-    from analyser.states import ALLOWED
-    assert "slow grind" in ALLOWED[TREND] and "slow grind" not in ALLOWED[EMERGING]
+def test_slow_grind_may_start_from_any_state_either_way(S):
+    """Specification v1.15 E4 (owner, 23 December 2026: "can start from anywhere"): no TREND gate."""
+    for st in (EMERGING, RANGING, CONSOLIDATION, POSSIBLE_REVERSAL, TREND):
+        for d in (UP, DOWN):
+            assert check(S, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(st, d), PIVOT, EMA100).allowed, (st, d)
+            assert check(S, "GBPUSD", cand(SLOW_GRIND, BUY, 120), state(st, d), PIVOT, EMA100).allowed, (st, d)
 
 
 def test_slow_grind_has_no_direction_rule(S):
@@ -909,28 +886,16 @@ def test_slow_grind_keeps_the_common_trading_hours_overnight(S, t):
 @pytest.mark.parametrize("t", [U(2026, 11, 3, 20, 30), U(2026, 11, 3, 22, 45), U(2026, 11, 3, 23, 55),
                                U(2026, 10, 21, 19, 30), U(2026, 10, 21, 22, 50), U(2026, 11, 6, 20, 30)])  # GMT, BST, Friday
 def test_no_slow_grind_from_20_30_to_midnight_uk(S, t):
-    assert any("from 20:30 UK to midnight" in r for r in may_open(S, "GBPUSD", SLOW_GRIND, t, []))
+    assert any("outside the trading hours" in r for r in may_open(S, "GBPUSD", SLOW_GRIND, t, []))
 
 
-def test_no_slow_grind_in_the_first_15_minutes_of_the_week_or_at_the_rollover(S):
-    late = over(over(S, "hours", close_all_trades_at=_time(23, 59)),   # so the 20:30-midnight rule does not hide them
-                "switches", new_trades_until=_time(23, 59))      # nor the common trading hours (22 December 2026)
-    for t in (U(2026, 11, 1, 21, 0), U(2026, 11, 1, 21, 10)):    # the market opens Sunday 21:00 UK
-        assert any("first 15 minutes after the week opened" in r for r in may_open(late, "GBPUSD", SLOW_GRIND, t, []))
-        assert any("from 20:30 UK to midnight" in r for r in may_open(S, "GBPUSD", SLOW_GRIND, t, []))
-    assert may_open(late, "GBPUSD", SLOW_GRIND, U(2026, 11, 1, 21, 15), []) == []
-    for t in (U(2026, 11, 3, 21, 55), U(2026, 11, 3, 22, 10)):
-        assert any("21:55 to 22:15 UK (the rollover)" in r for r in may_open(late, "GBPUSD", SLOW_GRIND, t, []))
-    for t in (U(2026, 11, 3, 21, 50), U(2026, 11, 3, 22, 15)):
-        assert may_open(late, "GBPUSD", SLOW_GRIND, t, []) == []
+def test_no_slow_grind_while_the_market_is_closed(S):
     assert "the market is closed" in may_open(S, "GBPUSD", SLOW_GRIND, U(2026, 11, 7, 12, 0), [])
 
 
 def test_slow_grind_big_news_closes_and_holding(S):
-    assert may_open(S, "GBPUSD", SLOW_GRIND, U(2026, 11, 5, 11, 50), BOE_CAL) == []       # may open in big news
-    assert closed_before_big_news(SLOW_GRIND) is False
+    assert may_open(S, "GBPUSD", SLOW_GRIND, U(2026, 11, 5, 11, 50), BOE_CAL) != []       # none in big news
     assert closed_on_level_rejection(SLOW_GRIND) is False
-    assert counts_towards_most_at_once(SLOW_GRIND) is True
     assert forced_close_at(S, SLOW_GRIND, U(2026, 11, 3, 0, 15)) == U(2026, 11, 3, 20, 30)    # the same day
     assert forced_close_at(S, SLOW_GRIND, U(2026, 11, 3, 19, 40)) == U(2026, 11, 3, 20, 30)
     assert forced_close_at(S, SLOW_GRIND, U(2026, 10, 21, 10, 0)) == U(2026, 10, 21, 19, 30)  # BST
@@ -1061,7 +1026,7 @@ def test_level_reversal_states_and_no_direction_rule(S):
 
 
 def test_level_reversal_exits_hours_and_news(S):
-    from strategies.common import counts_towards_most_at_once, profit_lock, stop_loss_pips, take_profit_pips
+    from strategies.common import profit_lock, stop_loss_pips, take_profit_pips
     assert take_profit_pips(S, LEVEL_REVERSAL, U(2026, 11, 5, 9, 0), "GBPUSD", BOE_CAL) == 20     # 20 on any day
     assert stop_loss_pips(S, LEVEL_REVERSAL) == 6 and profit_lock(S, LEVEL_REVERSAL) is None
     i = check(S, "GBPUSD", Candidate(LEVEL_REVERSAL, SELL, START, D(96), ["made up"], context={"stop_price": D(110)}),
@@ -1072,10 +1037,8 @@ def test_level_reversal_exits_hours_and_news(S):
     for t in (U(2026, 11, 3, 5, 55), U(2026, 11, 3, 20, 30), U(2026, 11, 3, 23, 0)):
         assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", LEVEL_REVERSAL, t, [])
     assert any("big-news window" in r for r in may_open(S, "GBPUSD", LEVEL_REVERSAL, U(2026, 11, 5, 11, 50), BOE_CAL))
-    assert closed_before_big_news(LEVEL_REVERSAL) is True
     assert closed_on_level_rejection(LEVEL_REVERSAL) is False
     assert forced_close_at(S, LEVEL_REVERSAL, U(2026, 11, 3, 10, 0)) == U(2026, 11, 3, 20, 30)
-    assert counts_towards_most_at_once(LEVEL_REVERSAL) is True
 
 
 def test_the_replay_runs_the_level_reversal(monkeypatch, S):

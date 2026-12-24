@@ -19,7 +19,7 @@ T = datetime(2026, 12, 22, 10, tzinfo=timezone.utc)
 
 
 def settings():
-    return load_settings().for_pair("GBPUSD")
+    return load_settings(switches_from=".env.example").for_pair("GBPUSD")
 
 
 def candle(t, o, c, tf="5m"):
@@ -253,7 +253,7 @@ class TestStrategy(unittest.TestCase):
         assert not decide(settings,order,[],funds,T,True,calendar=[]).allowed
         assert not decide(settings,order,[],funds,T.replace(hour=2),False,calendar=[]).allowed
         mt = plan(settings,"test",DIRECT_MOVEMENT,"buy",T,D(13001),D(13001),order.stop_pips,[])
-        assert mt.take_profit_pips is None and not mt.ladder and not mt.level_close
+        assert mt.take_profit_pips == D(settings.switches.take_profit_pips) and not mt.ladder and not mt.level_close
         assert mt.stop_pips == D(settings.switches.stop_loss_pips)
         assert mt.close_at.time() == settings.hours.close_all_trades_at
         mt.direct_state = {"protected":"12990","attempts":{"R1":["13005","4"]}}
@@ -267,10 +267,12 @@ class TestStrategy(unittest.TestCase):
         s=strat(settings)
         s.hourly.chart=NS(hour_of=lambda t:(s.hourly.candles[-1].end,t))
         s.hourly.candles=[candle(T-timedelta(hours=1),13000,13000,"1h")]
-        result=NS(ok=True,reference="demo-order",level=D(13003))
+        result=NS(ok=True,what="opened",reasons=[],reference="demo-order",level=D(13003))
         sender=NS(place=Mock(return_value=result),trades={})
         manager=NS(trades={})
+        rows=[]
         engine=NS(s=settings,now=lambda:T,sender=sender,manager=manager,
+                  book=NS(decision=lambda kind,t,**k: rows.append((kind,k.get("result")))),
                   prospective=NS(warm_status=lambda:{"state":"ready"}),
                   _paused=lambda:False,calendar=[],_opened=Mock())
         def opened(idea,r,at,td):
@@ -286,6 +288,7 @@ class TestStrategy(unittest.TestCase):
         live._on_tick(tick(13001))
         assert sender.place.call_count == 1
         assert sender.place.call_args.args[0].strategy == DIRECT_MOVEMENT
+        assert ("order", "opened") in rows
         assert live.strategy.position.entry == D(13003)
         live._on_tick(tick(12999,1))
         assert sender.place.call_count == 1

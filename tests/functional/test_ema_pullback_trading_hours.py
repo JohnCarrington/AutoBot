@@ -90,7 +90,6 @@ def test_on_the_close_is_every_day_not_just_friday(ON, day):
     assert forced_close_at(ON, EMA_PULLBACK, U(2026, 11, day, 10, 0)) == U(2026, 11, day, 20, 30)
 
 
-EOD = "from 20:30 UK (every trade closed) until the rollover ends at 22:15 UK: no new EMA pullback trade"
 
 
 def test_off_the_ema_pullback_is_also_closed_at_20_30_every_day(OFF, monkeypatch):
@@ -117,6 +116,9 @@ def live_ema_at(S, monkeypatch, when):
     return e, ig
 
 
+HOURS = "outside the trading hours 06:00 to 20:30 UK"
+
+
 def refusals(e):
     return [r["reasons"] for r in journal(e) if r["event"] == "safety refused"]
 
@@ -139,26 +141,26 @@ def test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk(ON, monkeypatch,
 
 
 @pytest.mark.parametrize("when", [U(2026, 11, 4, 5, 59, 59), U(2026, 11, 4, 23, 0)])
-def test_off_the_ema_pullback_still_opens_outside_those_hours(OFF, monkeypatch, when):
+def test_with_the_switch_off_too_nothing_opens_outside_those_hours(OFF, monkeypatch, when):
+    """The hours are every strategy's since 23 December 2026 (specification v1.15 section 5.3); before, the switch's only."""
     e, ig = live_ema_at(OFF, monkeypatch, when)
-    assert len(ig.orders_sent()) == 1
+    assert ig.orders_sent() == [] and refusals(e)[0][-1] == HOURS
 
 
 def test_off_no_new_ema_pullback_from_20_30_until_the_rollover_ends(OFF, monkeypatch):
     """Mandatory end-of-day closure (owner, 6 December 2026): a trade opened from 20:30 UK until the rollover ends
     (22:15 UK) would be held over the rollover."""
     e, ig = live_ema_at(OFF, monkeypatch, U(2026, 11, 4, 20, 30, 0))
-    assert ig.orders_sent() == [] and refusals(e) == [[EOD]]
+    assert ig.orders_sent() == [] and refusals(e) == [[HOURS]]
 
 
-# ---- the rollover pause stays as it is ---------------------------------------------------------------------------
+# ---- the rollover ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("hh,mm", [(21, 55), (22, 0), (22, 14)])
-def test_the_rollover_pause_is_kept_as_it_is(ON, OFF, hh, mm):
+def test_nothing_opens_over_the_rollover(ON, OFF, hh, mm):
+    """The rollover lies outside every strategy's entry hours: the one common rule refuses it (specification v1.15 5.3)."""
     t = U(2026, 11, 4, hh, mm)
-    rollover = "from 21:55 to 22:15 UK (the rollover): no new EMA pullback trade"
-    assert may_open(OFF, "GBPUSD", EMA_PULLBACK, t, []) == [rollover, EOD]
-    assert may_open(ON, "GBPUSD", EMA_PULLBACK, t, []) == [rollover, EOD, "outside the trading hours 06:00 to 20:30 UK"]
+    assert may_open(OFF, "GBPUSD", EMA_PULLBACK, t, []) == may_open(ON, "GBPUSD", EMA_PULLBACK, t, []) == [HOURS]
 
 
 # ---- no other strategy changes -----------------------------------------------------------------------------------

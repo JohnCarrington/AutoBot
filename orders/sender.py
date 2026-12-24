@@ -59,7 +59,7 @@
     IG's buy and sell prices (from that position read) and its minimum stop distance (GET /markets/{epic}) are read
     and recorded with it, and a level on the wrong side of IG's price or inside the minimum is sent as the nearest
     level IG allows (owner, 17 November 2026). Paper: recorded, nothing sent.
-  * It closes trades when the trade manager says so, in full, or by half (HALF_CLOSED, once only), and confirms
+  * It closes trades when the trade manager says so, in full, or by half (any strategy, once only), and confirms
     each close with IG. The close matches AutoBot 161's close_sb_now.py exactly: POST /positions/otc with
     VERSION 1 and _method DELETE, the body dealId, direction (the opposite), orderType MARKET and size only
     (never the epic or expiry: IG refuses dealId with either). After a part close IG leaves the rest as a
@@ -89,12 +89,11 @@ from typing import Any, Callable
 from ig.errors import IGRequestError
 from safety.refusals import min_stop_pips, on_refusal
 from safety.rules import AccountFunds, OpenTrade, decide, order_for
-from strategies.common import BOLLINGER_BOUNCE_5M, RANGE_TRADE, STP_STRUCTURAL, stop_price, take_profit_pips
+from strategies.common import STP_STRUCTURAL, stop_price, take_profit_pips
 
 # The strategies the trade manager closes by half (trade_manager.manager.band_close_share): the range trade, and Step 3's
 # Bollinger bounce (Bollinger bounce 5m) at the opposite band (owner, 11 November 2026; Step 3, restored 6 December 2026;
 # the sender's side restored 7 December 2026). The hourly-band Bollinger bounce stays closed in full (15 November 2026).
-HALF_CLOSED = (RANGE_TRADE, BOLLINGER_BOUNCE_5M, STP_STRUCTURAL)
 
 log = logging.getLogger("autobot.orders")
 
@@ -887,6 +886,15 @@ class OrderSender:
                     return None
         return None
 
+    def _spread_reason(self, q: Any) -> str | None:
+        """The common spread limit at send (owner, 23 December 2026): offer minus bid at most safety.max_entry_spread_pips
+        (3), the limit itself allowed. Entries only: never read by a close or a stop move."""
+        bid, offer = (Decimal(str(x)) for x in q)
+        pips, most = (offer - bid) / self.ppp, Decimal(str(self.s.safety.max_entry_spread_pips))
+        if pips < 0:
+            return f"the quote is crossed (bid {bid}, offer {offer})"
+        return f"the spread is {pips.normalize():f} pips, over {most} at sending" if pips > most else None
+
     def _stop_distance(self, idea: Any, order: Any, q: Any = None) -> tuple[Decimal | None, str]:
         """The stop as a distance in IG's points. The level reversal's and the session sweep's stop price becomes the
         distance from the current price (the bid for a sell, the offer for a buy: the price it opens at) at the
@@ -1023,7 +1031,7 @@ class OrderSender:
         return (full if full is not None else t.size), sent and not t.half_closed
 
     def _stp_half_seen(self, t: Trade) -> Result | None:
-        """STP structural, before a half close is sent (owner, 7 December 2026: the partial close never executes
+        """Before a half close is sent, any strategy (owner, 7 December 2026: the partial close never executes
         twice). When the journal shows a half close was already sent for this trade (an unclear answer, or a restart
         between sending it and recording it), IG's position is read first: smaller than the size the trade opened
         with, or gone with its rest left as a new position, that half close is booked and nothing is sent again. IG's
@@ -1057,6 +1065,18 @@ class OrderSender:
                                           "neither whole nor half")
         return None
 
+    def _sent_take_profit(self, reference: str) -> Decimal | None:
+        """The take profit distance (pips) recorded when the order was sent, from the order journal (a restart does
+        not change it); None when it is not there."""
+        try:
+            for line in self.journal.read_text().splitlines():
+                r = json.loads(line)
+                if r.get("event") == "sending" and r.get("reference") == reference:
+                    return _dec(r.get("take_profit_pips"))
+        except (OSError, ValueError):
+            pass
+        return None
+
     def _stp_rest_of(self, t: Trade, rest: Decimal) -> str | None:
         """The rest of the trade's part close as a new position at IG: of the pair, its direction, the rest's size,
         and its opening level (a part close keeps it), not another of the bot's trades; exactly one, or None."""
@@ -1075,7 +1095,7 @@ class OrderSender:
     def _stp_half_held(self, t: Trade, why: str) -> Result:
         """No half close sent and none booked: the owner is alerted (once per trade) to look at the position."""
         self._record("close not done", reference=t.reference, deal_id=t.deal_id, note=f"{why}: half close not sent")
-        self.alerts.problem(f"stp-half-held-{t.reference}", f"STP structural trade {t.deal_id}: {why}. The half "
+        self.alerts.problem(f"stp-half-held-{t.reference}", f"{t.strategy} trade {t.deal_id}: {why}. The half "
                                                             "close is not sent; please check the position at IG.")
         return Result(False, "close not done", t.reference, t.deal_id, reasons=[f"{why}: half close not sent"])
 
@@ -1100,6 +1120,10 @@ class OrderSender:
         `limit`: after an R1 part close, the take profit the rest keeps (the extended destination, else the primary;
         082760d); not given: exactly as before."""
         plan = (t.recovery or {}).get("stp_plan") or {}
+        sign = 1 if t.direction == "buy" else -1
+        if t.strategy != STP_STRUCTURAL and limit is None and t.level is not None and not self.paper:
+            tp = self._sent_take_profit(t.reference)                    # every other strategy: the limit it opened with
+            limit = None if tp is None else t.level + sign * tp * self.ppp
         if self.paper or not (plan.get("extended") or limit is not None):
             return
         try:
@@ -1109,7 +1133,7 @@ class OrderSender:
         except IGRequestError as e:
             self._record("rest protection not checked", reference=t.reference, deal_id=t.deal_id,
                          reason=str(e.error_code or e.status))
-            self.alerts.problem(f"stp-rest-{t.reference}", f"After half closing STP structural trade {t.deal_id}, "
+            self.alerts.problem(f"stp-rest-{t.reference}", f"After part closing {t.strategy} trade {t.deal_id}, "
                                                            "IG's position could not be read to check its stop and limit.")
             return
         keep = limit
@@ -1118,7 +1142,8 @@ class OrderSender:
         if stop is not None and limit is not None:
             return
         want_stop = stop if stop is not None else (t.stop_level if t.stop_level is not None
-                                                   else Decimal(str(plan["stop_price"])))
+                                                   else Decimal(str(plan["stop_price"])) if plan
+                                                   else t.level - sign * t.stop_pips * self.ppp)
         want_limit = limit if limit is not None else (keep if keep is not None else Decimal(str(plan["extended"])))
         body = {"stopLevel": float(want_stop), "limitLevel": float(want_limit), "trailingStop": False,
                 "trailingStopDistance": None, "trailingStopIncrement": None, "guaranteedStop": False}
@@ -1135,7 +1160,7 @@ class OrderSender:
         self._record("rest protection restored" if ok else "rest unprotected", reference=t.reference,
                      deal_id=t.deal_id, stop_level=want_stop, limit_level=want_limit)
         self.alerts.problem(f"stp-rest-{t.reference}",
-                            f"After half closing STP structural trade {t.deal_id}, IG showed stop {stop} and limit "
+                            f"After part closing {t.strategy} trade {t.deal_id}, IG showed stop {stop} and limit "
                             f"{limit}: " + ("put back at " if ok else "NOT put back (check it at IG): ")
                             + f"stop {want_stop}, limit {want_limit}.")
 
@@ -1207,17 +1232,16 @@ class OrderSender:
                 if refusal is not None:
                     self._record("safety refused", strategy=idea.strategy, direction=idea.direction, **refusal)
                     return Result(False, "safety refused", reasons=list(refusal["reasons"]))
-            # Operational validation uses the exact same executable quote and stop distance as the order.
+            # One executable quote for the spread, the stop distance and the movement assessment, for every strategy
+            q = q if q is not None else self.quote()
+            why = ("no executable quote: the spread and the opportunity cannot be checked" if not q
+                   else self._spread_reason(q))
+            if why:
+                self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
+                return Result(False, "safety refused", reasons=[why])
             validate = getattr(self, "movement_validation", None)
             applies = validate is not None and validate.applies(idea.strategy)
-            if applies:
-                q = self.quote()
-                if not q:
-                    why = "no executable quote for the approved movement assessment"
-                    self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
-                    return Result(False, "safety refused", reasons=[why])
-            stop_points, why = (self._stop_distance(idea, order, q) if idea.strategy == STP_STRUCTURAL or applies
-                                else self._stop_distance(idea, order))
+            stop_points, why = self._stop_distance(idea, order, q)
             if stop_points is None:
                 self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
                 return Result(False, "safety refused", reasons=[why])
@@ -1407,7 +1431,7 @@ class OrderSender:
 
     def close(self, reference: str, *, half: bool = False, why: str = "", price: Decimal | None = None,
               step: str | None = None, share: Decimal | None = None) -> Result:
-        """Close one of the bot's trades in full, or by half (HALF_CLOSED only, and only once), when the trade manager says so.
+        """Close one of the bot's trades in full, or by half (once only), when the trade manager says so.
         `price`: the trade manager's price (a paper close is recorded at it). `step`, `share`: an STP structural part
         step of R1 (owner, 16 December 2026: 082760d; _close_part), the share of the size it opened with; every other
         close is given neither and is exactly as before."""
@@ -1419,11 +1443,10 @@ class OrderSender:
                 return Result(False, "not open", reference, reasons=["not one of the bot's open trades"])
             if step is not None:
                 return self._close_part(t, step, Decimal(str(share)), why, price)
-            if half and (t.strategy not in HALF_CLOSED or t.half_closed):
-                return Result(False, "refused", reference, t.deal_id,
-                              reasons=["only a range trade or a Bollinger bounce 5m is closed by half, and only once"])
-            if half and not self.paper and t.strategy == STP_STRUCTURAL:
-                seen = self._stp_half_seen(t)               # never a second half: IG's position is read first
+            if half and t.half_closed:                      # which strategy may be half closed is the manager's decision
+                return Result(False, "refused", reference, t.deal_id, reasons=["already closed by half: only once"])
+            if half and not self.paper:
+                seen = self._stp_half_seen(t)     # never a second half: after one was sent, IG's position is read first
                 if seen is not None:
                     return seen
             size = (t.size / 2) if half else t.size
@@ -1832,7 +1855,7 @@ class OrderSender:
                 self._record("deal id changed", reference=t.reference, old_deal_id=t.deal_id, deal_id=new,
                              note="IG left the rest of the part close as a new position")
                 t.deal_id = new
-            if new is not None and t.strategy == STP_STRUCTURAL:
+            if new is not None:
                 self._stp_rest_protection(t)
         else:
             t.status = CLOSED

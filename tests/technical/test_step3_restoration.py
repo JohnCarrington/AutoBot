@@ -179,8 +179,9 @@ def test_every_strategy_is_closed_at_20_30_uk_the_first_time_after_it_opened(S, 
     assert forced_close_at(S, strategy, U(2026, 10, 21, 10, 0)) == U(2026, 10, 21, 19, 30)   # BST
 
 
-def test_the_breakout_is_held_to_friday_20_30_uk_as_in_step_3_and_production(S):
+def test_the_breakout_is_closed_at_20_30_uk_every_day_like_every_strategy(S):
+    """Specification v1.15 section 5.3 (owner, 23 December 2026); before, held to Friday 20:30 UK. The breakout is off."""
     from datetime import datetime, timezone
     U = lambda *a: datetime(*a, tzinfo=timezone.utc)            # noqa: E731
-    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 6, 20, 30)
+    assert forced_close_at(S, BREAKOUT, U(2026, 11, 3, 10, 0)) == U(2026, 11, 3, 20, 30)
     assert forced_close_at(S, BREAKOUT, U(2026, 11, 6, 10, 0)) == U(2026, 11, 6, 20, 30)

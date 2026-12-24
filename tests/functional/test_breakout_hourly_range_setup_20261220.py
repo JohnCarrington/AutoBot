@@ -220,8 +220,7 @@ def test_on_other_strategies_still_get_the_state_table(ON):
                                                   PIVOT, EMA100).blocked_by
     assert "only in the trend's direction" in check(ON, "GBPUSD", cand(EMA_PULLBACK, SELL, 100), state(EMERGING, UP),
                                                     PIVOT, EMA100).blocked_by
-    assert "does not allow slow grind" in check(ON, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(EMERGING, DOWN),
-                                                PIVOT, EMA100).blocked_by
+    assert check(ON, "GBPUSD", cand(SLOW_GRIND, SELL, 100), state(EMERGING, DOWN), PIVOT, EMA100).allowed   # any state (owner, 23 December 2026)
     sw = switches(BREAKOUT_HOURLY_RANGE_SETUP="on")                     # STRATEGY_BREAKOUT off: still refused
     assert "STRATEGY_BREAKOUT is off" in check(sw, "GBPUSD", cand(BREAKOUT, BUY, 120), state(EMERGING, UP), PIVOT,
                                                EMA100).blocked_by

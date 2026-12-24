@@ -73,6 +73,12 @@ class SlowGrind:
                     out.append(cand)
         return out
 
+    def reached(self, c: Candle) -> tuple:
+        """The directions whose pause edge the forming candle has gone past (step 3): no other has an entry. Reads only."""
+        return tuple(w.direction for w in self.watch.values() if w.ref is not None and len(w.row) >= self.need and (
+            self._l(c) < min(self._l(r) for r in w.row) if w.direction == SELL
+            else self._h(c) > max(self._h(r) for r in w.row)))
+
     def _step(self, w: _Watch, c: Candle, ema: Decimal) -> Candidate | None:
         sell = w.direction == SELL
         low, word = ("low", "below") if sell else ("high", "above")

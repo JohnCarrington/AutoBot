@@ -112,7 +112,7 @@ def test_the_safety_rules_still_apply(S):
 
 # ---- the spread condition (owner, 8 November 2026) ---------------------------------------------------
 
-from datetime import datetime, timezone  # noqa: E402
+from datetime import datetime, time as clock_time, timezone  # noqa: E402
 
 UTC = timezone.utc
 TONIGHT = {"approved_by": "owner", "not_before_utc": "2026-11-08T22:30:00Z", "direction": "buy",
@@ -123,6 +123,8 @@ TONIGHT = {"approved_by": "owner", "not_before_utc": "2026-11-08T22:30:00Z", "di
 def run_night(S, spread_at, start=(22, 0), end=(0, 5), step=10):
     """Tick every `step` seconds from start to end UK (GMT); spread_at(t) gives the spread in pips (None: no price)."""
     box = {"q": None}
+    # the wait for the spread is what is tested: the entry hours (every order keeps them, specification v1.15) are widened
+    S = Over(S, switches=vars(S.switches) | {"new_trades_from": clock_time(0, 0), "new_trades_until": clock_time(23, 59, 59)})
     test, ig, alerts, sleeps, clock, folder = make(S, TONIGHT, t=datetime(2026, 11, 8, *start, tzinfo=UTC))
     test.quote = lambda: box["q"]
     t = datetime(2026, 11, 8, *start, tzinfo=UTC)

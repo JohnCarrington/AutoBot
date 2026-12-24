@@ -91,9 +91,13 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
             alerts.problem("trading-stopped", f"Trading stopped after a problem on a new candle ({type(e).__name__}: {e}). "
                                               "The prices go on.")
 
+    problem = lambda m: alerts.problem("store-problem", m)                    # noqa: E731
     for k, ps in enumerate(settings.pairs_on()):
         extra = (trading_after_candle,) if k == 0 else ()
-        feeds[ps.market.epic] = _feed(ps, now, lambda m: alerts.problem("store-problem", m), extra)
+        feeds[ps.market.epic] = _feed(ps, now, problem, extra)
+    observed = _observed(settings)
+    for ps in observed:
+        feeds[ps.market.epic] = _observed_feed(ps, now, problem)
     any_feed = next(iter(feeds.values()))
     stream: PriceStream | None = None
 
@@ -197,7 +201,8 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
                              on_candle=lambda epic, fields: feeds[epic].on_candle(fields),
                              on_new_connection=new_connection,
                              market_open_since=any_feed.market_open_since, now=now, warn=any_feed.warn,
-                             on_quiet=lambda m: alerts.problem("stream-quiet", m))
+                             on_quiet=lambda m: alerts.problem("stream-quiet", m),
+                             **({"observed": tuple(ps.market.epic for ps in observed)} if observed else {}))
         if stop.is_set():
             stream.request_stop()
         stream.start()
@@ -221,6 +226,12 @@ def serve(settings: Any = None, *, client: Any = None, transport_factory: Callab
     finally:
         if stream:
             stream.stop()
+        for f in feeds.values():
+            if getattr(f, "tick_log", None) is not None:
+                try:
+                    f.tick_log.flush()                      # complete up to the stop
+                except Exception:                           # noqa: BLE001  (never in the way of stopping)
+                    log.exception("The tick log of %s could not be written at the stop.", f.pair)
         e = trading.get("engine")
         if e is not None and getattr(e, "ticks", None) is not None:
             try:
@@ -325,6 +336,28 @@ def _feed(ps: Any, now: Callable[[], datetime], on_store_problem: Callable[[str]
         ps.candles.folder, ps.housekeeping.min_free_disk_mb, feed.warn),
         after_new_candle=_after_candle(LevelsUpdater(ps, store), states, *context, *extra, *planner),
         on_store_problem=on_store_problem)
+    _tick_logged(ps, feed, on_store_problem)
+    return feed
+
+
+def _tick_logged(ps: Any, feed: PriceFeed, on_problem: Callable[[str], None]) -> None:
+    """Every tick of every subscribed pair is kept (specification v1.15 section 8), whichever strategies are on."""
+    if hasattr(ps, "tick_strategies"):
+        from prices.tick_log import feed_log_for
+        feed.tick_log, feed.on_tick_log_problem = feed_log_for(ps), on_problem
+
+
+def _observed(settings: Any) -> list:
+    """The pairs that are only watched: [pairs.*] with observe_only = true (EUR/USD and USD/JPY: the direction of the US
+    dollar, market_structure/cross.py). They get candles and ticks: no levels, no states, no strategies, no engine."""
+    return [settings.for_pair(n) for n, p in getattr(settings, "pairs", {}).items() if getattr(p, "observe_only", False)]
+
+
+def _observed_feed(ps: Any, now: Callable[[], datetime], on_store_problem: Callable[[str], None]) -> PriceFeed:
+    feed: PriceFeed = PriceFeed(ps, CandleStore(ps.candles.folder, ps.candles.compress_after_days), now=now,
+                                disk_check=lambda: check_free_space(ps.candles.folder, ps.housekeeping.min_free_disk_mb,
+                                                                    feed.warn), on_store_problem=on_store_problem)
+    _tick_logged(ps, feed, on_store_problem)
     return feed
 
 

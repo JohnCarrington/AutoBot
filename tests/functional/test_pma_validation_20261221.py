@@ -79,9 +79,10 @@ def test_all_off_exactly_as_before_and_never_read(S, strategy, state, side):
 @pytest.mark.parametrize("strategy", [SLOW_GRIND, RANGE_TRADE])
 def test_on_the_state_table_is_replaced_by_the_verdict(S, strategy):
     s = on(S, strategy.upper().replace(" ", "_"))
-    # consolidation refuses both with the switch off: the analyser's state table
+    # consolidation refuses the range trade with the switch off: the analyser's state table; the slow grind may start in any
+    # state (owner, 23 December 2026)
     assert any("analyser's state" in r for r in allowed(S, strategy, "buy", D("12990"), CONSOLIDATING, None, None,
-                                                        T, None)[0])
+                                                        T, None)[0]) is (strategy == RANGE_TRADE)
     ok = allowed(s, strategy, "buy", D("12990"), CONSOLIDATING, None, None, T, None, validate=verdict("supported"))[0]
     assert not any("analyser" in r or "PMA" in r for r in ok)
     # the remaining existing checks are unchanged: the strategy switch still refuses

@@ -163,7 +163,7 @@ def test_operational_tick_is_processed_before_tick_strategy_and_only_once():
     from contextlib import nullcontext
     e = Trading.__new__(Trading)
     seen = []
-    e.ready, e.zone_entry = True, None
+    e.ready, e.zone_entry, e.authority = True, None, None
     e._lock, e._recording_after = nullcontext(), nullcontext
     e.s = NS(switches=NS(ema_pullback_intrabar=False), chart=NS(price="sell"))
     e.prospective = NS(operational=True, on_price=lambda t, *args: seen.append(("pma", t)))

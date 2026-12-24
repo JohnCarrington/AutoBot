@@ -40,7 +40,7 @@ from prices.store import CandleStore
 from rejection.watch import RejectionWatcher
 from strategies.bollinger_bounce.strategy import BollingerBounce
 from strategies.bollinger_bounce_5m.strategy import candidates as bounce_5m_candidates
-from strategies.common import BOLLINGER_BOUNCE, LEVEL_REVERSAL, RANGE_TRADE, Idea, check, pma_validation_on
+from strategies.common import BOLLINGER_BOUNCE, LEVEL_REVERSAL, RANGE_TRADE, SELL, Idea, check, pma_validation_on
 from strategies.ema_pullback.strategy import EmaPullback, HourlyTrendReader
 from strategies.range_trade.strategy import candidates as range_candidates, edge_entry
 from strategies.slow_grind.strategy import SlowGrind
@@ -50,6 +50,9 @@ from strategies.level_reversal.strategy import LevelReversal
 from strategies.asian_range_breakout.strategy import AsianRangeBreakout
 from strategies.session_sweep.strategy import SessionSweep
 from strategies.new_york_open_reversal.strategy import NewYorkOpenReversal
+
+SESSION_KEY = {AsianRangeBreakout: "asian_range_breakout", SessionSweep: "session_sweep", NewYorkOpenReversal: "new_york_open_reversal"}
+
 
 @dataclass
 class Replay:
@@ -68,6 +71,15 @@ def fork(strategy: Any) -> Any:
         return strategy.fork()
     memo = {id(v): v for v in vars(strategy).values() if not isinstance(v, (list, dict, deque, set))}
     return copy.deepcopy(strategy, memo)
+
+
+def reached(watcher: Any, c: Any) -> tuple:
+    """The setups waiting for their trigger whose trigger price the forming candle `c` has gone through: no other setup can
+    trigger on it (a setup moves on by one stage a candle at most). Reads only."""
+    return tuple(st.id for st in watcher._active.values() if st.stage == "trigger" and (
+        watcher._l(c) < (st.trigger_price if st.trigger_price is not None else watcher._l(st.reversal))
+        if st.direction == SELL else
+        watcher._h(c) > (st.trigger_price if st.trigger_price is not None else watcher._h(st.reversal))))
 
 
 def _session_candle(strat: Any, c: Any, fast: dict, slow: dict) -> list:
@@ -151,7 +163,7 @@ class StrategyRunner:
         """LEVEL_REVERSAL_PLANNER_ZONES: the level reversal's ideas at the live STP zones' levels, from a watcher and
         a reader of their own (copies of them for the forming candle), without one the level reversal already has
         (`found`) at that time in that direction. Nothing while the switch is off."""
-        if self.zone_watcher is None:
+        if self.zone_watcher is None or (copy and not switch_on(self.s, "level_reversal")):
             return []
         from stp.live_zones import zone_levels
         watcher, reader = (fork(self.zone_watcher), fork(self.zone_reversal)) if copy else (self.zone_watcher,
@@ -353,6 +365,9 @@ class StrategyRunner:
             return []
         if self.waiting_for_finished_candle(partial.start):
             return []
+        on, intrabar = (lambda key: switch_on(s, key)), switch_on(s, "ema_pullback_intrabar")
+        if self.could_open(partial) is None:
+            return []                                       # nothing copied, no indicator worked out (v1.15 section 3.1)
         self._fresh()
         allc = self.warm + self.week + [partial]
         sg_ema = ema(allc, side, s.slow_grind.ema_periods)
@@ -361,20 +376,22 @@ class StrategyRunner:
         f = self.tracker.history[-1][0]                     # the band as it stood at the last finished candle
         band = Band(partial.start, f.middle, f.upper, f.lower) if f.upper is not None else None
         watcher = fork(self.watcher)
-        breakout, grind, pullback, reversal = fork(self.breakout), fork(self.grind), fork(self.pullback), fork(self.reversal)
-        bounce = fork(self.bounce)
-        sessions = [fork(x) for x in self.sessions]
+        # a strategy that is off can open nothing: no copy of it is made or asked (its own finished candles go on)
+        breakout, grind, reversal, bounce = (fork(x) if on(k) else None for x, k in (
+            (self.breakout, "breakout"), (self.grind, "slow_grind"), (self.reversal, "level_reversal"), (self.bounce, "bollinger_bounce")))
+        pullback = fork(self.pullback) if on("ema_pullback") and not intrabar else None    # intrabar: its own every-tick path
+        sessions = [fork(x) for x in self.sessions if on(SESSION_KEY[type(x)])]
         stp_structural = self.stp_structural.fork() if self.stp_structural is not None else None
         lv = levels if levels is not None else self.levels_at(partial.start)
         events = watcher.on_candle(partial, band, lv)
         # (no analyser change and no hourly break on a forming candle: a breakout setup is made only at a candle's close)
-        cands = (breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start), None)
-                 + grind.on_candle(partial, sg_ema.get(partial.start))
-                 + ([] if switch_on(s, "ema_pullback_intrabar")    # EMA_PULLBACK_INTRABAR: its own every-tick path
-                    else pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)))
-                 + bounce.on_candle(partial) + bounce_5m_candidates(watcher, events, self.stp is not None)
+        cands = ((breakout.on_candle(partial, None, None, fast.get(partial.start), slow.get(partial.start), None)
+                  if breakout is not None else [])
+                 + (grind.on_candle(partial, sg_ema.get(partial.start)) if grind is not None else [])
+                 + (pullback.on_candle(partial, fast.get(partial.start), slow.get(partial.start)) if pullback is not None else [])
+                 + (bounce.on_candle(partial) if bounce is not None else []) + bounce_5m_candidates(watcher, events, self.stp is not None)
                  + range_candidates(watcher, events, s.chart.price if pma_validation_on(s, RANGE_TRADE) else None)
-                 + reversal.on_candle(partial, watcher, events)
+                 + (reversal.on_candle(partial, watcher, events) if reversal is not None else [])
                  + [x for strat in sessions for x in _session_candle(strat, partial, fast, slow)]
                  + (stp_structural.on_candle(partial) if stp_structural is not None else [])
                  + self._edge_entries(partial))
@@ -385,6 +402,25 @@ class StrategyRunner:
         return [self._at_live_zone(cand, self.chase.apply(cand, check(
                     s, s.market.pair, cand, st, self.pivot_at(partial.start, keep=False), e100, ctx,
                     validate=self.pma_validation)), partial.start) for cand in cands]
+
+    def could_open(self, c: Any, levels: Any = None) -> tuple | None:
+        """What a strategy could open on in the forming candle, from what each is already waiting for: the setups whose
+        trigger price it has gone through, the slow grind's broken pause edges, a confirmed bounce due at this open, a range
+        edge entry. None: nothing, and peek() would find nothing. The same answer as before in the same candle: peek() would
+        find the same ideas as before, because their entry prices and all their conditions are fixed until a candle finishes
+        or the levels change (the spread's one part in them, a spike, is in the answer). A strategy that cannot be told so
+        simply makes every price a new answer. Reads only; tests/technical/test_live_check_v115.py."""
+        s = self.s
+        on = lambda key: switch_on(s, key)                  # noqa: E731
+        if on("breakout") or on("ema_pullback") and not on("ema_pullback_intrabar") or any(on(SESSION_KEY[type(x)]) for x in self.sessions):
+            return (c,)
+        lr = on("level_reversal")
+        got = (reached(self.watcher, c), reached(self.zone_watcher, c) if lr and self.zone_watcher is not None else (),
+               reached(self.stp_structural.watcher, c) if self.stp_structural is not None else (),
+               self.grind.reached(c) if on("slow_grind") else (),
+               tuple(x.direction for x in self.bounce.due) if on("bollinger_bounce") else (),
+               tuple(x.direction for x in self._edge_entries(c)))
+        return (c.start, len(self.week), id(levels), self.watcher.spike(c)) + got if any(got) else None
 
     def _edge_entries(self, c: Any) -> list:
         """EDGE_ENTRY (range trading correction RT-2; off if left out): the range trade's idea at the open of the

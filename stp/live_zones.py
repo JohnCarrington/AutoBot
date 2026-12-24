@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from market_structure.dominant import FIRST, REVERSAL
 from prices.model import parse_iso, plain
 from stp.levels import live, with_stp
 
@@ -57,7 +58,17 @@ def source_for(settings: Any) -> Any:
 
 
 def countertrend(o: dict | None) -> bool:
-    return (o or {}).get("opportunity") == COUNTERTREND
+    """The plan is the reversal's: by the shared hierarchy (trading/authority.py Owned puts it on every live plan; owner,
+    24 December 2026: "ownership must come from the shared assessment"), not by the planner's label. Without the shared
+    hierarchy (a replay of candles) the planner's label is all there is."""
+    o = o or {}
+    return o["shared_role"] == REVERSAL if "shared_role" in o else o.get("opportunity") == COUNTERTREND
+
+
+def first_direction(o: dict | None) -> bool:
+    """The plan is STP structural's own. A plan nobody owns (no dominant direction) is not."""
+    o = o or {}
+    return o["shared_role"] == FIRST if "shared_role" in o else not countertrend(o)
 
 
 def not_current(settings: Any, state: dict | None, now: datetime) -> str | None:

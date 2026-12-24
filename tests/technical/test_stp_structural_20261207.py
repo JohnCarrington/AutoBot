@@ -816,15 +816,18 @@ def test_a_rest_without_its_stop_or_limit_at_ig_gets_them_back_and_the_owner_is_
     assert [k for k, _ in alerts.sent if k.startswith("stp-rest-")]
 
 
-def test_other_strategies_half_closes_are_sent_exactly_as_before(S):
+def test_other_strategies_half_closes_have_the_same_safeguards(S):
+    """Specification v1.15 section 6: one half close path. Sent once, and the rest is checked to keep its stop and take
+    profit."""
     from strategies.common import BOLLINGER_BOUNCE_5M as B5
     sender, ig, *_ = make(S, ig=KeepsIG())
     r = sender.place(idea(B5, SELL), calendar=[])
     calls = len(ig.calls)
     assert sender.close(r.reference, half=True).ok
     after = [c[:2] for c in ig.calls[calls:]]
-    assert after[0] == ("POST", "/positions/otc")                # sent first, with no position read before it
-    assert not [x for x in records(sender) if x["event"].startswith("rest protection")]
+    assert after[0] == ("POST", "/positions/otc")                # none sent before: no position read first
+    assert after.count(("POST", "/positions/otc")) == 1
+    assert [x for x in records(sender) if x["event"].startswith("rest protection")]
 
 
 def test_after_a_restart_the_order_journals_half_close_stands_over_an_older_trade_manager_state(S, monkeypatch, tmp_path):

@@ -4,20 +4,18 @@ rules, trade manager, records and dashboard status, one made-up tick at a time a
 The candle strategies are switched off here so that only the tick strategies act on the made-up prices; their
 isolation is in test_tick_strategies_isolation.py.
 
-  1. Momentum: a BUY at 05:30 UK (before the universal 06:00 window: their own hours), one market order with no take
-     profit and its stop at the 30-pip trail's first level (31.5 from the offer at a 1.5 spread); a signal while it is
+  1. Momentum: a BUY at 06:00 UK (the common hours), one market order with the common 100-pip take profit and its stop at the 30-pip trail's first level (31.5 from the offer at a 1.5 spread); a signal while it is
      open is dropped ("busy"); the broker's stop follows the trail as a backstop (after 60 s and 5 pips); the ratchet's
      10-pip exit closes it at market on the tick; Telegram, trades.jsonl, decisions.jsonl and the dashboard status;
-  2. LSR: a SELL at 07:10 UK, its 18-pip stop sent as a distance, no take profit; protection at +20 moves the broker's
+  2. LSR: a SELL at 07:10 UK, its 18-pip stop sent as a distance, the common take profit; protection at +20 moves the broker's
      stop to +10 at once; closed by the trade manager at its own close, 19:55 GMT;
   3. restart: the tick log gives back the open trade's exits and the cooldowns; a gap longer than max_gap_seconds makes
      each strategy wait for its own window ("warming up");
   4. a strategy whose code fails is switched off alone, with an alert; the other trades on;
   5. both switches off: nothing is built, nothing is written;
   6. the price feed hands over every tick of a burst, in order; the service's last-resort guard never stops trading;
-  7. the safety rules: no new trade after the strategy's close; the closes at 18:00 UK, 18:55 BST and 19:55 GMT; no
-     big-news window and no close before big news (NEWS_ALLOWED, as researched; owner, 11 December 2026: D-18 (a)),
-     while the candle strategies keep both.
+  7. the safety rules: no new trade after the strategy's close; the closes at 18:00 UK, 18:55 BST and 19:55 GMT; the
+     common big-news window and close before big news, as every strategy (specification v1.15 section 5).
 """
 
 import json
@@ -97,57 +95,57 @@ class Bot:
         return [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
 
 
-WED = U(2026, 12, 9, 4, 0)          # Wednesday 9 December 2026, GMT: UK time = UTC
+WED = U(2026, 12, 9, 4, 30)          # Wednesday 9 December 2026, GMT: UK time = UTC
 
 
 def momentum_buy(tmp, **kw):
     b = Bot(tmp, WED, **kw)
-    b.flat(WED, U(2026, 12, 9, 5, 30), "13000.0")
-    b.tick(U(2026, 12, 9, 5, 30), "13030.0")                    # 30 above the 60-minute low at 05:30 UK
+    b.flat(WED, U(2026, 12, 9, 6, 0), "13000.0")
+    b.tick(U(2026, 12, 9, 6, 0), "13030.0")                    # 30 above the 60-minute low at 06:00 UK
     return b
 
 
-def test_momentum_opens_at_0530_uk_with_no_take_profit_and_the_trail_as_its_stop(tmp_path):
+def test_momentum_opens_at_0600_uk_with_the_safety_limit_and_the_trail_as_its_stop(tmp_path):
     b = momentum_buy(tmp_path, lsr=False)
     sent = [r for r in b.rows("orders") if r.get("event") == "sending"]
     assert len(sent) == 1 and sent[0]["strategy"] == MOMENTUM and sent[0]["direction"] == "buy"
     body = sent[0]["body"]
-    assert body["limitDistance"] is None and body["stopDistance"] == 31.5 and body["orderType"] == "MARKET"
-    assert sent[0]["recovery"]["tick"]["bid"] == "13030.0" and sent[0]["take_profit_pips"] is None
+    assert body["limitDistance"] == 100.0 and body["stopDistance"] == 31.5 and body["orderType"] == "MARKET"
+    assert sent[0]["recovery"]["tick"]["bid"] == "13030.0" and D(sent[0]["take_profit_pips"]) == 100
     opened = [r for r in b.rows("trades") if r.get("event") == "opened"]
-    assert len(opened) == 1 and opened[0]["strategy"] == MOMENTUM and opened[0]["take_profit_price"] is None
+    assert len(opened) == 1 and opened[0]["strategy"] == MOMENTUM and D(opened[0]["take_profit_price"]) == D("13131.5")
     assert D(opened[0]["open_price"]) == D("13031.5") and D(opened[0]["stop_pips"]) == D("31.5")
     st = b.e.status(b.clock["t"])
     ticks = {x["name"]: x for x in st["tick_strategies"]}
     assert ticks[MOMENTUM]["open_trade"]["reference"] == opened[0]["reference"]
     assert ticks[MOMENTUM]["today"] == {"signals": 1, "taken": 1}
     assert any(a["name"].startswith(MOMENTUM) for a in st["strategies_allowed"])
-    assert st["open_trades"][0]["take_profit_pips"] is None
+    assert D(str(st["open_trades"][0]["take_profit_pips"])) == 100
 
 
 def test_momentum_busy_backstop_and_ratchet_exit(tmp_path):
     b = momentum_buy(tmp_path, lsr=False)
     ref = b.e.ticks.exits and next(iter(b.e.ticks.exits))
-    b.tick(U(2026, 12, 9, 5, 31, 0), "13031.0")                 # 31 above the low, 60 s later: a signal, dropped
+    b.tick(U(2026, 12, 9, 6, 1, 0), "13031.0")                 # 31 above the low, 60 s later: a signal, dropped
     nt = [r for r in b.rows("decisions") if r.get("kind") == "tick strategy signal not taken"]
     assert len(nt) == 1 and nt[0]["why"].startswith("busy")
     assert len([r for r in b.rows("orders") if r.get("event") == "sending"]) == 1
-    b.tick(U(2026, 12, 9, 5, 32, 0), "13065.0")                 # +33.5: the backstop follows (peak - 30)
+    b.tick(U(2026, 12, 9, 6, 2, 0), "13065.0")                 # +33.5: the backstop follows (peak - 30)
     mt = b.e.manager.trades[ref]
     assert mt.stop_level == D("13035.0") and mt.stop_moves[-1]["by"] == "tick exit"
-    b.tick(U(2026, 12, 9, 5, 32, 20), "13056.0")                # 9 back from 13065: holds (R 10 at +24.5)
+    b.tick(U(2026, 12, 9, 6, 2, 20), "13056.0")                # 9 back from 13065: holds (R 10 at +24.5)
     assert mt.open
-    b.tick(U(2026, 12, 9, 5, 32, 30), "13055.0")                # 10 back: the ratchet closes at market
+    b.tick(U(2026, 12, 9, 6, 2, 30), "13055.0")                # 10 back: the ratchet closes at market
     assert not mt.open
     closed = [r for r in b.rows("trades") if r.get("event") == "closed"]
     assert len(closed) == 1 and "Momentum ratchet trail" in closed[0]["close_reason"]
     assert D(closed[0]["pips"]) == D("23.5")                    # 13055 - 13031.5 (paper: the bid then)
     from alerts.trades import opened_text                    # the Telegram message (sent while TRADING is on)
     text = opened_text(b.e._opened_message(b.e.meta[ref]))
-    assert "Momentum" in text and "none" in text
+    assert "Momentum" in text and "13131.5" in text
     ex = [r for r in b.rows("decisions") if r.get("kind") == "tick strategy exit"]
     assert len(ex) == 1 and ex[0]["rule"] == "ratchet_trail"
-    b.tick(U(2026, 12, 9, 5, 33, 40), "13066.0")                # a new signal once flat: taken (stop and reverse)
+    b.tick(U(2026, 12, 9, 6, 3, 40), "13066.0")                # a new signal once flat: taken (stop and reverse)
     assert len([r for r in b.rows("orders") if r.get("event") == "sending"]) == 2
 
 
@@ -165,7 +163,7 @@ def test_lsr_sell_protection_and_its_own_close_at_1955_gmt(tmp_path):
     b = lsr_sell(tmp_path, momentum=False)
     sent = [r for r in b.rows("orders") if r.get("event") == "sending"]
     assert len(sent) == 1 and sent[0]["strategy"] == LSR and sent[0]["direction"] == "sell"
-    assert sent[0]["body"]["limitDistance"] is None and sent[0]["body"]["stopDistance"] == 18.0
+    assert sent[0]["body"]["limitDistance"] == 100.0 and sent[0]["body"]["stopDistance"] == 18.0
     ref = sent[0]["reference"]
     mt = b.e.manager.trades[ref]
     assert mt.close_at == U(2026, 12, 9, 19, 55) and "LSR close (19:55 UK)" in mt.close_why
@@ -181,17 +179,17 @@ def test_lsr_sell_protection_and_its_own_close_at_1955_gmt(tmp_path):
 
 def test_restart_gives_back_the_exits_and_the_cooldown(tmp_path):
     b = momentum_buy(tmp_path, lsr=False)
-    b.tick(U(2026, 12, 9, 5, 30, 30), "13050.0")
+    b.tick(U(2026, 12, 9, 6, 0, 30), "13050.0")
     ref = next(iter(b.e.ticks.exits))
     peak, last = b.e.ticks.exits[ref].peak, b.e.ticks.det[MOMENTUM].last
     b.e.ticks.flush()
-    b2 = Bot(tmp_path, U(2026, 12, 9, 5, 31), lsr=False)        # the same folders: a restart 30 s later
+    b2 = Bot(tmp_path, U(2026, 12, 9, 6, 1), lsr=False)        # the same folders: a restart 30 s later
     assert b2.e.ticks.exits[ref].peak == peak and b2.e.ticks.det[MOMENTUM].last == last
-    b2.tick(U(2026, 12, 9, 5, 31, 10), "13050.0")
+    b2.tick(U(2026, 12, 9, 6, 1, 10), "13050.0")
     assert MOMENTUM not in b2.e.ticks.warm_from
-    b3 = Bot(tmp_path, U(2026, 12, 9, 5, 45), lsr=False)        # a restart 15 minutes later: a gap
-    b3.tick(U(2026, 12, 9, 5, 45), "13050.0")
-    assert b3.e.ticks.warm_from[MOMENTUM] == int(U(2026, 12, 9, 6, 45).timestamp()) * 1_000_000_000
+    b3 = Bot(tmp_path, U(2026, 12, 9, 6, 15), lsr=False)        # a restart 15 minutes later: a gap
+    b3.tick(U(2026, 12, 9, 6, 15), "13050.0")
+    assert b3.e.ticks.warm_from[MOMENTUM] == int(U(2026, 12, 9, 7, 15).timestamp()) * 1_000_000_000
 
 
 def test_a_failing_strategy_is_switched_off_alone(tmp_path):
@@ -200,8 +198,8 @@ def test_a_failing_strategy_is_switched_off_alone(tmp_path):
     def boom(*a):
         raise RuntimeError("made up")
     b.e.ticks.det[LSR].on_tick = boom
-    b.flat(WED, U(2026, 12, 9, 5, 30), "13000.0")
-    b.tick(U(2026, 12, 9, 5, 30), "13030.0")
+    b.flat(WED, U(2026, 12, 9, 6, 0), "13000.0")
+    b.tick(U(2026, 12, 9, 6, 0), "13030.0")
     assert LSR in b.e.ticks.disabled and MOMENTUM not in b.e.ticks.disabled
     assert [k for k, _ in b.alerts.sent] == ["tick-strategy-LSR"]
     assert len([r for r in b.rows("orders") if r.get("event") == "sending" and r["strategy"] == MOMENTUM]) == 1
@@ -210,7 +208,7 @@ def test_a_failing_strategy_is_switched_off_alone(tmp_path):
 def test_both_off_builds_and_writes_nothing(tmp_path):
     b = Bot(tmp_path, WED, lsr=False, momentum=False)
     assert b.e.ticks is None
-    b.tick(U(2026, 12, 9, 5, 30), "13030.0")
+    b.tick(U(2026, 12, 9, 6, 0), "13030.0")
     assert not (tmp_path / "ticks").exists()
     assert b.e.status(b.clock["t"])["tick_strategies"] is None
     assert not any(str(r.get("kind", "")).startswith("tick strategies") for r in b.rows("decisions"))
@@ -251,8 +249,9 @@ def test_safety_rules_their_hours_and_the_news_window(tmp_path):
     from strategies.common import forced_close_at, may_open
     s = settings(tmp_path)
     pair = s.market.pair
-    assert may_open(s, pair, MOMENTUM, U(2026, 12, 9, 5, 30), []) == []          # before NEW_TRADES_FROM 06:00
-    assert may_open(s, pair, "EMA pullback", U(2026, 12, 9, 5, 30), [])          # the candle strategies: refused
+    assert may_open(s, pair, MOMENTUM, U(2026, 12, 9, 6, 0), []) == []
+    for name in (MOMENTUM, LSR, "EMA pullback"):
+        assert may_open(s, pair, name, U(2026, 12, 9, 5, 59), [])                # before NEW_TRADES_FROM 06:00
     assert may_open(s, pair, MOMENTUM, U(2026, 12, 9, 18, 0), [])                # at its close
     assert may_open(s, pair, LSR, U(2026, 12, 9, 19, 54), []) == []
     assert may_open(s, pair, LSR, U(2026, 12, 9, 19, 55), [])
@@ -260,18 +259,14 @@ def test_safety_rules_their_hours_and_the_news_window(tmp_path):
     assert forced_close_at(s, LSR, U(2026, 12, 9, 9, 0)) == U(2026, 12, 9, 19, 55)  # 19:55 GMT
     assert forced_close_at(s, MOMENTUM, U(2026, 7, 8, 9, 0)) == U(2026, 7, 8, 17, 0)  # 18:00 BST
     assert forced_close_at(s, MOMENTUM, U(2026, 12, 9, 9, 0)) == U(2026, 12, 9, 18, 0)
-    # big news (owner, 11 December 2026: D-18 (a), "to match the research", which had no news rule): they may open in
-    # the window (15 minutes before to 30 after a big release) and are not closed before it; the candle strategies are
+    # big news (specification v1.15 section 5): the common window and the close before it, without exemption
     from trade_manager.manager import plan
     cal = [{"time_utc": "2026-12-09T12:00:00Z", "country": "GB", "event": "BoE Interest Rate Decision", "estimate": 4.0,
             "prev": 4.0, "actual": None, "impact": "high", "unit": "%"}]
-    for name in (LSR, MOMENTUM):
-        assert may_open(s, pair, name, U(2026, 12, 9, 11, 50), cal) == []
+    for name in (LSR, MOMENTUM, "Level reversal"):
+        assert any("big-news" in r for r in may_open(s, pair, name, U(2026, 12, 9, 11, 50), cal)), name
         mt = plan(s, "r", name, "buy", U(2026, 12, 9, 11, 0), D(13000), D(13000), D(18), cal)
-        assert mt.close_at == forced_close_at(s, name, U(2026, 12, 9, 11, 0)) and "big news" not in mt.close_why
-    assert any("big-news" in r for r in may_open(s, pair, "Level reversal", U(2026, 12, 9, 11, 50), cal))
-    mt = plan(s, "r", "Level reversal", "buy", U(2026, 12, 9, 11, 0), D(13000), D(13000), D(18), cal)
-    assert mt.close_at == U(2026, 12, 9, 11, 45) and mt.close_why == "closed 15 minutes before big news"
+        assert mt.close_at == U(2026, 12, 9, 11, 45) and mt.close_why == "closed 15 minutes before big news", name
 
 
 def test_a_refused_stop_move_is_not_asked_again_on_every_tick(tmp_path):
@@ -298,8 +293,8 @@ def test_a_tick_log_that_cannot_be_written_never_stops_trading(tmp_path):
     def full(*a):
         raise OSError(28, "No space left on device")
     b.e.ticks.log.append = full
-    b.flat(WED, U(2026, 12, 9, 5, 30), "13000.0")
-    b.tick(U(2026, 12, 9, 5, 30), "13030.0")
+    b.flat(WED, U(2026, 12, 9, 6, 0), "13000.0")
+    b.tick(U(2026, 12, 9, 6, 0), "13030.0")
     assert b.e.ticks.log_broken.startswith("OSError")
     assert [k for k, _ in b.alerts.sent] == ["tick-log"]                  # once
     assert len([r for r in b.rows("orders") if r.get("event") == "sending"]) == 1

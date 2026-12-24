@@ -75,6 +75,10 @@
   BOLLINGER_BOUNCE_PLANNER_ZONES  on or off (OFF if left out; owner, 23 December 2026): the hourly Bollinger bounce
                               opens only at a live planner zone of a plan labelled "countertrend reversal" in its
                               direction. It does not switch the bounce on (STRATEGY_BOLLINGER_BOUNCE does)
+  COUNTER_TREND_ROOM_CHECK    on or off (OFF if left out; owner, 23 December 2026): every strategy: a trade against the
+                              Daily or the 4-hour direction opens only with hourly room of at least 1.5 times its own
+                              first stop to the nearest hourly band, level or swing; room not known: refused
+                              (pma/room.py)
   LEVEL_REVERSAL_PLANNER_ZONES  on or off (OFF if left out; owner, 23 December 2026): the live planner zones' edges and
                               fixed levels are extra levels for the level reversal only
   STP_ROLLOVER_AFTER_DAILY_CANDLE  on or off (OFF if left out; owner, 18 December 2026): the 00:00 UK re-plan waits for
@@ -413,6 +417,17 @@ def _pips(minimum: int, maximum: int) -> Callable[[str], int]:
     return check
 
 
+def _stake(minimum: int, maximum: int) -> Callable[[str], int]:
+    def check(v: str) -> int:
+        if not re.fullmatch(r"\d+", v.strip()):
+            raise ValueError(f"must be a whole number of pounds a pip, got {v!r}")
+        n = int(v.strip())
+        if not minimum <= n <= maximum:
+            raise ValueError(f"must be between {minimum} and {maximum} pounds a pip, got {n}")
+        return n
+    return check
+
+
 def _on_off(v: str) -> bool:
     if v.strip().lower() not in ("on", "off"):
         raise ValueError(f"must be on or off, got {v!r}")
@@ -521,6 +536,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STP_FIRST_DIRECTION_ONLY": ("stp_first_direction_only", _on_off),
     "BOLLINGER_BOUNCE_PLANNER_ZONES": ("bollinger_bounce_planner_zones", _on_off),
     "LEVEL_REVERSAL_PLANNER_ZONES": ("level_reversal_planner_zones", _on_off),
+    "COUNTER_TREND_ROOM_CHECK": ("counter_trend_room_check", _on_off),
     "STP_SEQUENTIAL_MOVEMENT": ("stp_sequential_movement", _on_off),
     "STP_SEQUENTIAL_FAILED_PASSAGE": ("stp_sequential_failed_passage", _on_off),
     "MOMENTUM_NEWS_NO_OPENS": ("momentum_news_no_opens", _on_off),
@@ -550,6 +566,24 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
     "STOP_LOSS_PIPS": ("stop_loss_pips", _pips(1, 100)),
     "STOP_LOSS_PIPS_EMA_PULLBACK": ("stop_loss_pips_ema_pullback", _pips(1, 100)),
     "TAKE_PROFIT_PIPS": ("take_profit_pips", _pips(1, 1000)),
+    # The initial stake, stops and take profits and the daily close (owner, 23 December 2026): numeric values, not
+    # switches. Required, with no fallback; load_settings puts each into the settings section named before the dot, so
+    # every consumer reads settings.<section>.<name> as before.
+    "SIZE_GBP_PER_PIP": ("trade.size_gbp_per_pip", _stake(1, 1000)),
+    "CLOSE_ALL_TRADES_AT": ("hours.close_all_trades_at", _time),
+    "TAKE_PROFIT_PIPS_EMA_PULLBACK": ("ema_pullback.take_profit_pips", _pips(1, 1000)),
+    "STOP_LOSS_PIPS_SLOW_GRIND": ("slow_grind.stop_loss_pips", _pips(1, 100)),
+    "TAKE_PROFIT_PIPS_SLOW_GRIND": ("slow_grind.take_profit_pips", _pips(1, 1000)),
+    "STOP_LOSS_PIPS_BREAKOUT": ("breakout.stop_loss_pips", _pips(1, 100)),
+    "TAKE_PROFIT_PIPS_BREAKOUT": ("breakout.take_profit_pips", _pips(1, 1000)),
+    "STOP_LOSS_PIPS_ASIAN_RANGE_BREAKOUT": ("asian_range_breakout.stop_loss_pips", _pips(1, 100)),
+    "STOP_LOSS_PIPS_NEW_YORK_OPEN_REVERSAL": ("new_york_open_reversal.stop_loss_pips", _pips(1, 100)),
+    "MIN_STOP_PIPS_SESSION_SWEEP": ("session_sweep.min_stop_pips", _pips(1, 100)),
+    "STOP_BEYOND_FURTHEST_PIPS_SESSION_SWEEP": ("session_sweep.stop_beyond_furthest_pips", _pips(1, 100)),
+    "STOP_BEYOND_FURTHEST_PIPS_LEVEL_REVERSAL": ("level_reversal.stop_beyond_furthest_pips", _pips(1, 100)),
+    "TAKE_PROFIT_PIPS_LEVEL_REVERSAL": ("level_reversal.take_profit_pips", _pips(1, 1000)),
+    "STOP_LOSS_PIPS_LSR": ("lsr.initial_stop_pips", _pips(1, 100)),
+    "INITIAL_TRAIL_PIPS_MOMENTUM": ("momentum.initial_trail_pips", _pips(1, 100)),
 }
 
 # Switches that may be left out of .env, and their value then (owner, 15 November 2026: both off by default).
@@ -661,6 +695,7 @@ OPTIONAL: dict[str, str] = {"BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": 
                             "STP_FIRST_DIRECTION_ONLY": "off",
                             "BOLLINGER_BOUNCE_PLANNER_ZONES": "off",
                             "LEVEL_REVERSAL_PLANNER_ZONES": "off",
+                            "COUNTER_TREND_ROOM_CHECK": "off",
                             # the EMA pullback's immediate cancel on an adverse 21 EMA crossing (owner, 17 December
                             # 2026): OFF
                             "EMA_PULLBACK_CANCEL_ON_EMA21_CROSS": "off",
