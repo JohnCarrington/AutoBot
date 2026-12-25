@@ -1,0 +1,6 @@
+# E on GBPUSD: research entries, native exits
+profile = "INTRADAY_GBPUSD"
+models = ["intraday"]
+execution_allowlist = ["GBPUSD"]
+
+[intraday]

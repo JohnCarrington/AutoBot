@@ -1,0 +1,6 @@
+# the slow grind alone
+profile = "INTRADAY_SEVEN_SG"
+models = ["intraday"]
+
+[intraday]
+entry_strategies = ["SLOW_GRIND"]

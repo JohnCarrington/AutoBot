@@ -1,0 +1,6 @@
+# the research EMA pullback alone
+profile = "INTRADAY_SEVEN_EMA_A"
+models = ["intraday"]
+
+[intraday]
+entry_strategies = ["EMA_PULLBACK"]

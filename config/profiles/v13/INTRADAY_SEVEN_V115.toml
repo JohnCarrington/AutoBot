@@ -1,0 +1,6 @@
+# E on the seven pairs: the v1.15 EMA pullback
+profile = "INTRADAY_SEVEN_V115"
+models = ["intraday"]
+
+[intraday]
+entry_source_profile = "V115_NATIVE"

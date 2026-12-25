@@ -50,7 +50,8 @@ def registry(tmp_path, pairs=MAJOR_PAIRS):
 
 def settings(tmp_path, **coll):
     s = load_settings()
-    base = {"enabled": True, "registry": registry(tmp_path), "max_subscriptions": 40, "reserved_subscriptions": 2, "queue_size": 1000}
+    base = {"enabled": True, "registry": registry(tmp_path), "max_subscriptions": 40, "reserved_subscriptions": 2, "queue_size": 1000,
+            "pair_enabled": dict.fromkeys(MAJOR_PAIRS, True)}
     s.__dict__["collection"] = N(**(base | coll))
     return s
 
@@ -144,7 +145,7 @@ def test_every_other_confirmed_pair_is_collected_and_none_can_be_traded(collecto
 def test_a_pair_that_is_not_confirmed_is_not_collected_and_no_registry_changes_nothing(tmp_path, collector):
     f = registry(tmp_path)
     ins.save(f, [ins.Instrument("AUDNZD", problems=("no market",))])
-    s = N(collection=N(enabled=True, registry=f), pairs={})
+    s = N(collection=N(enabled=True, registry=f, pair_enabled=dict.fromkeys(MAJOR_PAIRS, True)), pairs={})
     got, why = confirmed(s)
     assert len(got) == 27 and why == {"AUDNZD": "no market"}
     s.collection.registry = tmp_path / "none.json"

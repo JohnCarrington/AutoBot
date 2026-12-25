@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from config.switches import SWITCHES
+from config.pairs import MAJOR_PAIRS
 from config.settings_loader import (
     DEFAULT_PATH,
     SCHEMA,
@@ -239,6 +240,7 @@ EXPECTED = {
         "max_subscriptions": 40,
         "reserved_subscriptions": 2,
         "queue_size": 50000,
+        "pair_enabled": {x: "USD" in x for x in MAJOR_PAIRS},        # version 1.3: the seven dollar pairs, each with its own switch
     },
     "history": {
         "folder": Path("/opt/autobot/data/history"),
@@ -463,6 +465,7 @@ INVALID = [
     ("collection", "registry", "data/pairs.json", "full folder path"),
     ("collection", "max_subscriptions", 0, "must be between"),
     ("collection", "queue_size", 10, "must be between"),
+    ("collection", "pair_enabled", {"GBPUSD": True}, "missing"),
     ("history", "weekly_budget_points", 9000, "must be between"),
     ("history", "max_points_per_request", 0, "must be between"),
     ("history", "min_block_hours", 0, "must be between"),

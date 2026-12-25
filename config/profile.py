@@ -18,6 +18,7 @@ from typing import Any, Mapping
 from config.pairs import CURRENCIES, MAJOR_PAIRS
 
 FOLDER = Path(__file__).parent / "profiles"
+FOLDER_2 = FOLDER / "v13"
 MODELS = ("long", "intraday", "range")
 NEWS = ("FLATTEN_RELEVANT", "HOLD")
 
@@ -97,6 +98,26 @@ KEYS: dict[str, dict[str, Any]] = {
 }
 
 
+# Schema 2: the version 1.3 profiles (specification of 25 December 2026, section 10). The version 1.0 profiles keep the keys above,
+# their files and their hashes. There is no hourly-channel, two-closes or parent-agreement key to set: `alignment = "all"` exists only
+# to run the previous aligned-only rule beside the new one on the same data and risk.
+KEYS_2: dict[str, dict[str, Any]] = {
+    "": {"schema": _in(2)} | KEYS[""] | {"models": _list(("campaign", "intraday")), "comparison_only": _bool},
+    "pair_enabled": {p: _bool for p in MAJOR_PAIRS},
+    "campaign": {"entry_source_profile": _in("D1S1_RESEARCH_NATIVE", "V115_NATIVE"), "entry_strategies": _list(("EMA_PULLBACK", "SLOW_GRIND")),
+                 "currency": _in("off", "usd_agreement", "usd_breadth", "rank"), "alignment": _in("none", "all"),
+                 "protection_buffer_pips": _num("0", "20"), "fixed_target": _in("none"), "hold_overnight": _bool, "hold_weekend": _bool,
+                 "news_policy": _in(*NEWS), "weekly_opposition_allowed": _in(True), "known_room_min_rr": _num("0", "10"),
+                 "counter_trend_room_rr": _in(1.5)},
+    "intraday": {"entry_source_profile": _in("D1S1_RESEARCH_NATIVE", "V115_NATIVE"), "entry_strategies": _list(("EMA_PULLBACK", "SLOW_GRIND")),
+                 "currency": _in("off", "usd_breadth"), "alignment": _in("none", "all"), "lifecycle": _bool, "exits": _in("NATIVE", "MOVEMENT_EXIT"),
+                 "protection_buffer_pips": _num("0", "20"), "known_room_min_rr": _num("0", "10"), "counter_trend_room_rr": _in(1.5)},
+    "strength": {k: v for k, v in KEYS["strength"].items() if k != "rank"} | {"weight_floor_variance": _in(1e-8), "weight_clip": _in([0.25, 4.0])},
+    "risk": KEYS["risk"],
+    "session": KEYS["session"],
+}
+
+
 @dataclass(frozen=True)
 class Profile:
     name: str
@@ -131,6 +152,8 @@ class _Section:
 
 def resolve(name: str, raw: Mapping[str, Any], file: str = "") -> Profile:
     out: dict[str, Any] = {}
+    second = "schema" in raw
+    KEYS = KEYS_2 if second else globals()["KEYS"]
     top = {k: v for k, v in raw.items() if not isinstance(v, dict)}
     parts = {"": top} | {k: v for k, v in raw.items() if isinstance(v, dict)}
     bad = [f"[{x}] is not a section" for x in parts if x not in KEYS]
@@ -147,7 +170,9 @@ def resolve(name: str, raw: Mapping[str, Any], file: str = "") -> Profile:
             except (ValueError, ArithmeticError, TypeError) as e:
                 bad.append(f"{sec}.{k}: {e}")
         out[sec] = MappingProxyType(done)
-    if not bad:
+    if not bad and second:
+        bad += _second(name, out)
+    elif not bad:
         t, c, r = out[""], out["campaign"], out["risk"]
         if t["profile"] != name:
             bad.append(f"the file is {name}, its profile {t['profile']}")
@@ -164,6 +189,24 @@ def resolve(name: str, raw: Mapping[str, Any], file: str = "") -> Profile:
     text = json.dumps({s: {k: (sorted(v) if isinstance(v, frozenset) else str(v)) for k, v in d.items()} for s, d in out.items()},
                       sort_keys=True)
     return Profile(name, MappingProxyType(out), hashlib.sha256(text.encode()).hexdigest(), file)
+
+
+def _second(name: str, out: Mapping[str, Any]) -> list[str]:
+    t, c, r, bad = out[""], out["campaign"], out["risk"], []
+    if t["profile"] != name:
+        bad.append(f"the file is {name}, its profile {t['profile']}")
+    off = [p for p in t["execution_allowlist"] if not out["pair_enabled"][p]]
+    if off:
+        bad.append(f"{', '.join(off)}: on the trading list but switched off")
+    if "campaign" in t["models"] and c["currency"] == "usd_agreement" and t["execution_allowlist"] != ("GBPUSD",):
+        bad.append("the dollar comparison is recovered for GBPUSD only")
+    if (c["currency"] == "usd_breadth" or out["intraday"]["currency"] == "usd_breadth") and any("USD" not in p for p in t["execution_allowlist"]):
+        bad.append("the dollar breadth says nothing of a pair without the dollar")
+    if (c["alignment"] == "all" or out["intraday"]["alignment"] == "all" or not out["intraday"]["lifecycle"]) and not t["comparison_only"]:
+        bad.append("an aligned-only or unfiltered profile is a comparison, never a candidate")
+    if r["per_trade_equity_fraction"] > r["per_currency_risk_fraction"] or r["per_currency_risk_fraction"] > r["total_stop_risk_fraction"]:
+        bad.append("the risk limits must grow from one trade to one currency to all")
+    return bad
 
 
 def load(name: str, folder: Path = FOLDER) -> Profile:

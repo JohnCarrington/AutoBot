@@ -1,0 +1,7 @@
+# D-USD under the previous rule
+profile = "LONG_USD_BREADTH_ALIGNED"
+comparison_only = true
+
+[campaign]
+currency = "usd_breadth"
+alignment = "all"

@@ -1,0 +1,5 @@
+# D: the eight-currency rank. Blocked until the crosses are switched on and collected
+profile = "LONG_RANK"
+
+[campaign]
+currency = "rank"

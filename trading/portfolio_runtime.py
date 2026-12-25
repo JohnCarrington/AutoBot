@@ -52,6 +52,8 @@ class Waiting:
 
 
 class Runtime:
+    signal_life = SIGNAL_LIFE
+
     def __init__(self, profile: Any, assess: Mapping[str, PairAssessment], book: Book, session: Session, broker: Broker, *,
                  journal: Path | None = None, strength: Callable[[str, datetime], dict | None] = lambda pair, t: None,
                  capture_ok: Callable[[str], tuple] = lambda pair: (True, "")):
@@ -59,7 +61,7 @@ class Runtime:
         `capture_ok(pair)`: whether its market data is being kept whole (prices/collector.py)."""
         self.p, self.a, self.book, self.session, self.broker = profile, dict(assess), book, session, broker
         self.strength, self.capture_ok, self.file = strength, capture_ok, journal
-        self.long = {x: cp.LongSignals(profile) for x in self.a}
+        self.long = {x: cp.LongSignals(profile) for x in self.a} if not hasattr(profile.top, "schema") else {}
         self.positions: dict[str, Position] = {}    # pair -> its one position
         self.waiting: dict[str, list[Waiting]] = {}
         self.quotes: dict[str, tuple] = {}
@@ -121,6 +123,10 @@ class Runtime:
                         continue
                 fresh.append((s, ev))
         self._reserve(self._ranked(fresh), t)
+
+    @property
+    def _movement_exit(self) -> bool:
+        return self.p.intraday.movement_exit
 
     @property
     def _needs_strength(self) -> bool:
@@ -302,7 +308,7 @@ class Runtime:
         s = w.signal
         if w.reserved is not None:
             self.book.release(s.id)                                 # decided again, on the quote it would go on
-        if t - s.at > SIGNAL_LIFE[w.horizon]:
+        if t - s.at > self.signal_life[w.horizon]:
             return self.refuse(s, t, [f"EXPIRED: the first quote came {t - s.at} after the signal"], "expiry")
         whole, broken = self.capture_ok(s.pair)
         why = [] if whole else [f"MARKET_DATA: {broken}"]
@@ -314,7 +320,7 @@ class Runtime:
         entry = offer if s.direction == UP else bid
         if prop is None:
             return self.refuse(s, t, why, "proposal")
-        if w.horizon == "intraday":
+        if w.native is not None:                                    # a native trigger: not too far past its price
             slip = SIGN[s.direction] * (bid - s.reference) / a.ppp
             if slip > self.p.risk.adverse_trigger_slippage_max_pips:
                 return self.refuse(s, t, [f"SLIPPAGE: {slip:.1f} pips past the trigger"], "execution")
@@ -324,7 +330,7 @@ class Runtime:
         size = d.reservation.size
         self._row("sending", t, key=s.id, signal=s.id, pair=s.pair, strategy=s.strategy, direction=s.direction, kind=s.kind, movement=s.movement_id,
                   snapshot=s.snapshot.snapshot_id, bid=bid, offer=offer, stop=prop.stop, target_pips=prop.target_pips, lock=prop.lock,
-                  protection=prop.protection, size=size, detail=dict(d.detail), premise=premise(s.snapshot))
+                  protection=prop.protection, size=size, detail=dict(d.detail), premise=self._premise(s))
         got = self.broker.open(prop, size, bid, offer, t)
         if got.ok:
             self._opened(prop, got, size, t)
@@ -346,13 +352,16 @@ class Runtime:
             backed = None if ev is None else backs(ev.get("H1_6"), s.pair, s.direction)
         return cp.propose_intraday(self.p, a, s, bid, offer, hourly_states=self.hourly_states, strength=backed, **w.native)
 
+    def _premise(self, s: Signal) -> dict:
+        return premise(s.snapshot)
+
     def _opened(self, prop: Proposal, got: Answer, size: Decimal, t: datetime) -> None:
         s = prop.signal
         a = self.a[s.pair]
         target = None if prop.target_pips is None else got.level + SIGN[s.direction] * prop.target_pips * a.ppp
         p = Position(s.id, s.pair, s.strategy, s.direction, s.kind, s.movement_id, got.level, t, got.size or size, prop.stop, prop.stop,
-                     prop.protection, premise(s.snapshot), target, prop.lock, s.kind == cp.EARLY, deal=got.deal,
-                     movement_exit=prop.horizon == "intraday" and self.p.intraday.movement_exit)
+                     prop.protection, self._premise(s), target, prop.lock, s.kind == cp.EARLY, deal=got.deal,
+                     movement_exit=prop.horizon == "intraday" and self._movement_exit)
         self.positions[s.pair] = p
         self._row("opened", t, key=p.key, position=position_row(p))
         over = self.book.confirmed(p)

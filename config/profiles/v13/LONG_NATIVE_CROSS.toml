@@ -1,0 +1,6 @@
+# C: B with the original EUR/USD and USD/JPY agreement at the entry
+profile = "LONG_NATIVE_CROSS"
+execution_allowlist = ["GBPUSD"]
+
+[campaign]
+currency = "usd_agreement"

@@ -1,0 +1,6 @@
+# E with the dollar breadth
+profile = "INTRADAY_SEVEN_BREADTH"
+models = ["intraday"]
+
+[intraday]
+currency = "usd_breadth"

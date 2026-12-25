@@ -1,0 +1,6 @@
+# B: the same with the v1.15 EMA pullback
+profile = "LONG_NATIVE_V115"
+execution_allowlist = ["GBPUSD"]
+
+[campaign]
+entry_source_profile = "V115_NATIVE"

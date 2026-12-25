@@ -1,0 +1,5 @@
+# the slow grind alone
+profile = "LONG_SEVEN_SG"
+
+[campaign]
+entry_strategies = ["SLOW_GRIND"]

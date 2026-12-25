@@ -42,7 +42,7 @@ def _in_settings_file():
     names = set()
     for s, items in raw.items():
         for k, v in items.items():
-            if isinstance(v, dict):                     # [pairs.<PAIR>]: one row per field, for every pair
+            if isinstance(v, dict) and s == "pairs":     # [pairs.<PAIR>]: one row per field, for every pair
                 names |= {f"{s}.PAIR.{field}" for field in v}
             else:
                 names.add(f"{s}.{k}")

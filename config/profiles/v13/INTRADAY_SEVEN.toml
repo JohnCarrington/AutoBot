@@ -1,0 +1,5 @@
+# E on the seven pairs: research entries, native exits
+profile = "INTRADAY_SEVEN"
+models = ["intraday"]
+
+[intraday]

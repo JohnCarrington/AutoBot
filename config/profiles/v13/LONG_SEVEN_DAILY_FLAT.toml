@@ -1,0 +1,6 @@
+# offline comparison: flat every evening
+profile = "LONG_SEVEN_DAILY_FLAT"
+comparison_only = true
+
+[campaign]
+hold_overnight = false

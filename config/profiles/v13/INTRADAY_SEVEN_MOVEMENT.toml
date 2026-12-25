@@ -1,0 +1,6 @@
+# E-MOVEMENT_EXIT: ended by the movement, no target
+profile = "INTRADAY_SEVEN_MOVEMENT"
+models = ["intraday"]
+
+[intraday]
+exits = "MOVEMENT_EXIT"

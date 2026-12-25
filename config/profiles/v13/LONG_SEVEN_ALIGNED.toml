@@ -1,0 +1,6 @@
+# the previous rule on the same data and risk: Daily and H4 agree, Weekly not against
+profile = "LONG_SEVEN_ALIGNED"
+comparison_only = true
+
+[campaign]
+alignment = "all"

@@ -1,0 +1,6 @@
+# offline comparison: held through big releases
+profile = "LONG_SEVEN_NEWS_HOLD"
+comparison_only = true
+
+[campaign]
+news_policy = "HOLD"

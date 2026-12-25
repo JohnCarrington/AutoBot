@@ -1,0 +1,7 @@
+# the previous rule on the same data and risk: a confirmed hourly movement, Daily and H4 not against
+profile = "INTRADAY_SEVEN_ALIGNED"
+models = ["intraday"]
+comparison_only = true
+
+[intraday]
+alignment = "all"

@@ -1,0 +1,5 @@
+# the research EMA pullback alone
+profile = "LONG_SEVEN_EMA_A"
+
+[campaign]
+entry_strategies = ["EMA_PULLBACK"]

@@ -1,0 +1,6 @@
+# the v1.15 EMA pullback alone
+profile = "LONG_SEVEN_EMA_B"
+
+[campaign]
+entry_source_profile = "V115_NATIVE"
+entry_strategies = ["EMA_PULLBACK"]

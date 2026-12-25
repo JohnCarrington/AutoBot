@@ -5,8 +5,8 @@ It adds no second service and no second store: the same stream connection (ig/st
 bigger-candle builder and tick log as GBP/USD. What it adds is that this work is done on a thread of its own, behind a queue of
 a fixed size, so that it can neither hold the trading pair up nor be stopped by anything that happens to trading.
 
-  * Which pairs: the pair registry (ig/instruments.py), less the pairs [pairs.*] already names. A pair the broker did not
-    confirm is not collected, and says why.
+  * Which pairs: those whose own switch is on ([collection.pair_enabled]; seven dollar pairs, version 1.3) and that the pair registry
+    (ig/instruments.py) has, less the pairs [pairs.*] already names. A pair the broker did not confirm is not collected, and says why.
   * Candles: one subscription per pair, always.
   * Ticks: only while something needs them. want(pair, POSITION) and want(pair, SETUP): the ticks of open positions come
     before those of setups; a setup that finds no room is told so. The limit is the broker's ([collection] max_subscriptions
@@ -32,8 +32,14 @@ UTC = timezone.utc
 POSITION, SETUP = "position", "setup"
 
 
-def confirmed(settings: Any) -> tuple[list[Pair], dict[str, str]]:
-    """(the pairs to collect, why each other one of the 28 is not). A registry that cannot be read collects nothing."""
+def switched_on(settings: Any, pair: str) -> bool:
+    """The pair's own switch ([collection.pair_enabled]). A pair without one is off."""
+    return bool((getattr(settings.collection, "pair_enabled", None) or {}).get(pair, False))
+
+
+def confirmed(settings: Any, holding: tuple = ()) -> tuple[list[Pair], dict[str, str]]:
+    """(the pairs to collect, why each other one of the 28 is not). A registry that cannot be read collects nothing.
+    `holding`: pairs with an open or unanswered order; one of them is quoted until it is flat, switched on or not."""
     c = getattr(settings, "collection", None)
     if c is None or not c.enabled:
         return [], {}
@@ -50,7 +56,9 @@ def confirmed(settings: Any) -> tuple[list[Pair], dict[str, str]]:
         if name in own:
             continue
         i = reg.get(name)
-        if i is None or not i.usable:
+        if not switched_on(settings, name) and name not in holding:
+            why[name] = "switched off"
+        elif i is None or not i.usable:
             why[name] = "not looked up yet" if i is None else "; ".join(i.problems)
         elif i.epic in taken:
             why[name] = f"its epic {i.epic} is another pair's"

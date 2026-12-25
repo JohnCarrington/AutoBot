@@ -131,6 +131,17 @@ def _yes_no(v: Any) -> bool:
     return v
 
 
+def _each_pair_yes_no(v: Any) -> dict[str, bool]:
+    """One switch for each of the 28 major pairs: every one there, none that is not a pair."""
+    from config.pairs import MAJOR_PAIRS
+    if not isinstance(v, dict):
+        raise ValueError("must be a table with one true or false a pair")
+    lost, odd = [x for x in MAJOR_PAIRS if x not in v], [x for x in v if x not in MAJOR_PAIRS]
+    if lost or odd:
+        raise ValueError(f"missing {', '.join(lost) or 'none'}; unknown {', '.join(odd) or 'none'}")
+    return {x: _yes_no(v[x]) for x in MAJOR_PAIRS}
+
+
 def _must_be(expected: bool) -> Callable[[Any], bool]:
     def check(v: Any) -> bool:
         if _yes_no(v) is not expected:
@@ -703,6 +714,7 @@ SCHEMA: dict[str, dict[str, Callable[[Any], Any]]] = {
         "max_subscriptions": _whole_number(1, 1000),
         "reserved_subscriptions": _whole_number(0, 100),
         "queue_size": _whole_number(100, 10_000_000),
+        "pair_enabled": _each_pair_yes_no,
     },
     "history": {
         "folder": _absolute_folder,

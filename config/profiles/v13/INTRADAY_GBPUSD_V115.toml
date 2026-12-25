@@ -1,0 +1,7 @@
+# E on GBPUSD: the v1.15 EMA pullback
+profile = "INTRADAY_GBPUSD_V115"
+models = ["intraday"]
+execution_allowlist = ["GBPUSD"]
+
+[intraday]
+entry_source_profile = "V115_NATIVE"

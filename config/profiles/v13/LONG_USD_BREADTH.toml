@@ -1,0 +1,5 @@
+# D-USD: the campaign with the dollar breadth of the six other pairs
+profile = "LONG_USD_BREADTH"
+
+[campaign]
+currency = "usd_breadth"

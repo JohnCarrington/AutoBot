@@ -375,7 +375,7 @@ def _collector(settings: Any, now: Callable[[], datetime], problem: Callable[[st
     try:
         pairs, why = confirmed(settings)
         for name, w in why.items():
-            log.warning("%s is not collected: %s.", name, w)
+            (log.info if w == "switched off" else log.warning)("%s is not collected: %s.", name, w)
         if not pairs:
             return None
         room = int(settings.collection.max_subscriptions) - int(settings.collection.reserved_subscriptions) \
@@ -394,8 +394,10 @@ def _collector(settings: Any, now: Callable[[], datetime], problem: Callable[[st
 
 def _observed(settings: Any) -> list:
     """The pairs that are only watched: [pairs.*] with observe_only = true (EUR/USD and USD/JPY: the direction of the US
-    dollar, market_structure/cross.py). They get candles and ticks: no levels, no states, no strategies, no engine."""
-    return [settings.for_pair(n) for n, p in getattr(settings, "pairs", {}).items() if getattr(p, "observe_only", False)]
+    dollar, market_structure/cross.py). They get candles and ticks: no levels, no states, no strategies, no engine.
+    One whose own switch is off ([collection.pair_enabled]) is not watched: whatever reads it says it is not known."""
+    on = getattr(getattr(settings, "collection", None), "pair_enabled", None) or {}
+    return [settings.for_pair(n) for n, p in getattr(settings, "pairs", {}).items() if getattr(p, "observe_only", False) and on.get(n, True)]
 
 
 def _observed_feed(ps: Any, now: Callable[[], datetime], on_store_problem: Callable[[str], None]) -> PriceFeed:

@@ -1,0 +1,5 @@
+# B: the campaign on GBPUSD, research entries
+profile = "LONG_NATIVE"
+execution_allowlist = ["GBPUSD"]
+
+[campaign]

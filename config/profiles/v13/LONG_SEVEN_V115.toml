@@ -1,0 +1,5 @@
+# the same with the v1.15 EMA pullback
+profile = "LONG_SEVEN_V115"
+
+[campaign]
+entry_source_profile = "V115_NATIVE"

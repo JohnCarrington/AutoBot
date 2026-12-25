@@ -1,0 +1,7 @@
+# the native triggers alone
+profile = "INTRADAY_SEVEN_UNFILTERED"
+models = ["intraday"]
+comparison_only = true
+
+[intraday]
+lifecycle = false

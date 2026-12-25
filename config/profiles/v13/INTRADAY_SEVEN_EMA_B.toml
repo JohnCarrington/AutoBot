@@ -1,0 +1,7 @@
+# the v1.15 EMA pullback alone
+profile = "INTRADAY_SEVEN_EMA_B"
+models = ["intraday"]
+
+[intraday]
+entry_source_profile = "V115_NATIVE"
+entry_strategies = ["EMA_PULLBACK"]
