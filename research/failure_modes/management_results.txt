@@ -1,0 +1,24 @@
+2025-12-08 EMA native native {'trades': 5, 'won': 1, 'win_pips': 30.0, 'loss_pips': -41.0, 'net': -11.0, 'net_1pip': -16.0, 'per_trade': -2.2, 'pf': 0.73, 'max_dd': 29.0, 't': -0.27}
+2025-12-08 EMA native structure {'trades': 5, 'won': 1, 'win_pips': 30.0, 'loss_pips': -33.7, 'net': -3.7, 'net_1pip': -8.7, 'per_trade': -0.74, 'pf': 0.89, 'max_dd': 22.2, 't': -0.09}
+2025-12-08 EMA lifecycle native {'trades': 3, 'won': 1, 'win_pips': 30.0, 'loss_pips': -24.0, 'net': 6.0, 'net_1pip': 3.0, 'per_trade': 2.0, 'pf': 1.25, 'max_dd': 12.0, 't': 0.14}
+2025-12-08 EMA lifecycle structure {'trades': 3, 'won': 1, 'win_pips': 30.0, 'loss_pips': -23.5, 'net': 6.5, 'net_1pip': 3.5, 'per_trade': 2.17, 'pf': 1.28, 'max_dd': 12.0, 't': 0.16}
+2025-12-08 EMA late veto native {'trades': 1, 'won': 1, 'win_pips': 30.0, 'loss_pips': 0.0, 'net': 30.0, 'net_1pip': 29.0, 'per_trade': 30.0, 'pf': None, 'max_dd': 0.0, 't': None}
+2025-12-08 EMA late veto structure {'trades': 1, 'won': 1, 'win_pips': 30.0, 'loss_pips': 0.0, 'net': 30.0, 'net_1pip': 29.0, 'per_trade': 30.0, 'pf': None, 'max_dd': 0.0, 't': None}
+2025-12-08 SG native native {'trades': 22, 'won': 10, 'win_pips': 113.6, 'loss_pips': -139.3, 'net': -25.7, 'net_1pip': -47.7, 'per_trade': -1.17, 'pf': 0.82, 'max_dd': 100.0, 't': -0.42}
+2025-12-08 SG native structure {'trades': 26, 'won': 9, 'win_pips': 88.4, 'loss_pips': -177.7, 'net': -89.3, 'net_1pip': -115.3, 'per_trade': -3.43, 'pf': 0.5, 'max_dd': 109.9, 't': -1.55}
+2025-12-08 SG D1 native {'trades': 6, 'won': 3, 'win_pips': 24.7, 'loss_pips': -45.1, 'net': -20.4, 'net_1pip': -26.4, 'per_trade': -3.4, 'pf': 0.55, 'max_dd': 40.8, 't': -0.64}
+2025-12-08 SG D1 structure {'trades': 7, 'won': 2, 'win_pips': 6.9, 'loss_pips': -57.3, 'net': -50.4, 'net_1pip': -57.4, 'per_trade': -7.2, 'pf': 0.12, 'max_dd': 53.0, 't': -2.43}
+2025-12-08 SG D1 lifecycle native {'trades': 4, 'won': 1, 'win_pips': 9.7, 'loss_pips': -38.3, 'net': -28.6, 'net_1pip': -32.6, 'per_trade': -7.15, 'pf': 0.25, 'max_dd': 38.3, 't': -1.23}
+2025-12-08 SG D1 lifecycle structure {'trades': 4, 'won': 0, 'win_pips': 0.0, 'loss_pips': -39.1, 'net': -39.1, 'net_1pip': -43.1, 'per_trade': -9.78, 'pf': 0.0, 'max_dd': 39.1, 't': -20.73}
+2025-12-15 EMA native native {'trades': 2, 'won': 1, 'win_pips': 17.8, 'loss_pips': -12.0, 'net': 5.8, 'net_1pip': 3.8, 'per_trade': 2.9, 'pf': 1.48, 'max_dd': 12.0, 't': None}
+2025-12-15 EMA native structure {'trades': 2, 'won': 1, 'win_pips': 17.8, 'loss_pips': -12.0, 'net': 5.8, 'net_1pip': 3.8, 'per_trade': 2.9, 'pf': 1.48, 'max_dd': 12.0, 't': None}
+2025-12-15 EMA lifecycle native {'trades': 1, 'won': 0, 'win_pips': 0.0, 'loss_pips': -12.0, 'net': -12.0, 'net_1pip': -13.0, 'per_trade': -12.0, 'pf': 0.0, 'max_dd': 12.0, 't': None}
+2025-12-15 EMA lifecycle structure {'trades': 1, 'won': 0, 'win_pips': 0.0, 'loss_pips': -12.0, 'net': -12.0, 'net_1pip': -13.0, 'per_trade': -12.0, 'pf': 0.0, 'max_dd': 12.0, 't': None}
+2025-12-15 EMA late veto native {'trades': 1, 'won': 0, 'win_pips': 0.0, 'loss_pips': -12.1, 'net': -12.1, 'net_1pip': -13.1, 'per_trade': -12.1, 'pf': 0.0, 'max_dd': 12.1, 't': None}
+2025-12-15 EMA late veto structure {'trades': 1, 'won': 0, 'win_pips': 0.0, 'loss_pips': -12.1, 'net': -12.1, 'net_1pip': -13.1, 'per_trade': -12.1, 'pf': 0.0, 'max_dd': 12.1, 't': None}
+2025-12-15 SG native native {'trades': 26, 'won': 10, 'win_pips': 124.8, 'loss_pips': -163.2, 'net': -38.4, 'net_1pip': -64.4, 'per_trade': -1.48, 'pf': 0.76, 'max_dd': 93.3, 't': -0.58}
+2025-12-15 SG native structure {'trades': 29, 'won': 11, 'win_pips': 118.8, 'loss_pips': -161.2, 'net': -42.4, 'net_1pip': -71.4, 'per_trade': -1.46, 'pf': 0.74, 'max_dd': 89.4, 't': -0.68}
+2025-12-15 SG D1 native {'trades': 6, 'won': 5, 'win_pips': 62.5, 'loss_pips': -15.0, 'net': 47.5, 'net_1pip': 41.5, 'per_trade': 7.92, 'pf': 4.17, 'max_dd': 15.0, 't': 1.45}
+2025-12-15 SG D1 structure {'trades': 6, 'won': 5, 'win_pips': 62.5, 'loss_pips': -15.0, 'net': 47.5, 'net_1pip': 41.5, 'per_trade': 7.92, 'pf': 4.17, 'max_dd': 15.0, 't': 1.45}
+2025-12-15 SG D1 lifecycle native {'trades': 5, 'won': 4, 'win_pips': 62.3, 'loss_pips': -15.0, 'net': 47.3, 'net_1pip': 42.3, 'per_trade': 9.46, 'pf': 4.15, 'max_dd': 15.0, 't': 1.47}
+2025-12-15 SG D1 lifecycle structure {'trades': 5, 'won': 4, 'win_pips': 62.3, 'loss_pips': -15.0, 'net': 47.3, 'net_1pip': 42.3, 'per_trade': 9.46, 'pf': 4.15, 'max_dd': 15.0, 't': 1.47}
