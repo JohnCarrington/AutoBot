@@ -403,6 +403,15 @@ class Authority:
             fresh = (strategy not in JOINS or strategy == RANGE_TRADE) and setup is not None and setup > s.at
             if strategy == STP_STRUCTURAL:
                 fresh = self._reaction(direction, bid, ctx) is not None and self.guard.last.candle.start >= s.at
+            if not fresh and strategy == DIRECT_MOVEMENT:
+                # Research only: a new confirmed structural rejection can be a fresh
+                # opportunity after an older exhaustion, but cannot bypass other checks.
+                assert self.e.sender.paper, "entry research must never place a live order"
+                from trading.entry_research import fresh_major_rejection
+                support = fresh_major_rejection(self, direction, bid, s)
+                if support is not None:
+                    found.append(support)
+                    fresh = True
             if not fresh:
                 return self.life.refusal(direction), found
         v = verdict(self.e.prospective.direction_now(), direction)

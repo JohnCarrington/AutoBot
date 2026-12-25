@@ -47,3 +47,19 @@ def test_weak_level_reversal_only_against_hourly_intact_move():
 
 def test_rule_disabled_is_baseline_semantics():
     assert extra_refusal(*setup(DIRECT_MOVEMENT,reason="EMA pullback; price movement"),[]) is None
+
+def test_new_confirmed_major_rejection_after_exhaustion_is_fresh():
+    from trading.entry_research import fresh_major_rejection
+    from datetime import datetime,timezone,timedelta
+    old=datetime(2025,12,18,11,20,tzinfo=timezone.utc)
+    j=NS(live=True,status="REJECTED",direction="up",resumed_utc=None,
+         rejected_at={"class":"Major","time_utc":"2025-12-18T14:25:00Z","low":13426.7,"high":13438.0})
+    a=NS(e=NS(prospective=NS(_context=lambda:NS(journey=j))))
+    stop=NS(kind="exhaustion",at=old)
+    assert fresh_major_rejection(a,"down",D("13414.7"),stop)
+    assert not fresh_major_rejection(a,"down",D("13427.0"),stop)
+    assert not fresh_major_rejection(a,"up",D("13414.7"),stop)
+    assert not fresh_major_rejection(a,"down",D("13414.7"),NS(kind="failed premise",at=old))
+    assert not fresh_major_rejection(a,"down",D("13414.7"),NS(kind="exhaustion",at=old+timedelta(hours=4)))
+    j.status="ARRIVED"
+    assert not fresh_major_rejection(a,"down",D("13414.7"),stop)

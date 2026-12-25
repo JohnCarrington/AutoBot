@@ -52,3 +52,25 @@ def extra_refusal(authority, idea, quote, stop_points, record, active):
             if room in (None, "UNKNOWN") or D(str(room)) < D("1.5") * pips:
                 return f"E5: uncorroborated level reversal against established H1; room {room}, {D('1.5')*pips} required"
     return None
+
+def fresh_major_rejection(authority, direction, bid, stop):
+    """A new confirmed Major-zone rejection, NOT an automatic reversal of exhaustion.
+
+    Re-arm only the exhaustion refusal for the prospective direction. A broken protected
+    swing / failed premise, all ordinary entry rules, and all risk/room checks still stand.
+    """
+    from datetime import datetime
+    if stop is None or stop.kind != "exhaustion":
+        return None
+    j = getattr(authority.e.prospective._context(), "journey", None)
+    if j is None or not j.live or j.status != "REJECTED" or j.direction not in ("up","down") or j.direction == direction:
+        return None
+    ra = j.rejected_at or {}
+    if ra.get("class") != "Major" or not ra.get("time_utc"):
+        return None
+    at = datetime.fromisoformat(ra["time_utc"].replace("Z","+00:00"))
+    if at <= stop.at or (j.resumed_utc is not None and at <= j.resumed_utc):
+        return None
+    if direction == "up" and bid <= D(str(ra["high"])) or direction == "down" and bid >= D(str(ra["low"])):
+        return None
+    return f"E6: new confirmed Major-zone rejection at {at:%H:%M} after prior {direction} exhaustion"
