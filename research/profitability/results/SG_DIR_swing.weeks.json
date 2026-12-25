@@ -1,0 +1,52 @@
+{
+ "experiment": "SG_DIR_swing",
+ "periods": "weeks",
+ "config": {
+  "source": "SG",
+  "stop": null,
+  "target": null,
+  "lock": "own",
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "swing",
+  "invert": false
+ },
+ "trades": 168,
+ "won": 71,
+ "win_pips": 903.8,
+ "loss_pips": -1259.0,
+ "net": -355.2,
+ "net_1pip": -523.2,
+ "per_trade": -2.11,
+ "pf": 0.72,
+ "max_dd": 369.6,
+ "t": -1.98,
+ "positive_periods": 1,
+ "of": 11,
+ "by_period": {
+  "2024-01-08": -96.1,
+  "2024-06-17": -71.8,
+  "2024-09-23": -25.3,
+  "2024-11-04": -10.2,
+  "2025-01-13": -4.4,
+  "2025-06-30": 13.6,
+  "2025-09-22": -53.9,
+  "2025-10-13": -11.0,
+  "2026-02-02": -61.8,
+  "2026-06-01": -7.1,
+  "2026-07-13": -27.2
+ },
+ "refused": {
+  "HOURS": 424,
+  "DIRECTION": 333,
+  "POSITION OPEN": 147,
+  "NEWS": 14,
+  "PAST TRIGGER": 5
+ }
+}

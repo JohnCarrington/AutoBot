@@ -1,0 +1,21 @@
+{
+ "experiment": "ATR8_DAY_BASE",
+ "periods": "holdout2023_aug_nov",
+ "trades": 24,
+ "won": 11,
+ "win_pips": 532.2,
+ "loss_pips": -458.1,
+ "net": 74.1,
+ "net_1pip": 50.1,
+ "per_trade": 3.09,
+ "pf": 1.16,
+ "max_dd": 243.8,
+ "t": 0.24,
+ "by_period": {
+  "2023": 74.1
+ },
+ "nights": 0,
+ "unrealised": [],
+ "positive_periods": 1,
+ "of": 1
+}

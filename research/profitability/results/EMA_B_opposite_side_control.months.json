@@ -1,0 +1,43 @@
+{
+ "experiment": "EMA_B_opposite_side_control",
+ "periods": "months",
+ "config": {
+  "source": "EMA_B",
+  "stop": null,
+  "target": null,
+  "lock": "own",
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "none",
+  "invert": true
+ },
+ "trades": 81,
+ "won": 36,
+ "win_pips": 533.1,
+ "loss_pips": -477.7,
+ "net": 55.4,
+ "net_1pip": -25.6,
+ "per_trade": 0.68,
+ "pf": 1.12,
+ "max_dd": 70.8,
+ "t": 0.41,
+ "positive_periods": 2,
+ "of": 3,
+ "by_period": {
+  "2024-07": -23.6,
+  "2025-08": 56.6,
+  "2026-06": 22.4
+ },
+ "refused": {
+  "NO QUOTE": 1,
+  "POSITION OPEN": 79,
+  "HOURS": 63,
+  "NEWS": 3
+ }
+}

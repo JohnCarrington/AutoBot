@@ -1,0 +1,37 @@
+{
+ "experiment": "SWING_slow_only",
+ "periods": "2024-2026",
+ "trades": 26,
+ "won": 12,
+ "win_pips": 2662.7,
+ "loss_pips": -1734.8,
+ "net": 927.9,
+ "net_1pip": 901.9,
+ "per_trade": 35.69,
+ "pf": 1.53,
+ "max_dd": 747.9,
+ "t": 0.82,
+ "by_period": {
+  "2024": 807.8,
+  "2025": 580.7,
+  "2026": -460.6
+ },
+ "nights": 891,
+ "unrealised": [
+  {
+   "opened": "2026-09-22T17:00:01.000+00:00",
+   "closed": "2026-09-30T23:59:55.000+00:00",
+   "side": "SELL",
+   "entry": 13329.4,
+   "exit": 13264.7,
+   "pips": 64.7,
+   "why": "OPEN, unrealised",
+   "mfe": 126.8,
+   "mae": -23.8,
+   "spread": 0.8,
+   "nights": 11
+  }
+ ],
+ "positive_periods": 2,
+ "of": 3
+}

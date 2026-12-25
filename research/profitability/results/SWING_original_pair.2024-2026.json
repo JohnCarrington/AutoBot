@@ -1,0 +1,37 @@
+{
+ "experiment": "SWING_original_pair",
+ "periods": "2024-2026",
+ "trades": 62,
+ "won": 18,
+ "win_pips": 3299.3,
+ "loss_pips": -2704.2,
+ "net": 595.1,
+ "net_1pip": 533.1,
+ "per_trade": 9.6,
+ "pf": 1.22,
+ "max_dd": 1271.0,
+ "t": 0.52,
+ "by_period": {
+  "2024": 703.6,
+  "2025": 656.5,
+  "2026": -765.0
+ },
+ "nights": 960,
+ "unrealised": [
+  {
+   "opened": "2026-09-22T17:00:01.000+00:00",
+   "closed": "2026-09-30T23:59:55.000+00:00",
+   "side": "SELL",
+   "entry": 13329.4,
+   "exit": 13264.7,
+   "pips": 64.7,
+   "why": "OPEN, unrealised",
+   "mfe": 126.8,
+   "mae": -23.8,
+   "spread": 0.8,
+   "nights": 11
+  }
+ ],
+ "positive_periods": 2,
+ "of": 3
+}

@@ -1,0 +1,44 @@
+{
+ "experiment": "EMA_B_SIX_stop_x1.5",
+ "periods": "months",
+ "config": {
+  "source": "EMA_B",
+  "stop": 18,
+  "target": null,
+  "lock": "own",
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "six",
+  "invert": false
+ },
+ "trades": 31,
+ "won": 13,
+ "win_pips": 233.9,
+ "loss_pips": -209.5,
+ "net": 24.4,
+ "net_1pip": -6.6,
+ "per_trade": 0.79,
+ "pf": 1.12,
+ "max_dd": 52.6,
+ "t": 0.25,
+ "positive_periods": 2,
+ "of": 3,
+ "by_period": {
+  "2024-07": 35.2,
+  "2025-08": 7.3,
+  "2026-06": -18.1
+ },
+ "refused": {
+  "NO QUOTE": 1,
+  "POSITION OPEN": 43,
+  "DIRECTION": 86,
+  "HOURS": 63,
+  "NEWS": 3
+ }
+}

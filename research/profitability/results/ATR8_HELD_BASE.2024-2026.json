@@ -1,0 +1,37 @@
+{
+ "experiment": "ATR8_HELD_BASE",
+ "periods": "2024-2026",
+ "trades": 192,
+ "won": 68,
+ "win_pips": 7244.1,
+ "loss_pips": -7213.4,
+ "net": 30.7,
+ "net_1pip": -161.3,
+ "per_trade": 0.16,
+ "pf": 1.0,
+ "max_dd": 1287.9,
+ "t": 0.02,
+ "by_period": {
+  "2024": -355.5,
+  "2025": 798.2,
+  "2026": -412.0
+ },
+ "nights": 998,
+ "unrealised": [
+  {
+   "opened": "2026-09-30T10:09:40.000+00:00",
+   "closed": "2026-09-30T23:59:55.000+00:00",
+   "side": "BUY",
+   "entry": 13286.5,
+   "exit": 13264.1,
+   "pips": -22.4,
+   "why": "OPEN, unrealised",
+   "mfe": 24.4,
+   "mae": -31.2,
+   "spread": 0.2,
+   "nights": 3
+  }
+ ],
+ "positive_periods": 1,
+ "of": 3
+}

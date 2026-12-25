@@ -1,0 +1,45 @@
+{
+ "experiment": "SG_DIR_veto_six",
+ "periods": "months",
+ "config": {
+  "source": "SG",
+  "stop": null,
+  "target": null,
+  "lock": "own",
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "veto:six",
+  "invert": false
+ },
+ "trades": 219,
+ "won": 108,
+ "win_pips": 1351.8,
+ "loss_pips": -1458.9,
+ "net": -107.1,
+ "net_1pip": -326.1,
+ "per_trade": -0.49,
+ "pf": 0.93,
+ "max_dd": 224.9,
+ "t": -0.48,
+ "positive_periods": 0,
+ "of": 3,
+ "by_period": {
+  "2024-07": -15.4,
+  "2025-08": -25.2,
+  "2026-06": -66.5
+ },
+ "refused": {
+  "HOURS": 520,
+  "DIRECTION": 202,
+  "POSITION OPEN": 283,
+  "PAST TRIGGER": 7,
+  "NEWS": 10,
+  "NO QUOTE": 4
+ }
+}

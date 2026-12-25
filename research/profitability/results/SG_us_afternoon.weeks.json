@@ -1,0 +1,51 @@
+{
+ "experiment": "SG_us_afternoon",
+ "periods": "weeks",
+ "config": {
+  "source": "SG",
+  "stop": null,
+  "target": null,
+  "lock": "own",
+  "open_from": "12:00",
+  "open_until": "17:00",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "none",
+  "invert": false
+ },
+ "trades": 133,
+ "won": 66,
+ "win_pips": 987.4,
+ "loss_pips": -958.2,
+ "net": 29.2,
+ "net_1pip": -103.8,
+ "per_trade": 0.22,
+ "pf": 1.03,
+ "max_dd": 195.4,
+ "t": 0.16,
+ "positive_periods": 6,
+ "of": 11,
+ "by_period": {
+  "2024-01-08": -20.4,
+  "2024-06-17": -77.1,
+  "2024-09-23": -37.8,
+  "2024-11-04": 24.2,
+  "2025-01-13": -3.0,
+  "2025-06-30": 14.9,
+  "2025-09-22": 38.1,
+  "2025-10-13": -48.8,
+  "2026-02-02": 48.7,
+  "2026-06-01": 86.0,
+  "2026-07-13": 4.4
+ },
+ "refused": {
+  "HOURS": 843,
+  "POSITION OPEN": 103,
+  "NEWS": 10,
+  "PAST TRIGGER": 2
+ }
+}

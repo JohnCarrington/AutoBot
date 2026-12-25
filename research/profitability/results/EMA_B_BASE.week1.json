@@ -1,0 +1,39 @@
+{
+ "experiment": "EMA_B_BASE",
+ "periods": "week1",
+ "config": {
+  "source": "EMA_B",
+  "stop": null,
+  "target": null,
+  "lock": "own",
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "none",
+  "invert": false
+ },
+ "trades": 6,
+ "won": 2,
+ "win_pips": 30.1,
+ "loss_pips": -44.4,
+ "net": -14.3,
+ "net_1pip": -20.3,
+ "per_trade": -2.38,
+ "pf": 0.68,
+ "max_dd": 44.4,
+ "t": -0.35,
+ "positive_periods": 0,
+ "of": 1,
+ "by_period": {
+  "2026-07-13": -14.3
+ },
+ "refused": {
+  "HOURS": 8,
+  "POSITION OPEN": 1
+ }
+}

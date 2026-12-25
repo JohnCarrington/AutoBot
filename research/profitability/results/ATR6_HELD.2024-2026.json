@@ -1,0 +1,37 @@
+{
+ "experiment": "ATR6_HELD",
+ "periods": "2024-2026",
+ "trades": 306,
+ "won": 110,
+ "win_pips": 8791.9,
+ "loss_pips": -8945.0,
+ "net": -153.1,
+ "net_1pip": -459.1,
+ "per_trade": -0.5,
+ "pf": 0.98,
+ "max_dd": 1047.9,
+ "t": -0.11,
+ "by_period": {
+  "2024": -920.0,
+  "2025": 1422.9,
+  "2026": -656.0
+ },
+ "nights": 998,
+ "unrealised": [
+  {
+   "opened": "2026-09-30T07:13:55.000+00:00",
+   "closed": "2026-09-30T23:59:55.000+00:00",
+   "side": "BUY",
+   "entry": 13266.3,
+   "exit": 13264.1,
+   "pips": -2.2,
+   "why": "OPEN, unrealised",
+   "mfe": 44.6,
+   "mae": -11.4,
+   "spread": 0.3,
+   "nights": 3
+  }
+ ],
+ "positive_periods": 1,
+ "of": 3
+}

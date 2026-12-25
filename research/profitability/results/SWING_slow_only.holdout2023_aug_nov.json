@@ -1,0 +1,35 @@
+{
+ "experiment": "SWING_slow_only",
+ "periods": "holdout2023_aug_nov",
+ "trades": 7,
+ "won": 1,
+ "win_pips": 144.8,
+ "loss_pips": -1120.7,
+ "net": -975.9,
+ "net_1pip": -982.9,
+ "per_trade": -139.41,
+ "pf": 0.13,
+ "max_dd": 975.9,
+ "t": -2.41,
+ "by_period": {
+  "2023": -975.9
+ },
+ "nights": 95,
+ "unrealised": [
+  {
+   "opened": "2023-11-03T18:00:01.043+00:00",
+   "closed": "2023-11-30T23:59:55.522+00:00",
+   "side": "BUY",
+   "entry": 12384.8,
+   "exit": 12630.7,
+   "pips": 245.9,
+   "why": "OPEN, unrealised",
+   "mfe": 348.1,
+   "mae": -198.0,
+   "spread": 0.9,
+   "nights": 28
+  }
+ ],
+ "positive_periods": 0,
+ "of": 1
+}

@@ -1,0 +1,23 @@
+{
+ "experiment": "ATR8_DAY_original_pair",
+ "periods": "2024-2026",
+ "trades": 34,
+ "won": 16,
+ "win_pips": 743.2,
+ "loss_pips": -825.7,
+ "net": -82.5,
+ "net_1pip": -116.5,
+ "per_trade": -2.43,
+ "pf": 0.9,
+ "max_dd": 323.3,
+ "t": -0.23,
+ "by_period": {
+  "2024": -246.7,
+  "2025": 110.1,
+  "2026": 54.1
+ },
+ "nights": 0,
+ "unrealised": [],
+ "positive_periods": 2,
+ "of": 3
+}

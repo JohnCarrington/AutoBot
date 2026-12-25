@@ -1,0 +1,294 @@
+{
+ "WEEK_EMA_B_ALONE_CURRENT": [
+  {
+   "direction": "down",
+   "opened": "2026-07-13T19:10:32+00:00",
+   "entry": "13354.2",
+   "closed": "2026-07-13T19:30:01+00:00",
+   "exit": "13354.1",
+   "pips": "0.1",
+   "why": "END_OF_DAY: 20:30 UK"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T13:49:36+00:00",
+   "entry": "13439.9",
+   "closed": "2026-07-15T14:49:14+00:00",
+   "exit": "13469.9",
+   "pips": "30.0",
+   "why": "TARGET"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T17:43:09+00:00",
+   "entry": "13544.9",
+   "closed": "2026-07-15T19:30:01+00:00",
+   "exit": "13536.6",
+   "pips": "-8.3",
+   "why": "END_OF_DAY: 20:30 UK"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-16T05:16:05+00:00",
+   "entry": "13538.3",
+   "closed": "2026-07-16T08:05:31+00:00",
+   "exit": "13526.3",
+   "pips": "-12.0",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-17T10:32:21+00:00",
+   "entry": "13432",
+   "closed": "2026-07-17T11:37:08+00:00",
+   "exit": "13444.1",
+   "pips": "-12.1",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-17T12:34:50+00:00",
+   "entry": "13428.2",
+   "closed": "2026-07-17T13:33:24+00:00",
+   "exit": "13440.2",
+   "pips": "-12.0",
+   "why": "BROKER_STOP"
+  }
+ ],
+ "WEEK_SG_ORIGINAL_ALONE_CURRENT": [
+  {
+   "direction": "down",
+   "opened": "2026-07-13T05:45:51+00:00",
+   "entry": "13378.9",
+   "closed": "2026-07-13T07:37:43+00:00",
+   "exit": "13393.9",
+   "pips": "-15.0",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-13T07:54:07+00:00",
+   "entry": "13392.7",
+   "closed": "2026-07-13T08:25:14+00:00",
+   "exit": "13402.2",
+   "pips": "9.5",
+   "why": "PROFIT_LOCK: back at 10 pips after 15"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-13T09:52:49+00:00",
+   "entry": "13387.3",
+   "closed": "2026-07-13T11:05:58+00:00",
+   "exit": "13402.4",
+   "pips": "-15.1",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-13T12:56:51+00:00",
+   "entry": "13396.4",
+   "closed": "2026-07-13T14:02:45+00:00",
+   "exit": "13381.3",
+   "pips": "-15.1",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-13T14:41:18+00:00",
+   "entry": "13368.8",
+   "closed": "2026-07-13T16:10:55+00:00",
+   "exit": "13383.9",
+   "pips": "-15.1",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-13T16:50:42+00:00",
+   "entry": "13359.7",
+   "closed": "2026-07-13T19:30:01+00:00",
+   "exit": "13354.1",
+   "pips": "5.6",
+   "why": "END_OF_DAY: 20:30 UK"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-14T07:10:51+00:00",
+   "entry": "13352.5",
+   "closed": "2026-07-14T08:39:04+00:00",
+   "exit": "13367.5",
+   "pips": "-15.0",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-14T09:48:53+00:00",
+   "entry": "13381.2",
+   "closed": "2026-07-14T11:04:47+00:00",
+   "exit": "13366.2",
+   "pips": "-15.0",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-14T11:45:25+00:00",
+   "entry": "13380.8",
+   "closed": "2026-07-14T12:15:01+00:00",
+   "exit": "13380.9",
+   "pips": "0.1",
+   "why": "NEWS: Core Inflation Rate MoM"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-14T15:17:46+00:00",
+   "entry": "13404.3",
+   "closed": "2026-07-14T15:38:42+00:00",
+   "exit": "13394.4",
+   "pips": "9.9",
+   "why": "PROFIT_LOCK: back at 10 pips after 15"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-14T16:21:03+00:00",
+   "entry": "13379.4",
+   "closed": "2026-07-14T19:30:01+00:00",
+   "exit": "13385.5",
+   "pips": "-6.1",
+   "why": "END_OF_DAY: 20:30 UK"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T06:03:01+00:00",
+   "entry": "13415",
+   "closed": "2026-07-15T08:09:06+00:00",
+   "exit": "13399.8",
+   "pips": "-15.2",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-15T08:40:18+00:00",
+   "entry": "13394.8",
+   "closed": "2026-07-15T11:53:03+00:00",
+   "exit": "13409.8",
+   "pips": "-15.0",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T12:30:07+00:00",
+   "entry": "13415.6",
+   "closed": "2026-07-15T13:06:00+00:00",
+   "exit": "13435.6",
+   "pips": "20.0",
+   "why": "TARGET"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T13:46:42+00:00",
+   "entry": "13434",
+   "closed": "2026-07-15T13:59:27+00:00",
+   "exit": "13443.9",
+   "pips": "9.9",
+   "why": "PROFIT_LOCK: back at 10 pips after 15"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T14:16:23+00:00",
+   "entry": "13445.1",
+   "closed": "2026-07-15T14:37:33+00:00",
+   "exit": "13455.1",
+   "pips": "10.0",
+   "why": "PROFIT_LOCK: back at 10 pips after 15"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T15:13:15+00:00",
+   "entry": "13481.7",
+   "closed": "2026-07-15T16:20:12+00:00",
+   "exit": "13501.7",
+   "pips": "20.0",
+   "why": "TARGET"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-15T17:30:10+00:00",
+   "entry": "13536.7",
+   "closed": "2026-07-15T18:19:21+00:00",
+   "exit": "13556.7",
+   "pips": "20.0",
+   "why": "TARGET"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-16T05:03:11+00:00",
+   "entry": "13534.7",
+   "closed": "2026-07-16T08:53:52+00:00",
+   "exit": "13519.4",
+   "pips": "-15.3",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-16T09:06:13+00:00",
+   "entry": "13518.6",
+   "closed": "2026-07-16T10:46:44+00:00",
+   "exit": "13508.5",
+   "pips": "10.1",
+   "why": "PROFIT_LOCK: back at 10 pips after 15"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-16T11:00:08+00:00",
+   "entry": "13501.8",
+   "closed": "2026-07-16T13:54:18+00:00",
+   "exit": "13516.9",
+   "pips": "-15.1",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-16T15:29:20+00:00",
+   "entry": "13481.9",
+   "closed": "2026-07-16T17:04:06+00:00",
+   "exit": "13461.9",
+   "pips": "20.0",
+   "why": "TARGET"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-17T06:42:41+00:00",
+   "entry": "13473.9",
+   "closed": "2026-07-17T07:57:59+00:00",
+   "exit": "13458.9",
+   "pips": "-15.0",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "down",
+   "opened": "2026-07-17T09:19:12+00:00",
+   "entry": "13438.9",
+   "closed": "2026-07-17T14:05:51+00:00",
+   "exit": "13454.3",
+   "pips": "-15.4",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-17T14:21:13+00:00",
+   "entry": "13452.5",
+   "closed": "2026-07-17T16:03:09+00:00",
+   "exit": "13437.3",
+   "pips": "-15.2",
+   "why": "BROKER_STOP"
+  },
+  {
+   "direction": "up",
+   "opened": "2026-07-17T16:42:46+00:00",
+   "entry": "13454.2",
+   "closed": "2026-07-17T19:30:01+00:00",
+   "exit": "13453.3",
+   "pips": "-0.9",
+   "why": "WEEKEND: flat before the weekend"
+  }
+ ]
+}

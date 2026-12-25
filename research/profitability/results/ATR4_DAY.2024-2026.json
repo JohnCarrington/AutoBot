@@ -1,0 +1,23 @@
+{
+ "experiment": "ATR4_DAY",
+ "periods": "2024-2026",
+ "trades": 609,
+ "won": 276,
+ "win_pips": 8894.1,
+ "loss_pips": -9184.2,
+ "net": -290.1,
+ "net_1pip": -899.1,
+ "per_trade": -0.48,
+ "pf": 0.97,
+ "max_dd": 829.2,
+ "t": -0.31,
+ "by_period": {
+  "2024": -130.9,
+  "2025": -168.3,
+  "2026": 9.1
+ },
+ "nights": 0,
+ "unrealised": [],
+ "positive_periods": 1,
+ "of": 3
+}

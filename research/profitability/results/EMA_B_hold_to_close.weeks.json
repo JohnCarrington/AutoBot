@@ -1,0 +1,50 @@
+{
+ "experiment": "EMA_B_hold_to_close",
+ "periods": "weeks",
+ "config": {
+  "source": "EMA_B",
+  "stop": null,
+  "target": 0,
+  "lock": null,
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "none",
+  "invert": false
+ },
+ "trades": 57,
+ "won": 16,
+ "win_pips": 349.4,
+ "loss_pips": -472.4,
+ "net": -123.0,
+ "net_1pip": -180.0,
+ "per_trade": -2.16,
+ "pf": 0.74,
+ "max_dd": 247.2,
+ "t": -0.81,
+ "positive_periods": 3,
+ "of": 11,
+ "by_period": {
+  "2024-01-08": -1.6,
+  "2024-06-17": -39.3,
+  "2024-09-23": -1.1,
+  "2024-11-04": 31.5,
+  "2025-01-13": -60.9,
+  "2025-06-30": -48.1,
+  "2025-09-22": 70.5,
+  "2025-10-13": -77.4,
+  "2026-02-02": -36.7,
+  "2026-06-01": -20.6,
+  "2026-07-13": 60.7
+ },
+ "refused": {
+  "HOURS": 56,
+  "POSITION OPEN": 69,
+  "PAST TRIGGER": 2
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "experiment": "EMA_B_DIR_veto_original_pair",
+ "periods": "months",
+ "config": {
+  "source": "EMA_B",
+  "stop": null,
+  "target": null,
+  "lock": "own",
+  "open_from": "06:00",
+  "open_until": "20:30",
+  "friday_last": "20:00",
+  "day_close": "20:30",
+  "news": true,
+  "past_trigger": 2.0,
+  "spread_max": 3.0,
+  "one_at_a_time": true,
+  "direction": "veto:original_pair",
+  "invert": false
+ },
+ "trades": 53,
+ "won": 13,
+ "win_pips": 248.3,
+ "loss_pips": -388.2,
+ "net": -139.9,
+ "net_1pip": -192.9,
+ "per_trade": -2.64,
+ "pf": 0.64,
+ "max_dd": 179.8,
+ "t": -1.33,
+ "positive_periods": 1,
+ "of": 3,
+ "by_period": {
+  "2024-07": 5.0,
+  "2025-08": -50.8,
+  "2026-06": -94.1
+ },
+ "refused": {
+  "NO QUOTE": 1,
+  "POSITION OPEN": 55,
+  "DIRECTION": 52,
+  "HOURS": 63,
+  "NEWS": 3
+ }
+}

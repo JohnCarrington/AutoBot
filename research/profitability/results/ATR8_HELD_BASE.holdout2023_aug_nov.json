@@ -1,0 +1,35 @@
+{
+ "experiment": "ATR8_HELD_BASE",
+ "periods": "holdout2023_aug_nov",
+ "trades": 23,
+ "won": 10,
+ "win_pips": 932.1,
+ "loss_pips": -928.4,
+ "net": 3.7,
+ "net_1pip": -19.3,
+ "per_trade": 0.16,
+ "pf": 1.0,
+ "max_dd": 386.2,
+ "t": 0.01,
+ "by_period": {
+  "2023": 3.7
+ },
+ "nights": 118,
+ "unrealised": [
+  {
+   "opened": "2023-11-30T14:02:04.777+00:00",
+   "closed": "2023-11-30T23:59:55.522+00:00",
+   "side": "SELL",
+   "entry": 12613.8,
+   "exit": 12631.6,
+   "pips": -17.8,
+   "why": "OPEN, unrealised",
+   "mfe": 9.9,
+   "mae": -50.9,
+   "spread": 0.6,
+   "nights": 1
+  }
+ ],
+ "positive_periods": 1,
+ "of": 1
+}
