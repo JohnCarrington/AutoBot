@@ -48,6 +48,9 @@ def shared_line(live: Any, c: Any, side: str) -> dict:
     out["5m"] = [f.get("direction"), bool(f.get("invalidated")), f["phase"],
                  None if f.get("established") is None else int(f["established"].timestamp()),
                  *(None if f.get(k) is None else str(f[k]) for k in ("origin", "protected", "extreme")), bool(f.get("progressed"))]
+    # The label is persistent; carry the defining event's actual known time.
+    event = ob.phases.cur["5m"][1]
+    out["5m_phase_at"] = None if event is None else int(event.known.timestamp())
     return out
 
 
@@ -179,7 +182,8 @@ class PairAssessment:
         d, bad, phase, est, origin, prot, ext, prog = row["5m"]
         dec = lambda x: None if x is None else Decimal(x)                                       # noqa: E731
         self.life.candle(M5Fact(end, close, d, bad, phase, None if est is None else datetime.fromtimestamp(est, UTC), dec(origin),
-                                dec(prot), dec(ext), prog, weak))
+                                dec(prot), dec(ext), prog, weak,
+                                None if row.get("5m_phase_at") is None else datetime.fromtimestamp(row["5m_phase_at"], UTC)))
         self.life.channel(self.ch.candidate(), self.ch.early_at)
 
     # ---- the hourly close ----------------------------------------------------------------------------------------------------
