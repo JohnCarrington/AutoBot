@@ -249,22 +249,51 @@ class Authority:
                 None if r["furthest"] is None else Decimal(r["furthest"])) for r in got if r["kind"] == FAILED]
         return sorted((x for x in out if x[0] >= since), key=lambda x: x[0])
 
+    def _recovery_journal(self, since):
+        """Confirmed Major recovery facts already recorded by this paper build."""
+        import json
+        from trading.entry_repair import enabled, MAJOR_RECOVERED
+        if not enabled(self.e, "resumption"):
+            return []
+        f = getattr(getattr(self.e, "book", None), "decisions_file", None)
+        if f is None or not f.exists():
+            return []
+        with f.open(encoding="utf-8") as rows:
+            got = [json.loads(x) for x in rows if f'"{MAJOR_RECOVERED}"' in x]
+        result = []
+        for r in got:
+            if r.get("kind") != MAJOR_RECOVERED:
+                continue
+            at = datetime.fromisoformat(r["time_utc"].replace("Z", "+00:00"))
+            if at >= since:
+                result.append((at,r["direction"],datetime.fromisoformat(r["rejected_utc"]),Decimal(r["low"]),Decimal(r["high"])))
+        return sorted(result, key=lambda x:x[0])
+
     def _rebuild(self) -> None:
         """The lifecycle as a run that never stopped would hold it: the same facts, in the same order."""
         self.life = Lifecycle()
         day = None
         ms = self.e.prospective._ms
         failed = self._journalled(ms.past[0]["at"]) if ms.past else []
+        recoveries = self._recovery_journal(ms.past[0]["at"]) if ms.past else []
+        events = sorted([(x[0], "failure", x) for x in failed] +
+                        [(x[0], "recovery", x) for x in recoveries], key=lambda x:x[0])
+        def apply(event):
+            _, kind, x = event
+            if kind == "failure":
+                self._failed(*x)
+            else:
+                self.life.major_rejection(x[1],x[2],x[0],x[3],x[4])
         for raw in ms.past:
-            while failed and failed[0][0] < raw["at"]:
-                self._failed(*failed.pop(0))
+            while events and events[0][0] < raw["at"]:
+                apply(events.pop(0))
             now = self._day(raw["at"])
             if day is not None and now != day:
                 self.life.daily_close(raw["at"])
             day = now
             self.life.candle(self._fact(raw))
-        for x in failed:
-            self._failed(*x)
+        for event in events:
+            apply(event)
         self.day, ms.past, self.rebuilt = day, [], True
 
     def candle(self, c: Any) -> None:
@@ -311,6 +340,8 @@ class Authority:
         if e is not None and e.kind == "rejected":
             self.life.edge(e.edge, e.time_utc, e.extreme)
         self.life.channel(self.h1.candidate(), self.h1.early_at)
+        from trading.entry_repair import recover_rejection
+        recover_rejection(self, c.end, getattr(c, f"{self.side}_close"))
 
     # ---- readiness --------------------------------------------------------------------------------------------------
 
@@ -386,6 +417,10 @@ class Authority:
         if h1.get("direction") == direction and not against and f is not None and (bid > f.c if up else bid < f.c):
             out.append(f"hourly {h1.get('status')} {direction}, price going on past the last 5-minute close")
         got = self._reaction(direction, bid, ctx or {})
+        if got:
+            out.append(got)
+        from trading.entry_repair import rejection_support
+        got = rejection_support(self, direction, bid)
         if got:
             out.append(got)
         return out
@@ -512,6 +547,11 @@ class Authority:
                 why = extra_refusal(self, idea, quote, stop_points, rec, active)
                 if why:
                     rec["entry_research"] = why
+        if why is None:
+            from trading.entry_repair import late_grind_refusal
+            why = late_grind_refusal(self, idea, quote)
+            if why:
+                rec["entry_repair"] = why
         self.last = {"at": now.isoformat(), "strategy": idea.strategy, "direction": idea.direction, "passed": why is None,
                      "why": why} | rec
         idea.context["execution_assessment"] = {k: v for k, v in self.last.items() if k not in ("strategy", "direction")}

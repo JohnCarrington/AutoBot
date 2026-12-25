@@ -63,6 +63,7 @@ class Lifecycle:
     def __init__(self) -> None:
         self.stops: dict[str, Stop] = {}
         self.notes: list[dict] = []
+        self.major_recoveries: dict[str, tuple] = {}
         self.last: M5Fact | None = None
         self._edge = None
         self._channel = None
@@ -76,6 +77,7 @@ class Lifecycle:
             kind = old.kind if (old.kind not in ENDS_AT_DAILY_CLOSE and s.kind in ENDS_AT_DAILY_CLOSE
                                 or old.kind == FAILED_MOVEMENT and s.kind == FAILED_PREMISE) else s.kind
             s = Stop(s.direction, kind, s.at, far, s.why if kind == s.kind else old.why)
+        self.major_recoveries.pop(s.direction, None)
         self.stops[s.direction] = s
         self._note(s.at, "stopped", s.direction, f"{s.kind}: {s.why}")
 
@@ -141,6 +143,15 @@ class Lifecycle:
         if s is not None and at > s.at:
             self._valid(at, direction, "a confirmed H1 channel break")
 
+    def major_rejection(self, direction, rejected_at, known_at, low, high):
+        """A new confirmed Major rejection is a new structural origin, not a retry of a failed premise."""
+        s = self.stops.get(direction)
+        if s is None or s.kind != EXHAUSTION or not s.at < rejected_at <= known_at:
+            return False
+        self._valid(known_at, direction, f"new confirmed Major rejection {low}-{high} at {rejected_at:%H:%M}")
+        self.major_recoveries[direction] = (rejected_at, known_at, low, high)
+        return True
+
     def passage(self, direction: str, at: datetime, level: str, furthest: Decimal) -> None:
         self._stop(Stop(direction, FAILED_PASSAGE, at, furthest, f"failed passage at {level}"))
 
@@ -157,6 +168,7 @@ class Lifecycle:
             if s.kind in ENDS_AT_DAILY_CLOSE:
                 self._valid(at, d, "the daily close ends an exhaustion stop")
         self._facts = []
+        self.major_recoveries.clear()
 
     def refusal(self, direction: str) -> str | None:
         s = self.stops.get(direction)

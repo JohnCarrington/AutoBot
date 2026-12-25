@@ -154,6 +154,9 @@ class _Setup:
     reached_live: bool = False  # EMA_PULLBACK_CANCEL_ON_EMA21_CROSS: a live price reached the entry before any crossing
     armed_at: datetime | None = None   # EMA_PULLBACK_INTRABAR: the touch tick (the setup armed then)
     from_ticks: bool = True            # EMA_PULLBACK_INTRABAR: armed on a real tick (False: the candle path)
+    deferred_at: datetime | None = None
+    deferred_stop_at: datetime | None = None
+    rearmed: bool = False
 
 
 class EmaPullback:
@@ -255,6 +258,8 @@ class EmaPullback:
                                        f"{self.e.slow_ema_periods} EMA {q(self.prev_slow)}: cancelled at once "
                                        "(EMA_PULLBACK_CANCEL_ON_EMA21_CROSS)"))
         for st in [x for x in self.setups if mine(x)]:                                         # 3.
+            if st.deferred_at is not None:
+                continue  # the confirmed resumption authority must release it first
             d, buy = st.direction, st.direction == BUY
             if not (price >= st.entry if buy else price <= st.entry):
                 continue
@@ -277,7 +282,9 @@ class EmaPullback:
                    if recheck is not None else []),
                 context={"intrabar": {"trigger_price": str(price), "trigger_utc": t.strftime("%Y-%m-%dT%H:%M:%S.")
                                       + f"{t.microsecond // 1000:03d}Z", "armed_utc": st.armed_at.strftime(
-                                          "%Y-%m-%dT%H:%M:%SZ") if st.armed_at else None, "live": live}}))
+                                          "%Y-%m-%dT%H:%M:%SZ") if st.armed_at else None, "live": live, "armed_exact": st.armed_at.isoformat() if st.armed_at else None,
+                                          "touch_start": st.touch.start.isoformat(), "setup_steps": list(st.steps),
+                                          "rearmed": st.rearmed}}))
         if self.prev_fast is None or self.prev_slow is None or len(self.done) < self.e.entry_lookback_candles:
             return out                                                                         # 4.
         for d in ((only,) if only else (BUY, SELL)):
@@ -312,6 +319,60 @@ class EmaPullback:
             self.notes.append((t, d, f"setup: touched the 8 EMA {q(self.prev_fast)} at {t.strftime('%H:%M:%S')} UTC, "
                                      f"entry {plain(entry)}"))
         return out
+
+    def defer_entry(self, idea, now, stop_at) -> bool:
+        """Restore a consumed real-tick setup as dormant after an exhaustion refusal."""
+        info = idea.context.get("intrabar") or {}
+        if not info.get("live") or info.get("rearmed") or not info.get("armed_exact"):
+            return False
+        armed = datetime.fromisoformat(info["armed_exact"])
+        if not armed <= now < armed + timedelta(minutes=self.e.setup_expires_after_minutes):
+            return False
+        touch = next((c for c in reversed(self.done) if c.start.isoformat() == info.get("touch_start")), None)
+        if touch is None:
+            return False
+        if any(x.direction == idea.direction and x.armed_at == armed and x.entry == idea.entry_price
+               for x in self.setups):
+            return False
+        self.setups.append(_Setup(idea.direction, touch, idea.entry_price, list(info["setup_steps"]),
+                                  armed_at=armed, deferred_at=now, deferred_stop_at=stop_at))
+        return True
+
+    def release_held(self, now, price, status, max_gap_seconds):
+        """Release at most one existing held setup per direction on a fresh executable trigger.
+
+        A held setup shares native expiry and completed-close cancellation. No stale
+        signal is sent after a quote gap; a later adverse failure cancels the hold.
+        No extension of expiry, rebasing of the trigger or same-setup second retry.
+        """
+        held = [x for x in self.setups if x.deferred_at is not None]
+        gap = self.last_tick is None or (now - self.last_tick).total_seconds() > max_gap_seconds
+        eligible = {}
+        for st in held:
+            state = status(st)
+            if gap or state == "cancel" or now >= st.armed_at + timedelta(minutes=self.e.setup_expires_after_minutes):
+                self.setups.remove(st)
+                continue
+            if state != "resume":
+                continue
+            trend = self.hourly.at(now)
+            if not trend.qualified or trend.direction != st.direction:
+                self.setups.remove(st)
+                continue
+            slip = (price - st.entry if st.direction == BUY else st.entry - price) / self.ppp
+            if 0 <= slip <= Decimal(self.e.intrabar_max_entry_slippage_pips):
+                eligible.setdefault(st.direction, []).append(st)
+        released = []
+        for direction, xs in eligible.items():
+            st = max(xs, key=lambda x: x.armed_at)
+            # The held triggers refer to the same resumed opportunity; only one
+            # is restored. This is not a cap on subsequent new native setups.
+            self.setups = [x for x in self.setups if x is st or x.direction != direction or x.deferred_at is None]
+            st.deferred_at = None
+            st.rearmed = True
+            st.steps.append("fresh confirmed movement resumption; original EMA pullback trigger rearmed")
+            released.append(st)
+        return released
 
     def on_live_tick(self, t: datetime, price: Decimal, max_gap_seconds: float) -> list[Candidate]:
         """A live tick (EMA_PULLBACK_INTRABAR): the four steps, and the gaps in the live prices noted per candle (a gap
