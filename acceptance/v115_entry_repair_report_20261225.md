@@ -23,7 +23,29 @@ Recovery: fresh Major rejection at 13:35 confirmed by 13:40, old 11:20 down exha
 
 Slow Grind: 14:05:29.574 executable buy 13440.7 blocked on its own turn-trade Major 13439.5–13450 destination, previously -10.2 pips; the 12:37 and 12:52 buys retain +13.1 and +13.7. First isolation run had a new-code defect: guard used abbreviated premise labels rather than engine constants; corrected in `d9411e3` and retested with the real premise builder, then repeated all 81,709 ticks. Only the corrected replay contributes to the table.
 
-Combined run: **pending**. Individual changes are not additive proof; 761.5 + 25.3 = 786.8 is an arithmetic illustration, not a combined replay result. The original baseline remains the verified full-week result until the combined run completes.
+## Complete combined actual-tick replay
+
+All 378,934 ticks processed, peak 7 positions, 49 opened and closed trades; 44 wins, 5 losses. Profit 787.75 pips versus 761.50; delta +26.25 (+3.45%).
+
+| UTC day | Ticks | Old trades | Old pips | New trades | New pips | Delta |
+|---|---:|---:|---:|---:|---:|---:|
+| 2025-12-15 | 56,574 | 5 | -20.80 | 6 | -19.85 | +0.95 |
+| 2025-12-16 | 97,746 | 19 | 196.50 | 21 | 211.60 | +15.10 |
+| 2025-12-17 | 76,697 | 7 | 490.00 | 7 | 490.00 | +0.00 |
+| 2025-12-18 | 81,709 | 13 | 59.10 | 12 | 69.30 | +10.20 |
+| 2025-12-19 | 66,208 | 3 | 36.70 | 3 | 36.70 | +0.00 |
+
+| Strategy | Old trades | Old net pips | New trades | New net pips | Delta |
+|---|---:|---:|---:|---:|---:|
+| EMA pullback | 0 | 0.00 | 3 | 16.05 | +16.05 |
+| slow grind | 16 | 140.80 | 15 | 151.00 | +10.20 |
+| direct price movement | 23 | 530.80 | 23 | 530.80 | +0.00 |
+| range trade | 7 | 73.20 | 7 | 73.20 | +0.00 |
+| level reversal | 1 | 16.70 | 1 | 16.70 | +0.00 |
+| STP structural | 0 | 0.00 | 0 | 0.00 | +0.00 |
+| Bollinger bounce | 0 | 0.00 | 0 | 0.00 | +0.00 |
+
+Trade-level comparison: of 47 original trades, 46 were retained with identical entry time, fill, exits, stop moves and pips. Three EMA winners added +16.05; one Slow Grind loser removed +10.20. This is the measured combined result, not the sum of individual sensitivity runs. STP and Hourly Bollinger still require genuine, eligible planner opportunities; no labels or trade directions were manufactured. An incomplete Week remains unresolved. Neither production nor the original reference branch is changed.
 
 ## Testing and reproducibility
 
