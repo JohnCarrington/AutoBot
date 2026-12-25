@@ -500,6 +500,18 @@ class Authority:
         except Exception as ex:                             # noqa: BLE001 - never sent unjudged
             log.exception("The movement could not be judged for %s %s: not sent.", idea.strategy, idea.direction)
             why, rec = f"the movement could not be judged ({type(ex).__name__}: {ex})", {}
+        # Isolated entry research only. All baseline refusals remain authoritative.
+        if why is None:
+            import os
+            from trading.entry_research import extra_refusal, RULES
+            active = os.environ.get("AUTOBOT_ENTRY_RESEARCH", "").split(",")
+            if active == ["all"]:
+                active = RULES
+            if any(x in RULES for x in active):
+                assert self.e.sender.paper, "entry research must never place a live order"
+                why = extra_refusal(self, idea, quote, stop_points, rec, active)
+                if why:
+                    rec["entry_research"] = why
         self.last = {"at": now.isoformat(), "strategy": idea.strategy, "direction": idea.direction, "passed": why is None,
                      "why": why} | rec
         idea.context["execution_assessment"] = {k: v for k, v in self.last.items() if k not in ("strategy", "direction")}
