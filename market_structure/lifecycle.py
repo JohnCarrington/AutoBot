@@ -18,7 +18,7 @@ The daily close ends the exhaustion and range-rejection stops. It does not make 
 Nothing here is a timer, a count of losses or a distance."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
@@ -44,6 +44,7 @@ class M5Fact:
     extreme: Decimal | None = None
     progressed: bool = False            # a new furthest price since the leg was established
     weakening: tuple[str, ...] = ()     # directions whose MACD histogram is contracting
+    phase_at: datetime | None = None    # defining event availability, not the repeated label reading
 
 
 @dataclass(frozen=True)
@@ -96,13 +97,23 @@ class Lifecycle:
         if f.direction == s.direction and not f.invalidated:
             if f.established is not None and f.established > s.at:
                 return "a new 5-minute leg with its own origin and protection"
-            if f.phase in RESTORED and s.kind != RANGE_REJECTION:
+            if f.phase in RESTORED and s.kind != RANGE_REJECTION and f.phase_at is not None and s.at < f.phase_at <= f.at:
                 return f"the 5-minute structure {f.phase} its protection"
         return None
 
     def candle(self, f: M5Fact) -> None:
         """One finished 5-minute candle, in time order."""
-        old, self.last = self.last, f
+        old = self.last
+        # Historical rows without provenance can only establish a new event by an
+        # observed transition; a repeated phase label never establishes one.
+        if f.phase_at is None and old is not None:
+            if (f.phase, f.direction, f.established) != (old.phase, old.direction, old.established):
+                f = replace(f, phase_at=f.at)
+            elif old.phase_at is not None:
+                f = replace(f, phase_at=old.phase_at)
+        if f.phase_at is not None and f.phase_at > f.at:
+            raise ValueError("future movement phase")
+        self.last = f
         self._facts.append(f)
         for s in list(self.stops.values()):
             why = self._renewed_by(s, f)
@@ -115,7 +126,9 @@ class Lifecycle:
             if not (same and old.invalidated):
                 self._stop(Stop(f.direction, FAILED_MOVEMENT, f.at, f.extreme,
                                 f"its protected swing {f.protected} was broken"))
-        elif (f.phase == "failed_extension_swing" and not (same and old.phase == f.phase)
+        elif (f.phase == "failed_extension_swing"
+              and (not (same and old.phase == f.phase) or
+                   (f.phase_at is not None and old is not None and old.at < f.phase_at <= f.at))
               and f.progressed and f.direction in f.weakening):
             self._stop(Stop(f.direction, EXHAUSTION, f.at, f.extreme,
                             f"a failed extension after {f.extreme} with momentum contracting"))
