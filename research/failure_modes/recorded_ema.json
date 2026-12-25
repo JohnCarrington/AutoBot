@@ -1,0 +1,358 @@
+[
+  {
+    "time": "2025-12-10T15:02:59.075000+00:00",
+    "direction": "buy",
+    "bid": "13335.50000",
+    "hourly_band": {
+      "candle_utc": "2025-12-10 15:00:00+00:00",
+      "middle": "13310.62000",
+      "upper": "13333.45651462023046983690602",
+      "lower": "13287.78348537976953016309398"
+    },
+    "m5_fact": {
+      "at": "2025-12-10 15:00:00+00:00",
+      "close": "13329.70000",
+      "direction": "up",
+      "invalidated": false,
+      "phase": "correction",
+      "established": "2025-12-10 14:35:00+00:00",
+      "origin": "13304.30000",
+      "protected": "13323.70000",
+      "extreme": "13334.0000",
+      "progressed": true,
+      "weakening": [
+        "up"
+      ]
+    },
+    "native_allowed": true,
+    "local_refusal": null,
+    "room": {
+      "room": "0",
+      "boundary": "hourly Bollinger upper 13333.5",
+      "why": null,
+      "levels_only": "20.10000"
+    },
+    "movement": {
+      "relation": {
+        "1w": "neutral",
+        "1d": "neutral",
+        "4h": "aligned",
+        "1h": "neutral"
+      },
+      "countertrend": false,
+      "m5_phase": "PULLBACK",
+      "h1_phase": null,
+      "h4_phase": "up PULLBACK",
+      "hourly_state": "ranging",
+      "local": "GBPUSD:5m:up:13304.30000@20251210T1435",
+      "governing": "GBPUSD:4h:up:13009.80000@20251203T1200",
+      "scale": "4h",
+      "phase": "PULLBACK",
+      "reversal": false,
+      "origin": "13009.80000",
+      "protection_of_scale": "13009.80000",
+      "displacement_pips": "326.00000",
+      "travel_pips": "362.80000",
+      "retraced": "0.101",
+      "hours_since_seen": 171.05,
+      "hours_since_confirmed": 171.05,
+      "atr_pips": "11.96"
+    }
+  },
+  {
+    "time": "2025-12-11T11:55:15.279000+00:00",
+    "direction": "buy",
+    "bid": "13386.60000",
+    "hourly_band": {
+      "candle_utc": "2025-12-11 11:00:00+00:00",
+      "middle": "13369.08500",
+      "upper": "13398.52404040555670014245986",
+      "lower": "13339.64595959444329985754014"
+    },
+    "m5_fact": {
+      "at": "2025-12-11 11:55:00+00:00",
+      "close": "13386.20000",
+      "direction": "up",
+      "invalidated": false,
+      "phase": "correction",
+      "established": "2025-12-11 11:40:00+00:00",
+      "origin": "13354.40000",
+      "protected": "13375.0000",
+      "extreme": "13386.50000",
+      "progressed": true,
+      "weakening": []
+    },
+    "native_allowed": true,
+    "local_refusal": null,
+    "room": {
+      "room": "4.70000",
+      "boundary": "hourly swing high 13391.60000",
+      "why": null,
+      "levels_only": "4.70000"
+    },
+    "movement": {
+      "relation": {
+        "1w": "neutral",
+        "1d": "neutral",
+        "4h": "aligned",
+        "1h": "neutral"
+      },
+      "countertrend": false,
+      "m5_phase": "PULLBACK",
+      "h1_phase": null,
+      "h4_phase": "up RESUMED",
+      "hourly_state": "ranging",
+      "local": "GBPUSD:5m:up:13354.40000@20251211T1140",
+      "governing": "GBPUSD:4h:up:13009.80000@20251203T1200",
+      "scale": "4h",
+      "phase": "RESUMED",
+      "reversal": false,
+      "origin": "13009.80000",
+      "protection_of_scale": "13009.80000",
+      "displacement_pips": "377.10000",
+      "travel_pips": "378.30000",
+      "retraced": "0.003",
+      "hours_since_seen": 191.92,
+      "hours_since_confirmed": 191.92,
+      "atr_pips": "13.95"
+    }
+  },
+  {
+    "time": "2025-12-11T14:37:51.589000+00:00",
+    "direction": "buy",
+    "bid": "13425.40000",
+    "hourly_band": {
+      "candle_utc": "2025-12-11 14:00:00+00:00",
+      "middle": "13379.25500",
+      "upper": "13409.09929426205283883291576",
+      "lower": "13349.41070573794716116708424"
+    },
+    "m5_fact": {
+      "at": "2025-12-11 14:35:00+00:00",
+      "close": "13417.30000",
+      "direction": "up",
+      "invalidated": false,
+      "phase": "correction",
+      "established": "2025-12-11 11:40:00+00:00",
+      "origin": "13354.40000",
+      "protected": "13383.30000",
+      "extreme": "13422.20000",
+      "progressed": true,
+      "weakening": [
+        "up"
+      ]
+    },
+    "native_allowed": true,
+    "local_refusal": null,
+    "room": {
+      "room": "0",
+      "boundary": "hourly Bollinger upper 13409.1",
+      "why": null,
+      "levels_only": null
+    },
+    "movement": {
+      "relation": {
+        "1w": "neutral",
+        "1d": "neutral",
+        "4h": "aligned",
+        "1h": "aligned"
+      },
+      "countertrend": false,
+      "m5_phase": "PULLBACK",
+      "h1_phase": "up CONFIRMED",
+      "h4_phase": "up RESUMED",
+      "hourly_state": "established up trend",
+      "local": "GBPUSD:5m:up:13354.40000@20251211T1140",
+      "governing": "GBPUSD:1h:up:13301.30000@20251210T1100",
+      "scale": "1h",
+      "phase": "CONFIRMED",
+      "reversal": false,
+      "origin": "13301.30000",
+      "protection_of_scale": "13354.40000",
+      "displacement_pips": "124.30000",
+      "travel_pips": "120.10000",
+      "retraced": "-0.035",
+      "hours_since_seen": 18.55,
+      "hours_since_confirmed": 1.21,
+      "atr_pips": "15.11"
+    }
+  },
+  {
+    "time": "2025-12-15T12:51:36.396000+00:00",
+    "direction": "buy",
+    "bid": "13393.40000",
+    "hourly_band": {
+      "candle_utc": "2025-12-15 12:00:00+00:00",
+      "middle": "13369.50000",
+      "upper": "13388.18528833066270882905773",
+      "lower": "13350.81471166933729117094227"
+    },
+    "m5_fact": {
+      "at": "2025-12-15 12:50:00+00:00",
+      "close": "13390.50000",
+      "direction": "up",
+      "invalidated": false,
+      "phase": "correction",
+      "established": "2025-12-15 09:15:00+00:00",
+      "origin": "13358.20000",
+      "protected": "13382.90000",
+      "extreme": "13393.0000",
+      "progressed": true,
+      "weakening": [
+        "up"
+      ]
+    },
+    "native_allowed": true,
+    "local_refusal": null,
+    "room": {
+      "room": "0",
+      "boundary": "hourly Bollinger upper 13388.2",
+      "why": null,
+      "levels_only": "4.80000"
+    },
+    "movement": {
+      "relation": {
+        "1w": "neutral",
+        "1d": "neutral",
+        "4h": "aligned",
+        "1h": "neutral"
+      },
+      "countertrend": false,
+      "m5_phase": "PULLBACK",
+      "h1_phase": null,
+      "h4_phase": "up PULLBACK",
+      "hourly_state": "ranging",
+      "local": "GBPUSD:5m:up:13358.20000@20251215T0915",
+      "governing": "GBPUSD:4h:up:13009.80000@20251203T1200",
+      "scale": "4h",
+      "phase": "PULLBACK",
+      "reversal": false,
+      "origin": "13009.80000",
+      "protection_of_scale": "13009.80000",
+      "displacement_pips": "384.20000",
+      "travel_pips": "424.50000",
+      "retraced": "0.095",
+      "hours_since_seen": 288.86,
+      "hours_since_confirmed": 288.86,
+      "atr_pips": "12.87"
+    }
+  },
+  {
+    "time": "2025-12-15T13:47:52.132000+00:00",
+    "direction": "buy",
+    "bid": "13395.40000",
+    "hourly_band": {
+      "candle_utc": "2025-12-15 13:00:00+00:00",
+      "middle": "13370.43000",
+      "upper": "13391.48441521391653375882722",
+      "lower": "13349.37558478608346624117278"
+    },
+    "m5_fact": {
+      "at": "2025-12-15 13:45:00+00:00",
+      "close": "13390.60000",
+      "direction": "up",
+      "invalidated": false,
+      "phase": "correction",
+      "established": "2025-12-15 09:15:00+00:00",
+      "origin": "13358.20000",
+      "protected": "13382.90000",
+      "extreme": "13394.10000",
+      "progressed": true,
+      "weakening": []
+    },
+    "native_allowed": true,
+    "local_refusal": null,
+    "room": {
+      "room": "0",
+      "boundary": "hourly Bollinger upper 13391.5",
+      "why": null,
+      "levels_only": "3.20000"
+    },
+    "movement": {
+      "relation": {
+        "1w": "neutral",
+        "1d": "neutral",
+        "4h": "aligned",
+        "1h": "neutral"
+      },
+      "countertrend": false,
+      "m5_phase": "PULLBACK",
+      "h1_phase": null,
+      "h4_phase": "up PULLBACK",
+      "hourly_state": "ranging",
+      "local": "GBPUSD:5m:up:13358.20000@20251215T0915",
+      "governing": "GBPUSD:4h:up:13009.80000@20251203T1200",
+      "scale": "4h",
+      "phase": "PULLBACK",
+      "reversal": false,
+      "origin": "13009.80000",
+      "protection_of_scale": "13009.80000",
+      "displacement_pips": "385.80000",
+      "travel_pips": "424.50000",
+      "retraced": "0.091",
+      "hours_since_seen": 289.8,
+      "hours_since_confirmed": 289.8,
+      "atr_pips": "12.75"
+    }
+  },
+  {
+    "time": "2025-12-16T10:36:17.883000+00:00",
+    "direction": "buy",
+    "bid": "13415.10000",
+    "hourly_band": {
+      "candle_utc": "2025-12-16 10:00:00+00:00",
+      "middle": "13376.83000",
+      "upper": "13405.94124181480412216185223",
+      "lower": "13347.71875818519587783814777"
+    },
+    "m5_fact": {
+      "at": "2025-12-16 10:35:00+00:00",
+      "close": "13409.30000",
+      "direction": "up",
+      "invalidated": false,
+      "phase": "failed_extension_swing",
+      "established": "2025-12-16 07:30:00+00:00",
+      "origin": "13355.40000",
+      "protected": "13377.40000",
+      "extreme": "13415.30000",
+      "progressed": true,
+      "weakening": [
+        "up"
+      ]
+    },
+    "native_allowed": true,
+    "local_refusal": "M5_STOPPED: the up movement is stopped since 10:20 UTC (exhaustion: a failed extension after 13415.30000 with momentum contracting); no fresh evidence that it has resumed",
+    "room": {
+      "room": "0",
+      "boundary": "hourly Bollinger upper 13405.9",
+      "why": null,
+      "levels_only": "22.30000"
+    },
+    "movement": {
+      "relation": {
+        "1w": "neutral",
+        "1d": "neutral",
+        "4h": "aligned",
+        "1h": "aligned"
+      },
+      "countertrend": false,
+      "m5_phase": "EXHAUSTED",
+      "h1_phase": "up DEVELOPING",
+      "h4_phase": "up PULLBACK",
+      "hourly_state": "emerging trend",
+      "local": "GBPUSD:5m:up:13355.40000@20251216T0730",
+      "governing": "GBPUSD:4h:up:13009.80000@20251203T1200",
+      "scale": "4h",
+      "phase": "PULLBACK",
+      "reversal": false,
+      "origin": "13009.80000",
+      "protection_of_scale": "13009.80000",
+      "displacement_pips": "405.90000",
+      "travel_pips": "424.50000",
+      "retraced": "0.044",
+      "hours_since_seen": 310.6,
+      "hours_since_confirmed": 310.6,
+      "atr_pips": "13.21"
+    }
+  }
+]
