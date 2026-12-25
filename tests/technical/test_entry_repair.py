@@ -7,6 +7,7 @@ from market_structure.lifecycle import Lifecycle, Stop, EXHAUSTION, FAILED_PREMI
 from trading.entry_repair import confirmed_resume, rejection_fact, late_grind_refusal, recover_rejection
 from strategies.ema_pullback.strategy import EmaPullback, _Setup, HourlyTrend
 from strategies.common import SLOW_GRIND
+from analyser.regime import JOURNEY, TURN, EDGE
 
 T = datetime(2025,12,16,10,20,tzinfo=timezone.utc)
 
@@ -106,9 +107,9 @@ def test_no_major_recovery_for_failed_movement_or_old_event(monkeypatch):
     life._stop(Stop("down",FAILED_PREMISE,now,D(95),"failed")); assert "down" not in life.major_recoveries
 
 @pytest.mark.parametrize("direction,quote,kind,expected",[
-    ("buy",(D(100),D(101)),"turn",True),("buy",(D(98),D(99)),"journey",False),
-    ("sell",(D(105),D(106)),"turn",True),("sell",(D(106),D(107)),"journey",False),
-    ("buy",(D(100),D(101)),"edge",False)])
+    ("buy",(D(100),D(101)),TURN,True),("buy",(D(98),D(99)),JOURNEY,False),
+    ("sell",(D(105),D(106)),TURN,True),("sell",(D(106),D(107)),JOURNEY,False),
+    ("buy",(D(100),D(101)),EDGE,False)])
 def test_slow_grind_own_destination_only(monkeypatch,direction,quote,kind,expected):
     monkeypatch.setenv("AUTOBOT_ENTRY_REPAIR","late_grind")
     import strategies.common
@@ -141,3 +142,16 @@ def test_repair_guard_paper_only(monkeypatch):
     monkeypatch.setenv("AUTOBOT_ENTRY_REPAIR","all")
     with pytest.raises(RuntimeError, match="paper"):
         enabled(NS(sender=NS(paper=False)),"ema")
+
+def test_slow_grind_real_premise_labels_and_zone(monkeypatch):
+    from analyser.regime import REVERSAL_RISK, TREND, ZoneRef
+    from trading.entry_repair import late_grind_refusal
+    monkeypatch.setenv('AUTOBOT_ENTRY_REPAIR','late_grind')
+    zone=ZoneRef(D('13439.5'),D('13450'),'Major','weekly R1')
+    j=NS(rejected_at={'low':13426.7,'high':13438,'class':'Major'})
+    ctx=NS(candle_utc=T,regime=NS(regime=REVERSAL_RISK,direction='down'),journey=j,barriers=[zone])
+    engine=NS(sender=NS(paper=True),prospective=NS(_context=lambda:ctx))
+    settings=NS(switches=NS(regime_management=True,regime_exhaustion=False))
+    a=NS(e=engine,s=settings); idea=NS(strategy=SLOW_GRIND,direction='buy')
+    assert 'turn trade destination Major' in late_grind_refusal(a,idea,(D('13440'),D('13440.7')))
+    assert late_grind_refusal(a,idea,(D('13438'),D('13438.7'))) is None

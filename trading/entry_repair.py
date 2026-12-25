@@ -158,10 +158,11 @@ def late_grind_refusal(authority, idea, quote):
     if idea.strategy != SLOW_GRIND or not enabled(authority.e, "late_grind"):
         return None
     from strategies.common import trade_premise
+    from analyser.regime import JOURNEY, TURN
     buy = idea.direction == "buy"
     entry = D(str(quote[1] if buy else quote[0]))
     p = trade_premise(authority.s, idea.strategy, idea.direction, authority.e.prospective._context(), entry)
-    if not p or p.get("kind") not in ("journey", "turn"):
+    if not p or p.get("kind") not in (JOURNEY, TURN):
         return None
     z = p.get("destination") or {}
     if z.get("klass") not in ("Major", "Moderate"):
