@@ -303,6 +303,9 @@ class OrderSender:
                                          signal=r.get("signal") or sent.get("signal") or "",
                                          recovery=r.get("recovery") or sent.get("recovery") or {},
                                          adopted=ev == "adopted")
+                if (self.trades[ref].recovery or {}).get("management_policy"):
+                    initial = r.get("stop_level") or (self.trades[ref].recovery or {}).get("ig_stop_level")
+                    self.trades[ref].stop_level = _dec(initial)
                 self.not_placed.pop(ref, None)
             elif ev == ACCEPTED_AT_IG and ref in self.unresolved:
                 self.unresolved[ref]["accepted_deal_id"] = r.get("deal_id")
@@ -1245,6 +1248,11 @@ class OrderSender:
             if stop_points is None:
                 self._record("safety refused", strategy=idea.strategy, direction=idea.direction, reasons=[why])
                 return Result(False, "safety refused", reasons=[why])
+            from trade_manager.strategy_policy import POLICY_ID, policy_for
+            policy = policy_for(self.s, idea.strategy)
+            if policy is not None:
+                recovery = dict(recovery or {}, management_policy=POLICY_ID)
+                stop_points = policy[0] * self.ppp
             tp_level = None
             if idea.strategy == STP_STRUCTURAL:
                 from strategies.stp_structural.strategy import take_profit_level
@@ -1256,6 +1264,8 @@ class OrderSender:
             else:
                 tp = take_profit_pips(self.s, idea.strategy, now, self.pair, calendar, direction=idea.direction,
                                       trend_day=trend_day)
+            if policy is not None:
+                tp = policy[1]
             if applies:
                 why = validate(idea, now, q, stop_points, tp)
                 if why:
@@ -1346,6 +1356,8 @@ class OrderSender:
             t = Trade(ref, idea.strategy, idea.direction, Decimal(sent["size"]), Decimal(sent["stop_pips"]), self.now(),
                       c.get("dealId", ""), _dec(c.get("level")), once_a_day=sent.get("once_a_day") or "",
                       signal=sent.get("signal") or "", recovery=sent.get("recovery") or {})
+            if (t.recovery or {}).get("management_policy"):
+                t.stop_level = _dec(c.get("stopLevel"))
             self.trades[ref] = t
             self.unresolved.pop(ref, None)
             self._record("opened", reference=ref, strategy=t.strategy, direction=t.direction, size=t.size,

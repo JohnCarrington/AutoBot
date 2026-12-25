@@ -30,6 +30,7 @@ class LiveMovement:
         self.boundary = None
         self.shared = {}
         self.ref = None
+        self.observers = {}
         self.warned = False
         self.context = None
         self.crossed = None                             # the direction of an EMA21 crossing on this tick
@@ -56,6 +57,11 @@ class LiveMovement:
             for c in sorted(e.store.read_range("5m", old, at), key=lambda c: c.start):
                 if old <= c.start and c.end <= at:
                     self.managed.candle(c, st.levels, st.signals.ema200, st.ppp)
+                    self._sync()
+                    for p in self.observers.values():
+                        _, failed = p.finished(c, st.levels, st.signals.ema200, st.ppp)
+                        if failed is not None and getattr(e, "authority", None) is not None:
+                            e.authority.trade_failed(c.end, *failed)
                     st.close_m5(c)
                     if st.failed_passage is not None and getattr(e, "authority", None) is not None:
                         e.authority.trade_failed(c.end, *st.failed_passage)
@@ -95,30 +101,56 @@ class LiveMovement:
     def _sync(self):
         e, st = self.e, self.strategy
         held = [t for t in e.manager.trades.values() if t.open and t.strategy == DIRECT_MOVEMENT]
-        if not held:
-            if st.position is not None:
-                st.closed()
-            self.ref = None
-            return None
-        if len(held) != 1:
-            raise RuntimeError("more than one direct movement trade found; broker stop and scheduled close remain")
-        t = held[0]
-        if self.ref != t.reference or st.position is None:
-            d = UP if t.direction == "buy" else DOWN
-            sent = e.sender.trades[t.reference]
-            saved = (sent.recovery or {}).get("tick", {})
-            dest = saved.get("direct_destination")
-            stop = t.stop_level if t.stop_level is not None else t.fill-sign(d)*t.stop_pips*st.ppp
-            st.position = Position(d, t.fill, stop, None if dest is None else D(str(dest)), t.fill)
-            restored = t.direct_state or {}
-            st.position.attempts = {k: (D(v[0]), D(v[1])) for k,v in restored.get("attempts", {}).items()}
-            st.position.cleared = set(restored.get("cleared", ()))
-            if restored.get("protected") is not None:
-                st.position.protected = D(restored["protected"])
-            st.position.histogram_peaks = {k: D(v) for k,v in restored.get("peaks", {}).items()}
-            st.pending_close = restored.get("pending_close")
-            self.ref = t.reference
-        return t
+        from trade_manager.strategy_policy import enabled, revised
+        legacy = [t for t in held if not revised(t)]
+        if legacy or (not enabled(self.e.s) and not held):
+            self.observers.clear()
+            held = legacy
+            if not held:
+                if st.position is not None:
+                    st.closed()
+                self.ref = None
+                return None
+            if len(held) != 1:
+                raise RuntimeError("more than one direct movement trade found; broker stop and scheduled close remain")
+            t = held[0]
+            if self.ref != t.reference or st.position is None:
+                d = UP if t.direction == "buy" else DOWN
+                sent = e.sender.trades[t.reference]
+                saved = (sent.recovery or {}).get("tick", {})
+                dest = saved.get("direct_destination")
+                stop = t.stop_level if t.stop_level is not None else t.fill-sign(d)*t.stop_pips*st.ppp
+                st.position = Position(d, t.fill, stop, None if dest is None else D(str(dest)), t.fill)
+                restored = t.direct_state or {}
+                st.position.attempts = {k: (D(v[0]), D(v[1])) for k,v in restored.get("attempts", {}).items()}
+                st.position.cleared = set(restored.get("cleared", ()))
+                if restored.get("protected") is not None:
+                    st.position.protected = D(restored["protected"])
+                st.position.histogram_peaks = {k: D(v) for k,v in restored.get("peaks", {}).items()}
+                st.pending_close = restored.get("pending_close")
+                self.ref = t.reference
+            return t
+        active = {t.reference for t in held}
+        for ref in set(self.observers)-active:
+            del self.observers[ref]
+        for t in held:
+            if t.reference not in self.observers:
+                d = UP if t.direction == "buy" else DOWN
+                sent = e.sender.trades[t.reference]
+                dest = (sent.recovery or {}).get("tick", {}).get("direct_destination")
+                stop = t.fill-sign(d)*t.stop_pips*st.ppp
+                p = self.observers[t.reference] = Position(d, t.fill, stop, None if dest is None else D(str(dest)), t.fill)
+                restored = t.direct_state or {}
+                p.attempts = {k: (D(v[0]), D(v[1])) for k,v in restored.get("attempts", {}).items()}
+                p.cleared = set(restored.get("cleared", ()))
+                if restored.get("protected") is not None:
+                    p.protected = D(restored["protected"])
+                p.histogram_peaks = {k: D(v) for k,v in restored.get("peaks", {}).items()}
+        # Keep the very same original signal/entry branch eligible while a position is open.
+        # Position observations are now maintained per reference instead of in a single slot.
+        if st.position is not None:
+            st.closed()
+        return None
 
     def on_tick(self, tick):
         try:
@@ -167,6 +199,14 @@ class LiveMovement:
             return
         current = st.signals.candles[-1].end == self.boundary
         self.managed.tick(tick, st.signals.last_price, st.levels, st.signals.ema200, st.ppp, self.shared, observe=current)
+        for ref, p in self.observers.items():
+            if current:
+                p.observe(tick.sell, st.signals.last_price, st.levels, st.signals.ema200, st.ppp)
+            p.follow(Context.read(self.shared))
+            e.manager.trades[ref].direct_state = {
+                "attempts": {k: [str(v[0]), str(v[1])] for k,v in p.attempts.items()},
+                "cleared": sorted(p.cleared), "protected": None if p.protected is None else str(p.protected),
+                "peaks": {k: str(v) for k,v in p.histogram_peaks.items()}}
         action = st.on_tick(tick, lambda: self.shared, entry_allowed=allowed, observe_levels=current)
         if t is not None and st.position is not None:
             p = st.position

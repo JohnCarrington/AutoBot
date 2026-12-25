@@ -80,6 +80,10 @@ def broker_exits(mt: Any, t: Any) -> None:
     """A recovered trade (accounted for by IG only after it was sent) is managed on IG's ACTUAL attached exits: its
     stop distance comes from IG's stop already (orders/sender.py _adopt), and here its take-profit distance from
     IG's limit, where IG gave one (pre-deployment verification, 27 November 2026). Every other trade unchanged."""
+    if getattr(mt, "management_policy", None):
+        stop = t.stop_level if t.stop_level is not None else (t.recovery or {}).get("ig_stop_level")
+        if stop is not None:
+            mt.stop_level = Decimal(str(stop))
     if getattr(t, "adopted", False) and (t.recovery or {}).get("ig_limit_level") and (t.recovery or {}).get("take_profit_pips"):
         mt.take_profit_pips = Decimal(str(t.recovery["take_profit_pips"]))
 
@@ -308,7 +312,8 @@ class Trading:
                 mt = plan(self.s, t.reference, t.strategy, t.direction, t.opened_at, t.level, t.level, t.stop_pips,
                           self.calendar, self._trend_day(t.opened_at),
                           market_state=(self.meta.get(t.reference) or {}).get("market_state"),
-                          exits=stp_exits(self.s, t.direction, t.level, (t.recovery or {}).get("stp_plan")))
+                          exits=stp_exits(self.s, t.direction, t.level, (t.recovery or {}).get("stp_plan")),
+                          management_policy=(t.recovery or {}).get("management_policy"))
                 if t.half_closed:
                     mt.half_done, mt.state = True, "half close"
                 if t.stop_level is not None:                # the bounce's stop already moved by its trail at IG
@@ -892,7 +897,8 @@ class Trading:
             if mt is None:
                 mt = plan(self.s, ref, t.strategy, t.direction, t.opened_at, entry, t.level, t.stop_pips, self.calendar,
                           td, market_state=ctx.get("market_state"),
-                          exits=stp_exits(self.s, t.direction, t.level, ctx.get("stp_plan")))
+                          exits=stp_exits(self.s, t.direction, t.level, ctx.get("stp_plan")),
+                          management_policy=(t.recovery or {}).get("management_policy"))
                 mt.bars = 1                                 # already open: every later price is after it
                 self.manager.add(mt)
             broker_exits(mt, t)
@@ -955,7 +961,10 @@ class Trading:
         state = f"{idea.state} {idea.state_direction}" + (f", {idea.trend_type}" if idea.trend_type else "")
         mt = plan(self.s, r.reference, idea.strategy, idea.direction, opened_at, idea.entry_price, r.level,
                   t.stop_pips, self.calendar, td, market_state=state,
-                  exits=stp_exits(self.s, idea.direction, r.level, (getattr(idea, "context", None) or {}).get("stp_plan")))
+                  exits=stp_exits(self.s, idea.direction, r.level, (getattr(idea, "context", None) or {}).get("stp_plan")),
+                  management_policy=(t.recovery or {}).get("management_policy"))
+        if mt.management_policy:
+            broker_exits(mt, t)
         if not self.replay:
             mt.bars = 1                                     # opened at the market: every later price is after it
         if self.context_source is not None and getattr(self.s.switches, "regime_management", False):
@@ -1103,7 +1112,8 @@ class Trading:
                 if t is None:
                     continue
                 mt = plan(self.s, ref, t.strategy, t.direction, t.opened_at, t.level, t.level, t.stop_pips,
-                          self.calendar, self._trend_day(t.opened_at))
+                          self.calendar, self._trend_day(t.opened_at),
+                          management_policy=(t.recovery or {}).get("management_policy"))
                 mt.bars = 1
                 self.manager.add(mt)
             if ref in getattr(self, "_closed_before", set()) and ref not in self.meta:
@@ -1128,6 +1138,9 @@ class Trading:
                     self.manager.gone_at_ig(r)              # (found again in _take_gone: already finished)
                 elif r.ok:
                     self.manager.closed_at_ig(ref, r)       # at IG's own level and time (27 November 2026)
+                elif getattr(mt, "management_policy", None) and r.what == "still open at IG":
+                    # The triggered close remains latched; a later tick issues the market close.
+                    mt.expected_at_ig = None
 
     def daily_summary(self, now: datetime) -> None:
         """At trading.daily_summary_at (20:35 UK) each weekday, once: the daily and weekly summaries are written and
@@ -1181,6 +1194,13 @@ class Trading:
             if not self.ready or tick is None or tick is self._last_tick:
                 return
             self._last_tick = tick
+            # If the per-tick callback has been disabled by a feed error, the existing
+            # every-second callback still protects live policy positions. Paper replay
+            # retains its exact every-tick order and does not reprocess an opening tick.
+            if (not getattr(self.sender, "paper", True)
+                    and any(t.open and getattr(t, "management_policy", None) for t in self.manager.trades.values())
+                    and self.manager.on_policy_tick(tick)):
+                self._after_bars()
             if self._operational_pma():
                 last = getattr(self, "_pma_tick", None)
                 if last is None or tick.time > last.time:
@@ -1211,11 +1231,14 @@ class Trading:
         and STP zone entry (trading/stp_zone_entry.py). Nothing while none of them is on."""
         intrabar = getattr(self.s.switches, "ema_pullback_intrabar", False)
         direct = getattr(self, "direct_movement", None)
-        if self.ticks is None and self.zone_entry is None and not intrabar and direct is None and not self._operational_pma():
+        if self.ticks is None and self.zone_entry is None and not intrabar and direct is None and not self._operational_pma() and not any(
+                t.open and getattr(t, "management_policy", None) for t in self.manager.trades.values()):
             return
         with self._lock, self._recording_after():
             if not self.ready or tick is None:
                 return
+            if self.manager.on_policy_tick(tick):
+                self._after_bars()
             if self._operational_pma():
                 self._assess_tick(tick)
             if self.ticks is not None:

@@ -87,6 +87,7 @@ from pathlib import Path
 from typing import Any
 
 from analyser.states import EMERGING, switch_on
+from trade_manager.strategy_policy import POLICIES, revised, apply_plan
 from strategies.common import (BOLLINGER_BOUNCE_5M, BUY, EMA_PULLBACK, LEVEL_REVERSAL, RANGE_TRADE, SELL, TICK_STRATEGIES,
                                closed_on_level_rejection, forced_close_at, profit_lock,
                                take_profit_pips, trail)
@@ -231,6 +232,9 @@ class ManagedTrade:
     protect: dict | None = None             # R1 step 2, armed once the step with "protect" is done: {"level", "target",
                                             # "beyond_pips", "armed_at", "last_hour", "done"}; saved and restored
 
+    policy_move_attempted_at: datetime | None = None
+    policy_exit_pending: str | None = None
+    management_policy: str | None = None
     direct_state: dict | None = None  # direct movement lifecycle, saved with existing open-trade state
 
     @property
@@ -291,7 +295,8 @@ def day_news_direction(settings: Any, pair: str, t: datetime, calendar: list | N
 
 def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at: datetime, entry_price: Decimal,
          fill: Decimal, stop_pips: Decimal, calendar: list | None = None, trend_day: str | None = None,
-         market_state: str | None = None, exits: dict | None = None) -> ManagedTrade:
+         market_state: str | None = None, exits: dict | None = None,
+         management_policy: str | None = None) -> ManagedTrade:
     """A trade's exits, worked out when it opens. `market_state`: the analyser's state recorded on the trade when it
     opened (e.g. "emerging trend down"), for the emerging-trend ladder. `exits`: a strategy's own targets in pips from
     the fill ("take_profit_pips", "half_at_pips", "break_even_after"; 3b), replacing the settings' ones, and
@@ -330,7 +335,7 @@ def plan(settings: Any, reference: str, strategy: str, direction: str, opened_at
     if exits and exits.get("partials"):               # projection R1 (082760d)
         t.partials = [dict(p, at_pips=Decimal(str(p["at_pips"])), share=Decimal(str(p["share"])))
                       for p in exits["partials"]]
-    return t
+    return apply_plan(t, management_policy)
 
 
 def trail_from(settings: Any, strategy: str) -> Decimal | None:
@@ -550,6 +555,7 @@ class TradeManager:
         self.journal = self.folder / "decisions.jsonl"
         self.state_file = self.folder / "open_trades.json"
         self._saved: dict = {}
+        self._policy_move_at = None
         self.recent: list[Bar] = []                     # the last finished 5-minute candles (the bounce's trail)
         self.on_decision = None                         # the records (trading/engine.py): (trade, decision, answer)
         self._quote: tuple[Decimal, Decimal] | None = None   # the latest (sell, buy) prices given to on_bar
@@ -582,7 +588,8 @@ class TradeManager:
             | ({"lock_eligible_from": t.lock_eligible_from.isoformat()} if t.lock_eligible_from is not None else {}) \
             | ({"parts": dict(t.parts_done)} if t.parts_done else {}) \
             | ({"protect": dict(t.protect)} if t.protect else {}) \
-            | ({"direct_state": t.direct_state} if t.direct_state else {})
+            | ({"direct_state": t.direct_state} if t.direct_state else {}) \
+            | ({"policy_exit_pending": t.policy_exit_pending, "management_policy": t.management_policy} if revised(t) else {})
 
     def save_state(self) -> None:
         """Save each open trade's best pips so far, half close and watching (only when something changed)."""
@@ -622,6 +629,8 @@ class TradeManager:
         t.stop_moves = list(saved.get("stop_moves") or [])
         t.premise = saved.get("premise")
         t.direct_state = saved.get("direct_state")
+        if revised(t):
+            t.policy_exit_pending = saved.get("policy_exit_pending")
         if saved.get("best_chart") is not None:
             t.best_chart = Decimal(saved["best_chart"])
         if saved.get("parts"):                          # R1: each part step done (or skipped) is never asked again
@@ -634,6 +643,113 @@ class TradeManager:
             t.state = HALF_CLOSE
         return True
 
+    def on_policy_tick(self, tick):
+        """Executable-side tick exits; paper follows the replay exactly. Live orders require IG confirmation."""
+        ppp = Decimal(self.s.market.points_per_pip)
+        if not any(t.open and revised(t) for t in self.trades.values()):
+            return False
+        paper = self.sender.paper
+        changed = closed = False
+        # Live fairness: never let the oldest position monopolise the shared REST budget.
+        trades = self.trades.values() if paper else sorted(self.trades.values(),
+            key=lambda t: (t.policy_move_attempted_at is not None, t.policy_move_attempted_at or t.opened_at))
+        for t in trades:
+            if not t.open or not revised(t):
+                continue
+            sig = Decimal(1) if t.direction == BUY else Decimal(-1)
+            px = tick.sell if sig == 1 else tick.buy
+            now_pips = sig * (px - t.fill) / ppp
+            stop, target, arm, gap = POLICIES[t.strategy]
+            floor = -stop if t.stop_level is None else max(-stop, sig*(t.stop_level-t.fill)/ppp)
+            if not paper:
+                floor = -t.stop_pips if t.stop_level is None else sig*(t.stop_level-t.fill)/ppp
+            # The ideal trail remains armed, even while a broker amendment is delayed.
+            ideal = max(floor, -stop)
+            if arm is not None and t.best is not None and t.best >= arm:
+                ideal = max(floor, t.best-gap)
+            kind = why = None
+            price = px
+            if not paper and t.expected_at_ig is not None:
+                continue  # reconcile outstanding broker closure before another request
+            if tick.time >= t.close_at:
+                kind, why = FORCED_CLOSE, t.close_why
+            elif not paper and t.policy_exit_pending:
+                kind, why = FORCED_CLOSE, t.policy_exit_pending
+            elif now_pips <= floor:
+                kind, why = STOPPED_BY_IG, "strategy policy protective stop" if t.stop_level is None else "strategy policy trailing stop"
+            elif target is not None and now_pips >= target:
+                kind, why = TAKE_PROFIT_AT_IG, "strategy policy take profit"
+                price = t.fill + sig * target * ppp
+            elif not paper and now_pips <= ideal:
+                kind, why = FORCED_CLOSE, "strategy policy trailing stop (software exit while broker amendment pending)"
+            if kind is not None:
+                d = Decision(kind, price, sig*(price-t.fill)/ppp, why, Decimal(1), tick.time)
+                if not paper:
+                    if kind not in IG_CLOSES:
+                        # Latch a required close even if the next quote rebounds.
+                        if t.policy_exit_pending is None:
+                            t.policy_exit_pending = why
+                            self.save_state()
+                        if t.retry_close_at is not None and self.now() < t.retry_close_at:
+                            continue
+                sent = (self.sender.closed_at_ig(t.reference, kind, price) if kind in IG_CLOSES
+                        else self.sender.close(t.reference, why=why, price=price))
+                if not paper and getattr(sent, "what", "") in GONE:
+                    self._closed_at_ig(t, sent)
+                    changed = closed = True
+                    continue
+                if not sent.ok:
+                    if paper:
+                        raise RuntimeError(f"Paper close failed for {t.reference}: {sent}")
+                    if kind in IG_CLOSES:
+                        # Broker confirmed the position is still open, or its status is unclear.
+                        # Preserve the trigger even if the quote subsequently rebounds.
+                        t.policy_exit_pending = why
+                        if getattr(sent, "what", "") == "still open at IG":
+                            t.retry_close_at = self.now() + timedelta(seconds=self.s.orders.close_retry_seconds)
+                        else:
+                            t.expected_at_ig = (kind, price, d)
+                    else:
+                        t.retry_close_at = self.now() + timedelta(seconds=self.s.orders.close_retry_seconds)
+                        self._record(t, Decision(CLOSE_NOT_DONE, price, None, why), sent)
+                    changed = True
+                    continue
+                t.state = kind
+                t.decisions.append(d)
+                if not paper:
+                    d = self._at_igs_level(t, d, sent)
+                self._record(t, d, sent)
+                changed = closed = True
+                continue
+            before = t.best
+            t.best = now_pips if before is None else max(before, now_pips)
+            if not paper and t.best != before:
+                changed = True  # persist the high-water mark, not just confirmed amendments
+            if arm is not None and t.best >= arm:
+                want = t.fill + sig * (t.best-gap)*ppp
+                if sig*(want-t.fill)/ppp > floor:
+                    if not paper:
+                        # Coalesce broker amendments globally; preserve the ideal trail in software.
+                        now = self.now()
+                        if ((self._policy_move_at is not None and now < self._policy_move_at)
+                                or (t.retry_move_at is not None and now < t.retry_move_at)):
+                            continue
+                        self._policy_move_at = now + timedelta(seconds=max(1, self.s.orders.close_retry_seconds))
+                        t.policy_move_attempted_at = now
+                    t.trail_want = want
+                    t.want_by = BY_TRAIL
+                    t.want_why = "strategy policy: 20 pip trail armed at +20 pips"
+                    self._move_stop(t)
+                    if paper and t.stop_level != want:
+                        raise RuntimeError(f"Paper stop not confirmed for {t.reference}: {want}")
+                    if not paper and t.trail_want is None and t.stop_level != want:
+                        # A refused / constrained amendment must not create a request storm.
+                        t.retry_move_at = self.now() + timedelta(minutes=5)
+                    changed = True
+        if changed:
+            self.save_state()
+        return closed
+
     def on_bar(self, bar: Bar, band: tuple[Decimal, Decimal] | None = None, rejections: list[Rejection] = (),
                watching: set[str] | frozenset = frozenset(), only: list[str] | None = None,
                finished: bool = False) -> list[tuple[ManagedTrade, Decision]]:
@@ -642,7 +758,7 @@ class TradeManager:
         finished 5-minute candle (not a live price): after it, the bounce's trail is moved."""
         done = []
         self._quote = (Decimal(bar.sell_close), Decimal(bar.buy_close))     # the latest prices (room for a stop)
-        for t in [t for t in self.trades.values() if t.open and (only is None or t.reference in only)]:
+        for t in [t for t in self.trades.values() if t.open and not revised(t) and (only is None or t.reference in only)]:
             self._break_even(t)
             self._move_stop(t)
             before = self._before(t)
@@ -1157,6 +1273,8 @@ class TradeManager:
         a close not done is recorded, and its scheduled close is brought forward to now so the close is tried
         again on the next price after orders.close_retry_seconds."""
         t = self.trades.get(reference)
+        if t is not None and revised(t):
+            return None
         if t is None or not t.open:
             return None
         ppp = Decimal(self.s.market.points_per_pip)
@@ -1201,7 +1319,7 @@ class TradeManager:
         one). `price_for(trade)`: the closing-side price now. Returns (trade, event, cause) for each event."""
         from strategies.common import structure_event
         out = []
-        for t in [t for t in self.trades.values() if t.open and t.premise]:
+        for t in [t for t in self.trades.values() if t.open and t.premise and not revised(t)]:
             if t.structure_pending == "arrival" and not t.half_done:
                 if t.half_retry_at is None or self.now() >= t.half_retry_at:
                     self._structure_half(t, price_for(t), t.premise.get("arrival_why", "arrival"), at)
@@ -1235,6 +1353,8 @@ class TradeManager:
         trade is in profit (only if tighter than the stop IG holds; never widened), otherwise recorded and left to its
         stop. True when a break-even move was asked for."""
         t = self.trades.get(reference)
+        if t is not None and revised(t):
+            return False
         if t is None or not t.open:
             return False
         ahead = (price < t.fill) if t.direction == SELL else (price > t.fill)
@@ -1249,6 +1369,8 @@ class TradeManager:
         break-even. True only when the reduction has completed (or the position is no longer open).
         A declined action remains eligible while its premise is valid; follow the existing broker retry time."""
         t = self.trades.get(reference)
+        if t is not None and revised(t):
+            return True
         if t is None or not t.open:
             return True
         if not ((price < t.fill) if t.direction == SELL else (price > t.fill)):

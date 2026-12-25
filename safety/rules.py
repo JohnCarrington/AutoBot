@@ -113,6 +113,10 @@ def order_for(settings: Any, idea: Any) -> Order:
         stop = abs(Decimal(idea.entry_price) - Decimal(sp)) / Decimal(settings.market.points_per_pip)
     else:
         stop = Decimal(stop_loss_pips(settings, idea.strategy))
+    from trade_manager.strategy_policy import policy_for
+    policy = policy_for(settings, idea.strategy)
+    if policy is not None:
+        stop = policy[0]
     return Order(idea, Decimal(settings.trade.size_gbp_per_pip), stop)
 
 
@@ -126,27 +130,29 @@ def _limits(settings: Any, order: Order, open_trades: list[OpenTrade]) -> list[s
     from analyser.states import switch_on
     lim, idea = settings.limits, order.idea
     out = []
-    # the EMA pullback has no limit of its own, unless EMA_PULLBACK_ONE_AT_A_TIME is on: then the same per-strategy
-    # limit as the others, one open at a time (owner, 21 November 2026)
-    if idea.strategy != EMA_PULLBACK or switch_on(settings, "ema_pullback_one_at_a_time"):
-        mine = [t for t in open_trades if t.strategy == idea.strategy]
-        if idea.strategy in WITHOUT_HINDRANCE + (STP_STRUCTURAL,):   # one at a time in each direction (owner, 15
-            # and 16 November 2026; STP structural, D-10, 7 December 2026)
-            same = [t for t in mine if t.direction == idea.direction]
-            if len(same) >= lim.max_open_trades_per_strategy:
-                out.append(f"{idea.strategy} already has {len(same)} {idea.direction} trade(s) open "
-                           f"(at most {lim.max_open_trades_per_strategy} each way)")
-        elif idea.strategy == BOLLINGER_BOUNCE_5M:         # the first build's bounce, as on 9 November 2026
-            same = [t for t in mine if t.direction == idea.direction]
-            most = lim.max_open_trades_per_strategy + lim.bollinger_bounce_extra_opposite_direction_trades
-            if len(same) >= lim.max_open_trades_per_strategy:
-                out.append(f"{idea.strategy} already has {len(same)} {idea.direction} trade(s) open "
-                           f"(at most {lim.max_open_trades_per_strategy} each way)")
-            elif len(mine) >= most:
-                out.append(f"{idea.strategy} already has {len(mine)} trade(s) open (at most {most})")
-        elif len(mine) >= lim.max_open_trades_per_strategy:
-            out.append(f"{idea.strategy} already has {len(mine)} trade(s) open "
-                       f"(at most {lim.max_open_trades_per_strategy})")
+    from trade_manager.strategy_policy import enabled
+    if not enabled(settings):
+        # the EMA pullback has no limit of its own, unless EMA_PULLBACK_ONE_AT_A_TIME is on: then the same per-strategy
+        # limit as the others, one open at a time (owner, 21 November 2026)
+        if idea.strategy != EMA_PULLBACK or switch_on(settings, "ema_pullback_one_at_a_time"):
+            mine = [t for t in open_trades if t.strategy == idea.strategy]
+            if idea.strategy in WITHOUT_HINDRANCE + (STP_STRUCTURAL,):   # one at a time in each direction (owner, 15
+                # and 16 November 2026; STP structural, D-10, 7 December 2026)
+                same = [t for t in mine if t.direction == idea.direction]
+                if len(same) >= lim.max_open_trades_per_strategy:
+                    out.append(f"{idea.strategy} already has {len(same)} {idea.direction} trade(s) open "
+                               f"(at most {lim.max_open_trades_per_strategy} each way)")
+            elif idea.strategy == BOLLINGER_BOUNCE_5M:         # the first build's bounce, as on 9 November 2026
+                same = [t for t in mine if t.direction == idea.direction]
+                most = lim.max_open_trades_per_strategy + lim.bollinger_bounce_extra_opposite_direction_trades
+                if len(same) >= lim.max_open_trades_per_strategy:
+                    out.append(f"{idea.strategy} already has {len(same)} {idea.direction} trade(s) open "
+                               f"(at most {lim.max_open_trades_per_strategy} each way)")
+                elif len(mine) >= most:
+                    out.append(f"{idea.strategy} already has {len(mine)} trade(s) open (at most {most})")
+            elif len(mine) >= lim.max_open_trades_per_strategy:
+                out.append(f"{idea.strategy} already has {len(mine)} trade(s) open "
+                           f"(at most {lim.max_open_trades_per_strategy})")
     # a hard limit for every strategy (owner, 23 December 2026); open_trades includes the orders sent and not yet settled
     if len(open_trades) >= lim.max_open_trades:
         out.append(f"{len(open_trades)} trades open or being opened: at most {lim.max_open_trades} at once")

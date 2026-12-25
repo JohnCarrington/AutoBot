@@ -89,7 +89,10 @@ class MovementManagement:
         life = getattr(getattr(self.e, "authority", None), "life", None)
         if life is None:
             return
+        from trade_manager.strategy_policy import revised
         for t in self._open(P4_STRATEGIES):
+            if revised(t):
+                continue
             why = premise_failed(life, t.strategy, UP if t.direction == "buy" else DOWN, t.opened_at)
             if why:
                 self.pending.setdefault(t.reference, why)

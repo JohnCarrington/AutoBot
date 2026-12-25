@@ -267,7 +267,10 @@ def _tick_hook(trading: dict, feed: Any, alerts: Any) -> None:
     if (getattr(engine, "ticks", None) is None and getattr(engine, "zone_entry", None) is None
             and getattr(engine, "direct_movement", None) is None
             and not getattr(getattr(engine, "prospective", None), "operational", False)
-            and not getattr(getattr(getattr(engine, "s", None), "switches", None), "ema_pullback_intrabar", False)):
+            and not getattr(getattr(getattr(engine, "s", None), "switches", None), "ema_pullback_intrabar", False)
+            and not getattr(getattr(getattr(engine, "s", None), "switches", None), "strategy_specific_management", False)
+            and not any(getattr(t, "open", False) and getattr(t, "management_policy", None)
+                        for t in getattr(getattr(engine, "manager", None), "trades", {}).values())):
         return                                              # (STP zone entry too: owner, 14 December 2026)
 
     def on_each_tick(tick: Any) -> None:
