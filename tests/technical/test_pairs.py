@@ -95,6 +95,8 @@ def pretend(tmp_path, pairs_on="EURUSD,EURJPY"):
     text = re.sub(r'^folder = "/opt/autobot/data/(\w+)"', lambda m: f'folder = "{tmp_path}/data/{m.group(1)}"',
                   text, flags=re.M)
     toml = tmp_path / "settings.toml"
+    # v1.15 has observation pairs. Isolate tests to GBPUSD plus the two explicit synthetic pairs.
+    text = re.sub(r"(?ms)^\[pairs\.(?!GBPUSD\])[A-Z]{6}\]\s*\n.*?(?=^\[|\Z)", "", text)
     toml.write_text(text + PRETEND_PAIRS)
     env = tmp_path / "pretend.env"
     env.write_text(SWITCHES.format(pairs=pairs_on))

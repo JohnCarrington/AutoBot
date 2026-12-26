@@ -57,3 +57,26 @@ def test_all_strategies_share_seven_position_limit(strategy):
     opened = [OpenTrade(strategy,"buy",T,D(12),D(1)) for _ in range(7)]
     assert not _limits(s,order,opened[:6])
     assert len(_limits(s,order,opened)) == 1
+
+
+@pytest.mark.parametrize("room,send", [("14.9",False),("15",True)])
+def test_live_shaped_sender_enforces_policy_before_broker_order(tmp_path, room, send):
+    """Real sender and policy gate; synthetic shared assessment and IG double only."""
+    from test_orders import Over, make, idea
+    s = Over(load_settings(switches_from=PROFILE).for_pair("GBPUSD"),
+             orders={"folder":tmp_path/"orders"}, safety={"folder":tmp_path/"safety"})
+    sender, ig, *_ = make(s,t=T)
+    assert not sender.paper
+    a = object.__new__(Authority)
+    a.e = NS(s=s,sender=sender,prospective=NS(_context=lambda:None))
+    a.s, a.pip = s,D(s.market.points_per_pip)
+    a._judge = lambda *args:(None,{"state":"temporary correction","room_check":{"room_pips":room}})
+    sender.movement_validation = a
+    result = sender.place(idea(SLOW_GRIND,t=T),calendar=[])
+    assert result.ok is send
+    assert len(ig.orders_sent()) == int(send)
+    if send:
+        body = ig.orders_sent()[0][3]
+        assert body["stopDistance"] == 10 and body["limitDistance"] == 40
+    else:
+        assert result.what == "movement refused" and "temporary correction" in result.reasons[0]

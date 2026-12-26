@@ -66,6 +66,7 @@ class PretendRunner:
         self.tracker, self.ideas, self.done, self.week_open = tracker, ideas, 0, tracker.week_open
         self.live = live or {}
         self.peeked = []
+        self.live_zones = None  # scripted strategy ideas do not provide planner zones
 
     def peek(self, partial, levels=None):
         self.peeked.append(partial)

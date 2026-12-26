@@ -695,7 +695,7 @@ These live in `.env` (not in `config/settings.toml`), next to the IG secrets, so
 |---|---|---|
 | `V115_ENTRY_POLICY` | Consolidated entry corrections: native EMA pullback re-arm, fresh structural recovery, refusal at reached Slow Grind destinations and proven entry refusals. Default off; enable only with the accepted replay profile. | off |
 | `STRATEGY_SPECIFIC_MANAGEMENT` | Tested strategy-specific exits and hard aggregate limit, without individual strategy caps. Default off. | off |
-| `STP_FIRST_DIRECTION_ONLY` | Do not execute the first leg of a planner plan. | off |
+| `STP_FIRST_DIRECTION_ONLY` | STP zone entry refuses plans labelled countertrend reversal; other first-direction and exit rules are preserved. | off |
 | `BOLLINGER_BOUNCE_PLANNER_ZONES` | Hourly Bollinger bounce uses the live planner zones. | off |
 | `LEVEL_REVERSAL_PLANNER_ZONES` | Level reversal uses the live planner structural zone edges. | off |
 | `COUNTER_TREND_ROOM_CHECK` | Countertrend hourly room must be known and at least 1.5 times initial stop. | off |
