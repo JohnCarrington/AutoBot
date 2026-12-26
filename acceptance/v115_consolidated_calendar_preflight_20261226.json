@@ -1,0 +1,18 @@
+{
+  "source": "../candidate_holdout_inputs/data/candles/GBPUSD",
+  "counts": {
+    "1d": 48,
+    "1w": 8
+  },
+  "problems": [],
+  "proposed_repairs": [],
+  "incomplete": {
+    "1d": 8,
+    "1w": 8
+  },
+  "broker_counts_unknown": {
+    "1d": 0,
+    "1w": 0
+  },
+  "metadata_valid": true
+}

@@ -1,0 +1,1660 @@
+{
+  "candidate_code_commit": "fb5a33bff090e12749a428ddb9e1c6dfbdb59a2e",
+  "reference_trading_commit": "a5dc4e2c2ed4313c3c47d7d6f0e116a39b12a3c2",
+  "candidate_suite": {
+    "tests": 4780,
+    "errors": 7,
+    "failures": 226,
+    "skipped": 347,
+    "passed": 4200
+  },
+  "control_retest": [
+    {
+      "candidate": "failure",
+      "control": "failure",
+      "count": 226
+    },
+    {
+      "candidate": "error",
+      "control": "error",
+      "count": 7
+    }
+  ],
+  "unresolved_cases": [
+    {
+      "test": "tests/functional/test_breakout_hourly_range_setup_20261220.py::test_on_other_strategies_still_get_the_state_table",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_cancel_on_ema21_cross_20261217.py::test_the_engine_gives_each_live_price_to_the_runner_before_the_live_check",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_a_tick_entry_is_sent_on_the_tick",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_a_tick_over_3_seconds_old_is_refused",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_a_tick_exactly_3_seconds_old_is_sent",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_a_tick_over_2_pips_beyond_the_entry_is_refused",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_a_sell_slippage_is_measured_downwards",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_a_blocked_idea_is_recorded_and_not_sent",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_one_try_per_direction_per_candle",
+      "candidate": "error",
+      "control": "error",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_intrabar_20261217.py::test_engine_with_the_switch_off_ticks_do_not_reach_the_pullback",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_one_at_a_time.py::test_on_a_second_setup_reaching_its_entry_while_one_trade_is_open_does_not_open",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_one_at_a_time.py::test_on_the_other_direction_does_not_open_either",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_one_at_a_time.py::test_on_a_new_one_opens_once_the_open_trade_has_closed",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_one_at_a_time.py::test_off_a_second_ema_pullback_trade_still_opens",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_one_at_a_time.py::test_on_an_ema_pullback_trade_still_does_not_count_towards_another_strategys_limits",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_a_trade_open_at_20_29_is_closed_at_20_30_uk_on_a_wednesday_gmt",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_a_trade_open_at_20_29_bst_is_closed_at_20_30_bst",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_off_the_ema_pullback_is_also_closed_at_20_30_every_day",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when0-False]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when1-True]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when2-True]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when3-False]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when4-False]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when5-True]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when6-True]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_on_new_ema_pullback_trades_only_from_06_00_to_20_30_uk[when7-False]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_off_the_ema_pullback_still_opens_outside_those_hours[when0]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_off_the_ema_pullback_still_opens_outside_those_hours[when1]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_off_no_new_ema_pullback_from_20_30_until_the_rollover_ends",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_the_rollover_pause_is_kept_as_it_is[21-55]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_the_rollover_pause_is_kept_as_it_is[22-0]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_ema_pullback_trading_hours.py::test_the_rollover_pause_is_kept_as_it_is[22-14]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_emerging_ladder.py::test_the_engine_gives_the_trade_its_state_at_open_and_keeps_it_after_a_restart[emerging trend-True]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_emerging_ladder.py::test_the_engine_gives_the_trade_its_state_at_open_and_keeps_it_after_a_restart[trend-False]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_entry_filters.py::test_engine_a_refused_trade_is_never_sent_and_the_refusal_is_recorded",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_entry_filters.py::test_engine_an_allowed_trade_is_sent_exactly_as_without_the_filters",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_half_close_restart_20261209.py::test_a_half_closed_trade_taken_over_at_a_restart_is_booked_once_when_ig_closes_the_rest",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_half_close_restart_20261209.py::test_the_earlier_half_close_is_never_booked_twice",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_half_close_restart_20261209.py::test_trading_carries_on_after_the_final_close",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_half_close_restart_20261209.py::test_without_a_saved_state_the_half_comes_from_the_order_journal",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_half_close_restart_20261209.py::test_an_older_journal_without_the_halfs_level_uses_the_saved_half_pips",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_half_close_restart_20261209.py::test_with_neither_the_half_is_unknown_never_the_whole_trade_and_trading_carries_on",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_assessment_publish_20261221.py::test_off_nothing_is_queued_built_or_written",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_assessment_publish_20261221.py::test_on_with_no_pma_running_nothing_is_written",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_assessment_publish_20261221.py::test_every_record_is_byte_identical_with_the_switch_on_and_off",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_assessment_publish_20261221.py::test_pma_file_is_written_after_the_events_orders",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_assessment_publish_20261221.py::test_pma_file_at_the_status_cadence_not_on_every_tick_and_not_waiting_for_a_candle",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_structure_recording_20261221.py::test_switch_off_the_shared_structure_is_never_built_and_records_are_identical",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_market_structure_shared_20261220.py::test_the_package_imports_native_modules_and_itself_only",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_off_every_record_is_exactly_as_before",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_on_the_field_is_on_every_idea_and_the_trade_at_open",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_a_failing_read_is_null_warned_once_and_the_trades_still_open",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_a_failure_building_the_whole_field_is_null",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_no_context_published_and_no_planner_file_give_null_without_a_warning",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_no_trading_effect_with_pretend_strategies",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opportunity_recording_20261215.py::test_nothing_outside_the_recorder_reads_the_field",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opposite_position_engine.py::test_off_opens_the_opposite_entry_as_before",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opposite_position_engine.py::test_all_refuses_the_opposite_entry_and_leaves_the_open_trade",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opposite_position_engine.py::test_all_still_opens_a_same_direction_entry",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opposite_position_engine.py::test_stp_refuses_an_unauthorised_opposite_entry",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_opposite_position_engine.py::test_stp_opens_an_stp_authorised_opposite_entry",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_reconciliation_20261127.py::test_a_position_with_an_autobot_reference_not_in_the_records_is_escalated_not_adopted",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_reconciliation_20261127.py::test_a_recovered_order_is_managed_by_the_trade_manager_and_recorded_with_its_strategy",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_reconciliation_20261127.py::test_after_a_restart_an_order_ig_opened_and_stopped_meanwhile_is_recorded_opened_and_closed_once",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_reconciliation_20261127.py::test_a_stop_ig_fills_after_the_bot_expected_it_is_recorded_at_igs_level_and_time",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_reconciliation_20261127.py::test_a_close_whose_igs_level_is_not_known_yet_is_corrected_from_igs_activity_later",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_reconciliation_20261127.py::test_the_requested_calculated_and_actual_prices_are_all_kept",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_broker_context_20261127.py::test_a_recovered_position_of_another_size_is_counted_managed_and_recorded_at_igs_size",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_broker_context_20261127.py::test_the_trade_manager_runs_a_recovered_trade_on_igs_actual_stop_and_limit",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_broker_context_20261127.py::test_recovery_never_sends_a_looser_stop_than_igs",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_r2_adoption_recorded_but_not_handed_to_the_engine_is_recovered_after_a_restart",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_r2_trade_manager_state_saved_but_no_opened_record_is_recorded_once_after_a_restart",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_r2_a_recovered_trade_ig_had_closed_is_recorded_opened_and_closed_once_after_a_restart",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_r3_a_correction_confirmed_at_ig_but_not_yet_recorded_is_applied_once_after_a_restart",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_r3_ig_confirming_the_provisional_figures_changes_their_source_not_the_figures",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_a_recovered_position_takes_igs_size_fill_stop_and_limit",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_order_recovery_review_20261127.py::test_the_daily_and_weekly_summaries_read_the_corrected_records",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_pma_structure_ticks_20261221.py::test_warmed_starts_at_the_hourly_layers_anchor_and_steps_every_completed_stored_candle",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_pma_structure_ticks_20261221.py::test_the_warmed_structure_is_caught_up_and_takes_over_at_a_finished_candle",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_pma_validation_20261221.py::test_on_the_state_table_is_replaced_by_the_verdict[slow grind]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_c_off_records_identical_with_and_without_a_record_and_never_consulted",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_d_on_only_the_field_is_added_and_it_holds_the_record_and_the_pma_reading",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_d_only_the_strategy_whose_switch_is_on_carries_the_field",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_no_anticipated_movement_when_the_planner_has_none_in_the_idea_direction",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_a_failing_recorder_is_null_and_the_trades_still_open",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_the_ema_pullback_tick_entry_site",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_on_the_sending_paths_the_order_goes_before_the_record_is_built[ema pullback tick]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_on_the_sending_paths_the_order_goes_before_the_record_is_built[live breakout]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_the_finished_candle_path_the_pma_candle_and_the_records_after_the_orders",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_two_ideas_on_one_candle_and_on_one_price_both_sent_before_any_record",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_the_queued_reading_equals_the_reading_at_the_decision",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_a_planner_publish_between_the_decision_and_the_write_does_not_change_the_row",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_prospective_recording_20261220.py::test_only_the_engine_writes_it_and_nothing_deciding_imports_it",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_rsi_stretch_trend_day.py::test_engine_records_the_trend_day_start_and_passes_its_direction_to_every_later_check",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_rsi_stretch_trend_day.py::test_engine_with_the_trend_day_switch_off_records_nothing_and_passes_no_direction",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_integration_20261124.py::test_FT_R1_b_c_a_trigger_after_publication_is_authorised_against_the_new_buy",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_stp_minimum_zone_width_20261214.py::test_the_planner_itself_on_the_recorded_candles_11_december_0100_sell_147",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_one_entry_per_physical_visit_20261218.py::test_off_a_re_issued_recommendation_enters_again_in_the_same_physical_visit",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_one_entry_per_physical_visit_20261218.py::test_on_a_re_issued_recommendation_does_not_enter_in_the_same_physical_visit",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_one_entry_per_physical_visit_20261218.py::test_on_after_a_finished_5_minute_candle_wholly_clear_it_may_enter",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_one_entry_per_physical_visit_20261218.py::test_on_a_zone_that_does_not_overlap_is_not_affected",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_one_entry_per_physical_visit_20261218.py::test_on_the_opposite_direction_is_never_affected",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_one_entry_per_physical_visit_20261218.py::test_on_the_same_lineage_keeps_its_own_rules",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_projection_execution_20261216.py::test_thirds_through_the_engine_each_part_once_protection_restart_and_the_booking",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_projection_execution_20261216.py::test_with_the_tdst_stop_the_stake_is_constant_risk_and_the_parts_and_booking_use_it",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_projection_planner_20261216.py::test_only_the_planner_and_stp_structural_import_the_projection_package",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_sq5_both_inside_only_the_structurally_consistent_side_enters_whatever_the_tick_order",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_sq4_an_aligned_intermediate_plan_never_enters",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_an_obstacle_or_alternative_arrival_does_nothing",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_terminal_arrival_completion_close_precedes_the_successor_order",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_the_successor_is_withheld_until_the_close_is_confirmed",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_failed_passage_concludes_m_at_the_obstacle_and_its_zone_entry_follows",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_failed_passage_switch_off_records_but_does_nothing",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_a_sweep_on_a_plan_that_was_not_current_at_the_candle_end_does_not_count",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_18_december_14_00_a_15_minute_evaluation_without_a_recommendation_keeps_the_obstacle_current",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_a_sweep_on_a_candle_started_before_m_does_not_count",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_break_pending_then_invalidated_by_the_planners_rule",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_break_restored_by_a_close_back_inside",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_sequential_movement_20261219.py::test_m_survives_a_restart",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_0707_a_sell_recommendation_never_makes_a_buy_and_nothing_counts_before_publication",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_eligibility_is_never_inherited_between_recommendations_with_identical_edges",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_a_closed_trade_makes_no_new_entry_in_the_same_visit_but_a_new_visit_does",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_a_same_direction_position_is_a_temporary_refusal",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_opposite_recommendations_that_do_not_overlap_trade_independently",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_identical_opposite_zones_the_spread_decides_which_side_is_eligible",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_an_opposite_recommendation_whose_visit_is_consumed_is_not_eligible_and_does_not_suspend",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_20261214.py::test_every_state_change_is_recorded_and_nothing_once_per_tick",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_visits_20261214.py::test_three_genuine_visits_within_one_hour_trade_three_times",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_visits_20261214.py::test_with_the_switch_off_the_same_hour_is_one_visit",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/functional/test_stp_zone_entry_visits_20261214.py::test_an_open_trade_still_blocks_the_next_visit_in_its_direction",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/functional/test_tick_strategies_live.py::test_safety_rules_their_hours_and_the_news_window",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_bounce.py::test_the_bounce_is_not_held_back_by_the_most_at_once",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_bounce_half_close_20261207.py::test_every_other_strategy_but_the_range_trade_is_still_refused_a_half_close[Bollinger bounce]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_bounce_half_close_20261207.py::test_every_other_strategy_but_the_range_trade_is_still_refused_a_half_close[breakout]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_bounce_half_close_20261207.py::test_every_other_strategy_but_the_range_trade_is_still_refused_a_half_close[EMA pullback]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_bounce_half_close_20261207.py::test_every_other_strategy_but_the_range_trade_is_still_refused_a_half_close[slow grind]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_bounce_half_close_20261207.py::test_every_other_strategy_but_the_range_trade_is_still_refused_a_half_close[level reversal]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_dashboard.py::test_the_engine_writes_the_dashboards_status",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_dashboard.py::test_with_ema_pullback_trend_only_on_the_dashboard_drops_it_in_an_emerging_trend",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_dashboard.py::test_with_ema_pullback_trend_only_on_the_dashboard_still_lists_it_in_a_trend",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_dashboard.py::test_with_ema_pullback_trend_only_off_the_dashboard_lists_it_in_an_emerging_trend_as_before",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_dashboard.py::test_the_status_is_written_every_few_seconds_not_every_price",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_dashboard.py::test_the_status_warns_about_a_missing_price_and_unknown_funds",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_ig_connection.py::test_ig_is_the_only_part_that_talks_to_ig",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_ig_connection.py::test_exit_code_is_documented",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_ig_connection.py::test_every_error_code_in_the_rules_is_documented",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_long_history.py::test_go_refuses_while_the_price_service_is_logged_in",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_orders.py::test_the_level_reversal_needs_a_current_price_on_the_right_side_of_its_stop",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_orders.py::test_references_are_unique",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_orders.py::test_only_the_range_trade_and_the_bounce_5m_close_by_half",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_orders.py::test_with_the_real_ig_client_the_close_sends_the_delete_header_and_no_login",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_planner.py::test_no_trading_part_uses_the_planner_and_there_is_no_authorisation_switch_yet",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_planner.py::test_with_observation_off_the_price_service_never_imports_the_planner",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_pma_direction_20261221.py::test_nothing_outside_the_recorder_reads_the_assessment_but_rule_12_and_the_validation_step",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_prospective_record.py::test_a_the_record_module_is_the_only_planner_import_outside_c3",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_range_corrections.py::test_rt1_a_continuation_strategy_keeps_the_state_table_and_a1_in_ranging[slow grind]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_range_corrections.py::test_an_edge_entry_the_live_prices_did_not_show_is_never_sent_late",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_range_corrections.py::test_the_range_trades_own_trigger_is_still_sent_when_its_candle_finishes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_range_rotation_destination_20261222.py::test_no_switch_and_only_the_recorder_reads_the_pma",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_a_real_trade_is_recorded_and_sent_on_telegram_when_it_opens_and_closes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_paper_trades_are_recorded_but_send_no_trade_messages",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_every_decision_is_recorded",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_trade_manager_decisions_are_recorded",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_the_pause_switch_stops_new_trades_and_open_trades_keep_running",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_the_daily_summary_at_20_35_uk_once",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_records.py::test_the_daily_summary_comes_from_the_latest_price",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_regime.py::test_only_the_admission_path_reads_the_regime",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_regime_admission.py::test_every_strategy_but_stp_structural_is_in_exactly_one_group",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_regime_admission.py::test_only_the_admission_path_reads_the_regime_and_the_context",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_step3_restoration.py::test_the_breakout_is_held_to_friday_20_30_uk_as_in_step_3_and_production",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_stp_integration.py::test_T25_level_reversal_at_an_stp_level_is_kept_up_to_the_far_edge_plus_3_pips_with_its_own_stop[zone0-True]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_stp_review_20261125.py::test_R6_rule_3_is_bypassed_only_for_an_stp_authorised_entry",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_stp_structural_20261207.py::test_other_strategies_half_closes_are_sent_exactly_as_before",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_stp_structural_20261207.py::test_after_a_restart_the_order_journals_half_close_stands_over_an_older_trade_manager_state",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_stp_technical.py::test_the_technical_module_imports_no_broker_or_trading_code",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_which_states_allow_which_strategies[ranging-allowed0]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_which_states_allow_which_strategies[emerging trend-allowed1]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_which_states_allow_which_strategies[possible reversal-allowed3]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_which_states_allow_which_strategies[consolidation-allowed4]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_in_a_trend_only_the_trends_direction[slow grind-trend]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_replay_checks_at_entry_with_the_state_after_the_last_finished_candle",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_the_ema_pullback_may_open_at_any_time_the_market_is_open[t0]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_the_ema_pullback_may_open_at_any_time_the_market_is_open[t1]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_the_ema_pullback_may_open_at_any_time_the_market_is_open[t2]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_the_ema_pullback_does_not_open_in_the_rollover",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_ema_pullback_opens_after_20_30_uk_on_friday[t0]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_ema_pullback_opens_after_20_30_uk_on_friday[t1]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_ema_pullback_opens_after_20_30_uk_on_friday[t2]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_ema_pullback_opens_after_20_30_uk_on_friday[t3]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_ema_pullback_opens_after_20_30_uk_on_friday[t4]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_the_ema_pullback_still_opens_on_friday_before_20_30_uk_and_thursday_night",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_slow_grind_only_in_a_trend_in_the_trends_direction",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_from_20_30_to_midnight_uk[t0]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_from_20_30_to_midnight_uk[t1]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_from_20_30_to_midnight_uk[t2]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_from_20_30_to_midnight_uk[t3]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_from_20_30_to_midnight_uk[t4]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_from_20_30_to_midnight_uk[t5]",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_strategies.py::test_no_slow_grind_in_the_first_15_minutes_of_the_week_or_at_the_rollover",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_structural_opportunity_20261221.py::test_record_only_nothing_deciding_reads_it",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_test_order.py::test_sent_at_22_30_when_the_spread_was_under_2_pips_for_15_minutes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_test_order.py::test_a_wide_spread_waits_and_checks_again_every_5_minutes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": false
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_trading_off_runs_everything_and_records_but_sends_nothing_to_ig",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_trading_on_sends_the_order_through_the_order_sender",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_blocked_idea_is_never_sent",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_the_safety_rules_decide_before_anything_is_sent",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_open_trades_are_run_on_each_candle_before_new_ideas",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_the_latest_price_runs_the_open_trades",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_the_same_price_is_not_taken_twice",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_watching_a_level_comes_from_the_analysers_rejection_part",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_rejection_at_a_level_from_the_analyser_closes_a_range_trade",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_after_a_restart_the_open_trades_are_taken_over",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_trigger_reached_on_the_live_price_is_sent_at_once_not_when_the_candle_finishes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_the_forming_candle_is_built_from_the_live_prices",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_trigger_the_live_prices_did_not_show_is_still_sent_when_the_candle_finishes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_trade_opened_during_a_candle_is_not_run_on_that_candles_earlier_prices",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_blocked_live_idea_is_not_sent",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_the_best_pips_so_far_are_restored_after_a_restart_so_the_lock_carries_on",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_bounces_trailed_stop_at_ig_is_known_after_a_restart",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_tonights_refused_20_30_close_keeps_the_trade_open_alerts_and_is_tried_again",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_trade_ig_closed_by_itself_is_found_after_the_next_candle_and_recorded_at_igs_level",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_after_a_restart_a_trade_ig_closed_meanwhile_is_recorded_once",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_after_a_restart_a_trade_taken_over_gets_its_close_recorded",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_trade_the_owner_closed_by_hand_is_recorded_apart_and_never_counted_for_the_bot",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_the_bots_own_close_is_recorded_at_igs_confirmed_price_and_time",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_live_bounce_opens_against_open_trend_trades_and_closes_nothing",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_bounce_the_live_prices_did_not_show_is_never_sent_late",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_live_bounce_is_not_sent_again_when_its_candle_finishes",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_two_setups_of_one_strategy_on_one_candle_give_one_trade",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_blocked_setup_does_not_use_up_the_candles_try",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_a_session_strategy_the_live_prices_did_not_show_is_never_sent_late",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trading.py::test_finished_candle_does_not_close_a_profit_lock_armed_by_its_ticks",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    },
+    {
+      "test": "tests/technical/test_trend_strategies_independent.py::test_on_the_5_minute_state_table_still_refuses_slow_grind_outside_trend",
+      "candidate": "failure",
+      "control": "failure",
+      "same_outcome": true,
+      "same_message": true
+    }
+  ],
+  "focused_entry_management_tests": 60,
+  "common_safety_and_management_tests": 195,
+  "configuration_tests": 934,
+  "operational_integration_tests": 24
+}
