@@ -164,6 +164,7 @@ def test_operational_tick_is_processed_before_tick_strategy_and_only_once():
     e = Trading.__new__(Trading)
     seen = []
     e.ready, e.zone_entry, e.authority = True, None, None
+    e.manager = NS(on_policy_tick=lambda t: seen.append(("management", t.time)) or False)
     e._lock, e._recording_after = nullcontext(), nullcontext
     e.s = NS(switches=NS(ema_pullback_intrabar=False), chart=NS(price="sell"))
     e.prospective = NS(operational=True, on_price=lambda t, *args: seen.append(("pma", t)))
@@ -171,7 +172,7 @@ def test_operational_tick_is_processed_before_tick_strategy_and_only_once():
     tick = NS(time=U(14), sell=D("12780"), buy=D("12781.5"))
     e.on_tick(tick)
     e._assess_tick(tick)  # sampled price for the same tick
-    assert seen == [("pma", tick.time), ("strategy", tick.time)]
+    assert seen == [("management", tick.time), ("pma", tick.time), ("strategy", tick.time)]
 
 
 def test_completed_candle_and_buffered_future_tick_are_causal():
