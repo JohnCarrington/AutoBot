@@ -239,14 +239,29 @@ def movement_admission_refusal(authority, idea, record, stop_pips):
     room = record.get("room_check", {}).get("room_pips")
     no_room = room not in (None, "UNKNOWN") and D(str(room)) <= 0
 
+    if strategy == DIRECT_MOVEMENT and generic_progress and record.get("state") == "slowing momentum":
+        # An emerging label is not independent breakout evidence either.
+        # Do not enter a slowing leg near its own hourly boundary.
+        if continuation_only or room in (None, "UNKNOWN") or D(str(room)) < stop_pips / 2:
+            return "E6: slowing movement; prior M5/H1 progression alone is not a fresh extension with room"
     if strategy == DIRECT_MOVEMENT and continuation_only:
-        if record.get("state") == "slowing momentum":
-            return "E6: slowing movement; prior M5/H1 continuation alone is not fresh progression"
         if reward == "UNKNOWN":
             return "E7: continuation without an identified destination or fresh structural evidence; await renewed movement"
 
     if strategy == LEVEL_REVERSAL and no_room and reward == "UNKNOWN" and generic_progress:
         return "E8: level reversal has exhausted hourly room and no identified destination or independent reversal evidence"
+
+    # A pause break after reaching the hourly band is not an early entry.
+    # For a known structural destination, require enough *remaining* room
+    # to justify joining this extended movement. Do not treat the strategy's
+    # distant safety target as actual structural room.
+    if (strategy == SLOW_GRIND and no_room
+            and str(record.get("room_check", {}).get("boundary", "")).startswith("hourly Bollinger")
+            and isinstance(reward, dict)
+            and reward.get("reward_to") not in (None, "the strategy's own target")
+            and reward.get("reward_pips") is not None
+            and D(str(reward["reward_pips"])) < D("1.5") * stop_pips):
+        return "E11: late Slow Grind after reaching the hourly band; remaining structural room below 1.5R"
 
     if (strategy == SLOW_GRIND and no_room and continuation_only
             and isinstance(reward, dict) and reward.get("reward_to") == "the strategy's own target"):

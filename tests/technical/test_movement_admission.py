@@ -63,3 +63,19 @@ def test_active_rule_runs_only_when_enabled():
     rec={"state":"slowing momentum","reward":STRUCT,"evidence":[M5],"room_check":{"room_pips":"0"}}
     assert extra_refusal(a,idea,(D(100),D("100.3")),D(10),rec,[]) is None
     assert extra_refusal(a,idea,(D(100),D("100.3")),D(10),rec,["movement_admission"]).startswith("E6")
+
+def test_emerging_label_cannot_be_used_to_enter_slowing_leg_into_boundary():
+    assert check(DIRECT_MOVEMENT,"slowing momentum",[M5,EMERGING],room="1").startswith("E6")
+    assert check(DIRECT_MOVEMENT,"slowing momentum",[M5,EMERGING],room="5") is None
+    assert check(DIRECT_MOVEMENT,"slowing momentum",[M5,EMERGING,NEW_BREAK],room="1") is None
+
+@pytest.mark.parametrize("remaining,expected", [("14.9",True),("15",False),("25",False)])
+def test_late_grind_after_hourly_band_requires_remaining_structural_room(remaining,expected):
+    a=NS(pip=D(1))
+    idea=NS(strategy=SLOW_GRIND,direction="buy",context={})
+    rec={"state":"developing reversal","reward":{"reward_to":"the Major zone","reward_pips":remaining},
+         "evidence":[NEW_BREAK],"room_check":{"room_pips":"0","boundary":"hourly Bollinger upper 100"}}
+    why=movement_admission_refusal(a,idea,rec,D(10))
+    assert bool(why and why.startswith("E11"))==expected
+    rec["room_check"]["boundary"]="Moderate zone 100-102"
+    assert not movement_admission_refusal(a,idea,rec,D(10))

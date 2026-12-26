@@ -20,7 +20,7 @@ from market_structure.h4_direction import four_hours
 from market_structure.dominant import FIRST, REVERSAL, dominant, role
 from market_structure.htf import raw_fact
 from market_structure.lifecycle import Lifecycle, M5Fact
-from strategies.common import (ASIAN_RANGE_BREAKOUT, BREAKOUT, DIRECT_MOVEMENT, EMA_PULLBACK, LSR, MOMENTUM, RANGE_TRADE,
+from strategies.common import (ASIAN_RANGE_BREAKOUT, BREAKOUT, DIRECT_MOVEMENT, EMA_PULLBACK, LEVEL_REVERSAL, LSR, MOMENTUM, RANGE_TRADE,
                                SLOW_GRIND, STP_STRUCTURAL, TICK_STRATEGIES)
 
 UTC = timezone.utc
@@ -73,10 +73,21 @@ class Owned:
         if state is None:
             return None
         d = self.authority.dominant["direction"]
-        if self._key is None or self._key[0] is not state or self._key[1] != d:
-            self._key = (state, d)
+        basis = self.authority.dominant.get("scale")
+        # Use the confirmed H4 movement to classify a plan only when both
+        # parent assessments are available but neither has a direction.
+        # This is not a new Weekly/Daily parent or a countertrend exemption.
+        from trading.entry_policy import enabled
+        if d is None and enabled(getattr(self.authority, "e", None)):
+            rows = self.authority.rows
+            if all((rows.get(tf) or {}).get("provider_decision") is not None for tf in ("1w", "1d")):
+                h = self.authority.h4.reading()
+                if h["ready"] and h["direction"] in ("up", "down"):
+                    d, basis = h["direction"], "4h local ownership"
+        if self._key is None or self._key[0] is not state or self._key[1:] != (d, basis):
+            self._key = (state, d, basis)
             self._state = state | {"opportunities": [
-                o | {"shared_role": role(d, str(o.get("trade")))} if isinstance(o, dict) else o
+                o | {"shared_role": role(d, str(o.get("trade"))), "shared_ownership_basis": basis} if isinstance(o, dict) else o
                 for o in state.get("opportunities") or []]}
         return self._state
 
@@ -475,14 +486,26 @@ class Authority:
         if s is not None:
             # a confirmed rejection after the stop, with its own origin, is a new opportunity and not the stopped one
             setup = ctx.get("setup_known_utc") or ctx.get("rejection_candle")
+            # Native Level Reversal records its confirmed rejection's pierce
+            # under pierce_utc, not rejection_candle (used by planner setups).
+            # A new rejection can replace an exhausted/range-rejected origin;
+            # failed premises still need independent structural recovery.
+            from trading.entry_policy import enabled
+            from market_structure.lifecycle import RANGE_REJECTION, EXHAUSTION
+            if (setup is None and enabled(self.e) and strategy == LEVEL_REVERSAL
+                    and s.kind in (RANGE_REJECTION, EXHAUSTION)):
+                setup = ctx.get("pierce_utc")
             if isinstance(setup, str):
                 setup = datetime.fromisoformat(setup.replace("Z", "+00:00"))
             fresh = (strategy not in JOINS or strategy == RANGE_TRADE) and setup is not None and setup > s.at
             if strategy == STP_STRUCTURAL:
                 fresh = self._reaction(direction, bid, ctx) is not None and self.guard.last.candle.start >= s.at
-            from market_structure.lifecycle import RANGE_REJECTION, EXHAUSTION
-            from trading.entry_policy import enabled
-            if not fresh and enabled(self.e) and s.kind in (RANGE_REJECTION, EXHAUSTION):
+            from market_structure.lifecycle import FAILED_MOVEMENT, FAILED_PREMISE, FAILED_PASSAGE
+            if not fresh and enabled(self.e) and s.kind in (
+                    RANGE_REJECTION, EXHAUSTION, FAILED_MOVEMENT, FAILED_PREMISE, FAILED_PASSAGE):
+                # A *new* leg or independently sustained break can supersede
+                # a historical entry refusal. The lifecycle stop is retained
+                # for already-open positions. No same-direction recross alone.
                 origin = self._fresh_entry_origin(direction, s.at, bid)
                 if origin:
                     fresh = True
@@ -506,7 +529,7 @@ class Authority:
     # ---- the opportunity -----------------------------------------------------------------------------------------------
 
     def _opportunity(self, strategy: str, direction: str, entry: Decimal, stop: Decimal, target: Any,
-                     spread: Decimal = Decimal(0)) -> tuple[str | None, dict]:
+                     spread: Decimal = Decimal(0), ctx: dict | None = None) -> tuple[str | None, dict]:
         """The destination already reached, and the 0.5 reward against the first stop (pma/opportunity.py)."""
         from pma.direction import range_destination
         from pma.opportunity import assess, available
@@ -528,7 +551,17 @@ class Authority:
             sign = 1 if direction == "up" else -1
             origin = None
             if enabled(self.e) and edge.get("kind") == "rejected" and edge.get("time_utc"):
-                origin = self._fresh_entry_origin(direction, datetime.fromisoformat(edge["time_utc"]), entry - spread if sign == 1 else entry)
+                rejected_at = datetime.fromisoformat(edge["time_utc"])
+                origin = self._fresh_entry_origin(direction, rejected_at, entry - spread if sign == 1 else entry)
+                # An independently confirmed native reversal from a different
+                # price origin is also a fresh rotation, not a retry at the
+                # previously rejected destination. Keep the actual room test.
+                if not origin and strategy == LEVEL_REVERSAL and ctx:
+                    pierce = ctx.get("pierce_utc")
+                    furthest = ctx.get("furthest")
+                    if pierce and furthest is not None and datetime.fromisoformat(pierce) > rejected_at:
+                        if sign * (Decimal(rd["destination"]) - Decimal(str(furthest))) >= abs(entry-stop)/2:
+                            origin = "confirmed native level rejection after the earlier range rejection"
             if (not origin or sign * (Decimal(rd["destination"]) - entry) < abs(entry-stop)/2):
                 return f"the movement's destination, the range {rd['destination_edge']} {rd['destination']}, is already reached", {}
             rd = rd | {"reached": False, "new_origin": origin}
@@ -631,7 +664,7 @@ class Authority:
                 "cross_pairs": self._cross_says(want)}
         if why:
             return why, rec
-        why, got = self._opportunity(strategy, want, entry, stop, target, offer - bid)
+        why, got = self._opportunity(strategy, want, entry, stop, target, offer - bid, ctx)
         rec["reward"] = {k: got[k] for k in ("reward_pips", "reward_to", "rr") if got.get(k) is not None} or "UNKNOWN"
         if why:
             return why, rec
