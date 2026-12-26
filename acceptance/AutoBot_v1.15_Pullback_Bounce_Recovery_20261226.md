@@ -1,7 +1,7 @@
 # AutoBot v1.15 — pullback recovery and planner sequence entry research
 
 Baseline: 2b9b9b35fcdb2ff72a0716e1a09abe02dcf3aaca. Tested final candidate code: 6cae46b0c89d6f2134adade0e222cfd073f8e578. Research only; no production deployment.
-Previous eight-day baseline: +1,111.98 pips over 585,322 genuine recorded bid/offer ticks on 9–11 and 15–19 December 2025. New results below are targeted full-day integration replays, not a claimed new eight-day total.
+Previous eight-day baseline: +1,111.98 pips over 585,322 genuine recorded bid/offer ticks on 9–11 and 15–19 December 2025. The complete eight-day replay of the final candidate is now finished.
 
 ## Full-engine reproducibility
 
@@ -24,14 +24,20 @@ The harness uses prices.service._feed, prices.service._start_trading, and prices
 
 17 December admitted three real hourly bounces at the correct planner zone, but the trade manager moved to break-even after adverse movement assessment. All three closed at zero; crossover winners were retained. The 19 December sequence remained refused because the new BUY plan was published only after the pierce. The 10 December losing EMA was removed, but the held setup did not rearm under the first recovery definition. The superseded 9 December attempt was stopped during warm-up, excluded.
 
-## Full-day targeted results — final candidate
+## Full eight-day integration replay — final candidate
 
 | Date (2025) | Prior pips | Candidate pips | Prior/new trades | Prior/new winners | Peak | Ticks |
 |---|---:|---:|---:|---:|---:|---:|---:|
+| 2025-12-09 | +8.40 | +8.40 | 8/8 | 6/6 | 5 | 59,354 |
 | 2025-12-10 | +6.03 | +28.03 | 7/7 | 3/4 | 4 | 76,022 |
+| 2025-12-11 | +308.60 | +308.60 | 12/12 | 8/8 | 7 | 71,012 |
+| 2025-12-15 | -11.85 | -11.85 | 12/12 | 8/8 | 7 | 56,574 |
+| 2025-12-16 | +198.90 | +198.90 | 20/20 | 19/19 | 7 | 97,746 |
+| 2025-12-17 | +486.80 | +486.80 | 9/12 | 7/7 | 7 | 76,697 |
+| 2025-12-18 | +78.40 | +78.40 | 16/16 | 15/15 | 7 | 81,709 |
 | 2025-12-19 | +36.70 | +37.55 | 3/4 | 2/3 | 3 | 66,208 |
 
-Total of completed final-candidate dates only: +42.73 → +65.58, improvement +22.85; 142,230 ticks.
+Complete eight-day total: +1111.98 → +1134.83, improvement +22.85; 585,322 ticks.
 
 ## Exact new winning trades
 
@@ -56,4 +62,48 @@ The following files are byte-identical to the previous eight-day candidate:
 - deploy/v115-consolidated.env.example: SHA-256 893722e9d95dc9d4f08fc174abbcc6184dd63fe881ce769ba2dd193c1a5b27be
 - acceptance/replay_strategy_management.py: SHA-256 715d559614f0e5132e4eb2165b5c5f50f7ae57f1e291892ebb9410c3770d51a9
 
-The revised admission results are in-sample. The final candidate is not the repository main branch and has not been deployed. The live service commit and configuration must be independently verified; further full replay of all eight dates with this exact candidate is required before any deployment decision. No claim is made that realised future returns will reproduce historical pips.
+The revised admission results are in-sample. The final candidate is not the repository main branch and has not been deployed. The live service commit and configuration must be independently verified; the full eight-date replay has completed, but live deployment compatibility must still be checked. No claim is made that realised future returns will reproduce historical pips.
+
+## Final portfolio and execution reconciliation
+
+| 2025 period | Previous pips | Candidate pips | Change | Ticks |
+|---|---:|---:|---:|---:|
+| 9–11 December | +323.03 | +345.03 | +22.00 | 206,388 |
+| 15–19 December | +788.95 | +789.80 | +0.85 | 378,934 |
+| Combined | +1,111.98 | +1,134.83 | +22.85 | 585,322 |
+
+| Strategy | Trades | Wins | Losses | Flat | Prior pips | Candidate pips |
+|---|---:|---:|---:|---:|---:|---:|
+| direct price movement | 33 | 33 | 0 | 0 | +832.10 | +832.10 |
+| slow grind | 18 | 12 | 6 | 0 | +142.20 | +142.20 |
+| range trade | 7 | 6 | 1 | 0 | +73.20 | +73.20 |
+| level reversal | 23 | 13 | 9 | 1 | +43.20 | +43.20 |
+| EMA pullback | 4 | 4 | 0 | 0 | +4.05 | +26.05 |
+| STP structural | 2 | 1 | 1 | 0 | +17.23 | +17.23 |
+| Bollinger bounce | 4 | 1 | 0 | 3 | +0.00 | +0.85 |
+
+
+Every one of the 91 entries was checked against the recorded executable-side quote at the exact millisecond. Independent reconstruction from the paper order journal agrees with the reported size-weighted pips for all 91 trades, including partial closes. Every opened size was fully reconciled with its closed size. Maximum observed concurrent positions: seven; all 91 closed, no movement-assessment exceptions. No other strategy's trading outcome changed from the preceding baseline.
+
+**Important execution qualification:** paper produced 3,298 successful stop amendments (1,465 on 11 December, 1,671 on 17 December). Paper amendments are immediate; live code coalesces amendments under its shared REST budget and retains the ideal trailing stop in software. Actual exits require IG confirmations, and slippage, minimum stop distances, delayed/rejected amendments, available margin and software-exit latency may reduce results. This is particularly material to the 33/33 crossover winners. The replay uses a £20,000 simulated available balance. No change has been made to management. The archive contains genuine recorded quotes, but calendar fetch receipts are unavailable and were reconstructed as daily schedule availability. Historical dates were independently warmed and restarted, and the replay uses checked calculation reuse; the full result has not independently been repeated with acceleration disabled. The result is an in-sample historical replay, not future-profit evidence.
+
+## Reproduction gate and running-service verification
+
+297 checked runtime/configuration and replay files matched GitHub source 6cae46b exactly; omitted docs, research material and locally adapted test fixtures are not included in this source claim. The checked configuration has 490 effective values (excluding only TRADING mode). Both frozen archives have 421 checked files including all bid/offer ticks, candles and news inputs. The gate intentionally reported failure when a single EMA stop value was changed. These checks use the actual production rule files; they do not inspect the currently running live server.
+
+The following read-only manifest and script in this branch contain the SHA-256 checks and effective settings fingerprints:
+- acceptance/v115_pullback_bounce_reproduction_20261226.json
+- acceptance/verify_v115_pullback_bounce_reproduction.py
+
+In a dedicated candidate checkout, before running replay:
+```bash
+python acceptance/verify_v115_pullback_bounce_reproduction.py \
+  --manifest acceptance/v115_pullback_bounce_reproduction_20261226.json \
+  --code . --settings config/settings.toml --env deploy/v115-consolidated.env.example \
+  --period-a-inputs /path/to/candidate_holdout_inputs \
+  --period-b-inputs /path/to/entry_repair_calendar_inputs
+bash acceptance/run_consolidated_replay.sh /path/to/candidate_holdout_inputs /path/to/new-output-a 2025-12-09 2025-12-10 2025-12-11
+bash acceptance/run_consolidated_replay.sh /path/to/entry_repair_calendar_inputs /path/to/new-output-b 2025-12-15 2025-12-16 2025-12-17 2025-12-18 2025-12-19
+```
+
+Run the verifier against the prospective host checkout, actual effective settings and actual service .env (without printing values), then separately verify the running service points to the verified checkout and has the intended settings paths. The script does not restart or alter services, set TRADING, touch credentials or place orders. Archive paths must refer to copies matching the manifest, not a live feed. A mismatch is a blocker. A complete real-broker execution validation, resolution of the existing legacy suite failures or explicit acceptance of them, and owner deployment approval remain required.
