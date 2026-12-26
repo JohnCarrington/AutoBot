@@ -1,0 +1,122 @@
+{
+  "unchanged_existing_input_files": 209,
+  "new_candles": {
+    "5m": 1356,
+    "1h": 113,
+    "4h": 29,
+    "1d": 5,
+    "1w": 1
+  },
+  "added_raw_archives": [
+    {
+      "source": "GBPUSD_2025-10-20.csv.gz",
+      "sha256": "f1bc745082f8128eb26ac9d0b317ce66500260066af69cc3e91419fe1cb7edab",
+      "raw_ticks": 59868,
+      "verified_lag_seconds": -14400
+    },
+    {
+      "source": "GBPUSD_2025-10-21.csv.gz",
+      "sha256": "66fb866af67137696ebeee06c99e6e89588cfabd4f6006fb88f4d768669ee7cd",
+      "raw_ticks": 79271,
+      "verified_lag_seconds": -14400
+    },
+    {
+      "source": "GBPUSD_2025-10-22.csv.gz",
+      "sha256": "dfa7bcbfa153baf790995dff8db6193aa1b9d7d1e0cf02116688da4dcd93970d",
+      "raw_ticks": 78188,
+      "verified_lag_seconds": -14400
+    },
+    {
+      "source": "GBPUSD_2025-10-23.csv.gz",
+      "sha256": "800b7eb60a8e0f0f8b39cc336c8b8c52c7ab059bb037539d812f75d6a680a59c",
+      "raw_ticks": 63013,
+      "verified_lag_seconds": -14400
+    },
+    {
+      "source": "GBPUSD_2025-10-24.csv.gz",
+      "sha256": "88101f85636fc62cf2ff9c67766057932bfce39faa8e408213efbe529eca5b84",
+      "raw_ticks": 67153,
+      "verified_lag_seconds": -14400
+    }
+  ],
+  "production_H4_warmup_at_midnight": [
+    {
+      "date": "2025-12-01",
+      "hourly_candles": 715,
+      "direction": "down",
+      "ready": true,
+      "as_of": "2025-11-29T00:00:00+00:00",
+      "origin": "13371.60000",
+      "protected": "13371.60000",
+      "established": "2025-11-04T12:00:00+00:00",
+      "extreme": "13009.80000",
+      "warning": {
+        "kind": "F1",
+        "at": "2025-11-25T16:00:00+00:00",
+        "from": "13037.70000"
+      },
+      "why": "Williams C1 down campaign from 13371.60000"
+    },
+    {
+      "date": "2025-12-02",
+      "hourly_candles": 739,
+      "direction": "down",
+      "ready": true,
+      "as_of": "2025-12-02T00:00:00+00:00",
+      "origin": "13371.60000",
+      "protected": "13371.60000",
+      "established": "2025-11-04T12:00:00+00:00",
+      "extreme": "13009.80000",
+      "warning": {
+        "kind": "F1",
+        "at": "2025-11-25T16:00:00+00:00",
+        "from": "13037.70000"
+      },
+      "why": "Williams C1 down campaign from 13371.60000"
+    },
+    {
+      "date": "2025-12-03",
+      "hourly_candles": 763,
+      "direction": "down",
+      "ready": true,
+      "as_of": "2025-12-03T00:00:00+00:00",
+      "origin": "13371.60000",
+      "protected": "13371.60000",
+      "established": "2025-11-04T12:00:00+00:00",
+      "extreme": "13009.80000",
+      "warning": {
+        "kind": "F1",
+        "at": "2025-11-25T16:00:00+00:00",
+        "from": "13037.70000"
+      },
+      "why": "Williams C1 down campaign from 13371.60000"
+    },
+    {
+      "date": "2025-12-04",
+      "hourly_candles": 787,
+      "direction": "up",
+      "ready": true,
+      "as_of": "2025-12-04T00:00:00+00:00",
+      "origin": "13009.80000",
+      "protected": "13009.80000",
+      "established": "2025-12-03T12:00:00+00:00",
+      "extreme": "13353.80000",
+      "warning": null,
+      "why": "Williams C1 up campaign from 13009.80000"
+    },
+    {
+      "date": "2025-12-05",
+      "hourly_candles": 811,
+      "direction": "up",
+      "ready": true,
+      "as_of": "2025-12-05T00:00:00+00:00",
+      "origin": "13009.80000",
+      "protected": "13009.80000",
+      "established": "2025-12-03T12:00:00+00:00",
+      "extreme": "13385.20000",
+      "warning": null,
+      "why": "Williams C1 up campaign from 13009.80000"
+    }
+  ],
+  "note": "Earlier history only, using archived verified EDT clock lag -14400s; frozen original inputs are unchanged, including original archived timestamp convention. No rule changes, no synthetic data. Earlier Sunday data not available in this five-day extension; incomplete parent counts preserved."
+}

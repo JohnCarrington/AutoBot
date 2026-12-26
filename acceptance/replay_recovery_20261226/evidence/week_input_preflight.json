@@ -1,0 +1,43 @@
+{
+  "candle_archive": "exact original 200 SHA-256-matched files",
+  "fetch_schedule": "exact original",
+  "ticks": [
+    {
+      "date": "2025-11-30",
+      "rows": 3421,
+      "replay_ticks": 0,
+      "sha256": "e03c256883b4636f2440f94d02a93e29315843533f65cc6b785251f4e7431574"
+    },
+    {
+      "date": "2025-12-01",
+      "rows": 95990,
+      "replay_ticks": 92322,
+      "sha256": "c73bca7c2de4aa45daffb6a1e0a67153e71ba2b691236baa9547f0302f8e6c6c"
+    },
+    {
+      "date": "2025-12-02",
+      "rows": 66190,
+      "replay_ticks": 62907,
+      "sha256": "59a6fada39051a7417f3c0072d3f4ad0ccf1661bb2be1bbbd9147b149ff10a0d"
+    },
+    {
+      "date": "2025-12-03",
+      "rows": 71695,
+      "replay_ticks": 68937,
+      "sha256": "036025c02be9cb51d6710bd8f6fef8fad2b364954a6a6c3efbce550ad5b97e1d"
+    },
+    {
+      "date": "2025-12-04",
+      "rows": 70333,
+      "replay_ticks": 64063,
+      "sha256": "4b6a7da64b6ba80bd9ee25a938bb6219b9fdb0946ac7adf228bc5fc59e023e46"
+    },
+    {
+      "date": "2025-12-05",
+      "rows": 56448,
+      "replay_ticks": 53351,
+      "sha256": "b3c536d826fa69660d2f0e43c24942481d9a42d1f8d790a5a635befdacdcd6af"
+    }
+  ],
+  "calendar": "reconstructed 1\u20135 December, prior recovery; original JSON unavailable; not tuned to trades"
+}

@@ -1,0 +1,28 @@
+fast 2025-12-17 00:00 to 2025-12-17 21:00 UTC: ticks given 76697 of 76697, 5-minute candles 252, wall 325.1s, cpu 324.5s
+        0.8s  load
+       12.2s  start-up: candles, levels, states, context
+       52.3s  start-up: engine
+       49.6s  start-up: 5-minute structure warm-up
+        0.6s  start-up: planner
+       72.3s  every tick
+       48.8s  every second
+       53.3s  candles
+       30.8s  planner
+      209.3s  ticks loop, total
+  opened STP structural buy 17 08:11:20 at 13315.90000 ref ABR251217081120-00000001
+  opened Bollinger bounce buy 17 08:20:00 at 13323.60000 ref ABR251217082000-00000002
+  opened Bollinger bounce buy 17 08:25:01 at 13324.30000 ref ABR251217082501-00000003
+  opened Bollinger bounce buy 17 08:40:00 at 13327.0000 ref ABR251217084000-00000004
+  opened direct price movement buy 17 09:05:05 at 13332.10000 ref ABR251217090505-00000005
+  opened direct price movement buy 17 09:07:50 at 13332.10000 ref ABR251217090750-00000006
+  opened direct price movement buy 17 09:08:05 at 13332.20000 ref ABR251217090805-00000007
+  opened direct price movement buy 17 09:08:07 at 13332.20000 ref ABR251217090807-00000008
+  opened direct price movement buy 17 09:09:28 at 13332.10000 ref ABR251217090928-00000009
+  opened direct price movement buy 17 09:09:43 at 13332.10000 ref ABR251217090943-0000000a
+  opened direct price movement buy 17 09:09:45 at 13332.10000 ref ABR251217090945-0000000b
+  opened level reversal buy 17 10:32:34 at 13326.0000 ref ABR251217103234-0000000c
+  opened level reversal buy 17 10:41:18 at 13329.80000 ref ABR251217104118-0000000d
+  opened level reversal buy 17 12:08:51 at 13331.30000 ref ABR251217120851-0000000e
+  opened level reversal buy 17 19:27:49 at 13381.10000 ref ABR251217192749-0000000f
+  opened level reversal buy 17 20:16:02 at 13377.90000 ref ABR251217201602-00000010
+  slowest candles [('17 16:00', 3.22), ('17 13:45', 2.86), ('17 13:55', 2.38), ('17 13:20', 2.28), ('17 14:00', 2.23)]

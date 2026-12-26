@@ -1,0 +1,1492 @@
+[
+  {
+    "path": ".env.example",
+    "sha": "88601df35b3c7deb08d474dc8796faa923e6eb2a",
+    "size": 15095
+  },
+  {
+    "path": ".gitignore",
+    "sha": "21ebe59287fadfd48fccc297fdd549c0f021a519",
+    "size": 209
+  },
+  {
+    "path": "README.md",
+    "sha": "2a2731471b743048fb8e8b166998067ef997971f",
+    "size": 8080
+  },
+  {
+    "path": "acceptance/__init__.py",
+    "sha": "72aded6eefcc567bbf0aaa5629ccfeb52fee7b5e",
+    "size": 116
+  },
+  {
+    "path": "acceptance/aligned.py",
+    "sha": "1082f02371b5f207919890f982c0edbcb437af6b",
+    "size": 2096
+  },
+  {
+    "path": "acceptance/archive.py",
+    "sha": "c8a5779162ccde9d02c3a3f94cbc55836717fd45",
+    "size": 7780
+  },
+  {
+    "path": "acceptance/asked/20261215T0000.json",
+    "sha": "71242283ca7708ad78378a2a9eeac4f80a539c42",
+    "size": 1249
+  },
+  {
+    "path": "acceptance/asked/20261216T0000.json",
+    "sha": "d839b830b03d93814f12a81676e72431573281bc",
+    "size": 1825
+  },
+  {
+    "path": "acceptance/asked/20261217T0000.json",
+    "sha": "2ccee0e5807b17614276ed1a9581e5b3bdee9f2b",
+    "size": 2401
+  },
+  {
+    "path": "acceptance/asked/20261222T0000.json",
+    "sha": "ed45e420fac4aec961dbdb655796ddc8a70a0bdf",
+    "size": 1153
+  },
+  {
+    "path": "acceptance/asof.py",
+    "sha": "a1e0364285212ea331d29b509ff078d8cd254a76",
+    "size": 4462
+  },
+  {
+    "path": "acceptance/box.py",
+    "sha": "798e86bb6d4daa027fe34925e83a186f7660d919",
+    "size": 3418
+  },
+  {
+    "path": "acceptance/calendar_preflight.py",
+    "sha": "5e43879efc66f98e0beca88299f245af8d1066b7",
+    "size": 3312
+  },
+  {
+    "path": "acceptance/check_fast.py",
+    "sha": "f3d6c415dce88de347be5492a242c780f527de7e",
+    "size": 6560
+  },
+  {
+    "path": "acceptance/compare.py",
+    "sha": "248162f443436c718495460638a4527b94dd3b29",
+    "size": 1120
+  },
+  {
+    "path": "acceptance/criteria.py",
+    "sha": "10215c235056753c8395d5ba41258a4951b51f34",
+    "size": 808
+  },
+  {
+    "path": "acceptance/criteria_frozen.json",
+    "sha": "c062d7a00d5ffe6ae910e174d6d66055196ea818",
+    "size": 246
+  },
+  {
+    "path": "acceptance/days.py",
+    "sha": "d304b8cb2e3ec0df124e0bdc51a08b263ff7ca75",
+    "size": 11235
+  },
+  {
+    "path": "acceptance/examples.py",
+    "sha": "614a0c63db132e97d5c36bf230b70b7a1fc0a10f",
+    "size": 3803
+  },
+  {
+    "path": "acceptance/fast.py",
+    "sha": "6955369dd6e7dcba44479c56f9e4ef5a42d04d19",
+    "size": 27870
+  },
+  {
+    "path": "acceptance/fixtures.py",
+    "sha": "7f0e24a804d923bca11343aafc34d31085175649",
+    "size": 1815
+  },
+  {
+    "path": "acceptance/freeze.py",
+    "sha": "898924ad1649032b8cb9dc3b77d43e0620a2ea11",
+    "size": 3853
+  },
+  {
+    "path": "acceptance/guard.py",
+    "sha": "a9fbf2933d925ea92caf7a87937c135ab75e28b0",
+    "size": 2601
+  },
+  {
+    "path": "acceptance/judge.py",
+    "sha": "11bc19586dd150e1dfbec00cb700448be96bfc27",
+    "size": 22558
+  },
+  {
+    "path": "acceptance/keep.py",
+    "sha": "a9076d1dee1065c130cf2e1ae4cbeeba32353138",
+    "size": 3107
+  },
+  {
+    "path": "acceptance/kept_answers.py",
+    "sha": "4555681f33ecba3f2b63e8955a85edddcd8062db",
+    "size": 5602
+  },
+  {
+    "path": "acceptance/original.py",
+    "sha": "4004a88911b24b7c16aa6da432d304e04e237e40",
+    "size": 6904
+  },
+  {
+    "path": "acceptance/pins.json",
+    "sha": "02bee2caa2257640a3ab70f0bb3ca31f312c09ff",
+    "size": 3347
+  },
+  {
+    "path": "acceptance/pins.py",
+    "sha": "82a63df18416f44bd6b7b5ae780b1e21da7e1323",
+    "size": 3450
+  },
+  {
+    "path": "acceptance/planner_ahead.py",
+    "sha": "f1412f479954af9102a1becda7f5193f82ef3b1c",
+    "size": 5620
+  },
+  {
+    "path": "acceptance/planner_warm.py",
+    "sha": "f4fa92ebee3f9efa2e9efbb94a7fe9204f0c0be4",
+    "size": 3012
+  },
+  {
+    "path": "acceptance/prepare.py",
+    "sha": "c2ec4b7b65d2047cff943b7e5e5822067c5b33a4",
+    "size": 5055
+  },
+  {
+    "path": "acceptance/reconcile.py",
+    "sha": "787474a63f4a95a43dabbd4ccfb4dbcecad6f9be",
+    "size": 5710
+  },
+  {
+    "path": "acceptance/repair_calendar_metadata.py",
+    "sha": "9d4cdb59682b6f2d728a496f2ac994b1083f4fd7",
+    "size": 4073
+  },
+  {
+    "path": "acceptance/replay.py",
+    "sha": "d4238e68cf0c60fe2e33824321d13f74890f5ad2",
+    "size": 15918
+  },
+  {
+    "path": "acceptance/replay_strategy_management.py",
+    "sha": "340ac69a325176d63571c4915404f2266d70b90c",
+    "size": 17010
+  },
+  {
+    "path": "acceptance/report.py",
+    "sha": "96c9ee5d2500734636b2a9fa530ac1346b5960d7",
+    "size": 13858
+  },
+  {
+    "path": "acceptance/restart_check.py",
+    "sha": "2418e145e77e9d0c46106a99bdeabcc5b1067b6c",
+    "size": 1399
+  },
+  {
+    "path": "acceptance/reuse.py",
+    "sha": "3302d8f1bd85f3c5115053624b1ef8726c0fd432",
+    "size": 41544
+  },
+  {
+    "path": "acceptance/run.py",
+    "sha": "bd78515871dac47e47eb63a408661b0b22fca2a4",
+    "size": 10089
+  },
+  {
+    "path": "acceptance/sample.py",
+    "sha": "f20c0b6779c77d88dec79b324d51edcd06c51b32",
+    "size": 1484
+  },
+  {
+    "path": "alerts/README.md",
+    "sha": "4a5a069c396b24daab9b001786f8259fd0a1c0fe",
+    "size": 676
+  },
+  {
+    "path": "alerts/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "alerts/__main__.py",
+    "sha": "c010d9074f788b836f874b67fd2fc858841dc8a5",
+    "size": 1110
+  },
+  {
+    "path": "alerts/ready.py",
+    "sha": "48fd21a315af94cefac242aa8430bcf840ac4e24",
+    "size": 10860
+  },
+  {
+    "path": "alerts/telegram.py",
+    "sha": "6f629ba53775284d48ce95c50498ad252415bcd1",
+    "size": 8297
+  },
+  {
+    "path": "alerts/trades.py",
+    "sha": "aed85091f8d6abb3bed8562dc7718c15ada3c182",
+    "size": 8457
+  },
+  {
+    "path": "analyser/README.md",
+    "sha": "815a29f0ff4ba385f1868f1532caffe459e4e70d",
+    "size": 822
+  },
+  {
+    "path": "analyser/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "analyser/__main__.py",
+    "sha": "dbdf0d4c4aab74d8c90d09e34b615bed1de229b1",
+    "size": 2313
+  },
+  {
+    "path": "analyser/context.py",
+    "sha": "9f80f936ffaa6b63ec9e899d75e19c121d616bf9",
+    "size": 42455
+  },
+  {
+    "path": "analyser/context_hourly.py",
+    "sha": "d61dab92323b349ec361cdf44560aa84b79887d2",
+    "size": 10447
+  },
+  {
+    "path": "analyser/context_report.py",
+    "sha": "1596b8150f7d43d6f06491c3c009095c75586c3e",
+    "size": 7243
+  },
+  {
+    "path": "analyser/data_status.py",
+    "sha": "d5cd8e4c20ff301d0e7e318c1da1eb4652725406",
+    "size": 3199
+  },
+  {
+    "path": "analyser/day_direction.py",
+    "sha": "cccd7e609df73b561f5c1bd29ac6397d0de780f1",
+    "size": 4113
+  },
+  {
+    "path": "analyser/direction.py",
+    "sha": "68f3ed041172b30b69dc3716c8110b72339fa96a",
+    "size": 2614
+  },
+  {
+    "path": "analyser/features.py",
+    "sha": "30209cf61cedc588b2bf2fe3d30f0db39b189293",
+    "size": 9671
+  },
+  {
+    "path": "analyser/indicators.py",
+    "sha": "7061dcd262305a6539c515e64e02dad0e28e2e14",
+    "size": 3970
+  },
+  {
+    "path": "analyser/journey.py",
+    "sha": "42c6b04961b0f09c2fc0f3892e8be0face41f9e4",
+    "size": 29047
+  },
+  {
+    "path": "analyser/market_state.py",
+    "sha": "3e299e4d45b9884e6f4b65547925fae9b7601737",
+    "size": 14885
+  },
+  {
+    "path": "analyser/regime.py",
+    "sha": "8a18d9c249c29d260a0e6e7d764c012a080e5d42",
+    "size": 55647
+  },
+  {
+    "path": "analyser/report.py",
+    "sha": "d6d5497aa13a71cc5a03793b3032f7ff93c10958",
+    "size": 2245
+  },
+  {
+    "path": "analyser/states.py",
+    "sha": "57a8a534afc69d5447794048c4d82aecd865eb16",
+    "size": 53339
+  },
+  {
+    "path": "analyser/states_timeline.py",
+    "sha": "67545ee3dc1cfd6f9c3d028ba7a8453dd313b105",
+    "size": 8646
+  },
+  {
+    "path": "analyser/trend_day.py",
+    "sha": "654968a6ff3b11cd627e1c013ceca0035df43045",
+    "size": 5873
+  },
+  {
+    "path": "config/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "config/__main__.py",
+    "sha": "53b295a1983f65bc67d06449595baf4cc82dc505",
+    "size": 624
+  },
+  {
+    "path": "config/env_file.py",
+    "sha": "f23be509f73f0c944fd2b4d4e1ba5abbcc6f9e88",
+    "size": 1192
+  },
+  {
+    "path": "config/news_table.toml",
+    "sha": "2362cf424c5c6f8ef12f35443029d3720811b85e",
+    "size": 10988
+  },
+  {
+    "path": "config/pairs.py",
+    "sha": "eedd3cf075e51f965a48f7750a5b1f42b2019d2f",
+    "size": 5605
+  },
+  {
+    "path": "config/settings.toml",
+    "sha": "349b23a046f7021680780959e029f156c62ef151",
+    "size": 51399
+  },
+  {
+    "path": "config/settings_loader.py",
+    "sha": "99b9507e2a5b85d9593204f517e3570d6f31b3a6",
+    "size": 43010
+  },
+  {
+    "path": "config/switches.py",
+    "sha": "3a977ee05ab5862e829da7bd060105e8b3e20c49",
+    "size": 66544
+  },
+  {
+    "path": "dashboard/README.md",
+    "sha": "5a2fc884d2725f992466af70685ea251c245f2db",
+    "size": 1252
+  },
+  {
+    "path": "dashboard/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "dashboard/assessment.py",
+    "sha": "14cd39e8c6fa067d67889a2bda7955c0ff65402a",
+    "size": 19699
+  },
+  {
+    "path": "dashboard/auth.py",
+    "sha": "b8e79af98cb6838ba1e5341d31274447c002794e",
+    "size": 4040
+  },
+  {
+    "path": "dashboard/server.py",
+    "sha": "04dc6c705060f203e8a1b3046b7cfdd59a2c98db",
+    "size": 22752
+  },
+  {
+    "path": "dashboard/static/apple-touch-icon.png",
+    "sha": "10711e99ae4d572308fdfdcd9f758488d7cb5c3a",
+    "size": 6147
+  },
+  {
+    "path": "dashboard/static/assessment/assessment.css",
+    "sha": "55d0475cf72fbef95a87e7bff827eb6ece86ec23",
+    "size": 2961
+  },
+  {
+    "path": "dashboard/static/assessment/assessment.js",
+    "sha": "f5da99827f58ea678e11130f08367e9b15188ca6",
+    "size": 18149
+  },
+  {
+    "path": "dashboard/static/favicon.svg",
+    "sha": "6ea0d9888a0f964aaebecee0f78fd78c74627e5e",
+    "size": 236
+  },
+  {
+    "path": "dashboard/static/fonts/OFL-jetbrains-mono.txt",
+    "sha": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+    "size": 4399
+  },
+  {
+    "path": "dashboard/static/fonts/OFL-syne.txt",
+    "sha": "f410e51ceb99dcbf9fb3048c09a525243001b542",
+    "size": 4402
+  },
+  {
+    "path": "dashboard/static/fonts/jetbrains-mono-latin.woff2",
+    "sha": "4d09cda4a4c3f4c08ae253dd8a9c5133a89b31b7",
+    "size": 31432
+  },
+  {
+    "path": "dashboard/static/fonts/syne-latin.woff2",
+    "sha": "e311600b11d12da9aa07b9ea731a7f89e5b9c2b9",
+    "size": 34608
+  },
+  {
+    "path": "dashboard/static/icon-192.png",
+    "sha": "72c2b55840ff077819ed73935ce6fbdc50bbdc96",
+    "size": 2988
+  },
+  {
+    "path": "dashboard/static/icon-512.png",
+    "sha": "9f21006b846cb314c68cd59e1f67e756ca02dfd3",
+    "size": 8580
+  },
+  {
+    "path": "dashboard/static/index.html",
+    "sha": "7c66425bfe1c500b92e148926962fc7b4f906704",
+    "size": 47992
+  },
+  {
+    "path": "dashboard/static/manifest.json",
+    "sha": "3a5ba7cd80e7fc3517151b765262dd30a0b01ced",
+    "size": 470
+  },
+  {
+    "path": "dashboard/static/stp/stp.css",
+    "sha": "fa80ae61680741bbff1ca88a0482d7b9b3191146",
+    "size": 14152
+  },
+  {
+    "path": "dashboard/static/stp/stp.js",
+    "sha": "b9de72a02493529436f5844b7106648700df578e",
+    "size": 66319
+  },
+  {
+    "path": "dashboard/static/vendor/LICENSE-lightweight-charts.txt",
+    "sha": "174e92640b47a53b080f369188c83cced8cde52e",
+    "size": 11347
+  },
+  {
+    "path": "dashboard/static/vendor/lightweight-charts.standalone.production.js",
+    "sha": "ab27dd4cc819376302a0052144985e2ebd57b86e",
+    "size": 163684
+  },
+  {
+    "path": "dashboard/stp.py",
+    "sha": "4c560b1cef65dd33b564e8e30d4a7507c776e9f6",
+    "size": 70378
+  },
+  {
+    "path": "dashboard/stp_trades.py",
+    "sha": "2bdfffc61b460806eee32fd8d6a9f896a65f52de",
+    "size": 6317
+  },
+  {
+    "path": "deploy/autobot-dashboard.nginx",
+    "sha": "f9ef09ceb5ae0b508369a9099ec907a090a591cc",
+    "size": 3289
+  },
+  {
+    "path": "deploy/autobot-dashboard.service",
+    "sha": "e125fb9396e0f0fa49e7037291c6666ceaad2ebb",
+    "size": 501
+  },
+  {
+    "path": "deploy/autobot-prices.service",
+    "sha": "881f9830c08b525dee4e4b7dcd1bb761eb918434",
+    "size": 1120
+  },
+  {
+    "path": "deploy/rebuild_v115.env.example",
+    "sha": "f625a2091c0a3ed62b3fb1eb0cae0a70f2afe383",
+    "size": 3468
+  },
+  {
+    "path": "deploy/v115-consolidated.env.example",
+    "sha": "e3b9ce22f837f44adf79189e25f9e3dce7493c11",
+    "size": 3559
+  },
+  {
+    "path": "deploy/v115-entry-repair-replay.env.example",
+    "sha": "de4e21427c7a8a66e2c82073c09705bf1947ba6b",
+    "size": 3468
+  },
+  {
+    "path": "hooks/core_tests.txt",
+    "sha": "94f64338f629f92355cb3f40bde2f00aa2b4fe48",
+    "size": 671
+  },
+  {
+    "path": "hooks/pre-commit",
+    "sha": "f07b04bbd54c42603a0721b2abafc543103f1210",
+    "size": 1992
+  },
+  {
+    "path": "housekeeping/README.md",
+    "sha": "f48ff22da11e510c39498e2083d76f4d575b7bd2",
+    "size": 363
+  },
+  {
+    "path": "housekeeping/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "housekeeping/disk.py",
+    "sha": "602e0927147302368644cd299bc7d3852e104855",
+    "size": 878
+  },
+  {
+    "path": "housekeeping/files.py",
+    "sha": "09ad150ca78807007e86d8bc12f1a8ffb0d52caa",
+    "size": 863
+  },
+  {
+    "path": "housekeeping/logs.py",
+    "sha": "55dd84cdc18cf9d5ad2316da59b6cd27fe9acb56",
+    "size": 4097
+  },
+  {
+    "path": "ig/README.md",
+    "sha": "08d8c366c429427ecb30daed5b47c3845f71e335",
+    "size": 2038
+  },
+  {
+    "path": "ig/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "ig/allowance_status.py",
+    "sha": "8d0b84bd5c111cbeeb945c51ee2f58170d3dc881",
+    "size": 1840
+  },
+  {
+    "path": "ig/check.py",
+    "sha": "b1dc04d3a94f5d9eb4bd900946c6e09f0e02dc73",
+    "size": 3165
+  },
+  {
+    "path": "ig/client.py",
+    "sha": "027a79ecd2cacf86a933bf998bd62a145c47757f",
+    "size": 20226
+  },
+  {
+    "path": "ig/errors.py",
+    "sha": "e50c3afddfba34e3175aaa2ba96ed1aa18aa5cb0",
+    "size": 3445
+  },
+  {
+    "path": "ig/find_market.py",
+    "sha": "80d1fcdc4cee843bf24e70625d3bbb92a70a637a",
+    "size": 2208
+  },
+  {
+    "path": "ig/history.py",
+    "sha": "18bcde2446b4a8406e6d7a69970981736a06956f",
+    "size": 15877
+  },
+  {
+    "path": "ig/markets.py",
+    "sha": "d3f4a60e36d3e3f843e36f2f40dcea57a25655bd",
+    "size": 1794
+  },
+  {
+    "path": "ig/secrets.py",
+    "sha": "f2f1395b297a32230e3099e019d1a562c7c34eca",
+    "size": 2063
+  },
+  {
+    "path": "ig/stream.py",
+    "sha": "a073a8006a67cb2a11f9c8b9062b3209ae7089ac",
+    "size": 16673
+  },
+  {
+    "path": "levels/README.md",
+    "sha": "c9e55a62482dc3a41437769f8eed67a99e980532",
+    "size": 1046
+  },
+  {
+    "path": "levels/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "levels/__main__.py",
+    "sha": "164bfe28d2d34dd54201b95854ad300fe0ec463d",
+    "size": 3147
+  },
+  {
+    "path": "levels/current.py",
+    "sha": "8e8618f3bd7143886ba717c915254e8effff9f83",
+    "size": 10308
+  },
+  {
+    "path": "levels/rules.py",
+    "sha": "487e2d76b229420cad0e36e06ff242eeb0be7a50",
+    "size": 8274
+  },
+  {
+    "path": "market_structure/__init__.py",
+    "sha": "bebdcbeb2616b54fe9a002b8fc038923c4054df3",
+    "size": 531
+  },
+  {
+    "path": "market_structure/broker_feed.py",
+    "sha": "6174a66bdcba34eb265f0c62202fd42b8e988353",
+    "size": 3051
+  },
+  {
+    "path": "market_structure/c1.py",
+    "sha": "e880b009ac8fd61f9c1985638a32f867dd4a2936",
+    "size": 17487
+  },
+  {
+    "path": "market_structure/c3.py",
+    "sha": "2c31618540a2b478881f622674b2ec7567bcc7ed",
+    "size": 7716
+  },
+  {
+    "path": "market_structure/channel.py",
+    "sha": "942273cac9dbbfe50c92a4947e9011ee0282b170",
+    "size": 7316
+  },
+  {
+    "path": "market_structure/cross.py",
+    "sha": "bc8876f55aebdb6e04ef7b9b5e0f31e8dabae847",
+    "size": 2527
+  },
+  {
+    "path": "market_structure/dominant.py",
+    "sha": "979dba4276b72e5a4598d4bed0c10857fbaa8466",
+    "size": 1614
+  },
+  {
+    "path": "market_structure/h4_direction.py",
+    "sha": "a0f811c976ad8e67ee849d5878356f31ab48b71d",
+    "size": 4124
+  },
+  {
+    "path": "market_structure/hourly.py",
+    "sha": "210d2da30a488dd689976ace562fe36bed1acbe4",
+    "size": 11687
+  },
+  {
+    "path": "market_structure/htf.py",
+    "sha": "95f146b1c9088a122f523745c784299b1580d742",
+    "size": 60714
+  },
+  {
+    "path": "market_structure/lifecycle.py",
+    "sha": "cedd0ce8881ce304e04ebc89939ff6b24164d093",
+    "size": 9441
+  },
+  {
+    "path": "market_structure/movement.py",
+    "sha": "6278bc5138b0c8a428f3d322f381578523fe56bb",
+    "size": 17941
+  },
+  {
+    "path": "market_structure/protected_context.py",
+    "sha": "94c10e5220ae7043507a45a72d7eb2330f159073",
+    "size": 10211
+  },
+  {
+    "path": "market_structure/recognition_context.py",
+    "sha": "8bd3f76e864030d54bfb4ad94146078a7a2f05e2",
+    "size": 14006
+  },
+  {
+    "path": "market_structure/swing_ledger.py",
+    "sha": "c5777c802807ebcec4623dc3c001f611651b1c60",
+    "size": 4039
+  },
+  {
+    "path": "news/README.md",
+    "sha": "c45b646103e2499d49e56307c206853fee74cb4b",
+    "size": 943
+  },
+  {
+    "path": "news/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "news/__main__.py",
+    "sha": "9e3bb6074285a5c671f0b0ad20751875e0b27c40",
+    "size": 2742
+  },
+  {
+    "path": "news/calendar.py",
+    "sha": "6b6327cfc0434fa5658a992f48b928cc7ff1de6c",
+    "size": 11199
+  },
+  {
+    "path": "news/context.py",
+    "sha": "3713978dfaea82d87c00a8e5d86090a11bd93baf",
+    "size": 32534
+  },
+  {
+    "path": "news/finnhub.py",
+    "sha": "17fc481aa61349427a336582f9cfad0cb6074337",
+    "size": 5816
+  },
+  {
+    "path": "news/keeper.py",
+    "sha": "c1399d59e6ce4717d6ef8525526246f092a18780",
+    "size": 3326
+  },
+  {
+    "path": "news/table.py",
+    "sha": "c3595b985fad6d50b714bf6068881ac4a48de17a",
+    "size": 9226
+  },
+  {
+    "path": "orders/README.md",
+    "sha": "fe9709ff9275fe8db104e228ae6f3d0c5ff7f995",
+    "size": 2526
+  },
+  {
+    "path": "orders/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "orders/ig_records.py",
+    "sha": "ad535242d7433b12e821546d20686b11281480c0",
+    "size": 6112
+  },
+  {
+    "path": "orders/sender.py",
+    "sha": "f3b5ce16901e035977276f21957289a1a57aa6ef",
+    "size": 130655
+  },
+  {
+    "path": "orders/test_order.py",
+    "sha": "ba913ee14d5a89ea67398bd78178601df2838b43",
+    "size": 21982
+  },
+  {
+    "path": "planner/README.md",
+    "sha": "fc785e3df1cf0f3ab625ef3578e9cee0ac06f27e",
+    "size": 6516
+  },
+  {
+    "path": "planner/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "planner/__main__.py",
+    "sha": "efee97af641c0ede6394580e24dc8767bc81a44f",
+    "size": 5756
+  },
+  {
+    "path": "planner/assess.py",
+    "sha": "3de251ee3f3efc9a75d0ff3a6587fd0368398f32",
+    "size": 54580
+  },
+  {
+    "path": "planner/keeper.py",
+    "sha": "988d8fb1443a7172773e4a31d073fd2e759e19d5",
+    "size": 37137
+  },
+  {
+    "path": "planner/measure.py",
+    "sha": "371a2a8e35f9e41a4f72de5447312205166a2b14",
+    "size": 9470
+  },
+  {
+    "path": "planner/opportunities.py",
+    "sha": "4e1913315f3d2a1740062532220062e1285a0834",
+    "size": 39226
+  },
+  {
+    "path": "planner/panel.py",
+    "sha": "2fdb1035e00ba1159c20c0b9ad3ea8beb9f86738",
+    "size": 3761
+  },
+  {
+    "path": "planner/projection/__init__.py",
+    "sha": "b798a2e72e3dcc581dbb0f45cb0404e26e1788fd",
+    "size": 246
+  },
+  {
+    "path": "planner/projection/analyser_state.py",
+    "sha": "4361d45deb86446921a398dfa35a5ff26bb9ad15",
+    "size": 2824
+  },
+  {
+    "path": "planner/projection/bars.py",
+    "sha": "cd03b832425f349eb24cdc50546d56aa91bddbcf",
+    "size": 5396
+  },
+  {
+    "path": "planner/projection/credibility.py",
+    "sha": "13c0493b00b4b28bf2042cd3dbea5ae4c4783430",
+    "size": 10613
+  },
+  {
+    "path": "planner/projection/engine.py",
+    "sha": "1d3979fbc262f416c087d7eea331b078d5ef66fc",
+    "size": 18199
+  },
+  {
+    "path": "planner/projection/extent.py",
+    "sha": "6e19636fc56fda79b8168cd31177f3a0e284898c",
+    "size": 3360
+  },
+  {
+    "path": "planner/projection/features.py",
+    "sha": "8964074d89fa3da543c42cfcb055e6347ccb993b",
+    "size": 7138
+  },
+  {
+    "path": "planner/projection/models/reversal_1h.json",
+    "sha": "1008589ad7f0588034a2419cbdd38ad1dada2fdf",
+    "size": 1916700
+  },
+  {
+    "path": "planner/projection/models/reversal_4h.json",
+    "sha": "6d92c8feda9ab308dafdc103fd6ff7ea940a64aa",
+    "size": 1203538
+  },
+  {
+    "path": "planner/projection/stp.py",
+    "sha": "0b3c05e66b335ae92c022231090c7cf4e34a6669",
+    "size": 17847
+  },
+  {
+    "path": "planner/projection/swings.py",
+    "sha": "abde9114244428757fe7941656f1d37235200c28",
+    "size": 5504
+  },
+  {
+    "path": "planner/projection/td.py",
+    "sha": "2d0a0cefa2cc16c6f50101ce73f2b6ba499bb6b8",
+    "size": 12740
+  },
+  {
+    "path": "planner/prospective.py",
+    "sha": "fa8930f7e04895a9bedae16d2ab163bf08095b58",
+    "size": 15942
+  },
+  {
+    "path": "planner/structure.py",
+    "sha": "e53642247ad73271c0f99a0f1bffd07f556a14b7",
+    "size": 13906
+  },
+  {
+    "path": "planner/technical.py",
+    "sha": "291008570e144ae2365373065ff916d58a74200d",
+    "size": 47299
+  },
+  {
+    "path": "planner/zones.py",
+    "sha": "c42872162235476b0dd56eeafa8859f925a97da1",
+    "size": 24184
+  },
+  {
+    "path": "pma/__init__.py",
+    "sha": "97cd29e0bc46674f4a16d9dd515ca319f5ebac85",
+    "size": 187
+  },
+  {
+    "path": "pma/direction.py",
+    "sha": "af5323885d363260093570de642ba47f475ae11e",
+    "size": 22541
+  },
+  {
+    "path": "pma/evidence.py",
+    "sha": "d011eb05110edb4acdd63c0aafba9b3095540c35",
+    "size": 36647
+  },
+  {
+    "path": "pma/opportunity.py",
+    "sha": "2b005c62ee2fe2e309f6b57b0ac972c79ffc4cb3",
+    "size": 9664
+  },
+  {
+    "path": "pma/room.py",
+    "sha": "7c5a694edee2e589e92f7f3d39c16f15647bf0b3",
+    "size": 2931
+  },
+  {
+    "path": "pma/watcher.py",
+    "sha": "19d5f639954111529dd582605b3c9191fd797c41",
+    "size": 4265
+  },
+  {
+    "path": "prices/README.md",
+    "sha": "3bc42d2f06f389262603a113829f82b0074487b1",
+    "size": 2134
+  },
+  {
+    "path": "prices/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "prices/builder.py",
+    "sha": "1bea4a13a174f82d36541fa8c9a9833cdfa2ef36",
+    "size": 4821
+  },
+  {
+    "path": "prices/calendar.py",
+    "sha": "5977c2c84a05aefd2d14d87b6a742fd1dcc8cba0",
+    "size": 8138
+  },
+  {
+    "path": "prices/checks.py",
+    "sha": "faa5f2d69c5ea7ea915b2f6d765f64eea67f86e8",
+    "size": 6711
+  },
+  {
+    "path": "prices/feed.py",
+    "sha": "3734be0bd059ea715be95396b4eeb707c9d51a94",
+    "size": 14567
+  },
+  {
+    "path": "prices/history_fill.py",
+    "sha": "cb79e23278dc398f2cd35f5c49465fc28efd6f6f",
+    "size": 30789
+  },
+  {
+    "path": "prices/hourly_chart.py",
+    "sha": "781b59fa037b30663f9a0703b8213b00135e223f",
+    "size": 4853
+  },
+  {
+    "path": "prices/indicators.py",
+    "sha": "9e9ccb305316b27fc495627c05bfa91ab450bada",
+    "size": 6167
+  },
+  {
+    "path": "prices/long_history.py",
+    "sha": "99dd4156020577a033abbad8a8b2718ea4b0aeb7",
+    "size": 24602
+  },
+  {
+    "path": "prices/model.py",
+    "sha": "abee14b22e934d940c6e1ac2ed7bb9c1157e53a5",
+    "size": 4337
+  },
+  {
+    "path": "prices/move_to_pairs.py",
+    "sha": "42b8785dfd1304b294d6cf69dca62f9e5b2fab6b",
+    "size": 9630
+  },
+  {
+    "path": "prices/run.py",
+    "sha": "e5941bfe3e15e1e34ab3800271913e09a624bda8",
+    "size": 6359
+  },
+  {
+    "path": "prices/service.py",
+    "sha": "6c713dc279c874ae7852e331dab18f13d0a679f8",
+    "size": 20232
+  },
+  {
+    "path": "prices/status.py",
+    "sha": "ed6c6c163aa3d1dfa637c78183296cb7129ad1f5",
+    "size": 1568
+  },
+  {
+    "path": "prices/store.py",
+    "sha": "074f7d16bd5722a5b5526457eb61f257e235b4b3",
+    "size": 14898
+  },
+  {
+    "path": "prices/tick_log.py",
+    "sha": "cbe504f2317d9dbd8704b23250287f4093d2ac26",
+    "size": 8866
+  },
+  {
+    "path": "records/README.md",
+    "sha": "836790297930e284299af1c5dc51c84c7116a9e9",
+    "size": 827
+  },
+  {
+    "path": "records/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "records/book.py",
+    "sha": "acc9ca69c6fdd0e78ca4f8328a5136fef55cffb8",
+    "size": 14200
+  },
+  {
+    "path": "rejection/README.md",
+    "sha": "50af9c67d01f949c9e594d609da70232a7f98a1f",
+    "size": 1201
+  },
+  {
+    "path": "rejection/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "rejection/__main__.py",
+    "sha": "7cd67645973cbf6145521247f42716b0729b0745",
+    "size": 1758
+  },
+  {
+    "path": "rejection/replay.py",
+    "sha": "18e519f931976163a9bccb18d087d1b01ed7c71a",
+    "size": 1530
+  },
+  {
+    "path": "rejection/watch.py",
+    "sha": "de897e0bd67376f42d8e5fa980b5f0f3f416e880",
+    "size": 22328
+  },
+  {
+    "path": "requirements.txt",
+    "sha": "35b78062ee9f36c03bbe60383a7f860ee6c5a227",
+    "size": 395
+  },
+  {
+    "path": "safety/README.md",
+    "sha": "3805b59d8ae70c39c52c1ffd4df666d5301ca3fe",
+    "size": 1365
+  },
+  {
+    "path": "safety/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "safety/refusals.py",
+    "sha": "913c39b093bc6396c152b66079b0c4f077b9e46f",
+    "size": 3946
+  },
+  {
+    "path": "safety/rules.py",
+    "sha": "21c47fb68c5109cc937a377a9a959140cae91801",
+    "size": 20077
+  },
+  {
+    "path": "stp/__init__.py",
+    "sha": "efc45dd112a95251142f37f69a5bd35799f1b510",
+    "size": 600
+  },
+  {
+    "path": "stp/alignment.py",
+    "sha": "108055551f3c4878fad0fb0bd3de50922f271373",
+    "size": 5538
+  },
+  {
+    "path": "stp/approach_history.py",
+    "sha": "f17f9c25584a865774b423317c7b8f00ea5fca7e",
+    "size": 2551
+  },
+  {
+    "path": "stp/authorise.py",
+    "sha": "4cc9f69972d10b947e41bbc0303f755843f62feb",
+    "size": 17448
+  },
+  {
+    "path": "stp/gate.py",
+    "sha": "c51e33ea445949936b1c635e3336f98d066fd450",
+    "size": 859
+  },
+  {
+    "path": "stp/levels.py",
+    "sha": "3d80b592b3ae0acf2a39c5e7232a372ba1825d19",
+    "size": 2583
+  },
+  {
+    "path": "stp/live_zones.py",
+    "sha": "bf9c67bda003754cab1641fee6162a1a06aabbdc",
+    "size": 9989
+  },
+  {
+    "path": "stp/movement.py",
+    "sha": "841553222b60249fb427f80174af765a6ff9ccd3",
+    "size": 14138
+  },
+  {
+    "path": "stp/source.py",
+    "sha": "4c220f47761098f03a0692d733bc84a962ee023d",
+    "size": 3420
+  },
+  {
+    "path": "strategies/README.md",
+    "sha": "e4c8932ddf0575bc9767601d0c15476abe19b4ec",
+    "size": 2534
+  },
+  {
+    "path": "strategies/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/__main__.py",
+    "sha": "52d3f6dc84100eccba431d71601b577420ebbb3e",
+    "size": 1845
+  },
+  {
+    "path": "strategies/asian_range_breakout/README.md",
+    "sha": "395b1a49c1eda4b9c2833c3f021c29e3e8bd117a",
+    "size": 1573
+  },
+  {
+    "path": "strategies/asian_range_breakout/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/asian_range_breakout/strategy.py",
+    "sha": "6fee54765f586a9f26ffd8285b5b14912ff805f2",
+    "size": 6270
+  },
+  {
+    "path": "strategies/bollinger_bounce/README.md",
+    "sha": "dda0e30313b4e3784264c57c0de24350cbe26d89",
+    "size": 2013
+  },
+  {
+    "path": "strategies/bollinger_bounce/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/bollinger_bounce/strategy.py",
+    "sha": "bcabacb8bdac60ae7e28dcb872801efca31ded08",
+    "size": 9067
+  },
+  {
+    "path": "strategies/bollinger_bounce_5m/README.md",
+    "sha": "f3fb2840fdf3b6186538b78e5d8dcdd37b85c8e5",
+    "size": 1301
+  },
+  {
+    "path": "strategies/bollinger_bounce_5m/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/bollinger_bounce_5m/strategy.py",
+    "sha": "d9290a6d70c3bad16a6e9a14434a78e1897820c0",
+    "size": 4769
+  },
+  {
+    "path": "strategies/breakout/README.md",
+    "sha": "481bdaa4760b5fd3752a256f334f35886208be8c",
+    "size": 1450
+  },
+  {
+    "path": "strategies/breakout/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/breakout/hourly_range.py",
+    "sha": "face0465d66c932d7b1f61987a09deb6459788a0",
+    "size": 1355
+  },
+  {
+    "path": "strategies/breakout/strategy.py",
+    "sha": "cc335305f34401666c7a533e9951d71fc8e7b27b",
+    "size": 11665
+  },
+  {
+    "path": "strategies/common.py",
+    "sha": "f65f1492efbf9aab02259d2290899909cbd4a114",
+    "size": 59831
+  },
+  {
+    "path": "strategies/direct_movement.py",
+    "sha": "314cbc756a15709b71a0946cfd37031bf6e8f56b",
+    "size": 23507
+  },
+  {
+    "path": "strategies/ema_pullback/README.md",
+    "sha": "13846059c33bbd0aaff0606017977ae9de68c25e",
+    "size": 1521
+  },
+  {
+    "path": "strategies/ema_pullback/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/ema_pullback/strategy.py",
+    "sha": "2888cb3a6e026e10da4489f71d25ae3871455fdb",
+    "size": 38351
+  },
+  {
+    "path": "strategies/ema_pullback/ticks.py",
+    "sha": "adaee338167d44c93553ff92cb6facc22e98ca03",
+    "size": 2967
+  },
+  {
+    "path": "strategies/entry_filters.py",
+    "sha": "91ccfba5c45a575b2953ca61c16befc97c863ca1",
+    "size": 36211
+  },
+  {
+    "path": "strategies/flat_guard.py",
+    "sha": "57d4898cd091d1847822aa7794f0316298124726",
+    "size": 11853
+  },
+  {
+    "path": "strategies/level_reversal/README.md",
+    "sha": "591aa008ed4b4b125d4a41ad56b7943f77ccf99b",
+    "size": 2434
+  },
+  {
+    "path": "strategies/level_reversal/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/level_reversal/chase.py",
+    "sha": "705fa9129aa584a3c92a423a066436897b70b920",
+    "size": 4942
+  },
+  {
+    "path": "strategies/level_reversal/strategy.py",
+    "sha": "fcaac6934fe2ceb1e68d5cc930a6e334fdae923c",
+    "size": 9179
+  },
+  {
+    "path": "strategies/new_york_open_reversal/README.md",
+    "sha": "3f6101631dbbb2f2766310a98d8c99c268aff7fc",
+    "size": 1579
+  },
+  {
+    "path": "strategies/new_york_open_reversal/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/new_york_open_reversal/strategy.py",
+    "sha": "ec3c79496e4979ab6bd64e4e97bfa860f06108af",
+    "size": 6584
+  },
+  {
+    "path": "strategies/pullback.py",
+    "sha": "51951bdc8789fe5ba63bfedd1f66ae88ae56bfed",
+    "size": 3720
+  },
+  {
+    "path": "strategies/range_trade/README.md",
+    "sha": "f707c19145deb04596d8ba482488a668af47d265",
+    "size": 650
+  },
+  {
+    "path": "strategies/range_trade/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/range_trade/strategy.py",
+    "sha": "27133251da9942dc78926fd8e86775efa7f16bc7",
+    "size": 5683
+  },
+  {
+    "path": "strategies/replay.py",
+    "sha": "4fee48dbd994949fd705062cb4280a02c85d9ffc",
+    "size": 33538
+  },
+  {
+    "path": "strategies/session_sweep/README.md",
+    "sha": "7b920ff00e469b1afbb957c0a4fa36f0cd83e8f4",
+    "size": 2005
+  },
+  {
+    "path": "strategies/session_sweep/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/session_sweep/strategy.py",
+    "sha": "cb59461277d271f081cc10973608f6aac2b99838",
+    "size": 8759
+  },
+  {
+    "path": "strategies/sessions.py",
+    "sha": "e51c18c61a0bfc19292b8c5e67c4aeb82cb34d94",
+    "size": 2897
+  },
+  {
+    "path": "strategies/slow_grind/README.md",
+    "sha": "02282fa4604dc39aa5ee4c554fa224197c889940",
+    "size": 1137
+  },
+  {
+    "path": "strategies/slow_grind/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/slow_grind/strategy.py",
+    "sha": "2e660f470b3513d2789000991ad7bee64a9a31fc",
+    "size": 7902
+  },
+  {
+    "path": "strategies/stp_structural/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "strategies/stp_structural/extremes.py",
+    "sha": "ec9b7867a1516a1b02907b8167dc8759a25e2c19",
+    "size": 9377
+  },
+  {
+    "path": "strategies/stp_structural/strategy.py",
+    "sha": "8357241d9a3b1ca1183136fbcc9d86134b8c9eab",
+    "size": 23054
+  },
+  {
+    "path": "strategies/tick/__init__.py",
+    "sha": "34070635821b0775e49cc44e3117518a52ef7e9d",
+    "size": 1303
+  },
+  {
+    "path": "strategies/tick/lsr.py",
+    "sha": "a953bebd77e1054adc527b339f123c605bdf4465",
+    "size": 10192
+  },
+  {
+    "path": "strategies/tick/momentum.py",
+    "sha": "0f79ab98faa3649f7f69154ec410a6c79a503fb2",
+    "size": 8047
+  },
+  {
+    "path": "strategies/tick/replay.py",
+    "sha": "a8dc2e076cb58479d042f1eaf9a71668b866f518",
+    "size": 5175
+  },
+  {
+    "path": "strategies/tick/session.py",
+    "sha": "80e0ff4340dcbc3c0ac37ef2a90dc06228c49a66",
+    "size": 2653
+  },
+  {
+    "path": "structure_watch/__init__.py",
+    "sha": "06e9ecb43513a82f3111569df02948269d6364d0",
+    "size": 478
+  },
+  {
+    "path": "structure_watch/__main__.py",
+    "sha": "fa3f70ab6c653cffa1fcbf4f2750bc9a7e4ff1f6",
+    "size": 2712
+  },
+  {
+    "path": "structure_watch/classify.py",
+    "sha": "4febdfa66fbfb346f58eb22ac0753866bcab88f1",
+    "size": 20327
+  },
+  {
+    "path": "structure_watch/keeper.py",
+    "sha": "220e6b9da0808ab7e2e12e5f715e34701b69135a",
+    "size": 1940
+  },
+  {
+    "path": "structure_watch/recorder.py",
+    "sha": "fa50fc536bd4e7315e4bc1c9b091c0400c5ea37e",
+    "size": 8867
+  },
+  {
+    "path": "structure_watch/review.py",
+    "sha": "ac37c381f634d3e1b3995ddc9edde21c751cdcfa",
+    "size": 6221
+  },
+  {
+    "path": "trade_manager/README.md",
+    "sha": "78aca3d614831ae5a55bccf71d175cd81df5b5be",
+    "size": 2148
+  },
+  {
+    "path": "trade_manager/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "trade_manager/manager.py",
+    "sha": "864bec10202294f539c1c186d6679ec4acf7ec7b",
+    "size": 99636
+  },
+  {
+    "path": "trade_manager/replay_check.py",
+    "sha": "7d4027266955c8a8274be565c4267b0e4f05ca64",
+    "size": 6162
+  },
+  {
+    "path": "trade_manager/strategy_policy.py",
+    "sha": "189726b12e7c98d7a02911e7338315add18509ec",
+    "size": 1473
+  },
+  {
+    "path": "trading/README.md",
+    "sha": "ae6582d92882f372c2f62a86970b3381d320a20a",
+    "size": 1426
+  },
+  {
+    "path": "trading/__init__.py",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  {
+    "path": "trading/against_trend.py",
+    "sha": "af250687cbb459c153431ae8c3b10e58a0936ece",
+    "size": 8869
+  },
+  {
+    "path": "trading/authority.py",
+    "sha": "0fc9c11817ac64af57bc4664902cd346ea62558c",
+    "size": 45908
+  },
+  {
+    "path": "trading/direct_movement.py",
+    "sha": "f0458dc56fb30dc94c4ad9da40b968f96234c67f",
+    "size": 13925
+  },
+  {
+    "path": "trading/engine.py",
+    "sha": "438dd74e466958f0ff3c963f2fe02a912af16a78",
+    "size": 107896
+  },
+  {
+    "path": "trading/entry_policy.py",
+    "sha": "35a87008f440df7da82ee62b97911be97c1002a6",
+    "size": 17450
+  },
+  {
+    "path": "trading/movement_management.py",
+    "sha": "0acfbaeead53275d85d32fb3955e9f0df59216e5",
+    "size": 5840
+  },
+  {
+    "path": "trading/opportunity.py",
+    "sha": "0ede6f9822684910a3fceddeb4f4f7334e03450a",
+    "size": 9789
+  },
+  {
+    "path": "trading/prospective_recording.py",
+    "sha": "278efa5c36b8c98c8511d4fd89138f5ce51c430a",
+    "size": 69498
+  },
+  {
+    "path": "trading/reasons.py",
+    "sha": "ae1d3803e15868f480789b28bae658e3ec5e9ef6",
+    "size": 3212
+  },
+  {
+    "path": "trading/replay_check.py",
+    "sha": "245c462a13c20012cc95da8eb386f33c18702534",
+    "size": 6046
+  },
+  {
+    "path": "trading/stp_zone_entry.py",
+    "sha": "e380d6ed1d379540ab8a94ac2a9fe4259316c54d",
+    "size": 68198
+  },
+  {
+    "path": "trading/tick_strategies.py",
+    "sha": "85b4ea52cc3b25ba99badb14b59e950c93ef1452",
+    "size": 22305
+  }
+]

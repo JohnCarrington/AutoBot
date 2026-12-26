@@ -1,0 +1,115 @@
+{
+  "original": {
+    "trades": 16,
+    "wins": 11,
+    "losses": 1,
+    "flat": 4,
+    "net_pips": "699.250000"
+  },
+  "replay": {
+    "trades": 16,
+    "wins": 11,
+    "losses": 1,
+    "flat": 4,
+    "net_pips": "699.250000"
+  },
+  "original_peak_and_counts": {
+    "peak": 11,
+    "ticks": 76697,
+    "closed": 16,
+    "opened": 16
+  },
+  "replay_peak_and_counts": {
+    "peak": 11,
+    "ticks": 76697,
+    "closed": 16,
+    "opened": 16
+  },
+  "trade_rows_identical": 16,
+  "trade_rows": [
+    {
+      "trade_number": 1,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 2,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 3,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 4,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 5,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 6,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 7,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 8,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 9,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 10,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 11,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 12,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 13,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 14,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 15,
+      "match": true,
+      "differences": {}
+    },
+    {
+      "trade_number": 16,
+      "match": true,
+      "differences": {}
+    }
+  ],
+  "news_calendar_exact": false,
+  "original_calendar_sha256": "c0275083887821c2d2e1674fb192a781b5f53a9d61759b849bd2c9c7e23bd09c",
+  "reconstructed_calendar_sha256": "fb644d71d4565e582b88158489ec05de72d702da4eb7a12e4621ff8d0ca9db23",
+  "passed": true
+}

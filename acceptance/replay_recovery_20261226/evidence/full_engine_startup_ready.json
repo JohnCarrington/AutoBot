@@ -1,0 +1,17 @@
+{
+  "timestamp": "2025-12-01T00:05:00+00:00",
+  "movement": {
+    "ready": true,
+    "waiting_for": [],
+    "up": "genuine range",
+    "down": "opposed",
+    "dominant": null,
+    "daily": "unresolved",
+    "h4": "down",
+    "hourly": "unresolved",
+    "h1_channel": null,
+    "stopped": {},
+    "flat": false
+  },
+  "result": "fast 2025-12-01 00:00 to 2025-12-01 00:05 UTC: ticks given 500 of 500, 5-minute candles 1, wall 85.5s, cpu 85.3s"
+}

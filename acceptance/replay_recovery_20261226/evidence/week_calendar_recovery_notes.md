@@ -1,0 +1,15 @@
+# 1–5 December 2025 calendar reconstruction
+The original frozen Finnhub JSON could not be retrieved from the prior execution host. This is a newly reconstructed GBP and USD calendar, not the original archive. No news rule, entry rule, or management policy was edited. All times UTC, from the daily historical calendars (Europe/London, GMT in December); timed economic releases, plus timed speeches and announcements, are represented. An all-day vehicle sales event without a release time is omitted rather than invent a time; no rules classify vehicle sales as BIG. Values are historical calendar reported figures, including historical revisions where present. Null means unavailable. Figures in percentages retain the calendar percentage scale; K counts expressed as raw counts. Names are translated to equivalent economic series labels (e.g. unemployment claims -> Initial Jobless Claims; Fed individual member speech, not an FOMC policy decision). Forecasts/previous values may vary by provider and are not represented as Finnhub values, except the original recorded ISM Services PMI forecast of 52.1 and its actual 52.6 / prior 52.4, restored from the previous verified acceptance report. Impact explicitly indicated in the ICICI diary is used; other timed entries without a confirmed impact are assigned medium (minor additional BLS entries low). No inference was made based on trade outcomes. December 3 retains the documented one high-impact US/GBP release. The native classification was evaluated with the unchanged table and also with every recovered event individually marked high: no BIG releases either way. This demonstrates impact-label sensitivity is immaterial for the included rows, not that the missing original calendar has been proved identical. Same native archive fetch assumption (known on schedule with actual masked until next assumed fetch); no original intraday historical calendar-fetch log available.
+
+Sources:
+- FF1: https://www.forexfactory.com/calendar?day=dec1.2025
+- FF2: https://www.forexfactory.com/calendar?day=dec2.2025&event=151004
+- FF3: https://www.forexfactory.com/calendar?day=dec3.2025
+- FF4: https://www.forexfactory.com/calendar?day=dec4.2025
+- FF5: https://www.forexfactory.com/calendar?day=dec5.2025
+- ICICI: https://investmentguruindia.com/editorial/uploads/news-pdf/77896914_daily_currency_commodity.pdf#page=6 (impact; use actual dated calendar times instead of any diary timing typo)
+- BEA: https://www.bea.gov/news/2025/personal-income-and-outlays-september-2025 (PCE release on 5 Dec at 15:00 UTC)
+- BLS: https://www.bls.gov/schedule/2025/12_sched_list.htm (payrolls postponed to 16 Dec; import/export prices Dec 3)
+- AIB: https://www.aibgb.co.uk/content/dam/aib/fxcentre/docs/weekly-brief/weekly-market-brief-december-1-5-2025.pdf#page=2
+- Fed: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (next monetary decision 10 Dec)
+- BoE: https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2025/december-2025 (next rate decision published 18 Dec)
