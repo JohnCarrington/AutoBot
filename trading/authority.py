@@ -84,10 +84,19 @@ class Owned:
                 h = self.authority.h4.reading()
                 if h["ready"] and h["direction"] in ("up", "down"):
                     d, basis = h["direction"], "4h local ownership"
-        if self._key is None or self._key[0] is not state or self._key[1:] != (d, basis):
-            self._key = (state, d, basis)
+        # An H1 correction can reverse *towards* the parent direction. It is
+        # a reversal at the hourly scale, not a change of the dominant trend.
+        # Keep STP ownership unchanged; this additionally labels the native
+        # hourly bounce's eligibility, never its countertrend risk or room.
+        h1 = (getattr(self.authority, "rows", {}).get("1h") or {}).get("direction")
+        correction_reversal = (enabled(getattr(self.authority, "e", None))
+                               and d in ("up", "down") and h1 in ("up", "down") and d != h1)
+        if self._key is None or self._key[0] is not state or self._key[1:] != (d, basis, h1, correction_reversal):
+            self._key = (state, d, basis, h1, correction_reversal)
             self._state = state | {"opportunities": [
-                o | {"shared_role": role(d, str(o.get("trade"))), "shared_ownership_basis": basis} if isinstance(o, dict) else o
+                o | {"shared_role": role(d, str(o.get("trade"))), "shared_ownership_basis": basis,
+                     "shared_hourly_correction_reversal": (correction_reversal
+                          and role(d, str(o.get("trade"))) == "first direction")} if isinstance(o, dict) else o
                 for o in state.get("opportunities") or []]}
         return self._state
 

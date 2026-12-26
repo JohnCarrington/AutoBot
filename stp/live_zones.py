@@ -119,11 +119,32 @@ def bounce_zone(settings: Any, state: dict | None, direction: str, furthest: Dec
     furthest = Decimal(str(furthest))
     point = f"the pierce candle's {'high' if direction == 'sell' else 'low'} {plain(furthest)}"
     for o in live(state):
-        if o.get("trade") != want or not countertrend(o):
+        if o.get("trade") != want:
+            continue
+        local = (bool(getattr(getattr(settings, "switches", None), "v115_entry_policy", False))
+                 and o.get("shared_hourly_correction_reversal") is True)
+        if not countertrend(o) and not local:
             continue
         status, (low, high) = as_it_stood(o, end)
         if status in AUTHORISING and low <= furthest <= high:
-            return o, f"{point} is inside the live {want} plan {o['id']}'s zone {plain(low)}-{plain(high)} ({COUNTERTREND})"
+            label = COUNTERTREND if countertrend(o) else "hourly correction reversal towards parent"
+            return o, f"{point} is inside the live {want} plan {o['id']}'s zone {plain(low)}-{plain(high)} ({label})"
+        # A completed pierce can itself cause the next planner run to
+        # recognise the reversal. Admit this only when the *same zone* was
+        # already live on an opposing plan at that completed pierce, and
+        # the later same-direction recommendation is live at entry.
+        # Never use a future plan or a newly invented price level.
+        created = parse_iso(o["created_utc"]) if o.get("created_utc") else None
+        if local and created is not None and end <= created <= now:
+            lo, hi = zone(o)
+            if lo <= furthest <= hi:
+                for previous in state["opportunities"]:
+                    if previous.get("trade") == want:
+                        continue
+                    before, prior_zone = as_it_stood(previous, end)
+                    if before in AUTHORISING and prior_zone == (lo, hi):
+                        return o, (f"{point} is at the previously live opposite zone {plain(lo)}-{plain(hi)}; "
+                                   f"planner recognised the correction reversal {o['id']} after the pierce and before entry")
     return None, (f"{point} is not inside the zone of a {want} plan labelled \"{COUNTERTREND}\" live at the pierce and "
                   f"now (live now: {_names(state)})")
 

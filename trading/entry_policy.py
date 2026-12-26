@@ -4,7 +4,7 @@ to paper and broker execution when explicitly enabled in settings.
 """
 from datetime import datetime, timedelta
 from decimal import Decimal as D
-from market_structure.lifecycle import EXHAUSTION
+from market_structure.lifecycle import EXHAUSTION, RANGE_REJECTION, FAILED_MOVEMENT, FAILED_PREMISE, FAILED_PASSAGE
 from strategies.common import DIRECT_MOVEMENT, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL
 
 RULES = ("distinct_ema", "arrived_pullback", "correction_room", "unconfirmed_break", "weak_reversal", "movement_admission")
@@ -13,12 +13,12 @@ MAJOR_RECOVERED = "movement recovered at new Major rejection"
 def enabled(engine):
     return bool(getattr(getattr(getattr(engine, "s", None), "switches", None), "v115_entry_policy", False))
 
-def exhaustion_stop(authority, direction):
+def recoverable_stop(authority, direction):
     if authority is None:
         return None
     want = "up" if direction == "buy" else "down"
     stop = authority.life.stops.get(want)
-    return stop if stop is not None and stop.kind == EXHAUSTION else None
+    return stop if stop is not None and stop.kind in (EXHAUSTION, RANGE_REJECTION, FAILED_MOVEMENT, FAILED_PREMISE, FAILED_PASSAGE) else None
 
 def confirmed_resume(life, direction, deferred_at, now):
     """Only a confirmed, later recovery event: a daily reset is not evidence."""
@@ -40,7 +40,7 @@ def confirmed_resume(life, direction, deferred_at, now):
     return False
 
 def hold_pullback(engine, idea, tick, result=None, same_candle=False):
-    """Keep only a native setup stopped by exhaustion, not safety or broker refusals."""
+    """Keep only a native setup refused by its movement stop, not safety or broker refusals."""
     if not enabled(engine) or not idea.allowed:
         return False
     price = getattr(tick, engine.s.chart.price)
@@ -50,7 +50,7 @@ def hold_pullback(engine, idea, tick, result=None, same_candle=False):
     if not 0 <= age <= engine.s.ema_pullback.intrabar_max_quote_age_seconds or not 0 <= slip <= D(engine.s.ema_pullback.intrabar_max_entry_slippage_pips):
         return False
     authority = engine.authority
-    stop = exhaustion_stop(authority, idea.direction)
+    stop = recoverable_stop(authority, idea.direction)
     if stop is None:
         return False
     pb = engine.runner.pullback
@@ -86,7 +86,23 @@ def release_pullback(engine, tick):
         want = "up" if st.direction == "buy" else "down"
         stop = life.stops.get(want)
         if stop is not None:
-            return "cancel" if stop.kind != EXHAUSTION else "wait"
+            # The original stopped movement never becomes valid merely from
+            # another trigger. A later failure cancels the deferred setup.
+            if stop.at != st.deferred_stop_at or recoverable_stop(engine.authority, st.direction) is None:
+                return "cancel"
+            # Require independent structural recovery AFTER the refused
+            # trigger, not just the original setup or an intrabar recross.
+            # Entry-only; no mutation of lifecycle state or open positions.
+            # The break must originate AFTER the failed movement, and its
+            # completed confirmation must be newer than the deferred trigger.
+            # The immediately preceding close can be before the trigger:
+            # requiring that baseline close to occur after deferral discards
+            # genuine two-close recovery of the original protection break.
+            last = life.last
+            if (stop.kind != EXHAUSTION and last is not None and last.at > st.deferred_at
+                    and engine.authority._fresh_entry_origin(want, stop.at, price)):
+                return "resume"
+            return "wait"
         return "resume" if confirmed_resume(life, st.direction, st.deferred_at, tick.time) else "wait"
     for st in pb.release_held(tick.time, price, status, float(engine.s.tick_strategies.max_gap_seconds)):
         engine.book.decision("EMA pullback rearmed", tick.time, strategy="EMA pullback",
@@ -221,7 +237,7 @@ def movement_admission_refusal(authority, idea, record, stop_pips):
     No timers, trade counts, date-specific thresholds or management changes.
     """
     strategy = idea.strategy
-    if strategy not in (DIRECT_MOVEMENT, LEVEL_REVERSAL, SLOW_GRIND):
+    if strategy not in (DIRECT_MOVEMENT, LEVEL_REVERSAL, SLOW_GRIND, EMA_PULLBACK):
         return None
     facts = record.get("evidence") or []
     continuation_only = bool(facts) and all(
@@ -239,6 +255,11 @@ def movement_admission_refusal(authority, idea, record, stop_pips):
     room = record.get("room_check", {}).get("room_pips")
     no_room = room not in (None, "UNKNOWN") and D(str(room)) <= 0
 
+    if (strategy == EMA_PULLBACK and no_room and not facts
+            and str(record.get("room_check", {}).get("boundary", "")).startswith("hourly Bollinger")
+            and isinstance(reward, dict) and reward.get("reward_to") not in (None, "the strategy's own target")
+            and reward.get("reward_pips") is not None and D(str(reward["reward_pips"])) < stop_pips):
+        return "E12: pullback trigger after reaching the hourly band without fresh movement and with less than one stop of structural room"
     if strategy == DIRECT_MOVEMENT and generic_progress and record.get("state") == "slowing momentum":
         # An emerging label is not independent breakout evidence either.
         # Do not enter a slowing leg near its own hourly boundary.
