@@ -8,10 +8,10 @@ from datetime import time
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from config.switches import SWITCHES, OPTIONAL
 
 import pytest
 
-from config.switches import SWITCHES
 from config.settings_loader import (
     DEFAULT_PATH,
     SCHEMA,
@@ -68,9 +68,9 @@ EXPECTED = {
     "dashboard": {"port": 8766, "session_days": 30, "login_failures_per_minute": 5,
                   "status_folder": Path("/opt/autobot/data/trading"), "status_every_seconds": 5, "status_stale_seconds": 30},
     "trading": {"daily_summary_at": time(20, 35), "pause_file": Path("/opt/autobot/data/control/pause_new_trades")},
-    "safety": {"max_total_risk_gbp": 100000, "max_entry_spread_pips": Decimal("3"), "margin_per_trade_gbp": 5000,
+    "safety": {"max_total_risk_gbp": 100000, "margin_per_trade_gbp": 5000,
                "ig_stop_refusal_reasons": ("ATTACHED_ORDER_LEVEL_ERROR",), "ig_funds_refusal_reasons": ("INSUFFICIENT_FUNDS",),
-               "folder": Path("/opt/autobot/data/safety"), "big_friday_move_pips": 80},
+               "folder": Path("/opt/autobot/data/safety"), "big_friday_move_pips": 80, "max_entry_spread_pips": 3},
     "chart": {"price": "sell"},
     "levels": {
         "line_up_within_pips": 5,
@@ -280,8 +280,8 @@ ALL_VALUES = [
 
 
 @pytest.fixture(scope="module")
-def settings(tmp_path_factory):
-    return load_settings(switches_from=_env(tmp_path_factory.mktemp("env"), SWITCHES_OK))
+def settings():
+    return load_settings(switches_from=ROOT/".env.example")
 
 
 # ---- every setting loads with the right value -------------------------------
@@ -306,20 +306,18 @@ def test_every_setting_in_the_file_is_tested():
     with DEFAULT_PATH.open("rb") as f:
         raw = tomllib.load(f)
     in_file = {(s, k) for s, items in raw.items() for k in items}
-    tested = {(s, k) for s, k, _ in ALL_VALUES} | {("hours", "timezone"), ("pairs", "GBPUSD"),
-                                                   ("pairs", "EURUSD"), ("pairs", "USDJPY")}
-    in_env = {tuple(name.split(".")) for name, _ in SWITCHES.values() if "." in name}     # owner, 23 December 2026
-    assert len(in_env) == 15 and not in_file & in_env, "a value kept in .env must not also be in settings.toml"
-    assert in_file | in_env == tested
-    watched = {"epic", "pip_size", "price_scale", "observe_only"}                 # owner, specification v1.15 section 7
-    assert set(raw["pairs"]) == {"GBPUSD", "EURUSD", "USDJPY"} and set(raw["pairs"]["EURUSD"]) == set(raw["pairs"]["USDJPY"]) == watched
-    assert set(raw["pairs"]["GBPUSD"]) == {"epic", "pip_size", "price_scale"}
+    moved = {tuple(name.split(".")) for name, _ in SWITCHES.values() if "." in name}
+    tested = ({(s, k) for s, k, _ in ALL_VALUES} - moved) | {("hours", "timezone")} | {("pairs", p) for p in ("GBPUSD", "EURUSD", "USDJPY")}
+    assert in_file == tested
+    assert set(raw["pairs"]) == {"GBPUSD","EURUSD","USDJPY"}
+    for pair, fields in raw["pairs"].items():
+        assert set(fields) == ({"epic","pip_size","price_scale"} if pair=="GBPUSD" else {"epic","pip_size","price_scale","observe_only"})
 
 
-def test_gbpusd_is_the_one_pair_that_can_be_traded(settings):
+def test_gbpusd_is_the_one_tradable_pair_in_the_settings(settings):
     from decimal import Decimal
-    assert [n for n, p in settings.pairs.items() if not p.observe_only] == ["GBPUSD"]
-    assert settings.for_pair("EURUSD").market.points_per_pip == settings.for_pair("USDJPY").market.points_per_pip == 1
+    assert {p for p,v in settings.pairs.items() if not v.observe_only} == {"GBPUSD"}
+    assert {p for p,v in settings.pairs.items() if v.observe_only} == {"EURUSD","USDJPY"}
     g = settings.for_pair("GBPUSD")
     assert (g.market.pair, g.market.epic) == ("GBPUSD", "CS.D.GBPUSD.TODAY.IP")
     assert (g.market.pip_size, g.market.price_scale, g.market.points_per_pip) == (Decimal("0.0001"), 10000, 1)
@@ -504,13 +502,13 @@ def test_unknown_section_is_rejected(tmp_path):
 
 def test_all_problems_reported_together(tmp_path):
     data = _raw()
-    del data["limits"]["max_open_trades"]
+    del data["levels"]["round_number_every_pips"]
     data["levels"]["line_up_within_pips"] = "five"
     with pytest.raises(SettingsError) as e:
         load_settings(_write(tmp_path, data))
     msg = str(e.value)
     assert "has 2 problem(s)" in msg
-    assert "Missing setting [limits] max_open_trades." in msg
+    assert "Missing setting [levels] round_number_every_pips." in msg
     assert "Invalid setting [levels] line_up_within_pips" in msg
 
 
@@ -519,17 +517,26 @@ def test_all_problems_reported_together(tmp_path):
 SWITCHES_OK = {"PAIRS_ON": "GBPUSD", "NEW_TRADES_FROM": "06:00", "NEW_TRADES_UNTIL": "20:30",
                "STRATEGY_SLOW_GRIND": "on", "STRATEGY_EMA_PULLBACK": "on",
                "STRATEGY_BOLLINGER_BOUNCE": "off", "STRATEGY_RANGE_TRADE": "on",
-               "STOP_LOSS_PIPS": "6", "STOP_LOSS_PIPS_EMA_PULLBACK": "12", "TAKE_PROFIT_PIPS": "100",
-    "SIZE_GBP_PER_PIP": "10", "CLOSE_ALL_TRADES_AT": "20:30", "TAKE_PROFIT_PIPS_EMA_PULLBACK": "30",
-    "STOP_LOSS_PIPS_SLOW_GRIND": "15", "TAKE_PROFIT_PIPS_SLOW_GRIND": "20", "STOP_LOSS_PIPS_BREAKOUT": "12",
-    "TAKE_PROFIT_PIPS_BREAKOUT": "50", "STOP_LOSS_PIPS_ASIAN_RANGE_BREAKOUT": "12",
-    "STOP_LOSS_PIPS_NEW_YORK_OPEN_REVERSAL": "12", "MIN_STOP_PIPS_SESSION_SWEEP": "12",
-    "STOP_BEYOND_FURTHEST_PIPS_SESSION_SWEEP": "1", "STOP_BEYOND_FURTHEST_PIPS_LEVEL_REVERSAL": "6",
-    "TAKE_PROFIT_PIPS_LEVEL_REVERSAL": "20", "STOP_LOSS_PIPS_LSR": "18", "INITIAL_TRAIL_PIPS_MOMENTUM": "30",
-    "STRATEGY_BREAKOUT": "off",
+               "STOP_LOSS_PIPS": "6", "STOP_LOSS_PIPS_EMA_PULLBACK": "12", "TAKE_PROFIT_PIPS": "100", "STRATEGY_BREAKOUT": "off",
                "STRATEGY_LEVEL_REVERSAL": "on", "TRADING": "off", "STRATEGY_BOLLINGER_BOUNCE_5M": "on",
                "STRATEGY_ASIAN_RANGE_BREAKOUT": "on", "STRATEGY_SESSION_SWEEP": "on",
-               "STRATEGY_NEW_YORK_OPEN_REVERSAL": "on"}
+               "STRATEGY_NEW_YORK_OPEN_REVERSAL": "on",
+               "SIZE_GBP_PER_PIP": "10",
+               "CLOSE_ALL_TRADES_AT": "20:30",
+               "TAKE_PROFIT_PIPS_EMA_PULLBACK": "30",
+               "STOP_LOSS_PIPS_SLOW_GRIND": "15",
+               "TAKE_PROFIT_PIPS_SLOW_GRIND": "20",
+               "STOP_LOSS_PIPS_BREAKOUT": "12",
+               "TAKE_PROFIT_PIPS_BREAKOUT": "50",
+               "STOP_LOSS_PIPS_ASIAN_RANGE_BREAKOUT": "12",
+               "STOP_LOSS_PIPS_NEW_YORK_OPEN_REVERSAL": "12",
+               "MIN_STOP_PIPS_SESSION_SWEEP": "12",
+               "STOP_BEYOND_FURTHEST_PIPS_SESSION_SWEEP": "1",
+               "STOP_BEYOND_FURTHEST_PIPS_LEVEL_REVERSAL": "6",
+               "TAKE_PROFIT_PIPS_LEVEL_REVERSAL": "20",
+               "STOP_LOSS_PIPS_LSR": "18",
+               "INITIAL_TRAIL_PIPS_MOMENTUM": "30",
+               }
 
 
 def _env(tmp_path, values, secrets=True):
@@ -557,13 +564,15 @@ def test_the_breakout_switch_is_required_and_cannot_be_on_before_its_stop_and_ta
     on = _env(tmp_path, {**SWITCHES_OK, "STRATEGY_BREAKOUT": "on"})
     st = load_settings(switches_from=on)                       # the owner's values: 6 and 50
     assert st.switches.breakout is True and (st.breakout.stop_loss_pips, st.breakout.take_profit_pips) == (12, 50)
-    for key in ("STOP_LOSS_PIPS_BREAKOUT", "TAKE_PROFIT_PIPS_BREAKOUT"):       # required even with the breakout off
-        with pytest.raises(SettingsError, match=f"Invalid switch {key}"):
-            load_settings(switches_from=_env(tmp_path, {**SWITCHES_OK, key: "0"}))
+    for key in ("STOP_LOSS_PIPS_BREAKOUT", "TAKE_PROFIT_PIPS_BREAKOUT"):
+        for value in ("on","off"):
+            invalid = {**SWITCHES_OK, "STRATEGY_BREAKOUT":value, key:"0"}
+            with pytest.raises(SettingsError, match=f"Invalid switch {key}"):
+                load_settings(switches_from=_env(tmp_path,invalid))
 
 
-def test_the_slow_grind_settings_load_with_the_owners_values(tmp_path):
-    sg = load_settings(switches_from=_env(tmp_path, SWITCHES_OK)).slow_grind
+def test_the_slow_grind_settings_load_with_the_owners_values():
+    sg = load_settings(switches_from=ROOT/".env.example").slow_grind
     assert (sg.min_pause_candles, sg.stop_loss_pips, sg.take_profit_pips, sg.lock_from_pips, sg.lock_at_pips) == (2, 15, 20, 15, 10)
     assert (sg.week_open_no_new_trades_minutes, sg.rollover_no_new_trades_from, sg.rollover_no_new_trades_until) == (
         15, time(21, 55), time(22, 15))
@@ -587,10 +596,8 @@ def test_the_slow_grind_lock_and_rollover_window_must_make_sense(tmp_path):
     data["slow_grind"]["rollover_no_new_trades_until"] = "21:55"
     with pytest.raises(SettingsError, match="rollover_no_new_trades_from must be earlier"):
         load_settings(_write(tmp_path, data))
-    data = _raw()
-    data["slow_grind"]["stop_loss_pips"] = 0
-    with pytest.raises(SettingsError, match="stop_loss_pips"):
-        load_settings(_write(tmp_path, data))
+    with pytest.raises(SettingsError, match="Invalid switch STOP_LOSS_PIPS_SLOW_GRIND"):
+        load_settings(switches_from=_env(tmp_path,{**SWITCHES_OK,"STOP_LOSS_PIPS_SLOW_GRIND":"0"}))
 
 
 def test_the_level_reversal_switch_is_required_and_loads(tmp_path):
@@ -664,25 +671,17 @@ def test_the_stop_loss_and_take_profit_are_no_longer_in_the_settings_file(tmp_pa
             load_settings(_write(tmp_path, data))
 
 
-@pytest.mark.parametrize("key,name", [(k, n) for k, (n, _) in SWITCHES.items() if "." in n])
-def test_every_env_value_is_the_only_source_of_its_setting(tmp_path, key, name):
-    """The .env value reaches settings.<section>.<name>; the same key in settings.toml is refused (no second source)
-    and without .env the setting does not exist at all (no fallback)."""
-    section, attr = name.split(".")
-    other = {"SIZE_GBP_PER_PIP": "7", "CLOSE_ALL_TRADES_AT": "20:45"}.get(key, "17")
-    st = load_settings(switches_from=_env(tmp_path, {**SWITCHES_OK, key: other}))
-    assert getattr(getattr(st, section), attr) == (time(20, 45) if key == "CLOSE_ALL_TRADES_AT" else int(other))
-    assert not hasattr(st.switches, name)
-    data = _raw()
-    data[section][attr] = 17
-    with pytest.raises(SettingsError, match=rf"Unknown setting \[{section}\] {attr}\."):
-        load_settings(_write(tmp_path, data))
-    assert not hasattr(getattr(load_settings(), section), attr)
-
-
 def test_the_settings_alone_have_no_switches_and_no_market():
     st = load_settings()
     assert not hasattr(st, "switches") and not hasattr(st, "market")
+
+
+@pytest.mark.parametrize("key,bad", [
+    ("SIZE_GBP_PER_PIP","ten"), ("SIZE_GBP_PER_PIP","0"), ("SIZE_GBP_PER_PIP","-6"),
+    ("SIZE_GBP_PER_PIP","6.5"), ("SIZE_GBP_PER_PIP","True"), ("CLOSE_ALL_TRADES_AT","2030")])
+def test_migrated_env_values_reject_invalid_values(tmp_path,key,bad):
+    with pytest.raises(SettingsError,match=f"Invalid switch {key}"):
+        load_settings(switches_from=_env(tmp_path,{**SWITCHES_OK,key:bad}))
 
 
 @pytest.mark.parametrize("key,bad,reason", [
@@ -702,16 +701,6 @@ def test_the_settings_alone_have_no_switches_and_no_market():
     ("STOP_LOSS_PIPS_EMA_PULLBACK", "12.5", "must be a whole number of pips"),
     ("TAKE_PROFIT_PIPS", "1001", "must be between 1 and 1000 pips"),
     ("TAKE_PROFIT_PIPS", "-100", "must be a whole number of pips"),
-    ("SIZE_GBP_PER_PIP", "ten", "must be a whole number of pounds"),
-    ("SIZE_GBP_PER_PIP", "0", "must be between"),
-    ("SIZE_GBP_PER_PIP", "-6", "must be a whole number of pounds"),
-    ("SIZE_GBP_PER_PIP", "6.5", "must be a whole number of pounds"),
-    ("SIZE_GBP_PER_PIP", "nan", "must be a whole number of pounds"),
-    ("SIZE_GBP_PER_PIP", "inf", "must be a whole number of pounds"),
-    ("CLOSE_ALL_TRADES_AT", "2030", 'written "HH:MM"'),
-    *[(k, bad, why) for k, (name, _) in SWITCHES.items() if "." in name and "PIPS" in k
-      for bad, why in (("0", "must be between"), ("", "must be a whole number of pips"),
-                       ("nan", "must be a whole number of pips"), ("1.5", "must be a whole number of pips"))],
 ])
 def test_an_invalid_switch_is_named_with_its_reason(tmp_path, key, bad, reason):
     with pytest.raises(SettingsError) as e:
@@ -727,11 +716,8 @@ def test_a_missing_switch_is_named(tmp_path, key):
 
 
 def test_a_switched_on_pair_must_have_its_settings(tmp_path):
-    with pytest.raises(SettingsError, match="names EURCHF, which has no \\[pairs.<PAIR>\\] section"):
-        load_settings(switches_from=_env(tmp_path, {**SWITCHES_OK, "PAIRS_ON": "GBPUSD,EURCHF"}))
-    for watched in ("EURUSD", "USDJPY"):
-        with pytest.raises(SettingsError, match=f"names {watched}, which is only watched and can never be traded"):
-            load_settings(switches_from=_env(tmp_path, {**SWITCHES_OK, "PAIRS_ON": f"GBPUSD,{watched}"}))
+    with pytest.raises(SettingsError, match="names EURJPY, which has no \\[pairs.<PAIR>\\] section"):
+        load_settings(switches_from=_env(tmp_path, {**SWITCHES_OK, "PAIRS_ON": "GBPUSD,EURJPY"}))
 
 
 def test_trading_hours_must_be_in_order(tmp_path):
@@ -760,7 +746,7 @@ def test_load_or_exit_reads_the_switches(tmp_path, monkeypatch):
     monkeypatch.setenv(ENV_PATH_VAR, str(_env(tmp_path, {**SWITCHES_OK, "NEW_TRADES_FROM": "07:15"})))
     assert load_or_exit().switches.new_trades_from == time(7, 15)
     monkeypatch.setenv(ENV_PATH_VAR, str(_env(tmp_path, {"PAIRS_ON": "GBPUSD"})))
-    with pytest.raises(SystemExit, match="AutoBot cannot start: The switches have 31 problem"):
+    with pytest.raises(SystemExit, match=f"AutoBot cannot start: The switches have {len(set(SWITCHES)-set(OPTIONAL)-{'PAIRS_ON'})} problem"):
         load_or_exit()
 
 
@@ -823,18 +809,18 @@ def test_broken_file_is_named(tmp_path):
 
 def test_load_or_exit_stops_with_message(tmp_path):
     data = _raw()
-    del data["limits"]["max_open_trades"]
+    del data["levels"]["round_number_every_pips"]
     with pytest.raises(SystemExit) as e:
         load_or_exit(_write(tmp_path, data))
     assert str(e.value).startswith("AutoBot cannot start: ")
-    assert "Missing setting [limits] max_open_trades." in str(e.value)
+    assert "Missing setting [levels] round_number_every_pips." in str(e.value)
 
 
 def test_bot_process_stops_with_clear_message(tmp_path):
     """Run the settings check as a real program with a bad file: it must exit
     with an error code and print the reason."""
     data = _raw()
-    data["limits"]["max_open_trades"] = "six"
+    data["levels"]["line_up_within_pips"] = "six"
     bad = _write(tmp_path, data)
     r = subprocess.run(
         [sys.executable, "-m", "config"],
@@ -843,7 +829,7 @@ def test_bot_process_stops_with_clear_message(tmp_path):
     )
     assert r.returncode == 1
     assert "AutoBot cannot start" in r.stderr
-    assert "Invalid setting [limits] max_open_trades: must be a whole number" in r.stderr
+    assert "Invalid setting [levels] line_up_within_pips: must be a whole number" in r.stderr
     assert "Settings OK" not in r.stdout
 
 

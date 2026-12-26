@@ -244,20 +244,25 @@ def test_the_ema_pullback_is_closed_at_20_30_uk_every_day(S):
 
 
 def test_the_breakout_is_closed_at_20_30_uk_every_day(S):
-    """Specification v1.15 section 5: the daily close has no exemption (before: held to Friday)."""
+    """v1.15 end-of-day closure applies to every strategy."""
     tr = trade(S, BREAKOUT, SELL, t=U(2026, 11, 4, 20, 20), stop="30")
     assert tr.close_at == U(2026, 11, 4, 20, 30)
     assert run(S, tr, [(100, 100.5, 99, 99.5)] * 3)[0].kind == FORCED_CLOSE
+    tr = trade(S, BREAKOUT, SELL, t=U(2026, 11, 6, 20, 20), stop="30")
+    assert run(S, tr, [(100, 100.5, 99, 99.5)] * 3)[0].kind == FORCED_CLOSE
 
 
-@pytest.mark.parametrize("strategy", (BOLLINGER_BOUNCE, RANGE_TRADE, LEVEL_REVERSAL, EMA_PULLBACK, BREAKOUT, SLOW_GRIND))
-def test_every_strategy_is_closed_15_minutes_before_big_news(S, strategy):
-    """Specification v1.15 section 5: no exemption."""
+@pytest.mark.parametrize("strategy,closed", [(BOLLINGER_BOUNCE, True), (RANGE_TRADE, True), (LEVEL_REVERSAL, True),
+                                             (EMA_PULLBACK, True), (BREAKOUT, True), (SLOW_GRIND, True)])
+def test_closed_15_minutes_before_big_news_for_every_strategy(S, strategy, closed):
     t0 = U(2026, 11, 5, 11, 30)                                  # BoE 12:00: closed at 11:45
     tr = trade(S, strategy, SELL, t=t0, stop="30", calendar=BOE_CAL)
     ds = run(S, tr, [(100, 100.5, 99, 99.5)] * 5)
-    assert ds[0].kind == FORCED_CLOSE and ds[0].why == "closed 15 minutes before big news"
-    assert tr.decisions[-1] and len(ds) == 1 and tr.bars == 4      # the 11:45 bar
+    if closed:
+        assert ds[0].kind == FORCED_CLOSE and ds[0].why == "closed 15 minutes before big news"
+        assert tr.decisions[-1] and len([d for d in ds]) == 1 and tr.bars == 4      # the 11:45 bar
+    else:
+        assert ds == []
 
 
 def test_the_scheduled_close_comes_first_in_its_bar(S):
