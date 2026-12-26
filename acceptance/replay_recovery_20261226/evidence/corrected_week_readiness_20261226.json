@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2025-12-01",
+    "first_m5_ready": true,
+    "waiting_for": [],
+    "five_minute_readings": 252
+  },
+  {
+    "date": "2025-12-02",
+    "first_m5_ready": true,
+    "waiting_for": [],
+    "five_minute_readings": 252
+  },
+  {
+    "date": "2025-12-03",
+    "first_m5_ready": true,
+    "waiting_for": [],
+    "five_minute_readings": 252
+  },
+  {
+    "date": "2025-12-04",
+    "first_m5_ready": true,
+    "waiting_for": [],
+    "five_minute_readings": 252
+  },
+  {
+    "date": "2025-12-05",
+    "first_m5_ready": true,
+    "waiting_for": [],
+    "five_minute_readings": 252
+  }
+]

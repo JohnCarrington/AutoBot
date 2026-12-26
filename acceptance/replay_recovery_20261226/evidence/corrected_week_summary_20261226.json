@@ -1,0 +1,165 @@
+{
+  "status": "complete native replay; independently reconciled paper order journals",
+  "days": [
+    {
+      "date": "2025-12-01",
+      "peak": 3,
+      "ticks": 92322,
+      "closed": 9,
+      "opened": 9,
+      "reconciled_order_journal_trades": 9,
+      "net_pips": "14.54700000",
+      "wins": 2,
+      "losses": 7,
+      "flat": 0
+    },
+    {
+      "date": "2025-12-02",
+      "peak": 4,
+      "ticks": 62907,
+      "closed": 12,
+      "opened": 12,
+      "reconciled_order_journal_trades": 12,
+      "net_pips": "-108.850000",
+      "wins": 3,
+      "losses": 9,
+      "flat": 0
+    },
+    {
+      "date": "2025-12-03",
+      "peak": 12,
+      "ticks": 68937,
+      "closed": 20,
+      "opened": 20,
+      "reconciled_order_journal_trades": 20,
+      "net_pips": "308.50000",
+      "wins": 12,
+      "losses": 7,
+      "flat": 1
+    },
+    {
+      "date": "2025-12-04",
+      "peak": 4,
+      "ticks": 64063,
+      "closed": 11,
+      "opened": 11,
+      "reconciled_order_journal_trades": 11,
+      "net_pips": "-64.20000",
+      "wins": 3,
+      "losses": 8,
+      "flat": 0
+    },
+    {
+      "date": "2025-12-05",
+      "peak": 12,
+      "ticks": 53351,
+      "closed": 18,
+      "opened": 18,
+      "reconciled_order_journal_trades": 18,
+      "net_pips": "-83.60384615384615384615384615",
+      "wins": 1,
+      "losses": 17,
+      "flat": 0
+    }
+  ],
+  "net_pips": "66.39315384615384615384615385",
+  "totals": {
+    "ticks": 341580,
+    "opened": 70,
+    "closed": 70,
+    "wins": 21,
+    "losses": 48,
+    "flat": 1,
+    "reconciled_order_journal_trades": 70,
+    "peak": 12,
+    "five_minute_candles": 1260
+  },
+  "by_strategy": {
+    "EMA pullback": {
+      "trades": 6,
+      "wins": 2,
+      "losses": 3,
+      "flat": 1,
+      "pips": "17.30000"
+    },
+    "STP structural": {
+      "trades": 11,
+      "wins": 4,
+      "losses": 7,
+      "flat": 0,
+      "pips": "-20.60684615384615384615384615"
+    },
+    "direct price movement": {
+      "trades": 27,
+      "wins": 10,
+      "losses": 17,
+      "flat": 0,
+      "pips": "213.40000"
+    },
+    "level reversal": {
+      "trades": 14,
+      "wins": 2,
+      "losses": 12,
+      "flat": 0,
+      "pips": "-114.20000"
+    },
+    "range trade": {
+      "trades": 2,
+      "wins": 0,
+      "losses": 2,
+      "flat": 0,
+      "pips": "-40.00000"
+    },
+    "slow grind": {
+      "trades": 10,
+      "wins": 3,
+      "losses": 7,
+      "flat": 0,
+      "pips": "10.50000"
+    }
+  },
+  "verification": {
+    "runtime_base": "0676b4c07a4ad608d6dd9f32ab629b7da84435ab",
+    "recovery_runner_commit": "460eb261b262f033881b46dd4d7b5f77a7efb22e",
+    "private_archive_commit": "e25f3ec47861a2f3e2182f214e0feccb11d97203",
+    "runtime_files_verified_before_and_after": 298,
+    "input_files_verified_before_and_after": {
+      "control": 209,
+      "original_frozen_union": 211,
+      "week": 230
+    },
+    "control_pips": "699.25",
+    "control_exact_trade_rows": 16,
+    "all_first_assessments_ready": true,
+    "fresh_runs": 5,
+    "independently_reconciled_journals": true,
+    "independent_second_week_replay": false,
+    "calendar": "reconstructed and checksum-pinned; not original Finnhub JSON",
+    "python": "3.12.16",
+    "environment": {
+      "replay_deps": {
+        "aiohttp": "3.14.5",
+        "idna": "3.22",
+        "aiosignal": "1.4.0",
+        "frozenlist": "1.8.0",
+        "certifi": "2026.11.20",
+        "jsonpointer": "3.13",
+        "requests": "2.34.2",
+        "typing_extensions": "4.16.0",
+        "multidict": "7.3.0",
+        "attrs": "26.1.0",
+        "yarl": "1.25.1",
+        "jsonpatch": "1.49",
+        "lightstreamer-client-lib": "2.2.3",
+        "aiohappyeyeballs": "2.7.1",
+        "urllib3": "2.8.1",
+        "propcache": "0.5.4",
+        "charset-normalizer": "3.5.3"
+      }
+    },
+    "runner_sha256": "3a515b2278e4dd5c4fe01e86804f839cea50f8d52472b22b380eadf13524abf2",
+    "input_manifest_sha256": "987a37ca3d403ba07ff90009712c6ec32bafa4b18fc71fa2f3ae041502f47369",
+    "private_archive_manifest_sha256": "29224046676fe56e899004bb0770415f5adab3f172796b709214710249d26081",
+    "runtime_manifest_sha256": "abd1aa47330799f187f52e85309f8b1ef577cb75a1298229b4bf658a62704bea"
+  }
+}

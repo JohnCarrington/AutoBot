@@ -1,0 +1,172 @@
+{
+  "2025-12-01": {
+    "out/matched_entries.json": {
+      "sha256": "6ef5d3dd8e827b382cefa0de810e07d8ab9a7684e5b9de5b66cdd0987f27dfe8",
+      "bytes": 6789
+    },
+    "out/peak.json": {
+      "sha256": "daa659a4a0487d3d79a2261b7e13434516418369fadc68f6429d48b9142a3e4a",
+      "bytes": 53
+    },
+    "out/result.txt": {
+      "sha256": "4a97fdff745d9dad4042b0077d709a402eed62b51bde7f925cd3cca3669d317c",
+      "bytes": 1312
+    },
+    "out/readings.jsonl": {
+      "sha256": "a12b0f8b6354ff588c904b9f3008c0327d02912f678789eed2796fd4ce41083d",
+      "bytes": 1723035
+    },
+    "box/data/records/GBPUSD/paper/trades.jsonl": {
+      "sha256": "7f95df802d1404d0ca58c33b874275399999fa6f303a3e9974dbf359fd2ce034",
+      "bytes": 36135
+    },
+    "box/data/orders/GBPUSD/paper_orders.jsonl": {
+      "sha256": "eb3544f6b64134deed4cfcaac8b272212a34409f60783b7f6a345b23b52087be",
+      "bytes": 47375
+    },
+    "box/settings.toml": {
+      "sha256": "db6856efda69cb4720257dd34279c456b4d14219ddc0b07ca9dbb92690f82772",
+      "bytes": 52708
+    },
+    "box/switches.env": {
+      "sha256": "893722e9d95dc9d4f08fc174abbcc6184dd63fe881ce769ba2dd193c1a5b27be",
+      "bytes": 3559
+    }
+  },
+  "2025-12-02": {
+    "out/matched_entries.json": {
+      "sha256": "179923dd1a3ae9cc2b3c00ac7da263f7f7803ee030d24a9b9c5d46715fd69956",
+      "bytes": 9568
+    },
+    "out/peak.json": {
+      "sha256": "32dabd5a34914022eca37038a0dc57661f193d260d39ce8a818ce4756425c84a",
+      "bytes": 55
+    },
+    "out/result.txt": {
+      "sha256": "6db5d6c571e3f0fc092fc8bb558f9af8b3e90c73229eba623595177c36aaf061",
+      "bytes": 1577
+    },
+    "out/readings.jsonl": {
+      "sha256": "3630a72821c773cce6e06d7dd5fc48495b686c64789167b0101a0190a7670973",
+      "bytes": 1806757
+    },
+    "box/data/records/GBPUSD/paper/trades.jsonl": {
+      "sha256": "3e0ba502e40a670c4f820359816c5732ce217751dfeb20bb03ad80d40d1c4225",
+      "bytes": 49240
+    },
+    "box/data/orders/GBPUSD/paper_orders.jsonl": {
+      "sha256": "9a38c9dd4ab9755b101b73893e1da6326b0e768cfdd42b1af1affc67f6d67f86",
+      "bytes": 163242
+    },
+    "box/settings.toml": {
+      "sha256": "2b809feaa1a7cb74bdd02033a3491a36b06d89f9408fa89eb092d572c1722ae9",
+      "bytes": 52708
+    },
+    "box/switches.env": {
+      "sha256": "893722e9d95dc9d4f08fc174abbcc6184dd63fe881ce769ba2dd193c1a5b27be",
+      "bytes": 3559
+    }
+  },
+  "2025-12-03": {
+    "out/matched_entries.json": {
+      "sha256": "898ce59e954d60402d4201e1eaff747be1df8ff6ff240a50c7549fa40855ffdb",
+      "bytes": 12093
+    },
+    "out/peak.json": {
+      "sha256": "eb810c683882b53fe8272288fb88a29c53bc927d475a1d44ea2ccf5cc61c675f",
+      "bytes": 56
+    },
+    "out/result.txt": {
+      "sha256": "28c7a4798b95520527c555115dc0d888daf3fdb88ac5da5a9b96af4cf8809370",
+      "bytes": 2300
+    },
+    "out/readings.jsonl": {
+      "sha256": "973245e9835079359d39e0154d34ae283724439d7ecfdd1784c5c52db9538fd3",
+      "bytes": 1623469
+    },
+    "box/data/records/GBPUSD/paper/trades.jsonl": {
+      "sha256": "61542541004e5d1cea74405d7c88b446383827915e4fa0d3c249acef7ddb9a94",
+      "bytes": 189080
+    },
+    "box/data/orders/GBPUSD/paper_orders.jsonl": {
+      "sha256": "5ec7e7ce8bc7d1016f193dcdee3767def14ebc9b9ee2ba501b8488c627b3f02f",
+      "bytes": 519613
+    },
+    "box/settings.toml": {
+      "sha256": "244585f827d396fc2d151c96a2ec812704c918e5e053490a7f3402f2c7f6b746",
+      "bytes": 52708
+    },
+    "box/switches.env": {
+      "sha256": "893722e9d95dc9d4f08fc174abbcc6184dd63fe881ce769ba2dd193c1a5b27be",
+      "bytes": 3559
+    }
+  },
+  "2025-12-04": {
+    "out/matched_entries.json": {
+      "sha256": "92d7c8cff3b19ea381d099c93b07c394e9039ec632d9373ae048bbb9e5eaf15e",
+      "bytes": 9064
+    },
+    "out/peak.json": {
+      "sha256": "1d3926a450fccbc8e50b107840d2210ba4774bb08fd8575f377a81c3cb62d04c",
+      "bytes": 55
+    },
+    "out/result.txt": {
+      "sha256": "dd184ff6d69d25c1edbb22ee1edbe94b6af876f896e3f4c1c7bc98ffd955a144",
+      "bytes": 1481
+    },
+    "out/readings.jsonl": {
+      "sha256": "fdbcc6a9149653ee457f6ba247ce3e8649be39ac5d7f8c3670e1c84cfbc0bc58",
+      "bytes": 1786212
+    },
+    "box/data/records/GBPUSD/paper/trades.jsonl": {
+      "sha256": "89c30bddb1e59afc51e8c2ab5341c496d363e5b78344e077c50feb82f5fc084f",
+      "bytes": 48674
+    },
+    "box/data/orders/GBPUSD/paper_orders.jsonl": {
+      "sha256": "0c930d457a96a2b9bc1e1677a3879c9d9fae97efe121d2739632aed8c80fadad",
+      "bytes": 159171
+    },
+    "box/settings.toml": {
+      "sha256": "d163e985fd55c8591fe5a59a4df1bbdee437d0335f8158af42b26db5e40c24d0",
+      "bytes": 52708
+    },
+    "box/switches.env": {
+      "sha256": "893722e9d95dc9d4f08fc174abbcc6184dd63fe881ce769ba2dd193c1a5b27be",
+      "bytes": 3559
+    }
+  },
+  "2025-12-05": {
+    "out/matched_entries.json": {
+      "sha256": "ef5de4605f825648603f76b12c462c1bf10782d0fb68c63b73ab6115b557a78c",
+      "bytes": 11215
+    },
+    "out/peak.json": {
+      "sha256": "5ae96c91889cc1418af65d462c4a8d91fb5ec8c418756dc6bcf47cc6b3b27254",
+      "bytes": 56
+    },
+    "out/result.txt": {
+      "sha256": "b3848b0f3a767a93b59b180f6cd31cd6a1b2277f7383aa834c4f0019f2f8c6a8",
+      "bytes": 2156
+    },
+    "out/readings.jsonl": {
+      "sha256": "5bfb4777f4ca1221b87092c3ff3609a652c1c220652188fbf63ac8961ccb61b4",
+      "bytes": 1883630
+    },
+    "box/data/records/GBPUSD/paper/trades.jsonl": {
+      "sha256": "d63e58fa999b191621848edc608a74578c78bb6dc7af452ead0b7486fd2c3eb2",
+      "bytes": 53586
+    },
+    "box/data/orders/GBPUSD/paper_orders.jsonl": {
+      "sha256": "13396fce81fd34c27bdc3dc6d2e984556316ec617f822f57dc96799924d68f6f",
+      "bytes": 135035
+    },
+    "box/settings.toml": {
+      "sha256": "f6ca5592e8a21f86eb1ebef40cfe8aaf8e0c4647e78b45657850b282653941e9",
+      "bytes": 52708
+    },
+    "box/switches.env": {
+      "sha256": "893722e9d95dc9d4f08fc174abbcc6184dd63fe881ce769ba2dd193c1a5b27be",
+      "bytes": 3559
+    }
+  }
+}
