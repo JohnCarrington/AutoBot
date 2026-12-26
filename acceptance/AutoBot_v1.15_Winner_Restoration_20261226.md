@@ -9,20 +9,23 @@ Independently restarted each date with the same original warm-up, configuration,
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 2025-12-09 | 59,354 | -31.50 | +8.40 | +39.90 | 4/8 | 1/6 | 5 |
 | 2025-12-10 | 76,022 | -31.60 | +6.03 | +37.63 | 5/7 | 1/3 | 3 |
-| **holdout (2/3)** | **135,376** | **-63.10** | **+14.43** | **+77.53** | **9/15** | **2/9** | **5** |
-| **benchmark (0/5)** | **0** | **+0.00** | **+0.00** | **+0.00** | **0/0** | **0/0** | **0** |
+| 2025-12-11 | 71,012 | +255.15 | +308.60 | +53.45 | 15/12 | 8/8 | 7 |
+| 2025-12-15 | 56,574 | -19.95 | -11.85 | +8.10 | 9/12 | 4/8 | 7 |
+| 2025-12-17 | 76,697 | +490.00 | +486.80 | -3.20 | 7/9 | 7/7 | 7 |
+| **holdout (3/3)** | **206,388** | **+192.05** | **+323.03** | **+130.98** | **24/27** | **10/17** | **7** |
+| **benchmark (2/5)** | **133,271** | **+470.05** | **+474.95** | **+4.90** | **16/21** | **11/15** | **7** |
 
 ## Strategy results (net pips, completed dates only)
 
 | Strategy | 9–11 old/new | 15–19 old/new |
 |---|---:|---:|
 | Bollinger bounce | +0.00 / +0.00 | +0.00 / +0.00 |
-| EMA pullback | -12.00 / -12.00 | +0.00 / +0.00 |
+| EMA pullback | -21.65 / -12.00 | +0.95 / +0.95 |
 | STP structural | +0.00 / +17.63 | +0.00 / +0.00 |
-| direct price movement | -14.20 / +10.80 | +0.00 / +0.00 |
-| level reversal | -6.50 / +3.60 | +0.00 / +0.00 |
+| direct price movement | +267.50 / +292.50 | +490.00 / +490.00 |
+| level reversal | -32.20 / +21.70 | -0.10 / +4.80 |
 | range trade | +0.00 / +0.00 | +0.00 / +0.00 |
-| slow grind | -30.40 / -5.60 | +0.00 / +0.00 |
+| slow grind | -21.60 / +3.20 | -20.80 / -20.80 |
 
 ## Changes and observed winners
 
@@ -43,6 +46,14 @@ Independently restarted each date with the same original warm-up, configuration,
 - 2025-12-10: 2 newly admitted wins, +22.13 pips. Overlapping trades on one move are not independent opportunities.
   - STP structural buy at 16:10:00 UTC, +17.63 pips, closed 15 minutes before big news.
   - slow grind buy at 16:42:34 UTC, +4.50 pips, closed 15 minutes before big news.
+- 2025-12-11: 1 newly admitted wins, +43.80 pips. Overlapping trades on one move are not independent opportunities.
+  - level reversal buy at 10:02:10 UTC, +43.80 pips, strategy policy trailing stop.
+- 2025-12-15: 4 newly admitted wins, +17.70 pips. Overlapping trades on one move are not independent opportunities.
+  - level reversal buy at 18:05:00 UTC, +0.40 pips, 20:30 UK close.
+  - level reversal buy at 18:55:20 UTC, +7.40 pips, 20:30 UK close.
+  - level reversal buy at 19:36:40 UTC, +5.40 pips, 20:30 UK close.
+  - level reversal buy at 19:40:12 UTC, +4.50 pips, 20:30 UK close.
+- 2025-12-17: 0 newly admitted wins, +0.00 pips. Overlapping trades on one move are not independent opportunities.
 
 ## Invariance and limitations
 
