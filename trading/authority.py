@@ -425,6 +425,48 @@ class Authority:
             out.append(got)
         return out
 
+    def _fresh_entry_origin(self, direction: str, since: datetime, bid: Decimal) -> str | None:
+        """Entry-only: a new confirmed leg or a sustained break of opposing protection.
+
+        Two *completed* closes through the same opposing protected swing, with the
+        current executable/chart price still through it. The break must have
+        occurred after the old event. This does not clear lifecycle stops used by
+        existing positions, nor authorise an intrabar touch or a stale breach.
+        """
+        from market_structure.lifecycle import beyond
+        facts = self.life._facts
+        if not facts:
+            return None
+        f = facts[-1]
+        if f.at <= since or f.protected is None:
+            return None
+        if (f.direction == direction and not f.invalidated
+                and f.established is not None and f.established > since
+                and beyond(direction, f.close, f.protected)
+                and beyond(direction, bid, f.protected)):
+            return f"new 5-minute leg established at {f.established:%H:%M} after the prior event"
+        if f.direction not in ("up", "down") or f.direction == direction:
+            return None
+        level = f.protected
+        if not (beyond(direction, f.close, level) and beyond(direction, bid, level)):
+            return None
+        count = 0
+        for x in reversed(facts):
+            if x.at <= since:
+                break
+            if x.direction != f.direction or x.protected != level:
+                break
+            if not beyond(direction, x.close, level):
+                if count >= 2:
+                    return f"fresh opposing 5-minute protection break {level}, held on completed closes"
+                break
+            count += 1
+        # The opposing leg itself may have formed since the old event, so
+        # its protection could not have been broken before that event.
+        if count >= 2 and f.established is not None and f.established > since:
+            return f"fresh opposing 5-minute protection break {level}, held on completed closes"
+        return None
+
     def _movement(self, strategy: str, direction: str, bid: Decimal, ctx: dict) -> tuple[str | None, list[str]]:
         """Why the movement does not allow this idea (None: it does), and the evidence read."""
         from pma.direction import verdict
@@ -438,6 +480,13 @@ class Authority:
             fresh = (strategy not in JOINS or strategy == RANGE_TRADE) and setup is not None and setup > s.at
             if strategy == STP_STRUCTURAL:
                 fresh = self._reaction(direction, bid, ctx) is not None and self.guard.last.candle.start >= s.at
+            from market_structure.lifecycle import RANGE_REJECTION, EXHAUSTION
+            from trading.entry_policy import enabled
+            if not fresh and enabled(self.e) and s.kind in (RANGE_REJECTION, EXHAUSTION):
+                origin = self._fresh_entry_origin(direction, s.at, bid)
+                if origin:
+                    fresh = True
+                    found.append(origin)
             if not fresh:
                 return self.life.refusal(direction), found
         v = verdict(self.e.prospective.direction_now(), direction)
@@ -470,7 +519,19 @@ class Authority:
             return (f"price is beyond the range {rd['destination_edge']} {rd['destination']} and the hourly breakout is "
                     "not confirmed"), {}
         if rd and rd.get("reached"):
-            return f"the movement's destination, the range {rd['destination_edge']} {rd['destination']}, is already reached", {}
+            # "Reached" is the most recent historical edge event, not a
+            # statement about current price. A new local movement originating
+            # after a rejection may revisit the same edge. Keep the distance
+            # to that edge in the reward test; do not waive actual room.
+            from trading.entry_policy import enabled
+            edge = rd.get("last_edge") or {}
+            sign = 1 if direction == "up" else -1
+            origin = None
+            if enabled(self.e) and edge.get("kind") == "rejected" and edge.get("time_utc"):
+                origin = self._fresh_entry_origin(direction, datetime.fromisoformat(edge["time_utc"]), entry - spread if sign == 1 else entry)
+            if (not origin or sign * (Decimal(rd["destination"]) - entry) < abs(entry-stop)/2):
+                return f"the movement's destination, the range {rd['destination_edge']} {rd['destination']}, is already reached", {}
+            rd = rd | {"reached": False, "new_origin": origin}
         if strategy not in MINIMUM_REWARD:
             return None, {}
         if strategy in (DIRECT_MOVEMENT, *TICK_STRATEGIES):
