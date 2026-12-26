@@ -434,15 +434,19 @@ class ZoneEntry:
     # ---- STP_FIRST_DIRECTION_ONLY (owner, 23 December 2026) ---------------------------------------------------
 
     def _first_direction(self, live: list, opps: dict, now: datetime) -> list:
-        """The recommendations STP structural owns now: those in the first direction (stp/live_zones.py first_direction)."""
-        from stp.live_zones import first_direction
+        """Second-direction-only STP admission; the existing management switch and all exit paths are untouched.
+
+        The shared movement hierarchy supplies ownership. A missing/unknown owner never authorises a reversal.
+        The original method name and call site are retained so the rest of the executor is unchanged.
+        """
+        from stp.live_zones import countertrend
         out = []
         for b in live:
             o = opps.get(b["id"])
-            if o is not None and not first_direction(o):
-                self._note(b["id"], now, NOT_FIRST, f"{o.get('shared_role') or o.get('opportunity')}: not opened by STP "
-                           "structural; a reversal is a Bollinger bounce's or a level reversal's "
-                           "(STP_FIRST_DIRECTION_ONLY)", None)
+            if o is None or not countertrend(o):
+                owner = (o or {}).get("shared_role") or (o or {}).get("opportunity") or "unknown"
+                self._note(b["id"], now, "not the second direction",
+                           f"{owner}: not opened by STP structural; only a shared reversal plan is eligible", None)
                 continue
             out.append(b)
         return out
