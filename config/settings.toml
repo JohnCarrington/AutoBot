@@ -67,7 +67,7 @@ max_open_trades_per_strategy = 1
 bollinger_bounce_extra_opposite_direction_trades = 1
 # Most trades open at once: a hard limit counting every strategy's trades and every order sent and not yet settled
 # (owner, 23 December 2026).
-max_open_trades = 7
+max_open_trades = 10
 
 [orders]
 # The order sender (design 7). Every order, confirmation, refusal and close is recorded in

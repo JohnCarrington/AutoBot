@@ -168,7 +168,7 @@ def observed_opened(*a, **k):
     r = original_opened(*a, **k)
     n = len(e.sender.open_trades())
     peak[0] = max(peak[0], n)
-    assert n <= 7, n
+    assert n <= s.limits.max_open_trades, n
     return r
 e._opened = observed_opened
 
