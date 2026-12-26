@@ -292,6 +292,9 @@ def test_exits_hours_and_news(S, name):
     assert take_profit_pips(S, name) == 100
     assert trail(S, name) == (D(12), 3)
     assert forced_close_at(S, name, U(2026, 11, 4, 10, 0)) == U(2026, 11, 4, 20, 30)
+    from tests.technical.test_strategies import assert_big_news_close, assert_aggregate_cap
+    assert_big_news_close(S, name)
+    assert_aggregate_cap(S, name)
     assert not closed_on_level_rejection(name)
     assert "outside the trading hours 06:00 to 20:30 UK" in may_open(S, "GBPUSD", name, U(2026, 11, 4, 20, 30), [])
     assert may_open(S, "GBPUSD", name, U(2026, 11, 4, 6, 0), []) == []

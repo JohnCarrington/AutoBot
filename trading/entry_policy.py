@@ -1,24 +1,17 @@
-"""Isolated paper-only follow-on to the proven five-rule entry research.
-
-All ordinary order, safety, opportunity, management and countertrend gates remain.
-Enable only the named research variants in AUTOBOT_ENTRY_REPAIR.
+"""Consolidated v1.15 entry policy. Native signals, baseline movement authority,
+order safeguards and management remain authoritative. The same policy applies
+to paper and broker execution when explicitly enabled in settings.
 """
 from datetime import datetime, timedelta
 from decimal import Decimal as D
-from os import environ
 from market_structure.lifecycle import EXHAUSTION
-from strategies.common import SLOW_GRIND
+from strategies.common import DIRECT_MOVEMENT, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL
 
-RULES = frozenset(("ema", "resumption", "late_grind"))
+RULES = ("distinct_ema", "arrived_pullback", "correction_room", "unconfirmed_break", "weak_reversal")
 MAJOR_RECOVERED = "movement recovered at new Major rejection"
 
-def enabled(engine, rule):
-    active = set(environ.get("AUTOBOT_ENTRY_REPAIR", "").split(","))
-    if "all" not in active and rule not in active:
-        return False
-    if not getattr(getattr(engine, "sender", None), "paper", False):
-        raise RuntimeError("entry repair experiments require paper execution")
-    return True
+def enabled(engine):
+    return bool(getattr(getattr(getattr(engine, "s", None), "switches", None), "v115_entry_policy", False))
 
 def exhaustion_stop(authority, direction):
     if authority is None:
@@ -48,7 +41,7 @@ def confirmed_resume(life, direction, deferred_at, now):
 
 def hold_pullback(engine, idea, tick, result=None, same_candle=False):
     """Keep only a native setup stopped by exhaustion, not safety or broker refusals."""
-    if not enabled(engine, "ema") or not idea.allowed:
+    if not enabled(engine) or not idea.allowed:
         return False
     price = getattr(tick, engine.s.chart.price)
     ppp = D(engine.s.market.points_per_pip)
@@ -81,7 +74,7 @@ def hold_pullback(engine, idea, tick, result=None, same_candle=False):
     return False
 
 def release_pullback(engine, tick):
-    if not enabled(engine, "ema") or engine.authority is None:
+    if not enabled(engine) or engine.authority is None:
         return
     runner = engine.runner
     if not runner.week or runner.waiting_for_finished_candle(
@@ -122,7 +115,7 @@ def rejection_fact(journey, direction, chart, now):
 
 def recover_rejection(authority, now, chart):
     """Only an older exhaustion can be reset by a fresh structural origin."""
-    if not enabled(authority.e, "resumption"):
+    if not enabled(authority.e):
         return
     j = getattr(authority.e.prospective._context(), "journey", None)
     for direction, stop in list(authority.life.stops.items()):
@@ -136,7 +129,7 @@ def recover_rejection(authority, now, chart):
                               low=str(fact[1]), high=str(fact[2]))
 
 def rejection_support(authority, direction, chart):
-    if not enabled(authority.e, "resumption"):
+    if not enabled(authority.e):
         return None
     event = authority.life.major_recoveries.get(direction)
     if event is None or direction in authority.life.stops:
@@ -155,7 +148,7 @@ def late_grind_refusal(authority, idea, quote):
     price (or already arrived in the premise) is challenged. No generic 'zero
     room' or momentum cutoff; a confirmed passage must select its new target.
     """
-    if idea.strategy != SLOW_GRIND or not enabled(authority.e, "late_grind"):
+    if idea.strategy != SLOW_GRIND or not enabled(authority.e):
         return None
     from strategies.common import trade_premise
     from analyser.regime import JOURNEY, TURN
@@ -170,4 +163,48 @@ def late_grind_refusal(authority, idea, quote):
     near = D(z["low"] if buy else z["high"])
     if p.get("arrived_before_entry") or (entry >= near if buy else entry <= near):
         return f"late Slow Grind: {p['kind']} destination {z['klass']} {z['low']}-{z['high']} already reached; wait for a new destination"
+    return None
+
+def extra_refusal(authority, idea, quote, stop_points, record, active):
+    """Read only the executable quote and already-available movement context."""
+    ctx = idea.context
+    strategy = idea.strategy
+    want = "up" if idea.direction == "buy" else "down"
+    bid, offer = map(lambda x: D(str(x)), quote)
+    entry = offer if want == "up" else bid
+    pips = D(str(stop_points)) / authority.pip
+    state = record.get("state")
+    facts = record.get("evidence") or []
+    # A separate strategy may not resubmit the pullback signal under a different name.
+    if "distinct_ema" in active and strategy == DIRECT_MOVEMENT:
+        reason = (ctx.get("tick") or {}).get("why", "")
+        if reason.startswith("EMA pullback;"):
+            return "E1: EMA pullback signal belongs to EMA Pullback, not EMA21 crossover"
+    # An already-arrived continuation has no remaining journey. Use the very same
+    # causal premise the trade manager would record on opening, rather than an RSI cutoff.
+    if "arrived_pullback" in active and strategy == EMA_PULLBACK:
+        from strategies.common import trade_premise
+        p = trade_premise(authority.s, strategy, idea.direction, authority.e.prospective._context(), entry)
+        if p and p.get("arrived_before_entry"):
+            return "E2: pullback journey already arrived at its structural destination; wait for resumption"
+    # A short correction is not an established reversal. Apply the existing 1.5R hourly
+    # room standard to it, without requiring Daily/H4 alignment or inventing a fixed cap.
+    if "correction_room" in active and strategy in (DIRECT_MOVEMENT, SLOW_GRIND) and state == "temporary correction":
+        room = record.get("room_check", {}).get("room_pips")
+        if room in (None, "UNKNOWN") or D(str(room)) < D("1.5") * pips:
+            return f"E3: temporary correction has {room} pips of usable room, {D('1.5')*pips} required"
+    # A breakout followed by a re-cross inside the old flat range, without independent
+    # directional evidence, is a failed passage rather than a fresh breakout entry.
+    if "unconfirmed_break" in active and strategy == DIRECT_MOVEMENT and ctx.get("direct_basis") == "break" and not facts:
+        b = authority.guard.broke
+        if b is None or (bid <= b.upper if want == "up" else bid >= b.lower):
+            return "E4: EMA21 recross is back inside the broken range without fresh directional evidence"
+    # Native level reversal already supplies a rejection. Only challenge an uncorroborated
+    # reversal against a still-established hourly movement with inadequate room.
+    if "weak_reversal" in active and strategy == LEVEL_REVERSAL and not facts:
+        h = getattr(authority.e.prospective._context(), "hourly", None)
+        if getattr(h, "direction", None) not in (None, want) and "established" in str(getattr(h,"state", "")):
+            room = record.get("room_check", {}).get("room_pips")
+            if room in (None, "UNKNOWN") or D(str(room)) < D("1.5") * pips:
+                return f"E5: uncorroborated level reversal against established H1; room {room}, {D('1.5')*pips} required"
     return None

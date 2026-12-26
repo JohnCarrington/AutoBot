@@ -250,10 +250,10 @@ class Authority:
         return sorted((x for x in out if x[0] >= since), key=lambda x: x[0])
 
     def _recovery_journal(self, since):
-        """Confirmed Major recovery facts already recorded by this paper build."""
+        """Confirmed Major recovery facts already recorded by the entry policy."""
         import json
-        from trading.entry_repair import enabled, MAJOR_RECOVERED
-        if not enabled(self.e, "resumption"):
+        from trading.entry_policy import enabled, MAJOR_RECOVERED
+        if not enabled(self.e):
             return []
         f = getattr(getattr(self.e, "book", None), "decisions_file", None)
         if f is None or not f.exists():
@@ -340,7 +340,7 @@ class Authority:
         if e is not None and e.kind == "rejected":
             self.life.edge(e.edge, e.time_utc, e.extreme)
         self.life.channel(self.h1.candidate(), self.h1.early_at)
-        from trading.entry_repair import recover_rejection
+        from trading.entry_policy import recover_rejection
         recover_rejection(self, c.end, getattr(c, f"{self.side}_close"))
 
     # ---- readiness --------------------------------------------------------------------------------------------------
@@ -419,7 +419,7 @@ class Authority:
         got = self._reaction(direction, bid, ctx or {})
         if got:
             out.append(got)
-        from trading.entry_repair import rejection_support
+        from trading.entry_policy import rejection_support
         got = rejection_support(self, direction, bid)
         if got:
             out.append(got)
@@ -532,26 +532,20 @@ class Authority:
         """The order sender's question. The reason to refuse, or None. The whole reading goes with the idea."""
         try:
             why, rec = self._judge(idea, now, quote, Decimal(stop_points), tp)
+            # Preserve every baseline refusal. The consolidated policy can only
+            # add restrictions; exceptions are handled by the same fail-closed gate.
+            from trading.entry_policy import enabled, extra_refusal, RULES, late_grind_refusal
+            if why is None and enabled(self.e):
+                why = extra_refusal(self, idea, quote, stop_points, rec, RULES)
+                if why:
+                    rec["entry_research"] = why
+                else:
+                    why = late_grind_refusal(self, idea, quote)
+                    if why:
+                        rec["entry_repair"] = why
         except Exception as ex:                             # noqa: BLE001 - never sent unjudged
             log.exception("The movement could not be judged for %s %s: not sent.", idea.strategy, idea.direction)
             why, rec = f"the movement could not be judged ({type(ex).__name__}: {ex})", {}
-        # Isolated entry research only. All baseline refusals remain authoritative.
-        if why is None:
-            import os
-            from trading.entry_research import extra_refusal, RULES
-            active = os.environ.get("AUTOBOT_ENTRY_RESEARCH", "").split(",")
-            if active == ["all"]:
-                active = RULES
-            if any(x in RULES for x in active):
-                assert self.e.sender.paper, "entry research must never place a live order"
-                why = extra_refusal(self, idea, quote, stop_points, rec, active)
-                if why:
-                    rec["entry_research"] = why
-        if why is None:
-            from trading.entry_repair import late_grind_refusal
-            why = late_grind_refusal(self, idea, quote)
-            if why:
-                rec["entry_repair"] = why
         self.last = {"at": now.isoformat(), "strategy": idea.strategy, "direction": idea.direction, "passed": why is None,
                      "why": why} | rec
         idea.context["execution_assessment"] = {k: v for k, v in self.last.items() if k not in ("strategy", "direction")}

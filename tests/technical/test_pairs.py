@@ -54,7 +54,6 @@ epic = "{JPY_EPIC}"
 pip_size = "0.01"
 price_scale = 1000
 """
-WATCHED = re.compile(r"\[pairs\.(?:EURUSD|USDJPY)\]\n(?:(?!\[).*\n)*")     # the real settings' watched pairs are left out here
 SWITCHES = """PAIRS_ON={pairs}
 NEW_TRADES_FROM=06:00
 NEW_TRADES_UNTIL=20:30
@@ -92,8 +91,7 @@ TREND_ENDS_IN_CONSOLIDATION=off
 
 
 def pretend(tmp_path, pairs_on="EURUSD,EURJPY"):
-    text = WATCHED.sub("", DEFAULT_PATH.read_text())
-    assert "EURUSD]" not in text and "[market_hours]" in text
+    text = DEFAULT_PATH.read_text()
     text = re.sub(r'^folder = "/opt/autobot/data/(\w+)"', lambda m: f'folder = "{tmp_path}/data/{m.group(1)}"',
                   text, flags=re.M)
     toml = tmp_path / "settings.toml"

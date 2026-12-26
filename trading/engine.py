@@ -1246,7 +1246,7 @@ class Trading:
             if self.zone_entry is not None:
                 self.zone_entry.on_tick(tick)
             if intrabar:
-                from trading.entry_repair import release_pullback
+                from trading.entry_policy import release_pullback
                 release_pullback(self, tick)
                 for idea, t in self.runner.pullback_tick(tick):
                     self._pullback_entry(idea, t)
@@ -1283,7 +1283,7 @@ class Trading:
             if not idea.allowed:
                 return None
             if key in self.fired:
-                from trading.entry_repair import hold_pullback
+                from trading.entry_policy import hold_pullback
                 hold_pullback(self, idea, tick, same_candle=True)
                 self.book.decision("idea not sent again", tick.time, strategy=idea.strategy, direction=idea.direction,
                                    entry_price=idea.entry_price,
@@ -1305,7 +1305,7 @@ class Trading:
             td = self._trend_day(idea.time)
             r = self._place(idea, td)
             if not r.ok:
-                from trading.entry_repair import hold_pullback
+                from trading.entry_policy import hold_pullback
                 hold_pullback(self, idea, tick, result=r)
                 return r
             self._opened(idea, r, tick.time, td)

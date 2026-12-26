@@ -37,16 +37,6 @@ def no_real_network(monkeypatch):
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", guarded_send)
 
 
-@pytest.fixture(autouse=True)
-def shared_assessment(request, monkeypatch):
-    """The shared movement assessment (trading/authority.py) is always there on live prices and refuses every order until it
-    has its history. The tests of the other parts were written without it and give no history, so they run without it;
-    a test marked `shared_assessment` runs the engine as it is."""
-    if request.node.get_closest_marker("shared_assessment") is None:
-        from trading import authority
-        monkeypatch.setattr(authority, "mandatory", lambda engine: False)
-
-
 # The switches normally come from the real .env, next to the IG secrets. Tests
 # never read the real .env: every test uses this pretend file instead
 # (GBPUSD only, 06:00 to 20:30, every strategy on except the three session strategies (their own tests switch

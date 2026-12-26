@@ -1,5 +1,9 @@
 """The switches in .env (next to the IG secrets), checked at start-up:
 
+  V115_ENTRY_POLICY           on or off (off if omitted): use the consolidated, tested movement-entry corrections.
+                              Preserves baseline refusals, settings, execution safeguards and strategy management.
+  STRATEGY_SPECIFIC_MANAGEMENT on or off (off if omitted): tested strategy-specific stops and exits with the hard
+                              seven-position aggregate cap, not the individual strategy caps.
   PAIRS_ON                    the pairs switched on, e.g. GBPUSD or GBPUSD,EURUSD
                               (each must have a [pairs.<PAIR>] section in settings.toml)
   NEW_TRADES_FROM             trading hours, UK time "HH:MM": new trades from ...
@@ -442,6 +446,7 @@ def _opposite_rule(v: str) -> str:
 
 # .env key -> (name in settings.switches, check)
 SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
+    "V115_ENTRY_POLICY": ("v115_entry_policy", _on_off),
     "STRATEGY_SPECIFIC_MANAGEMENT": ("strategy_specific_management", _on_off),
     "PAIRS_ON": ("pairs_on", _pairs),
     "NEW_TRADES_FROM": ("new_trades_from", _time),
@@ -590,7 +595,7 @@ SWITCHES: dict[str, tuple[str, Callable[[str], Any]]] = {
 # Switches that may be left out of .env, and their value then (owner, 15 November 2026: both off by default).
 # Restoration of Step 3 (owner, 6 December 2026): every trading restriction added after Step 3 is OFF if left out;
 # the comments below say when each was added.
-OPTIONAL: dict[str, str] = {"STRATEGY_SPECIFIC_MANAGEMENT": "off", "BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": "off", "ONE_SIGNAL_ONE_TRADE": "off",
+OPTIONAL: dict[str, str] = {"V115_ENTRY_POLICY": "off", "STRATEGY_SPECIFIC_MANAGEMENT": "off", "BOUNCE_ONLY_NEAR_TIMES": "off", "PLANNER_OBSERVE": "off", "ONE_SIGNAL_ONE_TRADE": "off",
                             # the structural classification recorder, observe only (owner, 6 December 2026)
                             "STRUCTURE_OBSERVE": "off",
                             # the Market Context, Phase 1 of the market intelligence roadmap (owner, 8 December 2026)

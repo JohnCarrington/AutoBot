@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from strategies.common import DIRECT_MOVEMENT, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL, RANGE_TRADE
-from trading.entry_research import extra_refusal, RULES
+from trading.entry_policy import extra_refusal, RULES
 
 def setup(strategy, direction="buy", state="temporary correction", room="5", evidence=None,
           basis="ordinary", reason="EMA21 price cross; movement", hourly="down", boundary=101):

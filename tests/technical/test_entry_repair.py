@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from market_structure.lifecycle import Lifecycle, Stop, EXHAUSTION, FAILED_PREMISE
-from trading.entry_repair import confirmed_resume, rejection_fact, late_grind_refusal, recover_rejection
+from trading.entry_policy import confirmed_resume, rejection_fact, late_grind_refusal, recover_rejection
 from strategies.ema_pullback.strategy import EmaPullback, _Setup, HourlyTrend
 from strategies.common import SLOW_GRIND
 from analyser.regime import JOURNEY, TURN, EDGE
@@ -93,9 +93,8 @@ def test_rejection_requires_confirmed_opposite_zone_passage(chart,dir_,valid):
     assert bool(rejection_fact(rejection(),dir_,chart,T+timedelta(minutes=6)))==valid
 
 def test_no_major_recovery_for_failed_movement_or_old_event(monkeypatch):
-    monkeypatch.setenv("AUTOBOT_ENTRY_REPAIR","resumption")
     life=Lifecycle(); now=T+timedelta(minutes=6)
-    engine=NS(sender=NS(paper=True),prospective=NS(_context=lambda:NS(journey=rejection())))
+    engine=NS(s=NS(switches=NS(v115_entry_policy=True)),sender=NS(paper=True),prospective=NS(_context=lambda:NS(journey=rejection())))
     authority=NS(e=engine,life=life)
     life._stop(Stop("down",FAILED_PREMISE,T,D(90),"protected swing"))
     recover_rejection(authority,now,D(99)); assert "down" in life.stops
@@ -111,10 +110,9 @@ def test_no_major_recovery_for_failed_movement_or_old_event(monkeypatch):
     ("sell",(D(105),D(106)),TURN,True),("sell",(D(106),D(107)),JOURNEY,False),
     ("buy",(D(100),D(101)),EDGE,False)])
 def test_slow_grind_own_destination_only(monkeypatch,direction,quote,kind,expected):
-    monkeypatch.setenv("AUTOBOT_ENTRY_REPAIR","late_grind")
     import strategies.common
     monkeypatch.setattr(strategies.common,"trade_premise",lambda *a:{"kind":kind,"destination":{"klass":"Major","low":"100","high":"105"}})
-    a=NS(e=NS(sender=NS(paper=True),prospective=NS(_context=lambda:None)),s=NS())
+    a=NS(e=NS(s=NS(switches=NS(v115_entry_policy=True)),sender=NS(paper=True),prospective=NS(_context=lambda:None)),s=NS())
     assert bool(late_grind_refusal(a,NS(strategy=SLOW_GRIND,direction=direction),quote))==expected
 
 def test_calendar_metadata_reconstructs_exact_ohlc_but_keeps_missing_slots():
@@ -137,20 +135,25 @@ def test_calendar_metadata_reconstructs_exact_ohlc_but_keeps_missing_slots():
     with pytest.raises(ValueError,match="OHLC differs"):
         repaired_candle(replace(c,sell_close=D(999)),cs,bounds)
 
-def test_repair_guard_paper_only(monkeypatch):
-    from trading.entry_repair import enabled
+def test_policy_switch_same_for_paper_and_broker_default_off(monkeypatch):
+    from trading.entry_policy import enabled
     monkeypatch.setenv("AUTOBOT_ENTRY_REPAIR","all")
-    with pytest.raises(RuntimeError, match="paper"):
-        enabled(NS(sender=NS(paper=False)),"ema")
+    monkeypatch.setenv("AUTOBOT_ENTRY_RESEARCH","all")
+    for paper in (True, False):
+        e=NS(sender=NS(paper=paper),s=NS(switches=NS()))
+        assert not enabled(e)
+        e.s.switches.v115_entry_policy=True
+        assert enabled(e)
+        e.s.switches.v115_entry_policy=False
+        assert not enabled(e)
 
 def test_slow_grind_real_premise_labels_and_zone(monkeypatch):
     from analyser.regime import REVERSAL_RISK, TREND, ZoneRef
-    from trading.entry_repair import late_grind_refusal
-    monkeypatch.setenv('AUTOBOT_ENTRY_REPAIR','late_grind')
+    from trading.entry_policy import late_grind_refusal
     zone=ZoneRef(D('13439.5'),D('13450'),'Major','weekly R1')
     j=NS(rejected_at={'low':13426.7,'high':13438,'class':'Major'})
     ctx=NS(candle_utc=T,regime=NS(regime=REVERSAL_RISK,direction='down'),journey=j,barriers=[zone])
-    engine=NS(sender=NS(paper=True),prospective=NS(_context=lambda:ctx))
+    engine=NS(s=NS(switches=NS(v115_entry_policy=True)),sender=NS(paper=True),prospective=NS(_context=lambda:ctx))
     settings=NS(switches=NS(regime_management=True,regime_exhaustion=False))
     a=NS(e=engine,s=settings); idea=NS(strategy=SLOW_GRIND,direction='buy')
     assert 'turn trade destination Major' in late_grind_refusal(a,idea,(D('13440'),D('13440.7')))
