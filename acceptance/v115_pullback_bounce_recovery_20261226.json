@@ -1,0 +1,1276 @@
+{
+  "status": "diagnostic targeted dates only",
+  "days": [
+    {
+      "date": "2025-12-10",
+      "peak": 4,
+      "ticks": 76022,
+      "closed": 7,
+      "opened": 7,
+      "tick_sha256": "4d8b831d071ea6261883300f7764858d2b9770f43c2dd99f2b2b802a56c94ab5",
+      "baseline": {
+        "trades": 7,
+        "wins": 3,
+        "losses": 4,
+        "flat": 0,
+        "net_pips": "6.03125000000000000000000000",
+        "gross_wins_pips": "32.93125000000000000000000000",
+        "gross_losses_pips": "-26.90000"
+      },
+      "candidate": {
+        "trades": 7,
+        "wins": 4,
+        "losses": 3,
+        "flat": 0,
+        "net_pips": "28.03125000000000000000000000",
+        "gross_wins_pips": "42.93125000000000000000000000",
+        "gross_losses_pips": "-14.90000"
+      },
+      "strategies": {
+        "Bollinger bounce": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0"
+        },
+        "EMA pullback": {
+          "baseline": {
+            "trades": 1,
+            "wins": 0,
+            "losses": 1,
+            "flat": 0,
+            "net_pips": "-12.00000",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "-12.00000"
+          },
+          "candidate": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "10.00000",
+            "gross_wins_pips": "10.00000",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "22.00000"
+        },
+        "STP structural": {
+          "baseline": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "17.63125000000000000000000000",
+            "gross_wins_pips": "17.63125000000000000000000000",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "17.63125000000000000000000000",
+            "gross_wins_pips": "17.63125000000000000000000000",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0E-26"
+        },
+        "direct price movement": {
+          "baseline": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "10.80000",
+            "gross_wins_pips": "10.80000",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "10.80000",
+            "gross_wins_pips": "10.80000",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0.00000"
+        },
+        "level reversal": {
+          "baseline": {
+            "trades": 2,
+            "wins": 0,
+            "losses": 2,
+            "flat": 0,
+            "net_pips": "-4.80000",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "-4.80000"
+          },
+          "candidate": {
+            "trades": 2,
+            "wins": 0,
+            "losses": 2,
+            "flat": 0,
+            "net_pips": "-4.80000",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "-4.80000"
+          },
+          "delta_pips": "0.00000"
+        },
+        "range trade": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0"
+        },
+        "slow grind": {
+          "baseline": {
+            "trades": 2,
+            "wins": 1,
+            "losses": 1,
+            "flat": 0,
+            "net_pips": "-5.60000",
+            "gross_wins_pips": "4.50000",
+            "gross_losses_pips": "-10.10000"
+          },
+          "candidate": {
+            "trades": 2,
+            "wins": 1,
+            "losses": 1,
+            "flat": 0,
+            "net_pips": "-5.60000",
+            "gross_wins_pips": "4.50000",
+            "gross_losses_pips": "-10.10000"
+          },
+          "delta_pips": "0.00000"
+        }
+      },
+      "added": [
+        {
+          "strategy": "EMA pullback",
+          "direction": "buy",
+          "opened_at": "2025-12-10 16:30:01.758000+00:00",
+          "fill": "13330.60000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": "100",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "10.00000",
+          "baseline_state": "close",
+          "reference": "ABR251210163001-00000006",
+          "exit_at": "2025-12-10 17:20:00+00:00",
+          "exit_reason": "the profit lock: back to 10 pips up after 15 up",
+          "exit_price": "13340.60000",
+          "stop_moves": 0,
+          "best": "15.20000"
+        }
+      ],
+      "removed": [
+        {
+          "strategy": "EMA pullback",
+          "direction": "buy",
+          "opened_at": "2025-12-10 15:02:59.075000+00:00",
+          "fill": "13335.80000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": "100",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-12.00000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251210150259-00000004",
+          "exit_at": "2025-12-10 15:19:39.962000+00:00",
+          "exit_reason": "the stop at IG",
+          "exit_price": "13323.80000",
+          "stop_moves": 0,
+          "best": "0.60000"
+        }
+      ],
+      "baseline_ledger": [
+        {
+          "strategy": "slow grind",
+          "direction": "buy",
+          "opened_at": "2025-12-10 08:33:47.819000+00:00",
+          "fill": "13324.30000",
+          "close_at": "2025-12-10 13:15:00+00:00",
+          "stop_pips": "10",
+          "take_profit_pips": "40",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-10.10000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251210083347-00000001",
+          "exit_at": "2025-12-10 09:02:55.279000+00:00",
+          "exit_reason": "strategy policy protective stop",
+          "exit_price": "13314.20000",
+          "stop_moves": 0,
+          "best": "2.60000"
+        },
+        {
+          "strategy": "level reversal",
+          "direction": "buy",
+          "opened_at": "2025-12-10 12:01:36.840000+00:00",
+          "fill": "13312.90000",
+          "close_at": "2025-12-10 13:15:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": null,
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-2.20000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210120136-00000002",
+          "exit_at": "2025-12-10 13:15:04.258000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13310.70000",
+          "stop_moves": 0,
+          "best": "4.10000"
+        },
+        {
+          "strategy": "level reversal",
+          "direction": "buy",
+          "opened_at": "2025-12-10 12:15:01.749000+00:00",
+          "fill": "13313.30000",
+          "close_at": "2025-12-10 13:15:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": null,
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-2.60000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210121501-00000003",
+          "exit_at": "2025-12-10 13:15:04.258000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13310.70000",
+          "stop_moves": 0,
+          "best": "3.70000"
+        },
+        {
+          "strategy": "EMA pullback",
+          "direction": "buy",
+          "opened_at": "2025-12-10 15:02:59.075000+00:00",
+          "fill": "13335.80000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": "100",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-12.00000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251210150259-00000004",
+          "exit_at": "2025-12-10 15:19:39.962000+00:00",
+          "exit_reason": "the stop at IG",
+          "exit_price": "13323.80000",
+          "stop_moves": 0,
+          "best": "0.60000"
+        },
+        {
+          "strategy": "direct price movement",
+          "direction": "buy",
+          "opened_at": "2025-12-10 15:18:27.386000+00:00",
+          "fill": "13326.70000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "25",
+          "take_profit_pips": "70",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "10.80000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210151827-00000005",
+          "exit_at": "2025-12-10 18:45:00.993000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13337.50000",
+          "stop_moves": 2,
+          "best": "20.80000"
+        },
+        {
+          "strategy": "STP structural",
+          "direction": "buy",
+          "opened_at": "2025-12-10 16:10:00.301000+00:00",
+          "fill": "13320.90000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "28.8",
+          "take_profit_pips": "63.20000",
+          "half_at_pips": null,
+          "partials": [
+            {
+              "step": "projected intermediate",
+              "at_pips": "13.60000",
+              "share": "0.3333",
+              "break_even": true,
+              "protect": {
+                "level": "13334.5",
+                "beyond_pips": "3",
+                "buffer_pips": "3.5"
+              }
+            },
+            {
+              "step": "primary",
+              "at_pips": "22.40000",
+              "share": "0.3333",
+              "break_even": false
+            }
+          ],
+          "targets_on_chart": false,
+          "stp": {
+            "opportunity": "STP-GBPUSD-20251210-1400-7",
+            "lineage": "STP-GBPUSD-20251210-1400-7",
+            "test": 1,
+            "key": "STP-GBPUSD-20251210-1400-7#t1",
+            "type": "countertrend reversal",
+            "trade": "BUY",
+            "zone": [
+              "13313.10000",
+              "13323.20000"
+            ],
+            "zone_break": "13295.6",
+            "structure_break": "13284.0000",
+            "stop_buffer_pips": "3.5",
+            "stop_price": "13292.1",
+            "intermediate": "13326.90000",
+            "primary": "13343.3",
+            "extended": "13384.1",
+            "planned_utc": "2025-12-10T16:10:00Z",
+            "r2": {
+              "tdst": "13298.6",
+              "timeframe": "15m",
+              "published_zone_break": "13310.10000",
+              "stop_price_switch_off": "13306.60000",
+              "reward_to_risk": "1.43",
+              "applied_at_entry": true,
+              "stake_gbp_per_pip": "4.96",
+              "d_on_pips": "28.8",
+              "d_off_pips": "14.3",
+              "money_risk_gbp": "142.848",
+              "money_risk_switch_off_gbp": "143.0"
+            },
+            "r1": {
+              "candidates": [
+                {
+                  "price": "13323.6",
+                  "class": "Minor",
+                  "families": [
+                    "reversal_extent"
+                  ],
+                  "tiers": [
+                    "T1"
+                  ]
+                },
+                {
+                  "price": "13334.5",
+                  "class": "Moderate",
+                  "families": [
+                    "fibonacci",
+                    "td_risk"
+                  ],
+                  "tiers": [
+                    "T1",
+                    "T2"
+                  ]
+                },
+                {
+                  "price": "13339.8",
+                  "class": "Moderate",
+                  "families": [
+                    "reversal_extent",
+                    "td_risk"
+                  ],
+                  "tiers": [
+                    "T1",
+                    "T2"
+                  ]
+                }
+              ],
+              "pi_share": "0.3333",
+              "primary_share": "0.3333",
+              "stop_buffer": "3.5"
+            },
+            "version": 3,
+            "direction": "buy",
+            "entry": "zone entry",
+            "eligible_tick_utc": "2025-12-10T16:10:00.301Z",
+            "eligible_bid": "13320.60000",
+            "eligible_ask": "13320.90000"
+          },
+          "baseline": "17.63125000000000000000000000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210161000-00000006",
+          "exit_at": "2025-12-10 18:45:00.993000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13337.50000",
+          "stop_moves": 2,
+          "best": "26.60000"
+        },
+        {
+          "strategy": "slow grind",
+          "direction": "buy",
+          "opened_at": "2025-12-10 16:42:34.727000+00:00",
+          "fill": "13333.0000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "10",
+          "take_profit_pips": "40",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "4.50000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210164234-00000007",
+          "exit_at": "2025-12-10 18:45:00.993000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13337.50000",
+          "stop_moves": 0,
+          "best": "14.50000"
+        }
+      ],
+      "candidate_ledger": [
+        {
+          "strategy": "slow grind",
+          "direction": "buy",
+          "opened_at": "2025-12-10 08:33:47.819000+00:00",
+          "fill": "13324.30000",
+          "close_at": "2025-12-10 13:15:00+00:00",
+          "stop_pips": "10",
+          "take_profit_pips": "40",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-10.10000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251210083347-00000001",
+          "exit_at": "2025-12-10 09:02:55.279000+00:00",
+          "exit_reason": "strategy policy protective stop",
+          "exit_price": "13314.20000",
+          "stop_moves": 0,
+          "best": "2.60000"
+        },
+        {
+          "strategy": "level reversal",
+          "direction": "buy",
+          "opened_at": "2025-12-10 12:01:36.840000+00:00",
+          "fill": "13312.90000",
+          "close_at": "2025-12-10 13:15:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": null,
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-2.20000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210120136-00000002",
+          "exit_at": "2025-12-10 13:15:04.258000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13310.70000",
+          "stop_moves": 0,
+          "best": "4.10000"
+        },
+        {
+          "strategy": "level reversal",
+          "direction": "buy",
+          "opened_at": "2025-12-10 12:15:01.749000+00:00",
+          "fill": "13313.30000",
+          "close_at": "2025-12-10 13:15:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": null,
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-2.60000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210121501-00000003",
+          "exit_at": "2025-12-10 13:15:04.258000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13310.70000",
+          "stop_moves": 0,
+          "best": "3.70000"
+        },
+        {
+          "strategy": "direct price movement",
+          "direction": "buy",
+          "opened_at": "2025-12-10 15:18:27.386000+00:00",
+          "fill": "13326.70000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "25",
+          "take_profit_pips": "70",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "10.80000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210151827-00000004",
+          "exit_at": "2025-12-10 18:45:00.993000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13337.50000",
+          "stop_moves": 2,
+          "best": "20.80000"
+        },
+        {
+          "strategy": "STP structural",
+          "direction": "buy",
+          "opened_at": "2025-12-10 16:10:00.301000+00:00",
+          "fill": "13320.90000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "28.8",
+          "take_profit_pips": "63.20000",
+          "half_at_pips": null,
+          "partials": [
+            {
+              "step": "projected intermediate",
+              "at_pips": "13.60000",
+              "share": "0.3333",
+              "break_even": true,
+              "protect": {
+                "level": "13334.5",
+                "beyond_pips": "3",
+                "buffer_pips": "3.5"
+              }
+            },
+            {
+              "step": "primary",
+              "at_pips": "22.40000",
+              "share": "0.3333",
+              "break_even": false
+            }
+          ],
+          "targets_on_chart": false,
+          "stp": {
+            "opportunity": "STP-GBPUSD-20251210-1400-7",
+            "lineage": "STP-GBPUSD-20251210-1400-7",
+            "test": 1,
+            "key": "STP-GBPUSD-20251210-1400-7#t1",
+            "type": "countertrend reversal",
+            "trade": "BUY",
+            "zone": [
+              "13313.10000",
+              "13323.20000"
+            ],
+            "zone_break": "13295.6",
+            "structure_break": "13284.0000",
+            "stop_buffer_pips": "3.5",
+            "stop_price": "13292.1",
+            "intermediate": "13326.90000",
+            "primary": "13343.3",
+            "extended": "13384.1",
+            "planned_utc": "2025-12-10T16:10:00Z",
+            "r2": {
+              "tdst": "13298.6",
+              "timeframe": "15m",
+              "published_zone_break": "13310.10000",
+              "stop_price_switch_off": "13306.60000",
+              "reward_to_risk": "1.43",
+              "applied_at_entry": true,
+              "stake_gbp_per_pip": "4.96",
+              "d_on_pips": "28.8",
+              "d_off_pips": "14.3",
+              "money_risk_gbp": "142.848",
+              "money_risk_switch_off_gbp": "143.0"
+            },
+            "r1": {
+              "candidates": [
+                {
+                  "price": "13323.6",
+                  "class": "Minor",
+                  "families": [
+                    "reversal_extent"
+                  ],
+                  "tiers": [
+                    "T1"
+                  ]
+                },
+                {
+                  "price": "13334.5",
+                  "class": "Moderate",
+                  "families": [
+                    "fibonacci",
+                    "td_risk"
+                  ],
+                  "tiers": [
+                    "T1",
+                    "T2"
+                  ]
+                },
+                {
+                  "price": "13339.8",
+                  "class": "Moderate",
+                  "families": [
+                    "reversal_extent",
+                    "td_risk"
+                  ],
+                  "tiers": [
+                    "T1",
+                    "T2"
+                  ]
+                }
+              ],
+              "pi_share": "0.3333",
+              "primary_share": "0.3333",
+              "stop_buffer": "3.5"
+            },
+            "version": 3,
+            "direction": "buy",
+            "entry": "zone entry",
+            "eligible_tick_utc": "2025-12-10T16:10:00.301Z",
+            "eligible_bid": "13320.60000",
+            "eligible_ask": "13320.90000"
+          },
+          "baseline": "17.63125000000000000000000000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210161000-00000005",
+          "exit_at": "2025-12-10 18:45:00.993000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13337.50000",
+          "stop_moves": 2,
+          "best": "26.60000"
+        },
+        {
+          "strategy": "EMA pullback",
+          "direction": "buy",
+          "opened_at": "2025-12-10 16:30:01.758000+00:00",
+          "fill": "13330.60000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": "100",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "10.00000",
+          "baseline_state": "close",
+          "reference": "ABR251210163001-00000006",
+          "exit_at": "2025-12-10 17:20:00+00:00",
+          "exit_reason": "the profit lock: back to 10 pips up after 15 up",
+          "exit_price": "13340.60000",
+          "stop_moves": 0,
+          "best": "15.20000"
+        },
+        {
+          "strategy": "slow grind",
+          "direction": "buy",
+          "opened_at": "2025-12-10 16:42:34.727000+00:00",
+          "fill": "13333.0000",
+          "close_at": "2025-12-10 18:45:00+00:00",
+          "stop_pips": "10",
+          "take_profit_pips": "40",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "4.50000",
+          "baseline_state": "forced close",
+          "reference": "ABR251210164234-00000007",
+          "exit_at": "2025-12-10 18:45:00.993000+00:00",
+          "exit_reason": "closed 15 minutes before big news",
+          "exit_price": "13337.50000",
+          "stop_moves": 0,
+          "best": "14.50000"
+        }
+      ],
+      "admission": {
+        "E12": 1
+      },
+      "events": {
+        "EMA pullback movement refused": 3,
+        "STP structural opened": 1,
+        "EMA pullback held for resumption": 1,
+        "EMA pullback rearmed": 1,
+        "EMA pullback opened": 1,
+        "Bollinger bounce entry filter refused": 1,
+        "EMA pullback safety refused": 3
+      },
+      "held_setups": [
+        {
+          "time_utc": "2025-12-10T16:17:22Z",
+          "kind": "EMA pullback held for resumption",
+          "paper": true,
+          "strategy": "EMA pullback",
+          "direction": "buy",
+          "entry_price": "13327.80000",
+          "why": "the up movement is stopped since 16:10 UTC (failed premise: the protected M5 swing 13323.70000 was closed through); no fresh evidence that it has resumed"
+        },
+        {
+          "time_utc": "2025-12-10T16:30:01Z",
+          "kind": "EMA pullback rearmed",
+          "paper": true,
+          "strategy": "EMA pullback",
+          "direction": "buy",
+          "entry_price": "13327.80000",
+          "why": "confirmed movement resumption; original trigger, expiry and slippage retained"
+        }
+      ],
+      "assessment_exceptions": []
+    },
+    {
+      "date": "2025-12-19",
+      "peak": 3,
+      "ticks": 66208,
+      "closed": 4,
+      "opened": 4,
+      "tick_sha256": "c4057c666810c458ae86895908502a596b7427cb55bedeb89668e61bf3683f2d",
+      "baseline": {
+        "trades": 3,
+        "wins": 2,
+        "losses": 1,
+        "flat": 0,
+        "net_pips": "36.70000",
+        "gross_wins_pips": "46.80000",
+        "gross_losses_pips": "-10.10000"
+      },
+      "candidate": {
+        "trades": 4,
+        "wins": 3,
+        "losses": 1,
+        "flat": 0,
+        "net_pips": "37.550000",
+        "gross_wins_pips": "47.650000",
+        "gross_losses_pips": "-10.10000"
+      },
+      "strategies": {
+        "Bollinger bounce": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 1,
+            "wins": 1,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0.850000",
+            "gross_wins_pips": "0.850000",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0.850000"
+        },
+        "EMA pullback": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0"
+        },
+        "STP structural": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0"
+        },
+        "direct price movement": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0"
+        },
+        "level reversal": {
+          "baseline": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "0",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0"
+        },
+        "range trade": {
+          "baseline": {
+            "trades": 2,
+            "wins": 2,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "46.80000",
+            "gross_wins_pips": "46.80000",
+            "gross_losses_pips": "0"
+          },
+          "candidate": {
+            "trades": 2,
+            "wins": 2,
+            "losses": 0,
+            "flat": 0,
+            "net_pips": "46.80000",
+            "gross_wins_pips": "46.80000",
+            "gross_losses_pips": "0"
+          },
+          "delta_pips": "0.00000"
+        },
+        "slow grind": {
+          "baseline": {
+            "trades": 1,
+            "wins": 0,
+            "losses": 1,
+            "flat": 0,
+            "net_pips": "-10.10000",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "-10.10000"
+          },
+          "candidate": {
+            "trades": 1,
+            "wins": 0,
+            "losses": 1,
+            "flat": 0,
+            "net_pips": "-10.10000",
+            "gross_wins_pips": "0",
+            "gross_losses_pips": "-10.10000"
+          },
+          "delta_pips": "0.00000"
+        }
+      },
+      "added": [
+        {
+          "strategy": "Bollinger bounce",
+          "direction": "buy",
+          "opened_at": "2025-12-19 16:10:00.921000+00:00",
+          "fill": "13369.60000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": "100",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "0.850000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251219161000-00000004",
+          "exit_at": "2025-12-19 16:52:02.626000+00:00",
+          "exit_reason": "the stop at IG (trailed to 13369.60000)",
+          "exit_price": "13369.60000",
+          "stop_moves": 1,
+          "best": "7.90000"
+        }
+      ],
+      "removed": [],
+      "baseline_ledger": [
+        {
+          "strategy": "slow grind",
+          "direction": "buy",
+          "opened_at": "2025-12-19 10:14:14.447000+00:00",
+          "fill": "13383.90000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "10",
+          "take_profit_pips": "40",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-10.10000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251219101414-00000001",
+          "exit_at": "2025-12-19 10:37:52.670000+00:00",
+          "exit_reason": "strategy policy protective stop",
+          "exit_price": "13373.80000",
+          "stop_moves": 0,
+          "best": "2.60000"
+        },
+        {
+          "strategy": "range trade",
+          "direction": "buy",
+          "opened_at": "2025-12-19 13:25:14.059000+00:00",
+          "fill": "13364.40000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "20",
+          "take_profit_pips": "50",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "23.30000",
+          "baseline_state": "forced close",
+          "reference": "ABR251219132514-00000002",
+          "exit_at": "2025-12-19 20:30:00.181000+00:00",
+          "exit_reason": "20:30 UK close",
+          "exit_price": "13387.70000",
+          "stop_moves": 0,
+          "best": "29.40000"
+        },
+        {
+          "strategy": "range trade",
+          "direction": "buy",
+          "opened_at": "2025-12-19 15:40:06.863000+00:00",
+          "fill": "13364.20000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "20",
+          "take_profit_pips": "50",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "23.50000",
+          "baseline_state": "forced close",
+          "reference": "ABR251219154006-00000003",
+          "exit_at": "2025-12-19 20:30:00.181000+00:00",
+          "exit_reason": "20:30 UK close",
+          "exit_price": "13387.70000",
+          "stop_moves": 0,
+          "best": "29.60000"
+        }
+      ],
+      "candidate_ledger": [
+        {
+          "strategy": "slow grind",
+          "direction": "buy",
+          "opened_at": "2025-12-19 10:14:14.447000+00:00",
+          "fill": "13383.90000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "10",
+          "take_profit_pips": "40",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "-10.10000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251219101414-00000001",
+          "exit_at": "2025-12-19 10:37:52.670000+00:00",
+          "exit_reason": "strategy policy protective stop",
+          "exit_price": "13373.80000",
+          "stop_moves": 0,
+          "best": "2.60000"
+        },
+        {
+          "strategy": "range trade",
+          "direction": "buy",
+          "opened_at": "2025-12-19 13:25:14.059000+00:00",
+          "fill": "13364.40000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "20",
+          "take_profit_pips": "50",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "23.30000",
+          "baseline_state": "forced close",
+          "reference": "ABR251219132514-00000002",
+          "exit_at": "2025-12-19 20:30:00.181000+00:00",
+          "exit_reason": "20:30 UK close",
+          "exit_price": "13387.70000",
+          "stop_moves": 0,
+          "best": "29.40000"
+        },
+        {
+          "strategy": "range trade",
+          "direction": "buy",
+          "opened_at": "2025-12-19 15:40:06.863000+00:00",
+          "fill": "13364.20000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "20",
+          "take_profit_pips": "50",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "23.50000",
+          "baseline_state": "forced close",
+          "reference": "ABR251219154006-00000003",
+          "exit_at": "2025-12-19 20:30:00.181000+00:00",
+          "exit_reason": "20:30 UK close",
+          "exit_price": "13387.70000",
+          "stop_moves": 0,
+          "best": "29.60000"
+        },
+        {
+          "strategy": "Bollinger bounce",
+          "direction": "buy",
+          "opened_at": "2025-12-19 16:10:00.921000+00:00",
+          "fill": "13369.60000",
+          "close_at": "2025-12-19 20:30:00+00:00",
+          "stop_pips": "12",
+          "take_profit_pips": "100",
+          "half_at_pips": null,
+          "partials": null,
+          "targets_on_chart": false,
+          "stp": null,
+          "baseline": "0.850000",
+          "baseline_state": "stopped by IG",
+          "reference": "ABR251219161000-00000004",
+          "exit_at": "2025-12-19 16:52:02.626000+00:00",
+          "exit_reason": "the stop at IG (trailed to 13369.60000)",
+          "exit_price": "13369.60000",
+          "stop_moves": 1,
+          "best": "7.90000"
+        }
+      ],
+      "admission": {},
+      "events": {
+        "EMA pullback safety refused": 2,
+        "Bollinger bounce opened": 1
+      },
+      "held_setups": [],
+      "assessment_exceptions": []
+    }
+  ],
+  "baseline": {
+    "trades": 10,
+    "wins": 5,
+    "losses": 5,
+    "flat": 0,
+    "net_pips": "42.73125000000000000000000000",
+    "gross_wins_pips": "79.73125000000000000000000000",
+    "gross_losses_pips": "-37.00000"
+  },
+  "candidate": {
+    "trades": 11,
+    "wins": 7,
+    "losses": 4,
+    "flat": 0,
+    "net_pips": "65.58125000000000000000000000",
+    "gross_wins_pips": "90.58125000000000000000000000",
+    "gross_losses_pips": "-25.00000"
+  },
+  "strategies": {
+    "Bollinger bounce": {
+      "baseline": {
+        "trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "0",
+        "gross_wins_pips": "0",
+        "gross_losses_pips": "0"
+      },
+      "candidate": {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "0.850000",
+        "gross_wins_pips": "0.850000",
+        "gross_losses_pips": "0"
+      },
+      "delta_pips": "0.850000"
+    },
+    "EMA pullback": {
+      "baseline": {
+        "trades": 1,
+        "wins": 0,
+        "losses": 1,
+        "flat": 0,
+        "net_pips": "-12.00000",
+        "gross_wins_pips": "0",
+        "gross_losses_pips": "-12.00000"
+      },
+      "candidate": {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "10.00000",
+        "gross_wins_pips": "10.00000",
+        "gross_losses_pips": "0"
+      },
+      "delta_pips": "22.00000"
+    },
+    "STP structural": {
+      "baseline": {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "17.63125000000000000000000000",
+        "gross_wins_pips": "17.63125000000000000000000000",
+        "gross_losses_pips": "0"
+      },
+      "candidate": {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "17.63125000000000000000000000",
+        "gross_wins_pips": "17.63125000000000000000000000",
+        "gross_losses_pips": "0"
+      },
+      "delta_pips": "0E-26"
+    },
+    "direct price movement": {
+      "baseline": {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "10.80000",
+        "gross_wins_pips": "10.80000",
+        "gross_losses_pips": "0"
+      },
+      "candidate": {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "10.80000",
+        "gross_wins_pips": "10.80000",
+        "gross_losses_pips": "0"
+      },
+      "delta_pips": "0.00000"
+    },
+    "level reversal": {
+      "baseline": {
+        "trades": 2,
+        "wins": 0,
+        "losses": 2,
+        "flat": 0,
+        "net_pips": "-4.80000",
+        "gross_wins_pips": "0",
+        "gross_losses_pips": "-4.80000"
+      },
+      "candidate": {
+        "trades": 2,
+        "wins": 0,
+        "losses": 2,
+        "flat": 0,
+        "net_pips": "-4.80000",
+        "gross_wins_pips": "0",
+        "gross_losses_pips": "-4.80000"
+      },
+      "delta_pips": "0.00000"
+    },
+    "range trade": {
+      "baseline": {
+        "trades": 2,
+        "wins": 2,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "46.80000",
+        "gross_wins_pips": "46.80000",
+        "gross_losses_pips": "0"
+      },
+      "candidate": {
+        "trades": 2,
+        "wins": 2,
+        "losses": 0,
+        "flat": 0,
+        "net_pips": "46.80000",
+        "gross_wins_pips": "46.80000",
+        "gross_losses_pips": "0"
+      },
+      "delta_pips": "0.00000"
+    },
+    "slow grind": {
+      "baseline": {
+        "trades": 3,
+        "wins": 1,
+        "losses": 2,
+        "flat": 0,
+        "net_pips": "-15.70000",
+        "gross_wins_pips": "4.50000",
+        "gross_losses_pips": "-20.20000"
+      },
+      "candidate": {
+        "trades": 3,
+        "wins": 1,
+        "losses": 2,
+        "flat": 0,
+        "net_pips": "-15.70000",
+        "gross_wins_pips": "4.50000",
+        "gross_losses_pips": "-20.20000"
+      },
+      "delta_pips": "0.00000"
+    }
+  },
+  "ticks": 142230
+}
