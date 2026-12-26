@@ -1,0 +1,172 @@
+--- a/trade_manager/manager.py
++++ b/trade_manager/manager.py
+@@ -660,6 +660,9 @@
+             px = tick.sell if sig == 1 else tick.buy
+             now_pips = sig * (px - t.fill) / ppp
+             stop, target, arm, gap = POLICIES[t.strategy]
++            if t.strategy == "slow grind":
++                from trading.slow_grind_experiment import trail
++                arm, gap = trail(t)
+             floor = -stop if t.stop_level is None else max(-stop, sig*(t.stop_level-t.fill)/ppp)
+             if not paper:
+                 floor = -t.stop_pips if t.stop_level is None else sig*(t.stop_level-t.fill)/ppp
+@@ -673,7 +676,7 @@
+                 continue  # reconcile outstanding broker closure before another request
+             if tick.time >= t.close_at:
+                 kind, why = FORCED_CLOSE, t.close_why
+-            elif not paper and t.policy_exit_pending:
++            elif (not paper or t.strategy == "slow grind") and t.policy_exit_pending:
+                 kind, why = FORCED_CLOSE, t.policy_exit_pending
+             elif now_pips <= floor:
+                 kind, why = STOPPED_BY_IG, "strategy policy protective stop" if t.stop_level is None else "strategy policy trailing stop"
+@@ -738,7 +741,8 @@
+                         t.policy_move_attempted_at = now
+                     t.trail_want = want
+                     t.want_by = BY_TRAIL
+-                    t.want_why = "strategy policy: 20 pip trail armed at +20 pips"
++                    t.want_why = ("SG experiment: 10 pip range trail armed at +20 pips" if t.strategy == "slow grind"
++                                  else "strategy policy: 20 pip trail armed at +20 pips")
+                     self._move_stop(t)
+                     if paper and t.stop_level != want:
+                         raise RuntimeError(f"Paper stop not confirmed for {t.reference}: {want}")
+@@ -1318,7 +1322,14 @@
+         A trade with no premise is not touched (M-7: strategies/common.py trade_premise decides which trades get
+         one). `price_for(trade)`: the closing-side price now. Returns (trade, event, cause) for each event."""
+         from strategies.common import structure_event
++        from trading.slow_grind_experiment import rejection
+         out = []
++        for t in self.trades.values():
++            if t.strategy == "slow grind" and t.open and t.premise and revised(t) and not t.policy_exit_pending:
++                why = rejection(t, ctx, high, low, at, self.s.rejection.near_level_within_pips)
++                if why:
++                    t.policy_exit_pending = why
++                    out.append((t, "rejection", why))
+         for t in [t for t in self.trades.values() if t.open and t.premise and not revised(t)]:
+             if t.structure_pending == "arrival" and not t.half_done:
+                 if t.half_retry_at is None or self.now() >= t.half_retry_at:
+--- /dev/null
++++ b/trading/slow_grind_experiment.py
+@@ -0,0 +1,65 @@
++"""Isolated, offline-only Slow Grind experiment; no deployment configuration."""
++from decimal import Decimal as D
++from datetime import datetime
++from strategies.common import SLOW_GRIND, trade_premise
++from analyser.regime import EDGE, REJECTION_EVENT, management_event
++
++MIN_ROOM_R = D("1.5")
++TRAIL_ARM = D(20)
++TRAIL_GAP = D(10)
++
++def applies(t):
++    return t.strategy == SLOW_GRIND
++
++def room_refusal(authority, idea, quote, stop_points):
++    if idea.strategy != SLOW_GRIND:
++        return None
++    buy = idea.direction == "buy"
++    entry = D(str(quote[1] if buy else quote[0]))
++    p = trade_premise(authority.s, idea.strategy, idea.direction, authority.e.prospective._context(), entry)
++    if not p:
++        return None
++    dest = p.get("destination") or {}
++    if dest.get("klass") not in ("Major", "Moderate"):
++        return None
++    boundary = D(dest["low"] if buy else dest["high"])
++    room = (boundary-entry if buy else entry-boundary) / authority.pip
++    required = MIN_ROOM_R * D(stop_points) / authority.pip
++    if room < required:
++        return f"SG experiment: {room} pips to structural destination; {required} required"
++    return None
++
++def trail(t):
++    p = t.premise or {}
++    # Confirmed breakout ends the range rationale; the existing broker stop
++    # stays tightened, but a range-only trailing rule is not used in a new trend.
++    if applies(t) and p.get("kind") == EDGE and not p.get("done"):
++        return TRAIL_ARM, TRAIL_GAP
++    return None, None
++
++def rejection(t, ctx, high, low, at, near):
++    if not applies(t) or not t.premise or t.premise.get("done"):
++        return None
++    p = t.premise
++    ev, why, q = management_event(p, ctx, high, low, near)
++    # Maintain the shared tracker’s passage/arrival facts, do not introduce
++    # half closes, invalidation closes, or other experimental actions.
++    t.premise = q
++    if ev != REJECTION_EVENT:
++        return None
++    if p["kind"] == EDGE:
++        e = ctx.regime.last_edge
++        if e is None or not t.opened_at < e.time_utc <= at:
++            return None
++        z = p.get("destination")
++        if not z or e.zone.high < D(z["low"]) or e.zone.low > D(z["high"]):
++            return None
++    else:
++        ra = getattr(ctx.journey, "rejected_at", None) or {}
++        if not ra.get("time_utc"):
++            return None
++        time = datetime.fromisoformat(ra["time_utc"].replace("Z", "+00:00"))
++        z = p.get("destination")
++        if not (t.opened_at < time <= at and z and D(str(ra["high"])) >= D(z["low"]) and D(str(ra["low"])) <= D(z["high"])):
++            return None
++    return "SG experiment: confirmed structural destination rejection: " + why
+--- /dev/null
++++ b/tests/technical/test_slow_grind_range_experiment.py
+@@ -0,0 +1,55 @@
++from datetime import timedelta
++from decimal import Decimal as D
++from types import SimpleNamespace as NS
++import pytest
++from strategies.common import SLOW_GRIND, DIRECT_MOVEMENT, BUY, SELL
++from analyser.regime import EDGE, ZoneRef, EdgeEvent, RANGING
++from trading import slow_grind_experiment as sg
++from test_strategy_specific_management import cfg, setup, NOW
++
++@pytest.mark.parametrize("side,quote,zone,allowed", [
++    (BUY,(D(99),D(100)),(D(115),D(116)),True),
++    (BUY,(D(99),D(100)),(D("114.9"),D(116)),False),
++    (SELL,(D(100),D(101)),(D(84),D(85)),True),
++    (SELL,(D(100),D(101)),(D(84),D("85.1")),False),
++])
++def test_executable_15_pip_room(cfg, monkeypatch, side, quote, zone, allowed):
++    monkeypatch.setattr(sg,"trade_premise", lambda *a,**k: {"destination":{"klass":"Major","low":str(zone[0]),"high":str(zone[1])}})
++    a=NS(s=cfg, pip=D(1), e=NS(prospective=NS(_context=lambda:None)))
++    assert (sg.room_refusal(a,NS(strategy=SLOW_GRIND,direction=side),quote,D(10)) is None)==allowed
++    assert sg.room_refusal(a,NS(strategy=DIRECT_MOVEMENT,direction=side),quote,D(10)) is None
++
++@pytest.mark.parametrize("side",[BUY,SELL])
++def test_range_trail(cfg,side):
++    m,t,b,clock,tick=setup(cfg,SLOW_GRIND,side)
++    t.premise={"kind":EDGE}
++    assert not tick("19.9") and not b.moves
++    assert not tick(20) and b.moves==[D(110) if side==BUY else D(90)]
++    assert not tick(30)
++    assert tick(20) and t.total_pips()==20
++
++def test_confirmed_breakout_ends_new_trail_amendments(cfg):
++    m,t,b,clock,tick=setup(cfg,SLOW_GRIND)
++    t.premise={"kind":EDGE}
++    tick(20)
++    t.premise["done"]=True
++    tick(30)
++    assert b.moves==[D(110)]
++    assert tick(10) and t.total_pips()==10
++
++def test_destination_rejection_next_tick_and_not_other_strategies(cfg):
++    m,t,b,clock,tick=setup(cfg,SLOW_GRIND)
++    t.premise={"kind":EDGE,"side":BUY,"far_edge":"top","read_candle_utc":NOW.isoformat(),
++               "destination":{"low":"120","high":"122","klass":"Major","reference":"test"}}
++    z=ZoneRef(D(120), D(122), "Major", "test")
++    e=EdgeEvent("top","rejected",NOW+timedelta(minutes=5),D(122),1,z,D(118))
++    r=NS(regime=RANGING,direction="none",cause="test",cause_detail="",since_utc=NOW,last_edge=e)
++    ctx=NS(regime=r,points_per_pip=D(1))
++    clock["now"]=NOW+timedelta(minutes=5)
++    m.on_structure(ctx,D(122),D(118),lambda t:D(118),clock["now"])
++    assert t.open and t.policy_exit_pending.startswith("SG experiment:")
++    assert tick(17) and t.total_pips()==D(17)
++    m2,t2,b2,clock2,tick2=setup(cfg,DIRECT_MOVEMENT)
++    t2.premise=t.premise.copy()
++    m2.on_structure(ctx,D(122),D(118),lambda t:D(118),clock["now"])
++    assert t2.policy_exit_pending is None
