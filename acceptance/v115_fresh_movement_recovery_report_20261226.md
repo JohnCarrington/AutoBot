@@ -1,7 +1,7 @@
 # AutoBot v1.15 — fresh movement entry recovery
 
 Baseline: 8b159fec972258be2bd0baed8f3aad30044cd91c. Research build: a71b702c1b4e84e60a1482dcfe37c9de12307155.
-Status: interim; completed days only. No deployment. All enabled strategies evaluated in the same paper engine, independent daily original warm-up, 00:00–21:00 UTC. 9 December ticks begin at 05:00 UTC, as in the reference. Original historical bid/offer tick hashes verified. Seven-position aggregate limit, no individual strategy caps, original management parameters and risk rules. The previously used deterministic accelerated full tick harness is unchanged.
+Status: complete eight-day replay. No deployment. All enabled strategies evaluated in the same paper engine, independent daily original warm-up, 00:00–21:00 UTC. 9 December ticks begin at 05:00 UTC, as in the reference. Original historical bid/offer tick hashes verified. Seven-position aggregate limit, no individual strategy caps, original management parameters and risk rules. The previously used deterministic accelerated full tick harness is unchanged.
 
 | Date | Ticks | Prior net pips | New net pips | Delta | Trades prior/new | Winners prior/new | Peak |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -10,19 +10,25 @@ Status: interim; completed days only. No deployment. All enabled strategies eval
 | 2025-12-11 | 71,012 | -11.50 | +255.15 | +266.65 | 7/15 | 2/8 | 7 |
 | **9–11 Dec (3/3 days)** | **206,388** | **-53.10** | **+192.05** | **+245.15** | **12/24** | **3/10** | **7** |
 | 2025-12-15 | 56,574 | -19.85 | -19.95 | -0.10 | 6/9 | 3/4 | 6 |
-| **15–19 Dec (1/5 days)** | **56,574** | **-19.85** | **-19.95** | **-0.10** | **6/9** | **3/4** | **6** |
+| 2025-12-16 | 97,746 | +211.60 | +211.60 | +0.00 | 21/21 | 21/21 | 7 |
+| 2025-12-17 | 76,697 | +490.00 | +490.00 | +0.00 | 7/7 | 7/7 | 7 |
+| 2025-12-18 | 81,709 | +69.30 | +78.40 | +9.10 | 12/16 | 11/15 | 7 |
+| 2025-12-19 | 66,208 | +36.70 | +36.70 | +0.00 | 3/3 | 2/2 | 2 |
+| **15–19 Dec (5/5 days)** | **378,934** | **+787.75** | **+796.75** | **+9.00** | **49/56** | **44/49** | **7** |
+
+**Combined:** +734.65 to +988.80 pips (+254.15 pips). All 61 baseline positions were retained with unchanged entry and exit records. The 19 additional positions generated 12 wins and 7 losses; total 80 positions, 59 winners, 21 losers. All eight daily ledger counts matched the engine, all positions closed, and there were no movement-assessment exceptions.
 
 ## Strategy comparison (net pips)
 
 | Strategy | 9–11 prior | 9–11 new | 15–19 prior | 15–19 new |
 |---|---:|---:|---:|---:|
 | Bollinger bounce | +0.00 | +0.00 | +0.00 | +0.00 |
-| EMA pullback | -6.60 | -21.65 | +0.95 | +0.95 |
+| EMA pullback | -6.60 | -21.65 | +16.05 | +16.05 |
 | STP structural | +0.00 | +0.00 | +0.00 | +0.00 |
-| direct price movement | -25.00 | +267.50 | +0.00 | +0.00 |
-| level reversal | -20.20 | -32.20 | +0.00 | -0.10 |
-| range trade | +0.00 | +0.00 | +0.00 | +0.00 |
-| slow grind | -1.30 | -21.60 | -20.80 | -20.80 |
+| direct price movement | -25.00 | +267.50 | +530.80 | +539.60 |
+| level reversal | -20.20 | -32.20 | +16.70 | +16.60 |
+| range trade | +0.00 | +0.00 | +73.20 | +73.20 |
+| slow grind | -1.30 | -21.60 | +151.00 | +151.30 |
 
 ## Correction
 
