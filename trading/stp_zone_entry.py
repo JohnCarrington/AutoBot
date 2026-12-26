@@ -198,6 +198,9 @@ class ZoneEntry:
         self.seq, self.fp = sequential(self.s)
         from stp.live_zones import first_direction_only
         self.first_only = first_direction_only(self.s)  # STP_FIRST_DIRECTION_ONLY
+        from stp.approach_history import ApproachHistory
+        self.approach_history = (ApproachHistory(self.ppp * Decimal(str(self.s.rejection.near_level_within_pips)))
+                                 if self.seq and self.first_only else None)
         self.mv: dict | None = None             # STP_SEQUENTIAL_MOVEMENT: the active movement M
         self.mvx: dict = {"current": {"SELL": None, "BUY": None}, "history": [], "swept": [], "pending": None,
                           "h1_through": None}
@@ -318,6 +321,8 @@ class ZoneEntry:
     def _on_tick(self, tick: Any) -> None:
         now = self.e.now()
         partial = self.candle.on_tick(tick)
+        if self.approach_history is not None:
+            self.approach_history.record(tick.time, getattr(tick, self.s.chart.price))
         state = self.source.current()
         fresh = state is not None and state is not self.last_state
         self._sync(state, now)
@@ -770,6 +775,8 @@ class ZoneEntry:
             term = [x for x in inside_free if role.get(x[0]["id"]) == "terminal"]
             return term or inside_free
         upto = floor_5m(tick.time)
+        from stp.approach_history import recover_approach
+        fallbacks = {}
         q = []
         for x in inside_free:
             b, o, key, name, price, d = x
@@ -789,6 +796,9 @@ class ZoneEntry:
                 how = approach(self.s, self.e.store.read_range("5m", frm, upto), b["zone"][0], b["zone"][1], since,
                                upto)
                 self._test_cache[ck] = how
+            how, evidence = recover_approach(how, self.approach_history, *b["zone"], tick.time)
+            if evidence is not None:
+                fallbacks[b["id"]] = evidence
             q.append((x, how))
         if not q:
             return []
@@ -798,7 +808,8 @@ class ZoneEntry:
             self._last_sel = sig
             self._mv_rec(now, "selection", result=why, candidates=[
                 {"opportunity": x[0]["id"], "trade": x[0]["trade"], "approach": how,
-                 "expected_movement": x[1].get("expected_movement"), "qualifies": matches(x[0]["trade"], how)}
+                 "expected_movement": x[1].get("expected_movement"), "qualifies": matches(x[0]["trade"], how),
+                 **({"approach_evidence": fallbacks[x[0]["id"]]} if x[0]["id"] in fallbacks else {})}
                 for x, how in q])
         if sel is None:
             for x, how in q:
