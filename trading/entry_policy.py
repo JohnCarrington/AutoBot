@@ -7,7 +7,7 @@ from decimal import Decimal as D
 from market_structure.lifecycle import EXHAUSTION
 from strategies.common import DIRECT_MOVEMENT, EMA_PULLBACK, SLOW_GRIND, LEVEL_REVERSAL
 
-RULES = ("distinct_ema", "arrived_pullback", "correction_room", "unconfirmed_break", "weak_reversal")
+RULES = ("distinct_ema", "arrived_pullback", "correction_room", "unconfirmed_break", "weak_reversal", "movement_admission")
 MAJOR_RECOVERED = "movement recovered at new Major rejection"
 
 def enabled(engine):
@@ -207,4 +207,62 @@ def extra_refusal(authority, idea, quote, stop_points, record, active):
             room = record.get("room_check", {}).get("room_pips")
             if room in (None, "UNKNOWN") or D(str(room)) < D("1.5") * pips:
                 return f"E5: uncorroborated level reversal against established H1; room {room}, {D('1.5')*pips} required"
+    if "movement_admission" in active:
+        return movement_admission_refusal(authority, idea, record, pips)
+    return None
+
+def movement_admission_refusal(authority, idea, record, stop_pips):
+    """Admission only: distinguish evidence of a prior leg from fresh progress.
+
+    Existing evidence() supplies the evidence taxonomy at the executable quote.
+    A confirmed M5 leg or price just beyond the previous close does not by
+    itself prove renewed expansion, but a new range/channel break, opposite
+    protection break or confirmed rejection can be independent evidence.
+    No timers, trade counts, date-specific thresholds or management changes.
+    """
+    strategy = idea.strategy
+    if strategy not in (DIRECT_MOVEMENT, LEVEL_REVERSAL, SLOW_GRIND):
+        return None
+    facts = record.get("evidence") or []
+    continuation_only = bool(facts) and all(
+        f.startswith(("confirmed 5-minute movement", "hourly continuation"))
+        for f in facts
+    )
+    # Range emergence is not the same as continuation. For a reversal with
+    # exhausted room, an emerging range break still needs a new destination.
+    generic_progress = bool(facts) and all(
+        f.startswith(("confirmed 5-minute movement", "hourly continuation",
+                      "hourly emerging_from_range"))
+        for f in facts
+    )
+    reward = record.get("reward", "UNKNOWN")
+    room = record.get("room_check", {}).get("room_pips")
+    no_room = room not in (None, "UNKNOWN") and D(str(room)) <= 0
+
+    if strategy == DIRECT_MOVEMENT and continuation_only:
+        if record.get("state") == "slowing momentum":
+            return "E6: slowing movement; prior M5/H1 continuation alone is not fresh progression"
+        if reward == "UNKNOWN":
+            return "E7: continuation without an identified destination or fresh structural evidence; await renewed movement"
+
+    if strategy == LEVEL_REVERSAL and no_room and reward == "UNKNOWN" and generic_progress:
+        return "E8: level reversal has exhausted hourly room and no identified destination or independent reversal evidence"
+
+    if (strategy == SLOW_GRIND and no_room and continuation_only
+            and isinstance(reward, dict) and reward.get("reward_to") == "the strategy's own target"):
+        return "E9: late Slow Grind; hourly boundary reached, configured target is not evidence of a new structural destination"
+
+    # Keep the approved Williams H4 campaign authoritative; where established
+    # H4 structure explicitly describes an opposite correction, do not elevate
+    # generic local continuation into an established reversal. Apply the
+    # existing correction room requirement to these unsupported entries.
+    if strategy in (DIRECT_MOVEMENT, LEVEL_REVERSAL) and generic_progress:
+        mi = authority.e.prospective._context()
+        h4 = getattr(mi, "h4", None)
+        want = "BULLISH" if idea.direction == "buy" else "BEARISH"
+        opposite = "BEARISH" if want == "BULLISH" else "BULLISH"
+        if (getattr(h4, "direction", None) == opposite
+                and getattr(h4, "condition", None) == "CORRECTION_ACTIVE"):
+            if room in (None, "UNKNOWN") or D(str(room)) < D("1.5") * stop_pips:
+                return "E10: local movement is an H4 correction, not a confirmed reversal; insufficient hourly room"
     return None
